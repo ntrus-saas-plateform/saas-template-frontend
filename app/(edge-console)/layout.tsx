@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { EdgeAuthGate } from "@/components/edge/edge-auth-gate";
 import { EdgeShell } from "@/components/edge/edge-shell";
+import { EdgeLoadingState } from "@/components/edge/states";
 import { EdgePlatformProvider } from "@/providers/edge-platform-provider";
 import { EdgeSessionProvider } from "@/providers/edge-session-provider";
 
@@ -19,7 +20,9 @@ export default function EdgeConsoleLayout({
     <EdgeSessionProvider>
       <EdgePlatformProvider>
         <EdgeAuthGate>
-          <EdgeShell>{children}</EdgeShell>
+          <Suspense fallback={<EdgeLoadingState label="Loading console…" />}>
+            <EdgeShell>{children}</EdgeShell>
+          </Suspense>
         </EdgeAuthGate>
       </EdgePlatformProvider>
     </EdgeSessionProvider>

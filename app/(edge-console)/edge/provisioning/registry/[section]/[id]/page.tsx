@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -120,6 +121,7 @@ export default function RegistryDetailPage() {
   const [editName, setEditName] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+  const [updateOpen, setUpdateOpen] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: ["edge", "registry", section, id],
@@ -245,6 +247,7 @@ export default function RegistryDetailPage() {
       }
     },
     onSuccess: async () => {
+      setUpdateOpen(false);
       setActionError(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "registry", section, id],
@@ -285,6 +288,8 @@ export default function RegistryDetailPage() {
 
   const onUpdate = (e: FormEvent) => {
     e.preventDefault();
+    // Preserves the original submit guard (button was disabled while empty).
+    if (!editName.trim()) return;
     updateMutation.mutate();
   };
 
@@ -337,10 +342,6 @@ export default function RegistryDetailPage() {
             </div>
           </header>
 
-          {actionError ? (
-            <p className="type-sm text-[var(--danger)]">{actionError}</p>
-          ) : null}
-
           <section className="grid gap-[var(--space-4)] md:grid-cols-2">
             <DetailFields section={section} record={record} />
           </section>
@@ -361,39 +362,16 @@ export default function RegistryDetailPage() {
                     Load current values
                   </Button>
                 </div>
-                <form
-                  onSubmit={onUpdate}
-                  className="grid gap-[var(--space-3)] md:grid-cols-2"
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setActionError(null);
+                    setUpdateOpen(true);
+                  }}
+                  data-testid="update-record-open"
                 >
-                  <input
-                    className={fieldControlClass}
-                    placeholder={
-                      section === "contracts" ? "Connectivity model" : "Name"
-                    }
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                  />
-                  {section !== "environments" ? (
-                    <input
-                      className={fieldControlClass}
-                      placeholder={
-                        section === "contracts"
-                          ? "Schema version"
-                          : "Description"
-                      }
-                      value={editDescription}
-                      onChange={(e) => setEditDescription(e.target.value)}
-                    />
-                  ) : null}
-                  <div className="md:col-span-2">
-                    <Button
-                      type="submit"
-                      disabled={updateMutation.isPending || !editName.trim()}
-                    >
-                      {updateMutation.isPending ? "Saving…" : "Save changes"}
-                    </Button>
-                  </div>
-                </form>
+                  Edit
+                </Button>
               </section>
             </EdgePermissionGate>
           ) : null}
@@ -422,6 +400,49 @@ export default function RegistryDetailPage() {
           ) : null}
         </>
       )}
+
+      {/* Update modal lives outside the record/section conditional so its
+          open state survives loading, error, and section changes. */}
+      {canManage &&
+      section !== "compatibility" &&
+      section !== "versions" ? (
+        <EdgePermissionGate permission={meta.manage!}>
+          <EdgeFormModal
+            open={updateOpen}
+            onOpenChange={setUpdateOpen}
+            title="Update"
+            onSubmit={onUpdate}
+            submitting={updateMutation.isPending}
+            submitLabel="Save changes"
+            error={actionError}
+            size="sm"
+            testId="update-record-form"
+          >
+            <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+              <input
+                className={fieldControlClass}
+                placeholder={
+                  section === "contracts" ? "Connectivity model" : "Name"
+                }
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+              {section !== "environments" ? (
+                <input
+                  className={fieldControlClass}
+                  placeholder={
+                    section === "contracts"
+                      ? "Schema version"
+                      : "Description"
+                  }
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                />
+              ) : null}
+            </div>
+          </EdgeFormModal>
+        </EdgePermissionGate>
+      ) : null}
     </div>
   );
 }

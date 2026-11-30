@@ -49,6 +49,8 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
+  /** Shown while loading; defaults to “Loading…” */
+  loadingLabel?: string;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -59,6 +61,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       loading = false,
+      loadingLabel = "Loading…",
       children,
       disabled,
       ...props
@@ -67,6 +70,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const Comp = asChild ? Slot : "button";
     const isDisabled = disabled || loading;
+    const iconOnly = size === "icon" || size === "icon-sm";
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
@@ -82,7 +86,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               className="size-[var(--icon-sm)] animate-spin"
               aria-hidden
             />
-            <span>Traitement…</span>
+            {iconOnly ? (
+              <span className="sr-only">{loadingLabel}</span>
+            ) : (
+              <span>{loadingLabel}</span>
+            )}
           </>
         ) : (
           children

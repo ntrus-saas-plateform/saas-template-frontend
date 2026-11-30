@@ -3,6 +3,9 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/shell/page-header";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
 import { edgeApi } from "@/lib/api/edge";
 import {
   EdgeEmptyState,
@@ -73,27 +76,29 @@ export default function EdgeAuditPage() {
   }
 
   return (
-    <div className="space-y-[var(--space-5)]">
-      <header className="flex flex-wrap items-start justify-between gap-[var(--space-3)]">
-        <div className="space-y-[var(--space-1)]">
-          <h1 className="type-xl font-semibold text-[var(--text-primary)]">
-            Audit
-          </h1>
-          <p className="type-sm text-[var(--text-secondary)]">
-            Security and administration events from the Edge control plane.
-          </p>
-        </div>
-        {query.isSuccess && rows.length > 0 ? (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => exportAuditCsv(rows)}
-          >
-            Export CSV
-          </Button>
-        ) : null}
-      </header>
+    <div className="ds-page">
+      <EdgeContextModeBanner domainLabel="Audit" />
+      <PageHeader
+        title="Audit"
+        description={
+          activeVerticalId
+            ? "Security and administration events filtered to the confirmed active vertical."
+            : "Security and administration events from the Edge control plane (cross-vertical when no workspace is active)."
+        }
+        status={<StatusBadge tone="neutral" label="Read-only" />}
+        actions={
+          query.isSuccess && rows.length > 0 ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => exportAuditCsv(rows)}
+            >
+              Export CSV
+            </Button>
+          ) : null
+        }
+      />
 
       {query.isLoading ? <EdgeLoadingState label="Loading audit events…" /> : null}
       {query.isError ? (

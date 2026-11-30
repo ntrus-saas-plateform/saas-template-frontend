@@ -4,12 +4,13 @@
  * P9 — Edge Admin Console: Platform Operations Center.
  * Tabbed control plane — API state only; never invent live health metrics.
  */
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
 import {
   EdgeEmptyState,
@@ -23,6 +24,7 @@ import {
   type StudioSectionGroup,
 } from "@/components/edge/studio";
 import { edgeApi } from "@/lib/api/edge";
+import { badgeToneFromStatus } from "@/lib/design-system/status";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
 import type {
@@ -190,22 +192,7 @@ function errMsg(err: unknown): string {
 function statusTone(
   status: string | undefined,
 ): "default" | "success" | "warning" | "danger" | "info" {
-  if (!status) return "default";
-  const s = status.toUpperCase();
-  if (["ACTIVE", "APPROVED", "COMPLETED", "RESOLVED", "DONE", "OPERATIONAL", "VERIFIED"].includes(s)) {
-    return "success";
-  }
-  if (["FAILED", "REJECTED", "CRITICAL", "SEV0", "SEV1", "MAJOR_OUTAGE", "CANCELLED"].includes(s)) {
-    return "danger";
-  }
-  if (
-    ["UNKNOWN", "UNAVAILABLE", "STALE", "PENDING", "DRAFT", "REQUESTED", "DEGRADED", "ACKNOWLEDGED"].includes(
-      s,
-    )
-  ) {
-    return "warning";
-  }
-  return "info";
+  return badgeToneFromStatus(status);
 }
 
 function formatWhen(iso: string | null | undefined): string {
@@ -484,27 +471,39 @@ export function EdgeOperationsModule() {
   });
 
   const servicesQ = useQuery({
-    queryKey: ["p9", "services", serviceQ],
+    queryKey: ["p9", "services", serviceQ, activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listPlatformServices({ q: serviceQ || undefined, limit: 50 }),
     enabled:
       canReadServices && (tab === "services" || tab === "alerts"),
   });
 
   const alertsQ = useQuery({
-    queryKey: ["p9", "alerts"],
-    queryFn: () => edgeApi.listOperationalAlerts({ limit: 50 }),
+    queryKey: ["p9", "alerts", activeVerticalId ?? "all"],
+    queryFn: () =>
+      edgeApi.listOperationalAlerts({
+        limit: 50,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: canAlertsRead && tab === "alerts",
   });
 
   const incidentsQ = useQuery({
-    queryKey: ["p9", "incidents"],
-    queryFn: () => edgeApi.listIncidents({ limit: 50 }),
+    queryKey: ["p9", "incidents", activeVerticalId ?? "all"],
+    queryFn: () =>
+      edgeApi.listIncidents({
+        limit: 50,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: canIncidentsRead && tab === "incidents",
   });
 
   const majorIncidentsQ = useQuery({
-    queryKey: ["p9", "major-incidents"],
-    queryFn: () => edgeApi.listMajorIncidents({ limit: 50 }),
+    queryKey: ["p9", "major-incidents", activeVerticalId ?? "all"],
+    queryFn: () =>
+      edgeApi.listMajorIncidents({
+        limit: 50,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: canIncidentsRead && tab === "incidents",
   });
 
@@ -531,6 +530,22 @@ export function EdgeOperationsModule() {
     }
   }
 
+  // Topbar notifications deep-link: /edge/operations?alert=<id>
+  const alertFromUrl = searchParams.get("alert")?.trim() || null;
+  const [lastAlertFromUrl, setLastAlertFromUrl] = useState<string | null>(null);
+  if (alertFromUrl !== lastAlertFromUrl) {
+    setLastAlertFromUrl(alertFromUrl);
+    if (alertFromUrl && canAlertsRead) {
+      setTab("alerts");
+    }
+  }
+
+  useEffect(() => {
+    if (!alertFromUrl || tab !== "alerts") return;
+    const el = document.getElementById(`ops-alert-${alertFromUrl}`);
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [alertFromUrl, tab]);
+
   function openIncident(id: string) {
     setSelectedIncidentId(id);
     setTab("incidents");
@@ -548,109 +563,109 @@ export function EdgeOperationsModule() {
   }
 
   const problemsQ = useQuery({
-    queryKey: ["p9", "problems"],
+    queryKey: ["p9", "problems", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listProblems({ limit: 50 }),
     enabled: canProblemsRead && tab === "problems",
   });
 
   const changesQ = useQuery({
-    queryKey: ["p9", "changes"],
+    queryKey: ["p9", "changes", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listChanges({ limit: 50 }),
     enabled: canChangesRead && tab === "changes",
   });
 
   const releasesQ = useQuery({
-    queryKey: ["p9", "releases"],
+    queryKey: ["p9", "releases", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listReleases({ limit: 50 }),
     enabled: canReleasesRead && tab === "releases",
   });
 
   const notificationsQ = useQuery({
-    queryKey: ["p9", "notifications"],
+    queryKey: ["p9", "notifications", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listNotificationDeliveries({ limit: 50 }),
     enabled: canNotificationsRead && tab === "notifications",
   });
 
   const probesQ = useQuery({
-    queryKey: ["p9", "probes"],
+    queryKey: ["p9", "probes", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listMonitoringProbes({ limit: 50 }),
     enabled: canAlertsRead && tab === "alerts",
   });
 
   const maintQ = useQuery({
-    queryKey: ["p9", "maintenance"],
+    queryKey: ["p9", "maintenance", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listMaintenanceWindows({ limit: 50 }),
     enabled: canMaintRead && tab === "maintenance",
   });
 
   const requestsQ = useQuery({
-    queryKey: ["p9", "requests"],
+    queryKey: ["p9", "requests", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listServiceRequests({ limit: 50 }),
     enabled: canRequestsRead && tab === "requests",
   });
 
   const tasksQ = useQuery({
-    queryKey: ["p9", "tasks"],
+    queryKey: ["p9", "tasks", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listOperationalTasks({ limit: 50 }),
     enabled: canTasksRead && tab === "tasks",
   });
 
   const oncallQ = useQuery({
-    queryKey: ["p9", "oncall"],
+    queryKey: ["p9", "oncall", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listOnCallRotations({ limit: 50 }),
     enabled: canOncallRead && tab === "oncall",
   });
 
   const sloQ = useQuery({
-    queryKey: ["p9", "slo"],
+    queryKey: ["p9", "slo", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listSloDefinitions({ limit: 50 }),
     enabled: canSloRead && tab === "reliability",
   });
 
   const capacityQ = useQuery({
-    queryKey: ["p9", "capacity"],
+    queryKey: ["p9", "capacity", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listCapacityMeasurements({ limit: 50 }),
     enabled: canCapacityRead && tab === "reliability",
   });
 
   const recoveryQ = useQuery({
-    queryKey: ["p9", "recovery"],
+    queryKey: ["p9", "recovery", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listRecoveryOperations({ limit: 50 }),
     enabled: canRecoveryRead && tab === "recovery",
   });
 
   const runbooksQ = useQuery({
-    queryKey: ["p9", "runbooks"],
+    queryKey: ["p9", "runbooks", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listRunbooks({ limit: 50 }),
     enabled: canRunbooksRead && tab === "runbooks",
   });
 
   const statusQ = useQuery({
-    queryKey: ["p9", "status"],
+    queryKey: ["p9", "status", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listStatusComponents({ limit: 50 }),
     enabled: canStatusRead && tab === "status",
   });
 
   const statusPagesQ = useQuery({
-    queryKey: ["p9", "status-pages"],
+    queryKey: ["p9", "status-pages", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listStatusPages({ limit: 50 }),
     enabled: canStatusRead && tab === "status",
   });
 
   const risksQ = useQuery({
-    queryKey: ["p9", "risks"],
+    queryKey: ["p9", "risks", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listOperationalRisks({ limit: 50 }),
     enabled: canRisksRead && tab === "risks",
   });
 
   const exceptionsQ = useQuery({
-    queryKey: ["p9", "exceptions"],
+    queryKey: ["p9", "exceptions", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listOperationalExceptions({ limit: 50 }),
     enabled: canRisksRead && tab === "risks",
   });
 
   const automationsQ = useQuery({
-    queryKey: ["p9", "automations"],
+    queryKey: ["p9", "automations", activeVerticalId ?? "all"],
     queryFn: () => edgeApi.listAutomations({ limit: 50 }),
     enabled: canAutomationRead && tab === "automation",
   });
@@ -1000,6 +1015,7 @@ export function EdgeOperationsModule() {
   return (
     <EdgeStudioShell
       title="Operations studio"
+      domainLabel="Operations"
       description="Platform operations control plane — services, incidents, changes, status and runbooks. Metrics come from API state only."
       groups={studioGroups}
       section={activeTab}
@@ -1224,7 +1240,16 @@ export function EdgeOperationsModule() {
               testId="ops-alerts-table"
             >
               {alerts.items.map((a) => (
-                <tr key={a.id}>
+                <tr
+                  key={a.id}
+                  id={`ops-alert-${a.id}`}
+                  className={
+                    alertFromUrl === a.id
+                      ? "bg-[var(--primary-soft)]"
+                      : undefined
+                  }
+                  data-highlighted={alertFromUrl === a.id ? "true" : undefined}
+                >
                   <td className="px-3 py-2 font-medium">{a.title}</td>
                   <td className="px-3 py-2">
                     <Badge tone={statusTone(a.severity)}>{a.severity}</Badge>
@@ -2405,7 +2430,7 @@ export function EdgeOperationsModule() {
                 >
                   Evidence kind
                 </label>
-                <select
+                <Select
                   id="p9-recovery-evidence-kind"
                   className={fieldControlClass}
                   value={recoveryEvidenceKind}
@@ -2419,7 +2444,7 @@ export function EdgeOperationsModule() {
                       {k}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               {recoveryEvidenceKind === "MANUAL_OVERRIDE" ? (
                 <div className="md:col-span-2">

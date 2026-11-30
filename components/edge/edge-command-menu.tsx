@@ -1,28 +1,24 @@
 "use client";
 
 /**
- * Edge-scoped command menu (Stripe/Vercel-style jump palette).
- * Captures Ctrl/Cmd+K on /edge* so the ERP palette does not steal focus.
+ * Edge-scoped command menu — driven by nav registry; shares switchWorkspace rules.
  */
 import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Command } from "cmdk";
-import {
-  Activity,
-  Boxes,
-  Building2,
-  Cable,
-  CreditCard,
-  LayoutDashboard,
-  Package,
-  Plus,
-  Search,
-  ServerCog,
-  Shield,
-  Users,
-} from "lucide-react";
+import { Building2, Inbox, LayoutGrid, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  edgeCommandNavItems,
+  filterCreateActions,
+  isNavHrefActive,
+  resolveNavHref,
+  workspaceManagedHrefs,
+} from "@/lib/edge/nav-registry";
+import { WORK_HUB_COMMAND_SHORTCUTS } from "@/lib/edge/work-hub";
+import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
+import { useToast } from "@/components/feedback/toast";
 
 const itemClass =
   "flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 type-sm text-[var(--text-primary)] data-[selected=true]:bg-[var(--primary-soft)]";
@@ -35,107 +31,36 @@ type EdgeCommandMenuProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const NAV_COMMANDS: Array<{
-  href: string;
-  label: string;
-  group: string;
-  keywords?: string;
-  icon: typeof LayoutDashboard;
-}> = [
-  {
-    href: "/edge",
-    label: "Portfolio",
-    group: "Platform",
-    icon: LayoutDashboard,
-  },
-  { href: "/edge/catalog", label: "Catalog", group: "Platform", icon: Package },
-  {
-    href: "/edge/billing",
-    label: "Billing",
-    group: "Platform",
-    icon: CreditCard,
-  },
-  {
-    href: "/edge/subscriptions",
-    label: "Subscriptions",
-    group: "Platform",
-    keywords: "plans renewals",
-    icon: CreditCard,
-  },
-  {
-    href: "/edge/tenants",
-    label: "Tenant Management",
-    group: "Tenants",
-    icon: Building2,
-  },
-  {
-    href: "/edge/operations",
-    label: "Operations",
-    group: "Tenants",
-    keywords: "alerts health status",
-    icon: Activity,
-  },
-  {
-    href: "/edge/verticals",
-    label: "Verticals studio",
-    group: "Governance",
-    keywords: "industry workspace",
-    icon: Building2,
-  },
-  {
-    href: "/edge/backends",
-    label: "Business Backends",
-    group: "Governance",
-    keywords: "bb registry",
-    icon: ServerCog,
-  },
-  {
-    href: "/edge/provisioning/product-controls",
-    label: "BB · Product Control",
-    group: "Provisioning",
-    keywords: "control plane handshake",
-    icon: Cable,
-  },
-  {
-    href: "/edge/provisioning/registry",
-    label: "Registry",
-    group: "Provisioning",
-    icon: Boxes,
-  },
-  {
-    href: "/edge/administrators",
-    label: "Administrators",
-    group: "Governance",
-    icon: Users,
-  },
-  {
-    href: "/edge/security",
-    label: "Security",
-    group: "Governance",
-    icon: Shield,
-  },
-  {
-    href: "/edge/audit",
-    label: "Audit",
-    group: "Governance",
-    icon: Shield,
-  },
-];
-
 export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
   const router = useRouter();
   const pathname = usePathname() ?? "";
-  const { workspaces, switchWorkspace, activeVerticalId } = useEdgePlatform();
+  const searchParams = useSearchParams();
+  const toast = useToast();
+  const {
+    workspaces,
+    switchWorkspace,
+    exitWorkspace,
+    activeVerticalId,
+    chromeMode,
+    permissions,
+    isContextSwitching,
+  } = useEdgePlatform();
   const [search, setSearch] = useState("");
-
-  const [modKey, setModKey] = useState("Ctrl");
-  useEffect(() => {
-    if (/Mac|iPhone|iPad/i.test(navigator.platform)) setModKey("⌘");
-  }, []);
-
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (!open) setSearch("");
-  }, [open]);
+  }
+  const canExit =
+    hasEdgePermission(permissions, "workspace:switch") ||
+    hasEdgePermission(permissions, "security:sessions:revoke");
+
+  const [modKey] = useState(() =>
+    typeof navigator !== "undefined" &&
+    /Mac|iPhone|iPad/i.test(navigator.platform)
+      ? "⌘"
+      : "Ctrl",
+  );
 
   useEffect(() => {
     if (!pathname.startsWith("/edge")) return;
@@ -144,7 +69,9 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
         e.preventDefault();
         e.stopPropagation();
         onOpenChange(!open);
+        return;
       }
+      // Escape closes the palette; leave other keys alone while typing elsewhere.
       if (e.key === "Escape" && open) {
         e.preventDefault();
         onOpenChange(false);
@@ -154,15 +81,35 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [pathname, open, onOpenChange]);
 
-  const groups = useMemo(() => {
-    const map = new Map<string, typeof NAV_COMMANDS>();
-    for (const item of NAV_COMMANDS) {
+  const navByGroup = useMemo(() => {
+    const managed =
+      chromeMode === "workspace" && activeVerticalId
+        ? workspaceManagedHrefs(activeVerticalId)
+        : null;
+    const items = edgeCommandNavItems().filter((item) => {
+      if (item.scope === "workspace" && !activeVerticalId) return false;
+      if (item.hrefForVertical && !activeVerticalId) return false;
+      if (item.scope === "global" && managed) {
+        const href = resolveNavHref(item, activeVerticalId);
+        if (managed.has(href)) return false;
+      }
+      if (!item.requiredAnyPermissions?.length) return true;
+      return hasAnyEdgePermission(permissions, item.requiredAnyPermissions);
+    });
+    const map = new Map<string, typeof items>();
+    for (const item of items) {
       const list = map.get(item.group) ?? [];
       list.push(item);
       map.set(item.group, list);
     }
     return [...map.entries()];
-  }, []);
+  }, [activeVerticalId, chromeMode, permissions]);
+
+  const createActions = useMemo(
+    () =>
+      filterCreateActions(permissions, chromeMode, hasAnyEdgePermission),
+    [permissions, chromeMode],
+  );
 
   const run = (fn: () => void) => {
     onOpenChange(false);
@@ -171,10 +118,6 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
   };
 
   if (!open) return null;
-
-  const createProductHref = activeVerticalId
-    ? `/edge/catalog/new?verticalId=${activeVerticalId}`
-    : "/edge/catalog/new";
 
   return (
     <div className="fixed inset-0 z-[var(--z-modal)]">
@@ -208,36 +151,79 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
               No matches.
             </Command.Empty>
 
-            <Command.Group heading="Create" className={groupClass}>
-              <Command.Item
-                value="create vertical new industry"
-                className={itemClass}
-                onSelect={() =>
-                  run(() => router.push("/edge/verticals?create=1"))
-                }
-              >
-                <Plus className="size-4 shrink-0 text-[var(--text-muted)]" />
-                <span className="min-w-0 flex-1 truncate">New vertical</span>
-              </Command.Item>
-              <Command.Item
-                value="create product catalog"
-                className={itemClass}
-                onSelect={() => run(() => router.push(createProductHref))}
-              >
-                <Plus className="size-4 shrink-0 text-[var(--text-muted)]" />
-                <span className="min-w-0 flex-1 truncate">New product</span>
-              </Command.Item>
-              <Command.Item
-                value="create business backend bb"
-                className={itemClass}
-                onSelect={() => run(() => router.push("/edge/backends"))}
-              >
-                <Plus className="size-4 shrink-0 text-[var(--text-muted)]" />
-                <span className="min-w-0 flex-1 truncate">
-                  Register business backend
-                </span>
-              </Command.Item>
+            {createActions.length > 0 ? (
+              <Command.Group heading="Create" className={groupClass}>
+                {createActions.map((action) => (
+                  <Command.Item
+                    key={action.id}
+                    value={`create ${action.label} ${action.description ?? ""}`}
+                    className={itemClass}
+                    onSelect={() =>
+                      run(() => {
+                        const href =
+                          typeof action.href === "function"
+                            ? action.href(activeVerticalId)
+                            : action.href;
+                        router.push(href);
+                      })
+                    }
+                  >
+                    <Plus className="size-4 shrink-0 text-[var(--text-muted)]" />
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="block truncate">
+                        New {action.label.toLowerCase()}
+                      </span>
+                      {action.description ? (
+                        <span className="block truncate type-xs text-[var(--text-muted)]">
+                          {action.description}
+                        </span>
+                      ) : null}
+                    </span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            ) : null}
+
+            <Command.Group heading="Work Hub" className={groupClass}>
+              {WORK_HUB_COMMAND_SHORTCUTS.map((item) => (
+                <Command.Item
+                  key={item.id}
+                  value={`${item.label} ${item.keywords} work hub`}
+                  className={itemClass}
+                  onSelect={() => run(() => router.push(item.href))}
+                >
+                  <Inbox className="size-4 shrink-0 text-[var(--text-muted)]" />
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                </Command.Item>
+              ))}
             </Command.Group>
+
+            {chromeMode === "workspace" && canExit ? (
+              <Command.Group heading="Context" className={groupClass}>
+                <Command.Item
+                  value="exit workspace platform global console"
+                  className={itemClass}
+                  disabled={isContextSwitching}
+                  onSelect={() => {
+                    run(() => {
+                      void exitWorkspace().catch((err: unknown) => {
+                        toast.push({
+                          title: "Could not exit workspace",
+                          description:
+                            err instanceof Error ? err.message : "Try again",
+                          tone: "danger",
+                        });
+                      });
+                    });
+                  }}
+                >
+                  <LayoutGrid className="size-4 shrink-0 text-[var(--text-muted)]" />
+                  <span className="min-w-0 flex-1 truncate">
+                    Exit to Platform / Global
+                  </span>
+                </Command.Item>
+              </Command.Group>
+            ) : null}
 
             {workspaces.length > 0 ? (
               <Command.Group heading="Verticals" className={groupClass}>
@@ -253,11 +239,27 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
                       key={ws.vertical.id}
                       value={`vertical ${label} ${ws.vertical.code ?? ""}`}
                       className={itemClass}
-                      onSelect={() =>
+                      disabled={isContextSwitching}
+                      onSelect={() => {
+                        if (selected || isContextSwitching) {
+                          onOpenChange(false);
+                          return;
+                        }
                         run(() => {
-                          void switchWorkspace(ws.vertical.id);
-                        })
-                      }
+                          void switchWorkspace(ws.vertical.id).catch(
+                            (err: unknown) => {
+                              toast.push({
+                                title: "Could not switch workspace",
+                                description:
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Try again",
+                                tone: "danger",
+                              });
+                            },
+                          );
+                        });
+                      }}
                     >
                       <Building2 className="size-4 shrink-0 text-[var(--text-muted)]" />
                       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -272,25 +274,31 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
               </Command.Group>
             ) : null}
 
-            {groups.map(([group, items]) => (
+            {navByGroup.map(([group, items]) => (
               <Command.Group key={group} heading={group} className={groupClass}>
                 {items.map((item) => {
                   const Icon = item.icon;
-                  const active =
-                    item.href === "/edge"
-                      ? pathname === "/edge"
-                      : pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
+                  const href = resolveNavHref(item, activeVerticalId);
+                  const active = isNavHrefActive(
+                    pathname,
+                    href,
+                    searchParams,
+                  );
                   return (
                     <Command.Item
-                      key={item.href}
-                      value={`${item.label} ${item.keywords ?? ""} ${item.href}`}
+                      key={item.id}
+                      value={`${item.label} ${item.keywords ?? ""} ${item.description ?? ""} ${href} ${item.group}`}
                       className={cn(itemClass, active && "font-semibold")}
-                      onSelect={() => run(() => router.push(item.href))}
+                      onSelect={() => run(() => router.push(href))}
                     >
                       <Icon className="size-4 shrink-0 text-[var(--text-muted)]" />
                       <span className="min-w-0 flex-1 truncate">
-                        {item.label}
+                        <span className="block truncate">{item.label}</span>
+                        {item.description ? (
+                          <span className="block truncate type-xs text-[var(--text-muted)]">
+                            {item.description}
+                          </span>
+                        ) : null}
                       </span>
                     </Command.Item>
                   );
@@ -309,9 +317,7 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
               </kbd>
               open
             </span>
-            <span className="font-mono text-[10px]">
-              {modKey}K to toggle
-            </span>
+            <span className="font-mono text-[10px]">{modKey}K to toggle</span>
           </div>
         </Command>
       </div>

@@ -98,9 +98,11 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
 
   if (auth.status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <EdgeLoadingState label="Checking Edge session…" />
-      </div>
+      <EdgeLoadingState
+        variant="page"
+        label="Checking Edge session…"
+        hint="Validating administrator credentials"
+      />
     );
   }
 
@@ -119,17 +121,21 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
 
   if (isLoginRoute) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <EdgeLoadingState label="Opening Okapi Edge…" />
-      </div>
+      <EdgeLoadingState
+        variant="page"
+        label="Opening Okapi Edge…"
+        hint="Establishing secure console session"
+      />
     );
   }
 
   if (platform.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <EdgeLoadingState label="Loading Edge console…" />
-      </div>
+      <EdgeLoadingState
+        variant="page"
+        label="Loading Edge console…"
+        hint="Synchronizing permissions and workspace context"
+      />
     );
   }
 
@@ -173,9 +179,11 @@ export function EdgeAuthGate({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <EdgeLoadingState />
-        </div>
+        <EdgeLoadingState
+          variant="page"
+          label="Loading…"
+          hint="Preparing Okapi Edge"
+        />
       }
     >
       <EdgeAuthGateInner>{children}</EdgeAuthGateInner>

@@ -32,7 +32,7 @@ function asRows(payload: unknown): Record<string, unknown>[] {
 }
 
 export default function EdgeBillingPortalPage() {
-  const { permissions, isLoading } = useEdgePlatform();
+  const { permissions, isLoading, activeVerticalId } = useEdgePlatform();
   const [accountId, setAccountId] = useState("");
 
   const canRead = useMemo(
@@ -43,8 +43,11 @@ export default function EdgeBillingPortalPage() {
   );
 
   const accountsQuery = useQuery({
-    queryKey: ["edge", "billing", "accounts", "portal"],
-    queryFn: () => edgeApi.listBillingAccounts(),
+    queryKey: ["edge", "billing", "accounts", "portal", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBillingAccounts({
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: canRead,
   });
 

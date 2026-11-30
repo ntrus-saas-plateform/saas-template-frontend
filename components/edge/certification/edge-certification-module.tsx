@@ -26,6 +26,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -222,6 +223,7 @@ function EdgeCertificationStudio({
   return (
     <EdgeStudioShell
       title="Certification studio"
+      domainLabel="Certification"
       description="Assemble / certify / revoke via P7.4. Cannot CERTIFY if required evidence MISSING/FAILED."
       groups={studioGroups}
       section={tab}
@@ -243,52 +245,20 @@ function EdgeCertificationStudio({
                 <p className="type-sm text-[var(--text-muted)]">
                   {packages.total} packages — fail-closed si evidence requise MISSING/FAILED
                 </p>
-                {canManage ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    data-testid="cert-create-package"
-                    onClick={() => setFormOpen((o) => !o)}
-                  >
-                    Nouveau package
-                  </Button>
-                ) : null}
               </div>
 
-              {formOpen ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Créer un package" />
                   <CardBody>
-                    <form className="grid gap-3 md:grid-cols-2" onSubmit={onCreate}>
-                      <label className="space-y-1">
-                        <span className="type-xs text-[var(--text-muted)]">Code</span>
-                        <input
-                          className={fieldControlClass}
-                          value={form.code}
-                          onChange={(e) =>
-                            setForm((f) => ({ ...f, code: e.target.value }))
-                          }
-                          required
-                          data-testid="cert-form-code"
-                        />
-                      </label>
-                      <label className="space-y-1">
-                        <span className="type-xs text-[var(--text-muted)]">Nom</span>
-                        <input
-                          className={fieldControlClass}
-                          value={form.name}
-                          onChange={(e) =>
-                            setForm((f) => ({ ...f, name: e.target.value }))
-                          }
-                          required
-                        />
-                      </label>
-                      <div className="md:col-span-2">
-                        <Button type="submit" size="sm" disabled={createM.isPending}>
-                          Créer
-                        </Button>
-                      </div>
-                    </form>
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-testid="cert-package-open"
+                      onClick={() => setFormOpen(true)}
+                    >
+                      Nouveau package
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -560,6 +530,44 @@ function EdgeCertificationStudio({
           )}
         </EdgePermissionGate>
       ) : null}
+
+      {/* Modal form lives outside the section conditionals so it survives
+          section changes — same permission gate as the original inline form. */}
+      <EdgePermissionGate permission="platform:certification:manage">
+        <EdgeFormModal
+          open={formOpen}
+          onOpenChange={setFormOpen}
+          title="Créer un package"
+          onSubmit={onCreate}
+          submitting={createM.isPending}
+          submitLabel="Créer"
+          testId="cert-package-form"
+        >
+          <label className="space-y-1">
+            <span className="type-xs text-[var(--text-muted)]">Code</span>
+            <input
+              className={fieldControlClass}
+              value={form.code}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, code: e.target.value }))
+              }
+              required
+              data-testid="cert-form-code"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="type-xs text-[var(--text-muted)]">Nom</span>
+            <input
+              className={fieldControlClass}
+              value={form.name}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, name: e.target.value }))
+              }
+              required
+            />
+          </label>
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

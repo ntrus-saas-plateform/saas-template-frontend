@@ -19,7 +19,7 @@ import {
 import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { fieldControlClass } from "@/components/ui/field-control";
+import { Field, Input, Select } from "@/components/ui/form";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
 
@@ -239,12 +239,13 @@ function EdgeAdministratorDetailStudio() {
           {tab === "lifecycle" ? (
             <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
               <h2 className="type-md font-semibold">Lifecycle</h2>
-              <input
-                className={fieldControlClass}
-                placeholder="Reason (optional for suspend/deactivate)"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
+              <Field label="Reason">
+                <Input
+                  placeholder="Optional for suspend/deactivate"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </Field>
               <div className="flex flex-wrap gap-2">
                 {status === "ACTIVE" ? (
                   <EdgePermissionGate permission="platform:administrators:suspend">
@@ -329,23 +330,25 @@ function EdgeAdministratorDetailStudio() {
             <EdgePermissionGate permission="authorization:roles:assign">
               <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
                 <h2 className="type-md font-semibold">Assign role</h2>
-                <select
-                  className={fieldControlClass}
-                  value={roleId}
-                  onChange={(e) => setRoleId(e.target.value)}
-                >
-                  <option value="">Select role…</option>
-                  {(rolesQ.data ?? []).map((r) => {
-                    const row = r as Record<string, unknown>;
-                    const rid = String(row.id ?? "");
-                    const label = String(row.name ?? row.code ?? rid);
-                    return (
-                      <option key={rid} value={rid}>
-                        {label}
-                      </option>
-                    );
-                  })}
-                </select>
+                <Field label="Role" required>
+                  <Select
+                    value={roleId}
+                    onChange={(e) => setRoleId(e.target.value)}
+                    aria-label="Select role"
+                  >
+                    <option value="">Select role…</option>
+                    {(rolesQ.data ?? []).map((r) => {
+                      const row = r as Record<string, unknown>;
+                      const rid = String(row.id ?? "");
+                      const label = String(row.name ?? row.code ?? rid);
+                      return (
+                        <option key={rid} value={rid}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                  </Select>
+                </Field>
                 <Button
                   disabled={!roleId || assignRole.isPending}
                   onClick={() => assignRole.mutate()}

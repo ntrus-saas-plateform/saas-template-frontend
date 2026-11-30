@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { fieldControlClass } from "@/components/ui/field-control";
+import { Field, Input, Select } from "@/components/ui/form";
+import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeErrorState,
   EdgeForbiddenState,
@@ -15,6 +17,22 @@ import {
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
+
+const INCLUSION_TYPES = [
+  "INCLUDED",
+  "OPTIONAL",
+  "RESTRICTED",
+  "NOT_INCLUDED",
+  "ADD_ON_REQUIRED",
+  "ENTERPRISE_NEGOTIATED",
+] as const;
+
+type OfferCapabilityRow = {
+  capabilityId: string;
+  capabilityCode?: string;
+  inclusionType?: string;
+  restrictions?: { numericLimit?: number | null } | null;
+};
 
 export default function EdgeCommercialPlanDetailPage() {
   const params = useParams<{ id: string }>();
@@ -25,6 +43,9 @@ export default function EdgeCommercialPlanDetailPage() {
   const canRead =
     !permissionKnown ||
     hasEdgePermission(permissions, "platform:commercial:plans:read");
+  const canManage =
+    !permissionKnown ||
+    hasEdgePermission(permissions, "platform:commercial:plans:manage");
   const canEvaluate =
     !permissionKnown ||
     hasEdgePermission(permissions, "platform:commercial:readiness:evaluate");
@@ -35,6 +56,12 @@ export default function EdgeCommercialPlanDetailPage() {
   const [priceBookId, setPriceBookId] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [capabilityOpen, setCapabilityOpen] = useState(false);
+  const [capabilityForm, setCapabilityForm] = useState({
+    capabilityId: "",
+    inclusionType: "INCLUDED",
+    numericLimit: "",
+  });
 
   const planQuery = useQuery({
     queryKey: ["edge", "commercial", "plans", planId],
@@ -46,6 +73,12 @@ export default function EdgeCommercialPlanDetailPage() {
   });
 
   const plan = planQuery.data ?? null;
+  const capabilities = useMemo(
+    () =>
+      ((plan as { capabilities?: OfferCapabilityRow[] } | null)?.capabilities ??
+        []) as OfferCapabilityRow[],
+    [plan],
+  );
 
   const booksQuery = useQuery({
     queryKey: ["edge", "commercial", "price-books", plan?.productId],
@@ -55,6 +88,24 @@ export default function EdgeCommercialPlanDetailPage() {
       return data ?? [];
     },
   });
+
+  const capabilitiesCatalogQuery = useQuery({
+    queryKey: ["edge", "capabilities", "plan-detail"],
+    enabled: canManage && capabilityOpen,
+    queryFn: async () => {
+      const { data } = await edgeApi.listCapabilities();
+      return data ?? [];
+    },
+  });
+
+  const capabilityPickOptions = useMemo(
+    () =>
+      (capabilitiesCatalogQuery.data ?? []).map((cap) => ({
+        id: cap.id,
+        label: `${cap.code ?? cap.id} — ${cap.name ?? cap.id}`,
+      })),
+    [capabilitiesCatalogQuery.data],
+  );
 
   const evaluate = useMutation({
     mutationFn: async () =>
@@ -98,6 +149,42 @@ export default function EdgeCommercialPlanDetailPage() {
     },
   });
 
+  const linkCapability = useMutation({
+    mutationFn: async () => {
+      const parsedLimit = Number(capabilityForm.numericLimit);
+      const numericLimit =
+        capabilityForm.numericLimit.trim() !== "" &&
+        Number.isFinite(parsedLimit) &&
+        parsedLimit >= 0
+          ? Math.floor(parsedLimit)
+          : undefined;
+      return edgeApi.addCommercialPlanCapability(planId, {
+        capabilityId: capabilityForm.capabilityId,
+        inclusionType: capabilityForm.inclusionType,
+        ...(numericLimit != null ? { numericLimit } : {}),
+      });
+    },
+    onSuccess: async () => {
+      setError(null);
+      setCapabilityForm({
+        capabilityId: "",
+        inclusionType: "INCLUDED",
+        numericLimit: "",
+      });
+      setCapabilityOpen(false);
+      await queryClient.invalidateQueries({
+        queryKey: ["edge", "commercial", "plans", planId],
+      });
+    },
+    onError: (err) => {
+      setError(
+        err instanceof EdgeApiError
+          ? err.message
+          : "Failed to link capability",
+      );
+    },
+  });
+
   if (!canRead) {
     return (
       <EdgeForbiddenState description="Requires platform:commercial:plans:read." />
@@ -132,6 +219,57 @@ export default function EdgeCommercialPlanDetailPage() {
         </Badge>
       </div>
 
+      <section className="max-w-2xl space-y-[var(--space-3)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="type-md font-semibold">Capabilities & quotas</h2>
+          {canManage ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setError(null);
+                setCapabilityOpen(true);
+              }}
+            >
+              Link capability
+            </Button>
+          ) : null}
+        </div>
+        <p className="type-sm text-[var(--text-secondary)]">
+          These inclusions project to BB entitlements (modules / quotas) when
+          the subscription is provisioned.
+        </p>
+        {capabilities.length === 0 ? (
+          <p className="type-sm text-[var(--text-muted)]">
+            No capability linked yet. Link feature flags and quota caps
+            (numericLimit) before publish.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
+            {capabilities.map((row) => {
+              const limit = row.restrictions?.numericLimit;
+              return (
+                <li
+                  key={row.capabilityId}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-[var(--space-3)]"
+                >
+                  <span className="type-sm font-medium">
+                    {row.capabilityCode ?? row.capabilityId}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <Badge>{row.inclusionType ?? "INCLUDED"}</Badge>
+                    {limit != null ? (
+                      <Badge tone="info">quota ≤ {String(limit)}</Badge>
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
       <section className="max-w-lg space-y-[var(--space-3)]">
         <h2 className="type-md font-semibold">Commercial readiness</h2>
         <p className="type-sm text-[var(--text-secondary)]">
@@ -142,8 +280,7 @@ export default function EdgeCommercialPlanDetailPage() {
           <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Price book (optional)
           </span>
-          <select
-            className={fieldControlClass}
+          <Select
             value={priceBookId}
             onChange={(e) => setPriceBookId(e.target.value)}
           >
@@ -153,7 +290,7 @@ export default function EdgeCommercialPlanDetailPage() {
                 {b.code} ({b.currency})
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <div className="flex flex-wrap gap-[var(--space-2)]">
           {canEvaluate ? (
@@ -185,6 +322,72 @@ export default function EdgeCommercialPlanDetailPage() {
           </p>
         ) : null}
       </section>
+
+      {canManage ? (
+        <EdgeFormModal
+          open={capabilityOpen}
+          onOpenChange={setCapabilityOpen}
+          title="Link capability to plan"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            if (!capabilityForm.capabilityId.trim()) {
+              setError("Capability is required.");
+              return;
+            }
+            linkCapability.mutate();
+          }}
+          submitting={linkCapability.isPending}
+          submitLabel="Link capability"
+          error={error}
+          testId="plan-detail-capability-form"
+        >
+          <Field label="Capability" required>
+            <ListOrUuidField
+              value={capabilityForm.capabilityId}
+              onChange={(capabilityId) =>
+                setCapabilityForm((c) => ({ ...c, capabilityId }))
+              }
+              options={capabilityPickOptions}
+              placeholder="Select capability"
+              fallbackPlaceholder="P1 capability ID"
+              required
+              aria-label="Capability"
+            />
+          </Field>
+          <Field label="Inclusion type">
+            <Select
+              value={capabilityForm.inclusionType}
+              onChange={(e) =>
+                setCapabilityForm((c) => ({
+                  ...c,
+                  inclusionType: e.target.value,
+                }))
+              }
+            >
+              {INCLUSION_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Numeric quota limit">
+            <Input
+              type="number"
+              min={0}
+              step={1}
+              value={capabilityForm.numericLimit}
+              onChange={(e) =>
+                setCapabilityForm((c) => ({
+                  ...c,
+                  numericLimit: e.target.value,
+                }))
+              }
+              aria-label="Numeric limit"
+            />
+          </Field>
+        </EdgeFormModal>
+      ) : null}
     </div>
   );
 }

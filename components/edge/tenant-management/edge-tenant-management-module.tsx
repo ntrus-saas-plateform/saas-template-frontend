@@ -4,14 +4,14 @@
  * P8 — Edge Admin Console: Tenant Management Center.
  * Portfolio metrics, registry search, governance queues — API state only.
  */
-import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
@@ -25,6 +25,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -41,13 +42,15 @@ import type {
   TenantRegistryRecord,
   TerminationRequestRecord,
 } from "@/types/edge-tenant-management";
+import { DataTable } from "@/components/ui/data-table";
+import { FilterBar } from "@/components/ui/filter-bar";
 import {
+  DomainStatusBadge,
   GovernanceQueueList,
   MetricCard,
   RejectReasonCard,
   formatWhen,
   newIdempotencyKey,
-  statusTone,
 } from "./tenant-management-shared";
 
 type TabId =
@@ -206,6 +209,12 @@ function EdgeTenantManagementStudio() {
   const [bulkPreviewId, setBulkPreviewId] = useState<string | null>(null);
   const [bulkPreviewCount, setBulkPreviewCount] = useState(0);
 
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [exceptionOpen, setExceptionOpen] = useState(false);
+  const [migrationOpen, setMigrationOpen] = useState(false);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [terminationOpen, setTerminationOpen] = useState(false);
+
   const canSearch = hasEdgePermission(permissions, "platform:tenant_management:search");
   const canAnalytics = hasEdgePermission(permissions, "platform:tenant_management:analytics:read");
   const canRegister = hasEdgePermission(permissions, "platform:tenant_management:register");
@@ -305,49 +314,49 @@ function EdgeTenantManagementStudio() {
   );
 
   const lifecycleQ = useQuery({
-    queryKey: ["tm", "lifecycle-requests"],
+    queryKey: ["tm", "lifecycle-requests", activeVerticalId],
     queryFn: () => edgeApi.listTenantLifecycleRequests({ limit: 50 }),
     enabled: canLifecycleList && tab === "lifecycle",
   });
 
   const exceptionsQ = useQuery({
-    queryKey: ["tm", "exceptions"],
+    queryKey: ["tm", "exceptions", activeVerticalId],
     queryFn: () => edgeApi.listTenantExceptions({ limit: 50 }),
     enabled: canExceptions && tab === "exceptions",
   });
 
   const migrationsQ = useQuery({
-    queryKey: ["tm", "migrations"],
+    queryKey: ["tm", "migrations", activeVerticalId],
     queryFn: () => edgeApi.listTenantMigrations({ limit: 50 }),
     enabled: canMigrations && tab === "migrations",
   });
 
   const recoveriesQ = useQuery({
-    queryKey: ["tm", "recoveries"],
+    queryKey: ["tm", "recoveries", activeVerticalId],
     queryFn: () => edgeApi.listTenantRecoveries({ limit: 50 }),
     enabled: canRecoveries && tab === "recoveries",
   });
 
   const terminationsQ = useQuery({
-    queryKey: ["tm", "terminations"],
+    queryKey: ["tm", "terminations", activeVerticalId],
     queryFn: () => edgeApi.listTenantTerminations({ limit: 50 }),
     enabled: canTerminations && tab === "terminations",
   });
 
   const findingsQ = useQuery({
-    queryKey: ["tm", "findings"],
+    queryKey: ["tm", "findings", activeVerticalId],
     queryFn: () => edgeApi.listTenantReconciliationFindings({ limit: 50 }),
     enabled: canReconciliation && tab === "reconciliation",
   });
 
   const reconRunsQ = useQuery({
-    queryKey: ["tm", "recon-runs"],
+    queryKey: ["tm", "recon-runs", activeVerticalId],
     queryFn: () => edgeApi.listTenantReconciliationRuns({ limit: 20 }),
     enabled: canReconciliation && tab === "reconciliation",
   });
 
   const bulkOpsQ = useQuery({
-    queryKey: ["tm", "bulk-ops"],
+    queryKey: ["tm", "bulk-ops", activeVerticalId],
     queryFn: () => edgeApi.listBulkTenantOperations({ limit: 20 }),
     enabled: canBulk && tab === "bulk",
   });
@@ -388,6 +397,7 @@ function EdgeTenantManagementStudio() {
         productId: "",
         region: "",
       });
+      setRegisterOpen(false);
       invalidateTm();
     },
   });
@@ -454,6 +464,7 @@ function EdgeTenantManagementStudio() {
         description: "",
         businessJustification: "",
       }));
+      setExceptionOpen(false);
       invalidateTm();
     },
   });
@@ -479,6 +490,7 @@ function EdgeTenantManagementStudio() {
       }),
     onSuccess: () => {
       setMigrationForm((f) => ({ ...f, justification: "" }));
+      setMigrationOpen(false);
       invalidateTm();
     },
   });
@@ -509,6 +521,7 @@ function EdgeTenantManagementStudio() {
       }),
     onSuccess: () => {
       setRecoveryForm((f) => ({ ...f, justification: "" }));
+      setRecoveryOpen(false);
       invalidateTm();
     },
   });
@@ -537,6 +550,7 @@ function EdgeTenantManagementStudio() {
       }),
     onSuccess: () => {
       setTerminationForm({ tenantRegistryId: "", justification: "" });
+      setTerminationOpen(false);
       invalidateTm();
     },
   });
@@ -634,8 +648,7 @@ function EdgeTenantManagementStudio() {
     return <EdgeForbiddenState />;
   }
 
-  function onSearch(e: FormEvent) {
-    e.preventDefault();
+  function onSearch() {
     setAppliedFilters({
       q: searchQ.trim(),
       admin: adminFilter.trim(),
@@ -696,6 +709,7 @@ function EdgeTenantManagementStudio() {
   return (
     <EdgeStudioShell
       title="Tenant management studio"
+      domainLabel="Tenants"
       description="Portfolio registry, lifecycle queues, governance and analytics — API state only."
       groups={studioGroups}
       section={activeTab}
@@ -753,19 +767,117 @@ function EdgeTenantManagementStudio() {
       {activeTab === "registry" && (
         <EdgePermissionGate permission="platform:tenant_management:search">
           <div className="flex flex-col gap-[var(--space-4)]">
-            <form
-              onSubmit={onSearch}
+            <div
               className="flex flex-col gap-[var(--space-3)]"
               data-testid="tm-registry-search"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+                  e.preventDefault();
+                  onSearch();
+                }
+              }}
             >
+              <FilterBar
+                search={searchQ}
+                onSearchChange={setSearchQ}
+                searchPlaceholder="Search code, name, tenant id…"
+                searchAriaLabel="Tenant search"
+                chips={[
+                  ...(appliedFilters.admin
+                    ? [
+                        {
+                          id: "admin",
+                          label: `Admin: ${appliedFilters.admin}`,
+                          onRemove: () => {
+                            setAdminFilter("");
+                            setAppliedFilters((f) => ({ ...f, admin: "" }));
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(appliedFilters.tech
+                    ? [
+                        {
+                          id: "tech",
+                          label: `Tech: ${appliedFilters.tech}`,
+                          onRemove: () => {
+                            setTechFilter("");
+                            setAppliedFilters((f) => ({ ...f, tech: "" }));
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(appliedFilters.productId
+                    ? [
+                        {
+                          id: "product",
+                          label: `Product: ${appliedFilters.productId}`,
+                          onRemove: () => {
+                            setProductIdFilter("");
+                            setAppliedFilters((f) => ({
+                              ...f,
+                              productId: "",
+                            }));
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(appliedFilters.region
+                    ? [
+                        {
+                          id: "region",
+                          label: `Region: ${appliedFilters.region}`,
+                          onRemove: () => {
+                            setRegionFilter("");
+                            setAppliedFilters((f) => ({ ...f, region: "" }));
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(appliedFilters.q
+                    ? [
+                        {
+                          id: "q",
+                          label: `Search: ${appliedFilters.q}`,
+                          onRemove: () => {
+                            setSearchQ("");
+                            setAppliedFilters((f) => ({ ...f, q: "" }));
+                          },
+                        },
+                      ]
+                    : []),
+                ]}
+                onClearAll={
+                  appliedFilters.q ||
+                  appliedFilters.admin ||
+                  appliedFilters.tech ||
+                  appliedFilters.productId ||
+                  appliedFilters.region
+                    ? () => {
+                        setSearchQ("");
+                        setAdminFilter("");
+                        setTechFilter("");
+                        setProductIdFilter("");
+                        setRegionFilter("");
+                        setAppliedFilters((f) => ({
+                          ...f,
+                          q: "",
+                          admin: "",
+                          tech: "",
+                          productId: "",
+                          region: "",
+                          offset: 0,
+                        }));
+                      }
+                    : undefined
+                }
+                actions={
+                  <Button type="button" onClick={onSearch}>
+                    Search
+                  </Button>
+                }
+              />
               <div className="grid gap-[var(--space-2)] md:grid-cols-2 lg:grid-cols-3">
-                <input
-                  className={fieldControlClass}
-                  placeholder="Search code, name, tenant id…"
-                  value={searchQ}
-                  onChange={(e) => setSearchQ(e.target.value)}
-                  aria-label="Tenant search"
-                />
                 <input
                   className={fieldControlClass}
                   placeholder="Administrative status"
@@ -794,7 +906,7 @@ function EdgeTenantManagementStudio() {
                   onChange={(e) => setRegionFilter(e.target.value)}
                   aria-label="Region filter"
                 />
-                <select
+                <Select
                   className={fieldControlClass}
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -804,8 +916,8 @@ function EdgeTenantManagementStudio() {
                   <option value="createdAt">createdAt</option>
                   <option value="displayName">displayName</option>
                   <option value="tenantCode">tenantCode</option>
-                </select>
-                <select
+                </Select>
+                <Select
                   className={fieldControlClass}
                   value={sortDir}
                   onChange={(e) =>
@@ -815,7 +927,7 @@ function EdgeTenantManagementStudio() {
                 >
                   <option value="desc">desc</option>
                   <option value="asc">asc</option>
-                </select>
+                </Select>
                 <input
                   className={fieldControlClass}
                   type="number"
@@ -835,7 +947,6 @@ function EdgeTenantManagementStudio() {
                 />
               </div>
               <div className="flex flex-wrap gap-[var(--space-2)]">
-                <Button type="submit">Search</Button>
                 {canRegister ? (
                   <Button
                     type="button"
@@ -859,163 +970,113 @@ function EdgeTenantManagementStudio() {
                   </Button>
                 ) : null}
               </div>
-            </form>
+            </div>
 
             {canRegister ? (
-              <Card data-testid="tm-register-form">
+              <Card>
                 <CardHeader title="Register tenant (manual)" />
                 <CardBody>
-                  <form
-                    className="grid gap-[var(--space-2)] md:grid-cols-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      registerTenant.mutate();
-                    }}
+                  <Button
+                    size="sm"
+                    onClick={() => setRegisterOpen(true)}
+                    data-testid="tm-register-open"
                   >
-                    {/* no list API — UUID fallback for external product-tenant id being registered */}
-                    <input
-                      className={fieldControlClass}
-                      required
-                      placeholder="External productTenantId (UUID)"
-                      value={registerForm.productTenantId}
-                      onChange={(e) =>
-                        setRegisterForm((f) => ({
-                          ...f,
-                          productTenantId: e.target.value,
-                        }))
-                      }
-                      aria-label="Product tenant id"
-                    />
-                    <ListOrUuidField
-                      required
-                      aria-label="Product id"
-                      value={registerForm.productId}
-                      onChange={(v) =>
-                        setRegisterForm((f) => ({ ...f, productId: v }))
-                      }
-                      options={productPickOptions}
-                      placeholder="Select product"
-                      fallbackPlaceholder="productId (UUID)"
-                    />
-                    <input
-                      className={fieldControlClass}
-                      required
-                      placeholder="tenantCode"
-                      value={registerForm.tenantCode}
-                      onChange={(e) =>
-                        setRegisterForm((f) => ({ ...f, tenantCode: e.target.value }))
-                      }
-                      aria-label="Tenant code"
-                    />
-                    <input
-                      className={fieldControlClass}
-                      required
-                      placeholder="displayName"
-                      value={registerForm.displayName}
-                      onChange={(e) =>
-                        setRegisterForm((f) => ({ ...f, displayName: e.target.value }))
-                      }
-                      aria-label="Display name"
-                    />
-                    <input
-                      className={fieldControlClass}
-                      placeholder="region"
-                      value={registerForm.region}
-                      onChange={(e) =>
-                        setRegisterForm((f) => ({ ...f, region: e.target.value }))
-                      }
-                      aria-label="Region"
-                    />
-                    <div className="md:col-span-2">
-                      <Button type="submit" disabled={registerTenant.isPending}>
-                        Register tenant
-                      </Button>
-                    </div>
-                  </form>
+                    Register tenant
+                  </Button>
                 </CardBody>
               </Card>
             ) : null}
 
-            {tenantsQ.isLoading ? (
-              <EdgeLoadingState label="Loading tenant registry…" />
-            ) : tenantsQ.isError ? (
-              <EdgeErrorState description={(tenantsQ.error as Error).message} />
-            ) : tenants.items.length === 0 ? (
-              <EdgeEmptyState
-                title="No tenants"
-                description="Adjust filters or sync from P7 projections."
+            <div data-testid="tm-registry-table">
+              <DataTable
+                density="compact"
+                loading={tenantsQ.isLoading}
+                error={
+                  tenantsQ.isError
+                    ? (tenantsQ.error as Error).message
+                    : undefined
+                }
+                emptyTitle="No tenants"
+                emptyDescription="Adjust filters or sync from P7 projections."
+                rows={tenants.items}
+                rowKey={(t) => t.id}
+                columns={[
+                  {
+                    id: "tenant",
+                    header: "Tenant",
+                    cell: (t) => (
+                      <>
+                        <Link
+                          href={`/edge/tenants/${t.id}`}
+                          className="font-medium text-[var(--primary)] hover:underline"
+                          data-testid={`tm-tenant-link-${t.id}`}
+                        >
+                          {t.displayName}
+                        </Link>
+                        <p className="type-xs text-[var(--text-muted)]">
+                          {t.tenantCode}
+                        </p>
+                      </>
+                    ),
+                  },
+                  {
+                    id: "product",
+                    header: "Product",
+                    cell: (t) => t.productCode ?? t.productId.slice(0, 8),
+                  },
+                  {
+                    id: "account",
+                    header: "Account",
+                    cell: (t) => (
+                      <span className="type-xs">{t.accountId ?? "—"}</span>
+                    ),
+                  },
+                  {
+                    id: "class",
+                    header: "Class.",
+                    cell: (t) => t.classification,
+                  },
+                  {
+                    id: "governance",
+                    header: "Governance",
+                    cell: (t) => (
+                      <DomainStatusBadge status={t.governanceStatus} />
+                    ),
+                  },
+                  {
+                    id: "risk",
+                    header: "Risk",
+                    cell: (t) => <DomainStatusBadge status={t.riskLevel} />,
+                  },
+                  {
+                    id: "admin",
+                    header: "Admin",
+                    cell: (t) => (
+                      <DomainStatusBadge status={t.administrativeStatus} />
+                    ),
+                  },
+                  {
+                    id: "technical",
+                    header: "Technical",
+                    cell: (t) => (
+                      <DomainStatusBadge status={t.technicalStatus} />
+                    ),
+                  },
+                  {
+                    id: "health",
+                    header: "Health",
+                    cell: (t) => (
+                      <DomainStatusBadge status={t.healthStatus} />
+                    ),
+                  },
+                  {
+                    id: "region",
+                    header: "Region",
+                    cell: (t) => t.region ?? "—",
+                  },
+                ]}
               />
-            ) : (
-              <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border)]">
-                <table
-                  className="w-full min-w-[960px] text-left type-sm"
-                  data-testid="tm-registry-table"
-                >
-                  <thead className="bg-[var(--surface-muted)] type-xs uppercase text-[var(--text-muted)]">
-                    <tr>
-                      <th className="p-[var(--space-2)]">Tenant</th>
-                      <th className="p-[var(--space-2)]">Product</th>
-                      <th className="p-[var(--space-2)]">Account</th>
-                      <th className="p-[var(--space-2)]">Class.</th>
-                      <th className="p-[var(--space-2)]">Governance</th>
-                      <th className="p-[var(--space-2)]">Risk</th>
-                      <th className="p-[var(--space-2)]">Admin</th>
-                      <th className="p-[var(--space-2)]">Technical</th>
-                      <th className="p-[var(--space-2)]">Health</th>
-                      <th className="p-[var(--space-2)]">Region</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tenants.items.map((t) => (
-                      <tr
-                        key={t.id}
-                        className="border-t border-[var(--border)] hover:bg-[var(--surface-muted)]"
-                      >
-                        <td className="p-[var(--space-2)]">
-                          <Link
-                            href={`/edge/tenants/${t.id}`}
-                            className="font-medium text-[var(--primary)] hover:underline"
-                            data-testid={`tm-tenant-link-${t.id}`}
-                          >
-                            {t.displayName}
-                          </Link>
-                          <p className="type-xs text-[var(--text-muted)]">{t.tenantCode}</p>
-                        </td>
-                        <td className="p-[var(--space-2)]">
-                          {t.productCode ?? t.productId.slice(0, 8)}
-                        </td>
-                        <td className="p-[var(--space-2)] type-xs">
-                          {t.accountId ?? "—"}
-                        </td>
-                        <td className="p-[var(--space-2)]">{t.classification}</td>
-                        <td className="p-[var(--space-2)]">
-                          <Badge tone={statusTone(t.governanceStatus)}>
-                            {t.governanceStatus}
-                          </Badge>
-                        </td>
-                        <td className="p-[var(--space-2)]">
-                          <Badge tone={statusTone(t.riskLevel)}>{t.riskLevel}</Badge>
-                        </td>
-                        <td className="p-[var(--space-2)]">
-                          <Badge tone={statusTone(t.administrativeStatus)}>
-                            {t.administrativeStatus}
-                          </Badge>
-                        </td>
-                        <td className="p-[var(--space-2)]">
-                          <Badge tone={statusTone(t.technicalStatus)}>
-                            {t.technicalStatus}
-                          </Badge>
-                        </td>
-                        <td className="p-[var(--space-2)]">
-                          <Badge tone={statusTone(t.healthStatus)}>{t.healthStatus}</Badge>
-                        </td>
-                        <td className="p-[var(--space-2)]">{t.region ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            </div>
             <p className="type-xs text-[var(--text-muted)]">
               {tenants.total} tenant(s) · offset {appliedFilters.offset} limit{" "}
               {appliedFilters.limit} — health/status from API only.
@@ -1072,90 +1133,13 @@ function EdgeTenantManagementStudio() {
           <Card>
             <CardHeader title="Request exception" />
             <CardBody>
-              <form
-                className="grid gap-[var(--space-2)] md:grid-cols-2"
-                data-testid="tm-exception-request-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestException.mutate();
-                }}
+              <Button
+                size="sm"
+                onClick={() => setExceptionOpen(true)}
+                data-testid="tm-exception-request-open"
               >
-                <input
-                  className={fieldControlClass}
-                  required
-                  placeholder="tenantRegistryId"
-                  value={exceptionForm.tenantRegistryId}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({
-                      ...f,
-                      tenantRegistryId: e.target.value,
-                    }))
-                  }
-                  aria-label="Tenant registry id"
-                />
-                <select
-                  className={fieldControlClass}
-                  value={exceptionForm.exceptionType}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, exceptionType: e.target.value }))
-                  }
-                  aria-label="Exception type"
-                >
-                  <option value="OPERATIONAL">OPERATIONAL</option>
-                  <option value="POLICY">POLICY</option>
-                  <option value="COMPLIANCE">COMPLIANCE</option>
-                </select>
-                <input
-                  className={fieldControlClass}
-                  type="datetime-local"
-                  required
-                  value={exceptionForm.startsAt}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, startsAt: e.target.value }))
-                  }
-                  aria-label="Starts at"
-                />
-                <input
-                  className={fieldControlClass}
-                  type="datetime-local"
-                  required
-                  value={exceptionForm.expiresAt}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, expiresAt: e.target.value }))
-                  }
-                  aria-label="Expires at"
-                />
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  placeholder="Description"
-                  value={exceptionForm.description}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, description: e.target.value }))
-                  }
-                  aria-label="Description"
-                />
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  placeholder="Business justification"
-                  value={exceptionForm.businessJustification}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({
-                      ...f,
-                      businessJustification: e.target.value,
-                    }))
-                  }
-                  aria-label="Business justification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={requestException.isPending}>
-                    Submit exception request
-                  </Button>
-                </div>
-              </form>
+                Request exception
+              </Button>
             </CardBody>
           </Card>
           <div className="flex flex-wrap gap-[var(--space-2)]">
@@ -1185,7 +1169,7 @@ function EdgeTenantManagementStudio() {
                     <div>
                       <p className="font-medium">
                         {ex.exceptionType}{" "}
-                        <Badge tone={statusTone(ex.status)}>{ex.status}</Badge>
+                        <DomainStatusBadge status={ex.status} />
                       </p>
                       <p className="type-xs text-[var(--text-muted)]">
                         <Link
@@ -1243,55 +1227,13 @@ function EdgeTenantManagementStudio() {
           <Card>
             <CardHeader title="Request migration" />
             <CardBody>
-              <form
-                className="grid gap-[var(--space-2)] md:grid-cols-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestMigration.mutate();
-                }}
+              <Button
+                size="sm"
+                onClick={() => setMigrationOpen(true)}
+                data-testid="tm-migration-request-open"
               >
-                <input
-                  className={fieldControlClass}
-                  required
-                  placeholder="tenantRegistryId"
-                  value={migrationForm.tenantRegistryId}
-                  onChange={(e) =>
-                    setMigrationForm((f) => ({
-                      ...f,
-                      tenantRegistryId: e.target.value,
-                    }))
-                  }
-                  aria-label="Tenant registry id"
-                />
-                <select
-                  className={fieldControlClass}
-                  value={migrationForm.migrationType}
-                  onChange={(e) =>
-                    setMigrationForm((f) => ({ ...f, migrationType: e.target.value }))
-                  }
-                  aria-label="Migration type"
-                >
-                  <option value="REGION">REGION</option>
-                  <option value="INFRASTRUCTURE">INFRASTRUCTURE</option>
-                  <option value="DATABASE">DATABASE</option>
-                </select>
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  placeholder="Justification"
-                  value={migrationForm.justification}
-                  onChange={(e) =>
-                    setMigrationForm((f) => ({ ...f, justification: e.target.value }))
-                  }
-                  aria-label="Justification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={requestMigration.isPending}>
-                    Submit migration request
-                  </Button>
-                </div>
-              </form>
+                Request migration
+              </Button>
             </CardBody>
           </Card>
           {migrationsQ.isLoading ? (
@@ -1337,68 +1279,13 @@ function EdgeTenantManagementStudio() {
           <Card>
             <CardHeader title="Request recovery" />
             <CardBody>
-              <form
-                className="grid gap-[var(--space-2)] md:grid-cols-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestRecovery.mutate();
-                }}
+              <Button
+                size="sm"
+                onClick={() => setRecoveryOpen(true)}
+                data-testid="tm-recovery-request-open"
               >
-                <input
-                  className={fieldControlClass}
-                  required
-                  placeholder="tenantRegistryId"
-                  value={recoveryForm.tenantRegistryId}
-                  onChange={(e) =>
-                    setRecoveryForm((f) => ({
-                      ...f,
-                      tenantRegistryId: e.target.value,
-                    }))
-                  }
-                  aria-label="Tenant registry id"
-                />
-                <select
-                  className={fieldControlClass}
-                  value={recoveryForm.recoveryType}
-                  onChange={(e) =>
-                    setRecoveryForm((f) => ({ ...f, recoveryType: e.target.value }))
-                  }
-                  aria-label="Recovery type"
-                >
-                  <option value="FULL_TENANT">FULL_TENANT</option>
-                  <option value="DATABASE">DATABASE</option>
-                  <option value="DISASTER">DISASTER</option>
-                </select>
-                <select
-                  className={fieldControlClass}
-                  value={recoveryForm.priority}
-                  onChange={(e) =>
-                    setRecoveryForm((f) => ({ ...f, priority: e.target.value }))
-                  }
-                  aria-label="Priority"
-                >
-                  <option value="LOW">LOW</option>
-                  <option value="MEDIUM">MEDIUM</option>
-                  <option value="HIGH">HIGH</option>
-                  <option value="CRITICAL">CRITICAL</option>
-                </select>
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  placeholder="Justification"
-                  value={recoveryForm.justification}
-                  onChange={(e) =>
-                    setRecoveryForm((f) => ({ ...f, justification: e.target.value }))
-                  }
-                  aria-label="Justification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={requestRecovery.isPending}>
-                    Submit recovery request
-                  </Button>
-                </div>
-              </form>
+                Request recovery
+              </Button>
             </CardBody>
           </Card>
           {recoveriesQ.isLoading ? (
@@ -1445,46 +1332,13 @@ function EdgeTenantManagementStudio() {
           <Card>
             <CardHeader title="Request termination" />
             <CardBody>
-              <form
-                className="grid gap-[var(--space-2)] md:grid-cols-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestTermination.mutate();
-                }}
+              <Button
+                size="sm"
+                onClick={() => setTerminationOpen(true)}
+                data-testid="tm-termination-request-open"
               >
-                <input
-                  className={fieldControlClass}
-                  required
-                  placeholder="tenantRegistryId"
-                  value={terminationForm.tenantRegistryId}
-                  onChange={(e) =>
-                    setTerminationForm((f) => ({
-                      ...f,
-                      tenantRegistryId: e.target.value,
-                    }))
-                  }
-                  aria-label="Tenant registry id"
-                />
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  placeholder="Justification"
-                  value={terminationForm.justification}
-                  onChange={(e) =>
-                    setTerminationForm((f) => ({
-                      ...f,
-                      justification: e.target.value,
-                    }))
-                  }
-                  aria-label="Justification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={requestTermination.isPending}>
-                    Submit termination request
-                  </Button>
-                </div>
-              </form>
+                Request termination
+              </Button>
             </CardBody>
           </Card>
           {terminationsQ.isLoading ? (
@@ -1571,7 +1425,7 @@ function EdgeTenantManagementStudio() {
                     <tr key={run.id} className="border-t border-[var(--border)]">
                       <td className="p-[var(--space-2)]">{run.mode}</td>
                       <td className="p-[var(--space-2)]">
-                        <Badge tone={statusTone(run.status)}>{run.status}</Badge>
+                        <DomainStatusBadge status={run.status} />
                       </td>
                       <td className="p-[var(--space-2)]">{formatWhen(run.startedAt)}</td>
                       <td className="p-[var(--space-2)]">{formatWhen(run.finishedAt)}</td>
@@ -1607,7 +1461,7 @@ function EdgeTenantManagementStudio() {
                     <tr key={f.id} className="border-t border-[var(--border)]">
                       <td className="p-[var(--space-2)]">{f.findingType}</td>
                       <td className="p-[var(--space-2)]">
-                        <Badge tone={statusTone(f.severity)}>{f.severity}</Badge>
+                        <DomainStatusBadge status={f.severity} />
                       </td>
                       <td className="p-[var(--space-2)]">{f.status}</td>
                       <td className="p-[var(--space-2)]">{f.description}</td>
@@ -1641,7 +1495,7 @@ function EdgeTenantManagementStudio() {
           <Card data-testid="tm-bulk-form">
             <CardHeader title="Bulk operation (preview → execute)" />
             <CardBody className="grid gap-[var(--space-3)] md:grid-cols-2">
-              <select
+              <Select
                 className={fieldControlClass}
                 value={bulkForm.operationType}
                 onChange={(e) =>
@@ -1655,7 +1509,7 @@ function EdgeTenantManagementStudio() {
                 <option value="TAG">TAG</option>
                 <option value="ASSIGN">ASSIGN</option>
                 <option value="CLASSIFY">CLASSIFY</option>
-              </select>
+              </Select>
               <ListOrUuidField
                 aria-label="Filter product id"
                 value={bulkForm.filterProductId}
@@ -1831,6 +1685,384 @@ function EdgeTenantManagementStudio() {
           )}
         </EdgePermissionGate>
       )}
+
+      {/* Modal forms live outside the section conditionals so they survive
+          section changes — same permission gates as the original inline forms. */}
+      <EdgePermissionGate permission="platform:tenant_management:search">
+        {canRegister ? (
+          <EdgeFormModal
+            open={registerOpen}
+            onOpenChange={setRegisterOpen}
+            title="Register tenant (manual)"
+            onSubmit={() => registerTenant.mutate()}
+            submitting={registerTenant.isPending}
+            submitLabel="Register tenant"
+            testId="tm-register-form"
+            validateStep={(index) =>
+              index === 0
+                ? registerForm.productTenantId.trim() &&
+                  registerForm.productId.trim()
+                  ? true
+                  : "External productTenantId and product are required."
+                : registerForm.tenantCode.trim() &&
+                    registerForm.displayName.trim()
+                  ? true
+                  : "tenantCode and displayName are required."
+            }
+            steps={[
+              {
+                id: "identity",
+                label: "Identity",
+                content: (
+                  <>
+                    {/* no list API — UUID fallback for external product-tenant id being registered */}
+                    <input
+                      className={fieldControlClass}
+                      required
+                      placeholder="External productTenantId (UUID)"
+                      value={registerForm.productTenantId}
+                      onChange={(e) =>
+                        setRegisterForm((f) => ({
+                          ...f,
+                          productTenantId: e.target.value,
+                        }))
+                      }
+                      aria-label="Product tenant id"
+                    />
+                    <ListOrUuidField
+                      required
+                      aria-label="Product id"
+                      value={registerForm.productId}
+                      onChange={(v) =>
+                        setRegisterForm((f) => ({ ...f, productId: v }))
+                      }
+                      options={productPickOptions}
+                      placeholder="Select product"
+                      fallbackPlaceholder="productId (UUID)"
+                    />
+                  </>
+                ),
+              },
+              {
+                id: "details",
+                label: "Details",
+                content: (
+                  <>
+                    <input
+                      className={fieldControlClass}
+                      required
+                      placeholder="tenantCode"
+                      value={registerForm.tenantCode}
+                      onChange={(e) =>
+                        setRegisterForm((f) => ({
+                          ...f,
+                          tenantCode: e.target.value,
+                        }))
+                      }
+                      aria-label="Tenant code"
+                    />
+                    <input
+                      className={fieldControlClass}
+                      required
+                      placeholder="displayName"
+                      value={registerForm.displayName}
+                      onChange={(e) =>
+                        setRegisterForm((f) => ({
+                          ...f,
+                          displayName: e.target.value,
+                        }))
+                      }
+                      aria-label="Display name"
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="region"
+                      value={registerForm.region}
+                      onChange={(e) =>
+                        setRegisterForm((f) => ({
+                          ...f,
+                          region: e.target.value,
+                        }))
+                      }
+                      aria-label="Region"
+                    />
+                  </>
+                ),
+              },
+            ]}
+          />
+        ) : null}
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:exception:request">
+        <EdgeFormModal
+          open={exceptionOpen}
+          onOpenChange={setExceptionOpen}
+          title="Request exception"
+          onSubmit={() => requestException.mutate()}
+          submitting={requestException.isPending}
+          submitLabel="Submit exception request"
+          testId="tm-exception-request-form"
+          validateStep={(index) =>
+            index === 0
+              ? exceptionForm.tenantRegistryId.trim()
+                ? true
+                : "Tenant registry id is required."
+              : true
+          }
+          steps={[
+            {
+              id: "window",
+              label: "Window",
+              content: (
+                <>
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="tenantRegistryId"
+                    value={exceptionForm.tenantRegistryId}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        tenantRegistryId: e.target.value,
+                      }))
+                    }
+                    aria-label="Tenant registry id"
+                  />
+                  <Select
+                    className={fieldControlClass}
+                    value={exceptionForm.exceptionType}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        exceptionType: e.target.value,
+                      }))
+                    }
+                    aria-label="Exception type"
+                  >
+                    <option value="OPERATIONAL">OPERATIONAL</option>
+                    <option value="POLICY">POLICY</option>
+                    <option value="COMPLIANCE">COMPLIANCE</option>
+                  </Select>
+                  <input
+                    className={fieldControlClass}
+                    type="datetime-local"
+                    required
+                    value={exceptionForm.startsAt}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        startsAt: e.target.value,
+                      }))
+                    }
+                    aria-label="Starts at"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    type="datetime-local"
+                    required
+                    value={exceptionForm.expiresAt}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        expiresAt: e.target.value,
+                      }))
+                    }
+                    aria-label="Expires at"
+                  />
+                </>
+              ),
+            },
+            {
+              id: "justification",
+              label: "Justification",
+              content: (
+                <>
+                  <textarea
+                    className={`${fieldControlClass} md:col-span-2`}
+                    required
+                    rows={2}
+                    placeholder="Description"
+                    value={exceptionForm.description}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        description: e.target.value,
+                      }))
+                    }
+                    aria-label="Description"
+                  />
+                  <textarea
+                    className={`${fieldControlClass} md:col-span-2`}
+                    required
+                    rows={2}
+                    placeholder="Business justification"
+                    value={exceptionForm.businessJustification}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        businessJustification: e.target.value,
+                      }))
+                    }
+                    aria-label="Business justification"
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:migration:request">
+        <EdgeFormModal
+          open={migrationOpen}
+          onOpenChange={setMigrationOpen}
+          title="Request migration"
+          onSubmit={() => requestMigration.mutate()}
+          submitting={requestMigration.isPending}
+          submitLabel="Submit migration request"
+          testId="tm-migration-request-form"
+        >
+          <input
+            className={fieldControlClass}
+            required
+            placeholder="tenantRegistryId"
+            value={migrationForm.tenantRegistryId}
+            onChange={(e) =>
+              setMigrationForm((f) => ({
+                ...f,
+                tenantRegistryId: e.target.value,
+              }))
+            }
+            aria-label="Tenant registry id"
+          />
+          <Select
+            className={fieldControlClass}
+            value={migrationForm.migrationType}
+            onChange={(e) =>
+              setMigrationForm((f) => ({ ...f, migrationType: e.target.value }))
+            }
+            aria-label="Migration type"
+          >
+            <option value="REGION">REGION</option>
+            <option value="INFRASTRUCTURE">INFRASTRUCTURE</option>
+            <option value="DATABASE">DATABASE</option>
+          </Select>
+          <textarea
+            className={`${fieldControlClass} md:col-span-2`}
+            required
+            rows={2}
+            placeholder="Justification"
+            value={migrationForm.justification}
+            onChange={(e) =>
+              setMigrationForm((f) => ({ ...f, justification: e.target.value }))
+            }
+            aria-label="Justification"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:recovery:request">
+        <EdgeFormModal
+          open={recoveryOpen}
+          onOpenChange={setRecoveryOpen}
+          title="Request recovery"
+          onSubmit={() => requestRecovery.mutate()}
+          submitting={requestRecovery.isPending}
+          submitLabel="Submit recovery request"
+          testId="tm-recovery-request-form"
+        >
+          <input
+            className={fieldControlClass}
+            required
+            placeholder="tenantRegistryId"
+            value={recoveryForm.tenantRegistryId}
+            onChange={(e) =>
+              setRecoveryForm((f) => ({
+                ...f,
+                tenantRegistryId: e.target.value,
+              }))
+            }
+            aria-label="Tenant registry id"
+          />
+          <Select
+            className={fieldControlClass}
+            value={recoveryForm.recoveryType}
+            onChange={(e) =>
+              setRecoveryForm((f) => ({ ...f, recoveryType: e.target.value }))
+            }
+            aria-label="Recovery type"
+          >
+            <option value="FULL_TENANT">FULL_TENANT</option>
+            <option value="DATABASE">DATABASE</option>
+            <option value="DISASTER">DISASTER</option>
+          </Select>
+          <Select
+            className={fieldControlClass}
+            value={recoveryForm.priority}
+            onChange={(e) =>
+              setRecoveryForm((f) => ({ ...f, priority: e.target.value }))
+            }
+            aria-label="Priority"
+          >
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </Select>
+          <textarea
+            className={`${fieldControlClass} md:col-span-2`}
+            required
+            rows={2}
+            placeholder="Justification"
+            value={recoveryForm.justification}
+            onChange={(e) =>
+              setRecoveryForm((f) => ({ ...f, justification: e.target.value }))
+            }
+            aria-label="Justification"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:termination:request">
+        <EdgeFormModal
+          open={terminationOpen}
+          onOpenChange={setTerminationOpen}
+          title="Request termination"
+          onSubmit={() => requestTermination.mutate()}
+          submitting={requestTermination.isPending}
+          submitLabel="Submit termination request"
+          testId="tm-termination-request-form"
+        >
+          <input
+            className={fieldControlClass}
+            required
+            placeholder="tenantRegistryId"
+            value={terminationForm.tenantRegistryId}
+            onChange={(e) =>
+              setTerminationForm((f) => ({
+                ...f,
+                tenantRegistryId: e.target.value,
+              }))
+            }
+            aria-label="Tenant registry id"
+          />
+          <textarea
+            className={`${fieldControlClass} md:col-span-2`}
+            required
+            rows={2}
+            placeholder="Justification"
+            value={terminationForm.justification}
+            onChange={(e) =>
+              setTerminationForm((f) => ({
+                ...f,
+                justification: e.target.value,
+              }))
+            }
+            aria-label="Justification"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

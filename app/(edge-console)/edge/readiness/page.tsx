@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";import Link from "next/link";
+import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { fieldControlClass } from "@/components/ui/field-control";
+import { Field, Input, Select } from "@/components/ui/form";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
   EdgeEmptyState,
@@ -12,6 +13,9 @@ import {
   EdgeForbiddenState,
   EdgeLoadingState,
 } from "@/components/edge/states";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
+import { EdgeProductMarketReadinessPanel } from "@/components/edge/markets/edge-product-market-readiness-panel";
+import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
@@ -42,8 +46,11 @@ export default function EdgeReadinessPage() {
 
   const [productId, setProductId] = useState("");
   const [versionId, setVersionId] = useState("");
+  const [profileId, setProfileId] = useState("");
+  const [profileCode, setProfileCode] = useState("");
   const [evalError, setEvalError] = useState<string | null>(null);
   const [evalOk, setEvalOk] = useState<string | null>(null);
+  const [evaluateOpen, setEvaluateOpen] = useState(false);
 
   const evaluationsQuery = useQuery({
     queryKey: ["edge", "readiness-evaluations"],
@@ -78,7 +85,11 @@ export default function EdgeReadinessPage() {
 
   const evaluateMutation = useMutation({
     mutationFn: async () =>
-      edgeApi.evaluateReadiness(productId, { productVersionId: versionId }),
+      edgeApi.evaluateReadiness(productId, {
+        productVersionId: versionId,
+        ...(profileId.trim() ? { profileId: profileId.trim() } : {}),
+        ...(profileCode.trim() ? { profileCode: profileCode.trim() } : {}),
+      }),
     onSuccess: async (res) => {
       setEvalOk(`Result: ${res.data?.result ?? "completed"}`);
       setEvalError(null);
@@ -123,31 +134,57 @@ export default function EdgeReadinessPage() {
   }
 
   return (
-    <div className="space-y-[var(--space-5)]">
+    <div className="ds-page space-y-[var(--space-5)]">
+      <EdgeContextModeBanner domainLabel="Product readiness" />
       <header className="space-y-[var(--space-1)]">
         <h1 className="type-xl font-semibold text-[var(--text-primary)]">
           Readiness
         </h1>
         <p className="type-sm text-[var(--text-secondary)]">
-          Publication readiness evaluations across the product catalog.
+          Two distinct assessments: (1) product version{" "}
+          <strong>publication readiness</strong> and (2){" "}
+          <strong>Product × Market readiness</strong> with mandatory blockers.
+          Market dimension provenance is managed under{" "}
+          <Link href="/edge/markets" className="text-[var(--primary)] underline">
+            Markets
+          </Link>
+          .
         </p>
       </header>
 
       <EdgePermissionGate permission="platform:readiness:evaluate">
-        <form
-          onSubmit={onEvaluate}
-          className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]"
-        >
+        <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
           <h2 className="type-sm font-semibold text-[var(--text-primary)]">
             Evaluate product
           </h2>
+          <Button
+            size="sm"
+            onClick={() => {
+              setEvalError(null);
+              setEvalOk(null);
+              setEvaluateOpen(true);
+            }}
+            data-testid="evaluate-product-open"
+          >
+            Evaluate
+          </Button>
+        </div>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:readiness:evaluate">
+        <EdgeFormModal
+          open={evaluateOpen}
+          onOpenChange={setEvaluateOpen}
+          title="Evaluate product"
+          onSubmit={onEvaluate}
+          submitting={evaluateMutation.isPending}
+          submitLabel="Evaluate"
+          error={evalError}
+          testId="evaluate-product-form"
+        >
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
-            <label className="block space-y-1">
-              <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Product
-              </span>
-              <select
-                className={fieldControlClass}
+            <Field label="Product" required>
+              <Select
                 value={productId}
                 onChange={(e) => {
                   setProductId(e.target.value);
@@ -160,14 +197,10 @@ export default function EdgeReadinessPage() {
                     {p.name} ({p.code})
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className="block space-y-1">
-              <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Version
-              </span>
-              <select
-                className={fieldControlClass}
+              </Select>
+            </Field>
+            <Field label="Version" required>
+              <Select
                 value={versionId}
                 onChange={(e) => setVersionId(e.target.value)}
                 disabled={!productId}
@@ -178,19 +211,33 @@ export default function EdgeReadinessPage() {
                     {v.version} · {v.status}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
+            <Field
+              label="Profile code"
+              hint="Optional. Defaults to DEFAULT_PRODUCT_PUBLICATION when empty."
+            >
+              <Input
+                value={profileCode}
+                onChange={(e) => setProfileCode(e.target.value)}
+                placeholder="DEFAULT_PRODUCT_PUBLICATION"
+              />
+            </Field>
+            <Field
+              label="Profile ID"
+              hint="Optional UUID override when you already know the profile."
+            >
+              <Input
+                value={profileId}
+                onChange={(e) => setProfileId(e.target.value)}
+                placeholder="Profile UUID (optional)"
+              />
+            </Field>
           </div>
-          {evalError ? (
-            <p className="type-sm text-[var(--danger)]">{evalError}</p>
-          ) : null}
           {evalOk ? (
             <p className="type-sm text-[var(--success)]">{evalOk}</p>
           ) : null}
-          <Button type="submit" disabled={evaluateMutation.isPending}>
-            {evaluateMutation.isPending ? "Evaluating…" : "Evaluate"}
-          </Button>
-        </form>
+        </EdgeFormModal>
       </EdgePermissionGate>
 
       {evaluationsQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -274,6 +321,10 @@ export default function EdgeReadinessPage() {
           )}
         </section>
       ) : null}
+
+      <section className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
+        <EdgeProductMarketReadinessPanel />
+      </section>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { fieldControlClass } from "@/components/ui/field-control";
+import { Input, Select } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 
 /**
  * Select from a loaded list when options exist; UUID/text paste fallback when empty.
@@ -26,13 +27,12 @@ export function ListOrUuidField({
   id?: string;
   "aria-label"?: string;
 }) {
-  const controlClass = [fieldControlClass, className].filter(Boolean).join(" ");
   if (options.length > 0) {
     return (
-      <select
+      <Select
         id={id}
         aria-label={ariaLabel}
-        className={controlClass}
+        className={cn(className)}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
@@ -43,14 +43,14 @@ export function ListOrUuidField({
             {o.label}
           </option>
         ))}
-      </select>
+      </Select>
     );
   }
   return (
-    <input
+    <Input
       id={id}
       aria-label={ariaLabel}
-      className={controlClass}
+      className={className}
       placeholder={fallbackPlaceholder ?? placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}

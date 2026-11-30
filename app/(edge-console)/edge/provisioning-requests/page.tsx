@@ -3,16 +3,21 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/shell/page-header";
+import { NumberValue } from "@/components/ui/money-value";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
 import {
   EdgeEmptyState,
   EdgeErrorState,
   EdgeForbiddenState,
   EdgeLoadingState,
 } from "@/components/edge/states";
+import { DomainStatusBadge } from "@/components/edge/tenant-management/tenant-management-shared";
 import { edgeApi } from "@/lib/api/edge";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
@@ -39,22 +44,6 @@ function unwrap<T>(payload: unknown): T | undefined {
   return payload as T;
 }
 
-function statusTone(
-  status: string,
-): "default" | "danger" | "success" | "warning" | "info" {
-  switch (status) {
-    case "ACCEPTED":
-      return "success";
-    case "REJECTED":
-    case "FAILED":
-      return "danger";
-    case "CANCELLED":
-      return "warning";
-    default:
-      return "info";
-  }
-}
-
 function errMessage(err: unknown): string {
   return err instanceof Error ? err.message : "Request failed";
 }
@@ -75,8 +64,11 @@ export default function ProvisioningRequestsPage() {
   const limit = 20;
 
   const statsQuery = useQuery({
-    queryKey: ["edge", "provisioning-requests", "stats"],
-    queryFn: () => edgeApi.getProvisioningRequestStats(),
+    queryKey: ["edge", "provisioning-requests", "stats", activeVerticalId],
+    queryFn: () =>
+      edgeApi.getProvisioningRequestStats({
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: canRead,
   });
 
@@ -136,20 +128,13 @@ export default function ProvisioningRequestsPage() {
   }
 
   return (
-    <div className="space-y-[var(--space-6)] p-[var(--space-4)] md:p-[var(--space-6)]">
-      <header className="space-y-[var(--space-2)]">
-        <p className="type-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-          Ecosystem Management · Provisioning Operations
-        </p>
-        <h1 className="type-xl font-semibold text-[var(--text-primary)]">
-          Provisioning Requests
-        </h1>
-        <p className="type-sm text-[var(--text-secondary)] max-w-3xl">
-          Durable P7 authorization requests only. ACCEPTED is not a technical
-          ACTIVE tenant. No infrastructure or Keycloak actions from this
-          console.
-        </p>
-      </header>
+    <div className="ds-page">
+      <EdgeContextModeBanner domainLabel="Provisioning Ops" />
+      <PageHeader
+        title="Provisioning requests"
+        description="Durable P7 authorization requests only. ACCEPTED is not a technical ACTIVE tenant — activation remains in the provisioning domain."
+        status={<DomainStatusBadge status="PENDING" label="Authorization queue" />}
+      />
 
       <EdgePermissionGate permission="platform:provisioning_requests:read">
         {statsQuery.isLoading ? (
@@ -159,23 +144,30 @@ export default function ProvisioningRequestsPage() {
             description={errMessage(statsQuery.error)}
             onRetry={() => void statsQuery.refetch()}
           />
+        ) : !stats ? (
+          <p className="type-sm text-[var(--text-muted)]">Unavailable</p>
         ) : (
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {[
-              ["Total", stats?.total ?? 0],
-              ["Requested", stats?.requested ?? 0],
-              ["Accepted", stats?.accepted ?? 0],
-              ["Rejected", stats?.rejected ?? 0],
-              ["Cancelled", stats?.cancelled ?? 0],
-              ["Failed", stats?.failed ?? 0],
-            ].map(([label, value]) => (
+            {(
+              [
+                ["Total", stats.total],
+                ["Requested", stats.requested],
+                ["Accepted", stats.accepted],
+                ["Rejected", stats.rejected],
+                ["Cancelled", stats.cancelled],
+                ["Failed", stats.failed],
+              ] as const
+            ).map(([label, value]) => (
               <div
-                key={String(label)}
+                key={label}
                 className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-[var(--space-4)]"
               >
-                <p className="type-xs text-[var(--text-muted)]">{label}</p>
+                <p className="type-overline">{label}</p>
                 <p className="type-lg font-semibold text-[var(--text-primary)]">
-                  {value}
+                  <NumberValue
+                    value={typeof value === "number" ? value : null}
+                    empty="Unavailable"
+                  />
                 </p>
               </div>
             ))}
@@ -184,66 +176,129 @@ export default function ProvisioningRequestsPage() {
       </EdgePermissionGate>
 
       <section className="space-y-[var(--space-3)]">
-        <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:flex-wrap">
-          <select
-            className={fieldControlClass}
-            value={status}
-            onChange={(e) => {
-              setOffset(0);
-              setStatus(e.target.value);
-            }}
-            aria-label="Filter by status"
-          >
-            <option value="">All statuses</option>
-            <option value="REQUESTED">REQUESTED</option>
-            <option value="ACCEPTED">ACCEPTED</option>
-            <option value="REJECTED">REJECTED</option>
-            <option value="CANCELLED">CANCELLED</option>
-            <option value="FAILED">FAILED</option>
-          </select>
-          <input
-            className={fieldControlClass}
-            placeholder="Account ID"
-            value={accountId}
-            onChange={(e) => {
-              setOffset(0);
-              setAccountId(e.target.value.trim());
-            }}
-          />
-          <input
-            className={fieldControlClass}
-            placeholder="Product ID"
-            value={productId}
-            onChange={(e) => {
-              setOffset(0);
-              setProductId(e.target.value.trim());
-            }}
-          />
-          <input
-            className={fieldControlClass}
-            placeholder="Subscription ID"
-            value={subscriptionId}
-            onChange={(e) => {
-              setOffset(0);
-              setSubscriptionId(e.target.value.trim());
-            }}
-          />
-          <select
-            className={fieldControlClass}
-            value={environmentSlot}
-            onChange={(e) => {
-              setOffset(0);
-              setEnvironmentSlot(e.target.value);
-            }}
-            aria-label="Environment slot"
-          >
-            <option value="">All slots</option>
-            <option value="PROD">PROD</option>
-            <option value="STAGING">STAGING</option>
-            <option value="DR">DR</option>
-            <option value="TEMP_TEST">TEMP_TEST</option>
-          </select>
-        </div>
+        <FilterBar
+          search={accountId}
+          onSearchChange={(v) => {
+            setOffset(0);
+            setAccountId(v.trim());
+          }}
+          searchPlaceholder="Account ID…"
+          chips={[
+            ...(status
+              ? [
+                  {
+                    id: "status",
+                    label: `Status: ${status}`,
+                    onRemove: () => {
+                      setOffset(0);
+                      setStatus("");
+                    },
+                  },
+                ]
+              : []),
+            ...(productId
+              ? [
+                  {
+                    id: "product",
+                    label: `Product: ${productId}`,
+                    onRemove: () => {
+                      setOffset(0);
+                      setProductId("");
+                    },
+                  },
+                ]
+              : []),
+            ...(subscriptionId
+              ? [
+                  {
+                    id: "subscription",
+                    label: `Subscription: ${subscriptionId}`,
+                    onRemove: () => {
+                      setOffset(0);
+                      setSubscriptionId("");
+                    },
+                  },
+                ]
+              : []),
+            ...(environmentSlot
+              ? [
+                  {
+                    id: "slot",
+                    label: `Slot: ${environmentSlot}`,
+                    onRemove: () => {
+                      setOffset(0);
+                      setEnvironmentSlot("");
+                    },
+                  },
+                ]
+              : []),
+          ]}
+          onClearAll={
+            status || accountId || productId || subscriptionId || environmentSlot
+              ? () => {
+                  setOffset(0);
+                  setStatus("");
+                  setAccountId("");
+                  setProductId("");
+                  setSubscriptionId("");
+                  setEnvironmentSlot("");
+                }
+              : undefined
+          }
+          actions={
+            <>
+              <Select
+                className={fieldControlClass}
+                value={status}
+                onChange={(e) => {
+                  setOffset(0);
+                  setStatus(e.target.value);
+                }}
+                aria-label="Filter by status"
+              >
+                <option value="">All statuses</option>
+                <option value="REQUESTED">REQUESTED</option>
+                <option value="ACCEPTED">ACCEPTED</option>
+                <option value="REJECTED">REJECTED</option>
+                <option value="CANCELLED">CANCELLED</option>
+                <option value="FAILED">FAILED</option>
+              </Select>
+              <input
+                className={fieldControlClass}
+                placeholder="Product ID"
+                value={productId}
+                onChange={(e) => {
+                  setOffset(0);
+                  setProductId(e.target.value.trim());
+                }}
+              />
+              <input
+                className={fieldControlClass}
+                placeholder="Subscription ID"
+                value={subscriptionId}
+                onChange={(e) => {
+                  setOffset(0);
+                  setSubscriptionId(e.target.value.trim());
+                }}
+              />
+              <Select
+                className={fieldControlClass}
+                value={environmentSlot}
+                onChange={(e) => {
+                  setOffset(0);
+                  setEnvironmentSlot(e.target.value);
+                }}
+                aria-label="Environment slot"
+              >
+                <option value="">All slots</option>
+                <option value="PROD">PROD</option>
+                <option value="STAGING">STAGING</option>
+                <option value="DR">DR</option>
+                <option value="TEMP_TEST">TEMP_TEST</option>
+              </Select>
+            </>
+          }
+        />
 
         {listQuery.isLoading ? (
           <EdgeLoadingState label="Loading requests…" />
@@ -300,9 +355,7 @@ export default function ProvisioningRequestsPage() {
                     <td className="px-3 py-2">{row.environmentSlot}</td>
                     <td className="px-3 py-2">{row.authorizationVersion}</td>
                     <td className="px-3 py-2">
-                      <Badge tone={statusTone(row.requestStatus)}>
-                        {row.requestStatus}
-                      </Badge>
+                      <DomainStatusBadge status={row.requestStatus} />
                     </td>
                     <td className="px-3 py-2 type-xs text-[var(--text-secondary)]">
                       {row.receivedAt

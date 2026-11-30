@@ -9,7 +9,13 @@
 @source "../lib";
 
 :root {
-  /* Atlas Corporate Slate light — ModuleThemeProvider overrides per theme. */
+  /*
+   * Okapi Edge Design System — Layer 2 semantic tokens (defaults = corp-light).
+   * ModuleThemeProvider / applyTheme() overrides these per Atlas theme.
+   * Layer 1 primitives live in lib/themes.ts palettes.
+   */
+
+  /* Brand */
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-active: #1e40af;
@@ -17,6 +23,9 @@
   --secondary: #475569;
   --on-secondary: #ffffff;
   --accent: #0ea5e9;
+  --on-accent: #ffffff;
+
+  /* Status (feedback) */
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
@@ -27,14 +36,40 @@
   --info-soft: rgba(2, 132, 199, 0.14);
   --primary-soft: rgba(37, 99, 235, 0.14);
 
+  /* Surfaces */
   --bg-app: #f8fafc;
+  --bg-canvas: var(--bg-app);
   --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
+  --bg-inverse: #0f172a;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
+  --text-disabled: #cbd5e1;
+  --text-inverse: #f8fafc;
+  --text-link: var(--primary);
   --border: #e2e8f0;
+  --border-subtle: #f1f5f9;
   --border-strong: #cbd5e1;
+  --border-interactive: var(--primary);
+  --border-focus: var(--primary);
+
+  /* Operational semantics (distinct from financial/subscription labels) */
+  --status-healthy: var(--success);
+  --status-degraded: var(--warning);
+  --status-unavailable: var(--danger);
+  --status-unknown: var(--text-muted);
+  --status-pending: var(--info);
+  --status-in-progress: var(--primary);
+  --status-completed: var(--success);
+  --status-failed: var(--danger);
+  --status-cancelled: var(--text-secondary);
+  --status-healthy-soft: var(--success-soft);
+  --status-degraded-soft: var(--warning-soft);
+  --status-unavailable-soft: var(--danger-soft);
+  --status-unknown-soft: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  --status-pending-soft: var(--info-soft);
+  --status-in-progress-soft: var(--primary-soft);
 
   /* Aliases used by existing screens */
   --background: var(--bg-app);
@@ -45,10 +80,13 @@
   --card: var(--bg-surface);
   --primary-foreground: var(--on-primary);
   --secondary-foreground: var(--on-secondary);
-  --accent-foreground: var(--on-primary);
+  --accent-foreground: var(--on-accent);
   --muted-foreground: var(--text-muted);
   --neutral: var(--text-muted);
   --ring: var(--primary);
+  --interactive-primary: var(--primary);
+  --interactive-secondary: var(--secondary);
+  --focus-ring-color: var(--primary);
 
   /* Spacing scale (4px) */
   --space-1: 4px;
@@ -62,6 +100,10 @@
 
   /* Typography */
   --font-ui: var(--font-source-sans), "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --font-display: var(--font-signin-display), var(--font-ui);
+  --text-2xs: 11px;
+  --leading-2xs: 14px;
   --text-xs: 12px;
   --leading-xs: 16px;
   --text-sm: 13px;
@@ -76,10 +118,16 @@
   --leading-xl: 30px;
   --text-2xl: 28px;
   --leading-2xl: 36px;
+  --text-display: 36px;
+  --leading-display: 44px;
+  --tracking-tight: -0.02em;
+  --tracking-overline: 0.12em;
 
   /* Radius */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-full: 9999px;
   --radius: var(--radius-md);
 
@@ -123,6 +171,14 @@
 html[data-density="compact"] {
   --control-height: 32px;
   --row-height: 36px;
+  --page-gutter: var(--space-3);
+  --icon-md: 18px;
+  --touch-min: 40px;
+}
+
+html[data-density="comfortable"] {
+  --control-height: 40px;
+  --row-height: 44px;
 }
 
 @media (max-width: 639px) {
@@ -261,6 +317,64 @@ body {
   font-weight: 700;
 }
 
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+
+.type-caption {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.type-label {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+}
+
+.type-overline {
+  font-size: var(--text-2xs);
+  line-height: var(--leading-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.type-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.ds-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--page-max);
+}
+
+.ds-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ds-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .elevation-0 {
   border: 1px solid var(--border);
   box-shadow: none;
@@ -356,6 +470,59 @@ body {
   }
   50% {
     opacity: 0.4;
+  }
+}
+
+@keyframes edge-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes edge-loader-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes edge-loader-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.edge-loader-ring {
+  animation: edge-loader-spin 1.05s linear infinite;
+}
+
+.edge-loader-ring-reverse {
+  animation: edge-loader-spin 1.6s linear infinite reverse;
+}
+
+.edge-loader-bar {
+  animation: edge-loader-indeterminate 1.35s ease-in-out infinite;
+}
+
+.edge-loader-breathe {
+  animation: edge-loader-breathe 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-loader-ring,
+  .edge-loader-ring-reverse,
+  .edge-loader-bar {
+    animation: none;
+  }
+
+  .edge-loader-breathe {
+    animation: edge-loader-breathe 2.4s ease-in-out infinite;
   }
 }
 

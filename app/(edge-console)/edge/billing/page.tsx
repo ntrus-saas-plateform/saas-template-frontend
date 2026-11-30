@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Field, Input, Select } from "@/components/ui/form";
 import { LiveCompleteAdapterStatusBadge } from "@/components/edge/live-complete/adapter-status-badge";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
@@ -15,6 +16,7 @@ import {
   EdgeForbiddenState,
   EdgeLoadingState,
 } from "@/components/edge/states";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeStudioShell,
   useStudioSectionParam,
@@ -203,6 +205,17 @@ function EdgeBillingStudio() {
   const [recentIntents, setRecentIntents] = useState<
     Record<string, unknown>[]
   >([]);
+  const [createAccountOpen, setCreateAccountOpen] = useState(false);
+  const [partyOpen, setPartyOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [draftOpen, setDraftOpen] = useState(false);
+  const [pmOpen, setPmOpen] = useState(false);
+  const [paymentIntentOpen, setPaymentIntentOpen] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [collectionOpen, setCollectionOpen] = useState(false);
+  const [disputeOpen, setDisputeOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [cadenceOpen, setCadenceOpen] = useState(false);
 
   const canReadAny = useMemo(
     () =>
@@ -245,8 +258,11 @@ function EdgeBillingStudio() {
   });
 
   const accountsQuery = useQuery({
-    queryKey: ["edge", "billing", "accounts"],
-    queryFn: () => edgeApi.listBillingAccounts(),
+    queryKey: ["edge", "billing", "accounts", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBillingAccounts({
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled:
       (tab === "accounts" ||
         tab === "payments" ||
@@ -258,8 +274,12 @@ function EdgeBillingStudio() {
   });
 
   const commercialAccountsQuery = useQuery({
-    queryKey: ["edge", "sales", "accounts", "billing-picker"],
-    queryFn: () => edgeApi.listSalesAccounts({ limit: 100 }),
+    queryKey: ["edge", "sales", "accounts", "billing-picker", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listSalesAccounts({
+        limit: 100,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: tab === "accounts" && canReadAny,
   });
 
@@ -279,19 +299,26 @@ function EdgeBillingStudio() {
   });
 
   const creditNotesQuery = useQuery({
-    queryKey: ["edge", "billing", "credit-notes"],
-    queryFn: () => edgeApi.listBillingCreditNotes(),
+    queryKey: ["edge", "billing", "credit-notes", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBillingCreditNotes({
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: tab === "invoices" && canReadAny,
   });
 
   const paymentsQuery = useQuery({
-    queryKey: ["edge", "billing", "payments"],
-    queryFn: () => edgeApi.listBillingPayments({ limit: 50 }),
+    queryKey: ["edge", "billing", "payments", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBillingPayments({
+        limit: 50,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: tab === "payments" && canReadAny,
   });
 
   const geoMethodsQuery = useQuery({
-    queryKey: ["edge", "billing", "geo-payment-methods", geoFilter],
+    queryKey: ["edge", "billing", "geo-payment-methods", geoFilter, activeVerticalId],
     queryFn: async () => {
       const res = await edgeApi.listGeoPaymentMethods(geoFilter);
       return unwrap<Record<string, unknown>>(res) ?? res;
@@ -300,37 +327,40 @@ function EdgeBillingStudio() {
   });
 
   const collectionsQuery = useQuery({
-    queryKey: ["edge", "billing", "collections"],
-    queryFn: () => edgeApi.listCollectionCases(),
+    queryKey: ["edge", "billing", "collections", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listCollectionCases({
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: tab === "collections" && canReadAny,
   });
 
   const reconRunsQuery = useQuery({
-    queryKey: ["edge", "billing", "recon-runs"],
+    queryKey: ["edge", "billing", "recon-runs", activeVerticalId],
     queryFn: () => edgeApi.listBillingReconciliationRuns(),
     enabled: tab === "reconciliation" && canReadAny,
   });
 
   const reconExceptionsQuery = useQuery({
-    queryKey: ["edge", "billing", "recon-exceptions"],
+    queryKey: ["edge", "billing", "recon-exceptions", activeVerticalId],
     queryFn: () => edgeApi.listReconciliationExceptions({ status: "OPEN" }),
     enabled: tab === "reconciliation" && canReadAny,
   });
 
   const policiesQuery = useQuery({
-    queryKey: ["edge", "billing", "policies"],
+    queryKey: ["edge", "billing", "policies", activeVerticalId],
     queryFn: () => edgeApi.listBillingPolicies(),
     enabled: tab === "configuration" && canReadAny,
   });
 
   const taxJurisdictionsQuery = useQuery({
-    queryKey: ["edge", "billing", "tax-jurisdictions"],
+    queryKey: ["edge", "billing", "tax-jurisdictions", activeVerticalId],
     queryFn: () => edgeApi.listTaxJurisdictions(),
     enabled: tab === "configuration" && canReadAny,
   });
 
   const fxRatesQuery = useQuery({
-    queryKey: ["edge", "billing", "fx"],
+    queryKey: ["edge", "billing", "fx", activeVerticalId],
     queryFn: () => edgeApi.listBillingFxRates(),
     enabled: tab === "configuration" && canReadAny,
   });
@@ -365,8 +395,11 @@ function EdgeBillingStudio() {
   });
 
   const disputesQuery = useQuery({
-    queryKey: ["edge", "billing", "disputes"],
-    queryFn: () => edgeApi.listBillingDisputes(),
+    queryKey: ["edge", "billing", "disputes", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBillingDisputes({
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: tab === "reconciliation" && canReadAny,
   });
 
@@ -380,8 +413,12 @@ function EdgeBillingStudio() {
   });
 
   const subscriptionsQuery = useQuery({
-    queryKey: ["edge", "subscriptions", "billing-picker"],
-    queryFn: () => edgeApi.listSubscriptions({ limit: 100 }),
+    queryKey: ["edge", "subscriptions", "billing-picker", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listSubscriptions({
+        limit: 100,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: (tab === "invoices" || tab === "configuration") && canReadAny,
   });
 
@@ -464,6 +501,7 @@ function EdgeBillingStudio() {
           : undefined,
       }),
     onSuccess: () => {
+      setCreateAccountOpen(false);
       setAccountForm({
         commercialAccountId: "",
         currency: "USD",
@@ -494,6 +532,7 @@ function EdgeBillingStudio() {
         };
         setRecentInvoices((prev) => [withSub, ...prev].slice(0, 20));
       }
+      setDraftOpen(false);
       setDraftInvoiceForm({ subscriptionId: "", periodId: "" });
       void queryClient.invalidateQueries({
         queryKey: ["edge", "billing", "overview"],
@@ -595,6 +634,7 @@ function EdgeBillingStudio() {
       if (intent) {
         setRecentIntents((prev) => [intent, ...prev].slice(0, 20));
       }
+      setPaymentIntentOpen(false);
       setPaymentForm((s) => ({ ...s, amount: "", invoiceId: "" }));
     },
   });
@@ -627,6 +667,7 @@ function EdgeBillingStudio() {
   const openCollection = useMutation({
     mutationFn: () => edgeApi.openCollectionCase(collectionForm),
     onSuccess: () => {
+      setCollectionOpen(false);
       setCollectionForm({ billingAccountId: "", invoiceId: "" });
       void queryClient.invalidateQueries({
         queryKey: ["edge", "billing", "collections"],
@@ -698,6 +739,7 @@ function EdgeBillingStudio() {
   return (
     <EdgeStudioShell
       title="Billing studio"
+      domainLabel="Billing"
       description="Billing accounts, invoicing, payment intents, and financial reporting. Collected = succeeded intents; recognized revenue follows the active policy (default CASH_BASED_NET after migrate 094)."
       groups={studioGroups}
       section={tab}
@@ -733,18 +775,21 @@ function EdgeBillingStudio() {
         ) : (
           <section className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <MetricCard label="Billing accounts" value={overview?.accounts ?? 0} />
+              <MetricCard
+                label="Billing accounts"
+                value={overview?.accounts ?? null}
+              />
               <MetricCard
                 label="Open invoices"
-                value={overview?.openInvoices ?? 0}
+                value={overview?.openInvoices ?? null}
               />
               <MoneyCard
                 label="Issued unpaid (AR)"
-                amount={overview?.issuedUnpaidTotal ?? "0"}
+                amount={overview?.issuedUnpaidTotal ?? "—"}
               />
               <MoneyCard
                 label="Collected (succeeded intents)"
-                amount={overview?.collectedTotal ?? "0"}
+                amount={overview?.collectedTotal ?? "—"}
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -793,57 +838,23 @@ function EdgeBillingStudio() {
         <EdgePermissionGate permission="platform:billing:accounts:read">
           <section className="space-y-4">
             <EdgePermissionGate permission="platform:billing:accounts:create">
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  createAccount.mutate();
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
                   Create billing account
                 </h2>
-                <ListOrUuidField
-                  value={accountForm.commercialAccountId}
-                  onChange={(commercialAccountId) =>
-                    setAccountForm((s) => ({ ...s, commercialAccountId }))
-                  }
-                  options={commercialAccountPickOptions}
-                  placeholder="Select commercial account…"
-                  fallbackPlaceholder="Commercial account ID"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Currency"
-                  value={accountForm.currency}
-                  onChange={(e) =>
-                    setAccountForm((s) => ({ ...s, currency: e.target.value }))
-                  }
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Payment terms (days)"
-                  value={accountForm.paymentTermsDays}
-                  onChange={(e) =>
-                    setAccountForm((s) => ({
-                      ...s,
-                      paymentTermsDays: e.target.value,
-                    }))
-                  }
-                />
                 <div className="sm:col-span-2">
-                  <Button type="submit" disabled={createAccount.isPending}>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      createAccount.reset();
+                      setCreateAccountOpen(true);
+                    }}
+                    data-testid="create-billing-account-open"
+                  >
                     Create account
                   </Button>
-                  {createAccount.isError ? (
-                    <p className="mt-2 text-sm text-destructive">
-                      {(createAccount.error as EdgeApiError)?.message ??
-                        "Create failed"}
-                    </p>
-                  ) : null}
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
 
             <ListOrUuidField
@@ -951,55 +962,13 @@ function EdgeBillingStudio() {
                   </div>
                 </div>
                 <EdgePermissionGate permission="platform:billing:accounts:update">
-                  <form
-                    className="grid gap-3 sm:grid-cols-4"
-                    onSubmit={(e: FormEvent) => {
-                      e.preventDefault();
-                      void edgeApi
-                        .upsertBillingAccountParty(lookupAccountId, {
-                          partyRole: partyForm.partyRole,
-                          legalName: partyForm.legalName,
-                          email: partyForm.email || null,
-                        })
-                        .then(() => accountPartiesQuery.refetch());
-                    }}
+                  <Button
+                    size="sm"
+                    onClick={() => setPartyOpen(true)}
+                    data-testid="upsert-party-open"
                   >
-                    <select
-                      className={fieldControlClass}
-                      value={partyForm.partyRole}
-                      onChange={(e) =>
-                        setPartyForm((f) => ({
-                          ...f,
-                          partyRole: e.target.value,
-                        }))
-                      }
-                    >
-                      <option value="BILL_TO">BILL_TO</option>
-                      <option value="SHIP_TO">SHIP_TO</option>
-                      <option value="LEGAL_ENTITY">LEGAL_ENTITY</option>
-                    </select>
-                    <input
-                      className={fieldControlClass}
-                      placeholder="Legal name"
-                      value={partyForm.legalName}
-                      onChange={(e) =>
-                        setPartyForm((f) => ({
-                          ...f,
-                          legalName: e.target.value,
-                        }))
-                      }
-                      required
-                    />
-                    <input
-                      className={fieldControlClass}
-                      placeholder="Email"
-                      value={partyForm.email}
-                      onChange={(e) =>
-                        setPartyForm((f) => ({ ...f, email: e.target.value }))
-                      }
-                    />
-                    <Button type="submit">Upsert party</Button>
-                  </form>
+                    Upsert party
+                  </Button>
                 </EdgePermissionGate>
               </div>
             ) : null}
@@ -1017,118 +986,44 @@ function EdgeBillingStudio() {
             </p>
 
             <EdgePermissionGate permission="platform:billing:invoices:preview">
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  previewInvoice.mutate();
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
                   Invoice preview
                 </h2>
-                <input
-                  className={fieldControlClass}
-                  placeholder="Currency"
-                  value={previewForm.currency}
-                  onChange={(e) =>
-                    setPreviewForm((s) => ({ ...s, currency: e.target.value }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Description"
-                  value={previewForm.description}
-                  onChange={(e) =>
-                    setPreviewForm((s) => ({
-                      ...s,
-                      description: e.target.value,
-                    }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Quantity"
-                  value={previewForm.quantity}
-                  onChange={(e) =>
-                    setPreviewForm((s) => ({ ...s, quantity: e.target.value }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Unit price"
-                  value={previewForm.unitPrice}
-                  onChange={(e) =>
-                    setPreviewForm((s) => ({ ...s, unitPrice: e.target.value }))
-                  }
-                  required
-                />
                 <div className="sm:col-span-2">
-                  <Button type="submit" disabled={previewInvoice.isPending}>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      previewInvoice.reset();
+                      setPreviewResult(null);
+                      setPreviewOpen(true);
+                    }}
+                    data-testid="invoice-preview-open"
+                  >
                     Preview totals
                   </Button>
-                  {previewInvoice.isError ? (
-                    <p className="mt-2 text-sm text-destructive">
-                      {(previewInvoice.error as EdgeApiError)?.message ??
-                        "Preview failed"}
-                    </p>
-                  ) : null}
-                  {previewResult ? (
-                    <pre className="mt-2 max-h-40 overflow-auto rounded-lg border border-border/60 bg-muted/30 p-2 text-xs">
-                      {JSON.stringify(previewResult, null, 2)}
-                    </pre>
-                  ) : null}
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
 
             <EdgePermissionGate permission="platform:billing:invoices:create">
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  draftInvoice.mutate();
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
                   Draft invoice from subscription
                 </h2>
-                <ListOrUuidField
-                  value={draftInvoiceForm.subscriptionId}
-                  onChange={(subscriptionId) =>
-                    setDraftInvoiceForm((s) => ({ ...s, subscriptionId }))
-                  }
-                  options={subscriptionPickOptions}
-                  placeholder="Select subscription"
-                  fallbackPlaceholder="Subscription ID"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Period ID (optional)"
-                  value={draftInvoiceForm.periodId}
-                  onChange={(e) =>
-                    setDraftInvoiceForm((s) => ({
-                      ...s,
-                      periodId: e.target.value,
-                    }))
-                  }
-                />
                 <div className="sm:col-span-2">
-                  <Button type="submit" disabled={draftInvoice.isPending}>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      draftInvoice.reset();
+                      setDraftOpen(true);
+                    }}
+                    data-testid="draft-invoice-open"
+                  >
                     Create draft
                   </Button>
-                  {draftInvoice.isError ? (
-                    <p className="mt-2 text-sm text-destructive">
-                      {(draftInvoice.error as EdgeApiError)?.message ??
-                        "Draft failed"}
-                    </p>
-                  ) : null}
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
 
             <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
@@ -1356,146 +1251,37 @@ function EdgeBillingStudio() {
             </div>
 
             <EdgePermissionGate permission="platform:billing:payments:initiate">
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  void edgeApi.registerBillingPaymentMethod(
-                    pmForm.billingAccountId,
-                    {
-                      provider: pmForm.provider,
-                      providerMethodRef: pmForm.providerMethodRef,
-                      methodType: pmForm.methodType,
-                      brand: pmForm.brand || null,
-                      country: pmForm.country,
-                      currency: pmForm.currency,
-                    },
-                  );
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
                   Register tokenized payment method (geo-gated)
                 </h2>
-                <ListOrUuidField
-                  value={pmForm.billingAccountId}
-                  onChange={(billingAccountId) =>
-                    setPmForm((s) => ({ ...s, billingAccountId }))
-                  }
-                  options={billingAccountPickOptions}
-                  placeholder="Select billing account"
-                  fallbackPlaceholder="Billing account ID"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Provider method ref (token)"
-                  value={pmForm.providerMethodRef}
-                  onChange={(e) =>
-                    setPmForm((s) => ({
-                      ...s,
-                      providerMethodRef: e.target.value,
-                    }))
-                  }
-                  required
-                />
-                <select
-                  className={fieldControlClass}
-                  value={pmForm.methodType}
-                  onChange={(e) =>
-                    setPmForm((s) => ({ ...s, methodType: e.target.value }))
-                  }
-                >
-                  <option value="MOBILE_MONEY">MOBILE_MONEY</option>
-                  <option value="CARD">CARD</option>
-                  <option value="BANK_TRANSFER">BANK_TRANSFER</option>
-                  <option value="MANUAL">MANUAL</option>
-                </select>
-                <input
-                  className={fieldControlClass}
-                  placeholder="Brand (MTN/ORANGE/WAVE/MOOV)"
-                  value={pmForm.brand}
-                  onChange={(e) =>
-                    setPmForm((s) => ({ ...s, brand: e.target.value }))
-                  }
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Country"
-                  value={pmForm.country}
-                  onChange={(e) =>
-                    setPmForm((s) => ({ ...s, country: e.target.value }))
-                  }
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Currency"
-                  value={pmForm.currency}
-                  onChange={(e) =>
-                    setPmForm((s) => ({ ...s, currency: e.target.value }))
-                  }
-                />
                 <div className="sm:col-span-2">
-                  <Button type="submit">Register method</Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setPmOpen(true)}
+                    data-testid="register-payment-method-open"
+                  >
+                    Register method
+                  </Button>
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
 
             <EdgePermissionGate permission="platform:billing:payments:initiate">
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  createPaymentIntent.mutate();
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
                   Create payment intent
                 </h2>
-                <ListOrUuidField
-                  value={paymentForm.billingAccountId}
-                  onChange={(billingAccountId) =>
-                    setPaymentForm((s) => ({ ...s, billingAccountId }))
-                  }
-                  options={billingAccountPickOptions}
-                  placeholder="Select billing account"
-                  fallbackPlaceholder="Billing account ID"
-                  required
-                />
-                <ListOrUuidField
-                  value={paymentForm.invoiceId}
-                  onChange={(invoiceId) =>
-                    setPaymentForm((s) => ({ ...s, invoiceId }))
-                  }
-                  options={invoicePickOptions}
-                  placeholder="Select invoice (optional)"
-                  fallbackPlaceholder="Invoice ID (optional)"
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Amount (decimal string)"
-                  value={paymentForm.amount}
-                  onChange={(e) =>
-                    setPaymentForm((s) => ({ ...s, amount: e.target.value }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Currency"
-                  value={paymentForm.currency}
-                  onChange={(e) =>
-                    setPaymentForm((s) => ({ ...s, currency: e.target.value }))
-                  }
-                />
                 <div className="sm:col-span-2">
                   <Button
-                    type="submit"
-                    disabled={createPaymentIntent.isPending}
+                    size="sm"
+                    onClick={() => setPaymentIntentOpen(true)}
+                    data-testid="payment-intent-open"
                   >
                     Initiate
                   </Button>
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
 
             <EdgePermissionGate permission="platform:billing:payments:confirm">
@@ -1518,63 +1304,21 @@ function EdgeBillingStudio() {
             </EdgePermissionGate>
 
             <EdgePermissionGate permission="platform:billing:refunds:create">
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  void edgeApi
-                    .createBillingRefund({
-                      paymentIntentId: refundForm.paymentIntentId,
-                      amount: refundForm.amount,
-                      currency: refundForm.currency,
-                      reason: refundForm.reason || undefined,
-                    })
-                    .then(() => paymentsQuery.refetch());
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <p className="sm:col-span-2 text-sm text-muted-foreground">
                   Refunds require a SUCCEEDED intent — never invent collected
                   cash.
                 </p>
-                <ListOrUuidField
-                  value={refundForm.paymentIntentId}
-                  onChange={(paymentIntentId) =>
-                    setRefundForm((s) => ({ ...s, paymentIntentId }))
-                  }
-                  options={paymentIntentPickOptions}
-                  placeholder="Select payment intent"
-                  fallbackPlaceholder="Payment intent ID"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Amount"
-                  value={refundForm.amount}
-                  onChange={(e) =>
-                    setRefundForm((s) => ({ ...s, amount: e.target.value }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Currency"
-                  value={refundForm.currency}
-                  onChange={(e) =>
-                    setRefundForm((s) => ({ ...s, currency: e.target.value }))
-                  }
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Reason"
-                  value={refundForm.reason}
-                  onChange={(e) =>
-                    setRefundForm((s) => ({ ...s, reason: e.target.value }))
-                  }
-                />
                 <div className="sm:col-span-2">
-                  <Button type="submit">Request refund</Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setRefundOpen(true)}
+                    data-testid="request-refund-open"
+                  >
+                    Request refund
+                  </Button>
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
 
             {recentIntents.length ? (
@@ -1605,42 +1349,20 @@ function EdgeBillingStudio() {
       {tab === "collections" ? (
         <EdgePermissionGate permission="platform:billing:collections:manage">
           <section className="space-y-4">
-            <form
-              className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                openCollection.mutate();
-              }}
-            >
+            <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
               <h2 className="sm:col-span-2 text-sm font-medium">
                 Open collection case
               </h2>
-              <ListOrUuidField
-                value={collectionForm.billingAccountId}
-                onChange={(billingAccountId) =>
-                  setCollectionForm((s) => ({ ...s, billingAccountId }))
-                }
-                options={billingAccountPickOptions}
-                placeholder="Billing account…"
-                fallbackPlaceholder="Billing account ID"
-                required
-              />
-              <ListOrUuidField
-                value={collectionForm.invoiceId}
-                onChange={(invoiceId) =>
-                  setCollectionForm((s) => ({ ...s, invoiceId }))
-                }
-                options={invoicePickOptions}
-                placeholder="Invoice…"
-                fallbackPlaceholder="Invoice ID"
-                required
-              />
               <div className="sm:col-span-2">
-                <Button type="submit" disabled={openCollection.isPending}>
+                <Button
+                  size="sm"
+                  onClick={() => setCollectionOpen(true)}
+                  data-testid="collection-case-open"
+                >
                   Open case
                 </Button>
               </div>
-            </form>
+            </div>
             {collectionsQuery.isLoading ? (
               <EdgeLoadingState label="Loading collections…" />
             ) : !collections.length ? (
@@ -1778,14 +1500,13 @@ function EdgeBillingStudio() {
             <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border/70 p-4">
               <label className="grid gap-1 text-sm">
                 Provider
-                <select
-                  className={fieldControlClass}
+                <Select
                   value={reconProvider}
                   onChange={(e) => setReconProvider(e.target.value)}
                 >
                   <option value="http_webhook">http_webhook</option>
                   <option value="unavailable">unavailable</option>
-                </select>
+                </Select>
               </label>
               <Button
                 onClick={() => runRecon.mutate()}
@@ -1859,59 +1580,13 @@ function EdgeBillingStudio() {
             </div>
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">Payment disputes</h2>
-              <form
-                className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  void edgeApi
-                    .createBillingDispute({
-                      billingAccountId: disputeForm.billingAccountId,
-                      amount: disputeForm.amount,
-                      currency: disputeForm.currency,
-                      provider: disputeForm.provider,
-                      invoiceId: disputeForm.invoiceId || null,
-                    })
-                    .then(() => disputesQuery.refetch());
-                }}
+              <Button
+                size="sm"
+                onClick={() => setDisputeOpen(true)}
+                data-testid="dispute-open"
               >
-                <ListOrUuidField
-                  value={disputeForm.billingAccountId}
-                  onChange={(billingAccountId) =>
-                    setDisputeForm((f) => ({ ...f, billingAccountId }))
-                  }
-                  options={billingAccountPickOptions}
-                  placeholder="Billing account…"
-                  fallbackPlaceholder="Billing account ID"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Amount"
-                  value={disputeForm.amount}
-                  onChange={(e) =>
-                    setDisputeForm((f) => ({ ...f, amount: e.target.value }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Currency"
-                  value={disputeForm.currency}
-                  onChange={(e) =>
-                    setDisputeForm((f) => ({ ...f, currency: e.target.value }))
-                  }
-                />
-                <ListOrUuidField
-                  value={disputeForm.invoiceId}
-                  onChange={(invoiceId) =>
-                    setDisputeForm((f) => ({ ...f, invoiceId }))
-                  }
-                  options={invoicePickOptions}
-                  placeholder="Invoice (optional)"
-                  fallbackPlaceholder="Invoice ID (optional)"
-                />
-                <Button type="submit">Open dispute</Button>
-              </form>
+                Open dispute
+              </Button>
               {disputesQuery.isLoading ? (
                 <EdgeLoadingState label="Disputes…" />
               ) : (
@@ -1981,57 +1656,20 @@ function EdgeBillingStudio() {
               SoT).
             </p>
             <EdgePermissionGate permission="platform:billing:schedules:manage">
-              <form
-                className="mb-4 grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2 lg:grid-cols-4"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  void edgeApi
-                    .createBillingSchedule({
-                      subscriptionId: scheduleForm.subscriptionId,
-                      billingAccountId: scheduleForm.billingAccountId,
-                      frequency: scheduleForm.frequency,
-                    })
-                    .then(() => {
-                      setScheduleLookupSubId(scheduleForm.subscriptionId);
-                    });
-                }}
-              >
+              <div className="mb-4 grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 <p className="sm:col-span-2 lg:col-span-4 text-sm font-medium">
                   Create billing schedule
                 </p>
-                <ListOrUuidField
-                  value={scheduleForm.subscriptionId}
-                  onChange={(subscriptionId) =>
-                    setScheduleForm((s) => ({ ...s, subscriptionId }))
-                  }
-                  options={subscriptionPickOptions}
-                  placeholder="Select subscription"
-                  fallbackPlaceholder="Subscription ID"
-                  required
-                />
-                <ListOrUuidField
-                  value={scheduleForm.billingAccountId}
-                  onChange={(billingAccountId) =>
-                    setScheduleForm((s) => ({ ...s, billingAccountId }))
-                  }
-                  options={billingAccountPickOptions}
-                  placeholder="Billing account…"
-                  fallbackPlaceholder="Billing account ID"
-                  required
-                />
-                <select
-                  className={fieldControlClass}
-                  value={scheduleForm.frequency}
-                  onChange={(e) =>
-                    setScheduleForm((s) => ({ ...s, frequency: e.target.value }))
-                  }
-                >
-                  <option value="MONTHLY">MONTHLY</option>
-                  <option value="QUARTERLY">QUARTERLY</option>
-                  <option value="ANNUAL">ANNUAL</option>
-                </select>
-                <Button type="submit">Create schedule</Button>
-              </form>
+                <div className="sm:col-span-2">
+                  <Button
+                    size="sm"
+                    onClick={() => setScheduleOpen(true)}
+                    data-testid="billing-schedule-open"
+                  >
+                    Create schedule
+                  </Button>
+                </div>
+              </div>
               <div className="mb-4 flex flex-wrap items-end gap-3">
                 <ListOrUuidField
                   value={scheduleLookupSubId}
@@ -2059,62 +1697,20 @@ function EdgeBillingStudio() {
                   )}
                 </pre>
               ) : null}
-              <form
-                className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  void edgeApi.configureBillingCadence({
-                    subscriptionId: cadenceForm.subscriptionId,
-                    billingFrequency: cadenceForm.billingFrequency,
-                    setupFeeAmount: cadenceForm.setupFeeAmount || null,
-                  });
-                }}
-              >
+              <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <p className="sm:col-span-2 text-sm font-medium">
                   Cadence &amp; setup fee
                 </p>
-                <ListOrUuidField
-                  value={cadenceForm.subscriptionId}
-                  onChange={(subscriptionId) =>
-                    setCadenceForm((s) => ({ ...s, subscriptionId }))
-                  }
-                  options={subscriptionPickOptions}
-                  placeholder="Select subscription"
-                  fallbackPlaceholder="Subscription ID"
-                  required
-                />
-                <select
-                  className={fieldControlClass}
-                  value={cadenceForm.billingFrequency}
-                  onChange={(e) =>
-                    setCadenceForm((s) => ({
-                      ...s,
-                      billingFrequency: e.target.value,
-                    }))
-                  }
-                >
-                  <option value="MONTHLY">MONTHLY</option>
-                  <option value="QUARTERLY">QUARTERLY</option>
-                  <option value="SEMI_ANNUAL">SEMI_ANNUAL</option>
-                  <option value="ANNUAL">ANNUAL</option>
-                  <option value="ENTERPRISE_CONTRACT">ENTERPRISE_CONTRACT</option>
-                  <option value="ONE_TIME">ONE_TIME</option>
-                </select>
-                <input
-                  className={fieldControlClass}
-                  placeholder="Setup fee (optional, one-time)"
-                  value={cadenceForm.setupFeeAmount}
-                  onChange={(e) =>
-                    setCadenceForm((s) => ({
-                      ...s,
-                      setupFeeAmount: e.target.value,
-                    }))
-                  }
-                />
                 <div className="sm:col-span-2">
-                  <Button type="submit">Save cadence</Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setCadenceOpen(true)}
+                    data-testid="cadence-open"
+                  >
+                    Save cadence
+                  </Button>
                 </div>
-              </form>
+              </div>
             </EdgePermissionGate>
             <div className="grid gap-4 lg:grid-cols-2">
               <div>
@@ -2198,6 +1794,658 @@ function EdgeBillingStudio() {
           </section>
         </EdgePermissionGate>
       ) : null}
+
+      {/* Modal forms live outside the section conditionals so success states
+          survive section changes (cf. administrators studio). */}
+      <EdgePermissionGate permission="platform:billing:accounts:read">
+        <EdgePermissionGate permission="platform:billing:accounts:create">
+          <EdgeFormModal
+            open={createAccountOpen}
+            onOpenChange={setCreateAccountOpen}
+            title="Create billing account"
+            onSubmit={() => createAccount.mutate()}
+            submitting={createAccount.isPending}
+            submitLabel="Create account"
+            error={
+              createAccount.isError
+                ? ((createAccount.error as EdgeApiError)?.message ??
+                  "Create failed")
+                : null
+            }
+            testId="create-billing-account-form"
+          >
+            <ListOrUuidField
+              value={accountForm.commercialAccountId}
+              onChange={(commercialAccountId) =>
+                setAccountForm((s) => ({ ...s, commercialAccountId }))
+              }
+              options={commercialAccountPickOptions}
+              placeholder="Select commercial account…"
+              fallbackPlaceholder="Commercial account ID"
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Currency"
+              value={accountForm.currency}
+              onChange={(e) =>
+                setAccountForm((s) => ({ ...s, currency: e.target.value }))
+              }
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Payment terms (days)"
+              value={accountForm.paymentTermsDays}
+              onChange={(e) =>
+                setAccountForm((s) => ({
+                  ...s,
+                  paymentTermsDays: e.target.value,
+                }))
+              }
+            />
+          </EdgeFormModal>
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:billing:accounts:update">
+          <EdgeFormModal
+            open={partyOpen}
+            onOpenChange={setPartyOpen}
+            title="Upsert party"
+            onSubmit={() =>
+              void edgeApi
+                .upsertBillingAccountParty(lookupAccountId, {
+                  partyRole: partyForm.partyRole,
+                  legalName: partyForm.legalName,
+                  email: partyForm.email || null,
+                })
+                .then(() => accountPartiesQuery.refetch())
+                .then(() => setPartyOpen(false))
+            }
+            submitLabel="Upsert party"
+            testId="upsert-party-form"
+          >
+            <Field label="Party role">
+              <Select
+                value={partyForm.partyRole}
+                onChange={(e) =>
+                  setPartyForm((f) => ({
+                    ...f,
+                    partyRole: e.target.value,
+                  }))
+                }
+              >
+                <option value="BILL_TO">BILL_TO</option>
+                <option value="SHIP_TO">SHIP_TO</option>
+                <option value="LEGAL_ENTITY">LEGAL_ENTITY</option>
+              </Select>
+            </Field>
+            <Field label="Legal name" required>
+              <Input
+                value={partyForm.legalName}
+                onChange={(e) =>
+                  setPartyForm((f) => ({
+                    ...f,
+                    legalName: e.target.value,
+                  }))
+                }
+                required
+              />
+            </Field>
+            <Field label="Email">
+              <Input
+                value={partyForm.email}
+                onChange={(e) =>
+                  setPartyForm((f) => ({ ...f, email: e.target.value }))
+                }
+              />
+            </Field>
+          </EdgeFormModal>
+        </EdgePermissionGate>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:billing:invoices:read">
+        <EdgePermissionGate permission="platform:billing:invoices:preview">
+          <EdgeFormModal
+            open={previewOpen}
+            onOpenChange={setPreviewOpen}
+            title="Invoice preview"
+            onSubmit={() => previewInvoice.mutate()}
+            submitting={previewInvoice.isPending}
+            submitLabel="Preview totals"
+            error={
+              previewInvoice.isError
+                ? ((previewInvoice.error as EdgeApiError)?.message ??
+                  "Preview failed")
+                : null
+            }
+            testId="invoice-preview-form"
+          >
+            <input
+              className={fieldControlClass}
+              placeholder="Currency"
+              value={previewForm.currency}
+              onChange={(e) =>
+                setPreviewForm((s) => ({ ...s, currency: e.target.value }))
+              }
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Description"
+              value={previewForm.description}
+              onChange={(e) =>
+                setPreviewForm((s) => ({
+                  ...s,
+                  description: e.target.value,
+                }))
+              }
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Quantity"
+              value={previewForm.quantity}
+              onChange={(e) =>
+                setPreviewForm((s) => ({ ...s, quantity: e.target.value }))
+              }
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Unit price"
+              value={previewForm.unitPrice}
+              onChange={(e) =>
+                setPreviewForm((s) => ({ ...s, unitPrice: e.target.value }))
+              }
+              required
+            />
+            {previewResult ? (
+              <pre className="mt-2 max-h-40 overflow-auto rounded-lg border border-border/60 bg-muted/30 p-2 text-xs">
+                {JSON.stringify(previewResult, null, 2)}
+              </pre>
+            ) : null}
+          </EdgeFormModal>
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:billing:invoices:create">
+          <EdgeFormModal
+            open={draftOpen}
+            onOpenChange={setDraftOpen}
+            title="Draft invoice from subscription"
+            onSubmit={() => draftInvoice.mutate()}
+            submitting={draftInvoice.isPending}
+            submitLabel="Create draft"
+            error={
+              draftInvoice.isError
+                ? ((draftInvoice.error as EdgeApiError)?.message ??
+                  "Draft failed")
+                : null
+            }
+            testId="draft-invoice-form"
+          >
+            <ListOrUuidField
+              value={draftInvoiceForm.subscriptionId}
+              onChange={(subscriptionId) =>
+                setDraftInvoiceForm((s) => ({ ...s, subscriptionId }))
+              }
+              options={subscriptionPickOptions}
+              placeholder="Select subscription"
+              fallbackPlaceholder="Subscription ID"
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Period ID (optional)"
+              value={draftInvoiceForm.periodId}
+              onChange={(e) =>
+                setDraftInvoiceForm((s) => ({
+                  ...s,
+                  periodId: e.target.value,
+                }))
+              }
+            />
+          </EdgeFormModal>
+        </EdgePermissionGate>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:billing:payments:read">
+        <EdgePermissionGate permission="platform:billing:payments:initiate">
+          <EdgeFormModal
+            open={pmOpen}
+            onOpenChange={setPmOpen}
+            title="Register tokenized payment method (geo-gated)"
+            onSubmit={() =>
+              void edgeApi
+                .registerBillingPaymentMethod(pmForm.billingAccountId, {
+                  provider: pmForm.provider,
+                  providerMethodRef: pmForm.providerMethodRef,
+                  methodType: pmForm.methodType,
+                  brand: pmForm.brand || null,
+                  country: pmForm.country,
+                  currency: pmForm.currency,
+                })
+                .then(() => setPmOpen(false))
+            }
+            submitLabel="Register method"
+            testId="register-payment-method-form"
+            steps={[
+              {
+                id: "account-token",
+                label: "Account & token",
+                content: (
+                  <>
+                    <ListOrUuidField
+                      value={pmForm.billingAccountId}
+                      onChange={(billingAccountId) =>
+                        setPmForm((s) => ({ ...s, billingAccountId }))
+                      }
+                      options={billingAccountPickOptions}
+                      placeholder="Select billing account"
+                      fallbackPlaceholder="Billing account ID"
+                      required
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Provider method ref (token)"
+                      value={pmForm.providerMethodRef}
+                      onChange={(e) =>
+                        setPmForm((s) => ({
+                          ...s,
+                          providerMethodRef: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                  </>
+                ),
+              },
+              {
+                id: "method-details",
+                label: "Method details",
+                content: (
+                  <>
+                    <Field label="Method type">
+                      <Select
+                        value={pmForm.methodType}
+                        onChange={(e) =>
+                          setPmForm((s) => ({
+                            ...s,
+                            methodType: e.target.value,
+                          }))
+                        }
+                      >
+                        <option value="MOBILE_MONEY">MOBILE_MONEY</option>
+                        <option value="CARD">CARD</option>
+                        <option value="BANK_TRANSFER">BANK_TRANSFER</option>
+                        <option value="MANUAL">MANUAL</option>
+                      </Select>
+                    </Field>
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Brand (MTN/ORANGE/WAVE/MOOV)"
+                      value={pmForm.brand}
+                      onChange={(e) =>
+                        setPmForm((s) => ({ ...s, brand: e.target.value }))
+                      }
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Country"
+                      value={pmForm.country}
+                      onChange={(e) =>
+                        setPmForm((s) => ({ ...s, country: e.target.value }))
+                      }
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Currency"
+                      value={pmForm.currency}
+                      onChange={(e) =>
+                        setPmForm((s) => ({ ...s, currency: e.target.value }))
+                      }
+                    />
+                  </>
+                ),
+              },
+            ]}
+          />
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:billing:payments:initiate">
+          <EdgeFormModal
+            open={paymentIntentOpen}
+            onOpenChange={setPaymentIntentOpen}
+            title="Create payment intent"
+            onSubmit={() => createPaymentIntent.mutate()}
+            submitting={createPaymentIntent.isPending}
+            submitLabel="Initiate"
+            testId="payment-intent-form"
+            steps={[
+              {
+                id: "billing-target",
+                label: "Billing target",
+                content: (
+                  <>
+                    <ListOrUuidField
+                      value={paymentForm.billingAccountId}
+                      onChange={(billingAccountId) =>
+                        setPaymentForm((s) => ({ ...s, billingAccountId }))
+                      }
+                      options={billingAccountPickOptions}
+                      placeholder="Select billing account"
+                      fallbackPlaceholder="Billing account ID"
+                      required
+                    />
+                    <ListOrUuidField
+                      value={paymentForm.invoiceId}
+                      onChange={(invoiceId) =>
+                        setPaymentForm((s) => ({ ...s, invoiceId }))
+                      }
+                      options={invoicePickOptions}
+                      placeholder="Select invoice (optional)"
+                      fallbackPlaceholder="Invoice ID (optional)"
+                    />
+                  </>
+                ),
+              },
+              {
+                id: "amount",
+                label: "Amount",
+                content: (
+                  <>
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Amount (decimal string)"
+                      value={paymentForm.amount}
+                      onChange={(e) =>
+                        setPaymentForm((s) => ({
+                          ...s,
+                          amount: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Currency"
+                      value={paymentForm.currency}
+                      onChange={(e) =>
+                        setPaymentForm((s) => ({
+                          ...s,
+                          currency: e.target.value,
+                        }))
+                      }
+                    />
+                  </>
+                ),
+              },
+            ]}
+          />
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:billing:refunds:create">
+          <EdgeFormModal
+            open={refundOpen}
+            onOpenChange={setRefundOpen}
+            title="Request refund"
+            onSubmit={() =>
+              void edgeApi
+                .createBillingRefund({
+                  paymentIntentId: refundForm.paymentIntentId,
+                  amount: refundForm.amount,
+                  currency: refundForm.currency,
+                  reason: refundForm.reason || undefined,
+                })
+                .then(() => paymentsQuery.refetch())
+                .then(() => setRefundOpen(false))
+            }
+            submitLabel="Request refund"
+            testId="request-refund-form"
+          >
+            <ListOrUuidField
+              value={refundForm.paymentIntentId}
+              onChange={(paymentIntentId) =>
+                setRefundForm((s) => ({ ...s, paymentIntentId }))
+              }
+              options={paymentIntentPickOptions}
+              placeholder="Select payment intent"
+              fallbackPlaceholder="Payment intent ID"
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Amount"
+              value={refundForm.amount}
+              onChange={(e) =>
+                setRefundForm((s) => ({ ...s, amount: e.target.value }))
+              }
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Currency"
+              value={refundForm.currency}
+              onChange={(e) =>
+                setRefundForm((s) => ({ ...s, currency: e.target.value }))
+              }
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Reason"
+              value={refundForm.reason}
+              onChange={(e) =>
+                setRefundForm((s) => ({ ...s, reason: e.target.value }))
+              }
+            />
+          </EdgeFormModal>
+        </EdgePermissionGate>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:billing:collections:manage">
+        <EdgeFormModal
+          open={collectionOpen}
+          onOpenChange={setCollectionOpen}
+          title="Open collection case"
+          onSubmit={() => openCollection.mutate()}
+          submitting={openCollection.isPending}
+          submitLabel="Open case"
+          testId="collection-case-form"
+        >
+          <ListOrUuidField
+            value={collectionForm.billingAccountId}
+            onChange={(billingAccountId) =>
+              setCollectionForm((s) => ({ ...s, billingAccountId }))
+            }
+            options={billingAccountPickOptions}
+            placeholder="Billing account…"
+            fallbackPlaceholder="Billing account ID"
+            required
+          />
+          <ListOrUuidField
+            value={collectionForm.invoiceId}
+            onChange={(invoiceId) =>
+              setCollectionForm((s) => ({ ...s, invoiceId }))
+            }
+            options={invoicePickOptions}
+            placeholder="Invoice…"
+            fallbackPlaceholder="Invoice ID"
+            required
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:billing:reconciliation:execute">
+        <EdgeFormModal
+          open={disputeOpen}
+          onOpenChange={setDisputeOpen}
+          title="Payment disputes"
+          onSubmit={() =>
+            void edgeApi
+              .createBillingDispute({
+                billingAccountId: disputeForm.billingAccountId,
+                amount: disputeForm.amount,
+                currency: disputeForm.currency,
+                provider: disputeForm.provider,
+                invoiceId: disputeForm.invoiceId || null,
+              })
+              .then(() => disputesQuery.refetch())
+              .then(() => setDisputeOpen(false))
+          }
+          submitLabel="Open dispute"
+          testId="dispute-form"
+        >
+          <ListOrUuidField
+            value={disputeForm.billingAccountId}
+            onChange={(billingAccountId) =>
+              setDisputeForm((f) => ({ ...f, billingAccountId }))
+            }
+            options={billingAccountPickOptions}
+            placeholder="Billing account…"
+            fallbackPlaceholder="Billing account ID"
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Amount"
+            value={disputeForm.amount}
+            onChange={(e) =>
+              setDisputeForm((f) => ({ ...f, amount: e.target.value }))
+            }
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Currency"
+            value={disputeForm.currency}
+            onChange={(e) =>
+              setDisputeForm((f) => ({ ...f, currency: e.target.value }))
+            }
+          />
+          <ListOrUuidField
+            value={disputeForm.invoiceId}
+            onChange={(invoiceId) =>
+              setDisputeForm((f) => ({ ...f, invoiceId }))
+            }
+            options={invoicePickOptions}
+            placeholder="Invoice (optional)"
+            fallbackPlaceholder="Invoice ID (optional)"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:billing:policies:manage">
+        <EdgePermissionGate permission="platform:billing:schedules:manage">
+          <EdgeFormModal
+            open={scheduleOpen}
+            onOpenChange={setScheduleOpen}
+            title="Create billing schedule"
+            onSubmit={() =>
+              void edgeApi
+                .createBillingSchedule({
+                  subscriptionId: scheduleForm.subscriptionId,
+                  billingAccountId: scheduleForm.billingAccountId,
+                  frequency: scheduleForm.frequency,
+                })
+                .then(() => {
+                  setScheduleLookupSubId(scheduleForm.subscriptionId);
+                  setScheduleOpen(false);
+                })
+            }
+            submitLabel="Create schedule"
+            testId="billing-schedule-form"
+          >
+            <ListOrUuidField
+              value={scheduleForm.subscriptionId}
+              onChange={(subscriptionId) =>
+                setScheduleForm((s) => ({ ...s, subscriptionId }))
+              }
+              options={subscriptionPickOptions}
+              placeholder="Select subscription"
+              fallbackPlaceholder="Subscription ID"
+              required
+            />
+            <ListOrUuidField
+              value={scheduleForm.billingAccountId}
+              onChange={(billingAccountId) =>
+                setScheduleForm((s) => ({ ...s, billingAccountId }))
+              }
+              options={billingAccountPickOptions}
+              placeholder="Billing account…"
+              fallbackPlaceholder="Billing account ID"
+              required
+            />
+            <Field label="Frequency">
+              <Select
+                value={scheduleForm.frequency}
+                onChange={(e) =>
+                  setScheduleForm((s) => ({ ...s, frequency: e.target.value }))
+                }
+              >
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="QUARTERLY">QUARTERLY</option>
+                <option value="ANNUAL">ANNUAL</option>
+              </Select>
+            </Field>
+          </EdgeFormModal>
+
+          <EdgeFormModal
+            open={cadenceOpen}
+            onOpenChange={setCadenceOpen}
+            title="Cadence & setup fee"
+            onSubmit={() =>
+              void edgeApi
+                .configureBillingCadence({
+                  subscriptionId: cadenceForm.subscriptionId,
+                  billingFrequency: cadenceForm.billingFrequency,
+                  setupFeeAmount: cadenceForm.setupFeeAmount || null,
+                })
+                .then(() => setCadenceOpen(false))
+            }
+            submitLabel="Save cadence"
+            testId="cadence-form"
+          >
+            <ListOrUuidField
+              value={cadenceForm.subscriptionId}
+              onChange={(subscriptionId) =>
+                setCadenceForm((s) => ({ ...s, subscriptionId }))
+              }
+              options={subscriptionPickOptions}
+              placeholder="Select subscription"
+              fallbackPlaceholder="Subscription ID"
+              required
+            />
+            <Field label="Billing frequency">
+              <Select
+                value={cadenceForm.billingFrequency}
+                onChange={(e) =>
+                  setCadenceForm((s) => ({
+                    ...s,
+                    billingFrequency: e.target.value,
+                  }))
+                }
+              >
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="QUARTERLY">QUARTERLY</option>
+                <option value="SEMI_ANNUAL">SEMI_ANNUAL</option>
+                <option value="ANNUAL">ANNUAL</option>
+                <option value="ENTERPRISE_CONTRACT">ENTERPRISE_CONTRACT</option>
+                <option value="ONE_TIME">ONE_TIME</option>
+              </Select>
+            </Field>
+            <Field label="Setup fee" hint="Optional, one-time">
+              <Input
+                value={cadenceForm.setupFeeAmount}
+                onChange={(e) =>
+                  setCadenceForm((s) => ({
+                    ...s,
+                    setupFeeAmount: e.target.value,
+                  }))
+                }
+              />
+            </Field>
+          </EdgeFormModal>
+        </EdgePermissionGate>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }
@@ -2261,13 +2509,27 @@ function CashTruthPanel({
   );
 }
 
-function MetricCard({ label, value }: { label: string; value: number }) {
+function MetricCard({
+  label,
+  value,
+}: {
+  label: string;
+  value: number | null;
+}) {
   return (
     <div className="rounded-xl border border-border/70 p-4">
       <p className="text-xs uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-2 font-display text-3xl tabular-nums">{value}</p>
+      <p
+        className={
+          value == null
+            ? "mt-2 type-md text-[var(--text-muted)]"
+            : "mt-2 font-display text-3xl tabular-nums"
+        }
+      >
+        {value == null ? "Unavailable" : value}
+      </p>
     </div>
   );
 }

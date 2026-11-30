@@ -19,6 +19,8 @@ import {
   postPublicAcquisitionApplication,
   postPublicAcquisitionLead,
 } from "@/lib/edge/public-acquisition-client";
+import { Button } from "@/components/ui/button";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 
 function collectFields(payload: PublicFormPayload | null): FormFieldDefinition[] {
   if (!payload?.formVersion?.schemaDefinition) return [];
@@ -99,6 +101,9 @@ function AcquireApplyInner() {
   const [submitFullApplication, setSubmitFullApplication] = useState(false);
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [applicationPending, setApplicationPending] = useState(false);
+  // Public deep link: the apply modal opens on arrival; the page behind acts
+  // as the re-entry point once it is closed.
+  const [applyOpen, setApplyOpen] = useState(true);
   const openedAtMs = useRef(Date.now());
 
   useEffect(() => {
@@ -290,7 +295,7 @@ function AcquireApplyInner() {
     [fields],
   );
 
-  function validate(): boolean {
+  function collectFieldErrors(): Record<string, string> {
     const next: Record<string, string> = {};
     for (const field of fields) {
       const raw = (values[field.key] ?? "").trim();
@@ -323,8 +328,31 @@ function AcquireApplyInner() {
         }
       }
     }
+    return next;
+  }
+
+  function validate(): boolean {
+    const next = collectFieldErrors();
     setClientErrors(next);
     return Object.keys(next).length === 0;
+  }
+
+  /** Wizard gate for step 1 (dynamic answers) — same rules as `validate()`. */
+  function validateAnswersStep(): true | string {
+    const next = collectFieldErrors();
+    setClientErrors(next);
+    if (Object.keys(next).length > 0) {
+      return "Corrigez les champs signalés avant de continuer.";
+    }
+    return true;
+  }
+
+  function openApplyModal(): void {
+    setClientErrors({});
+    setSubmitMessage(null);
+    setSubmitState("idle");
+    setLeadCaptured(false);
+    setApplyOpen(true);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -421,6 +449,235 @@ function AcquireApplyInner() {
     }
   }
 
+  const isApplyWizard = fields.length >= 5;
+
+  const applyFieldsContent = (
+    <>
+      {hasFileUploadFields ? (
+        <p
+          className="type-sm text-[var(--text-secondary)]"
+          data-testid="acquire-apply-file-upload-policy"
+          role="note"
+        >
+          Ce formulaire public n’accepte pas de pièces jointes. L’envoi porte sur
+          les champs hors fichiers ; les documents se déposent après candidature
+          via le portail authentifié.
+        </p>
+      ) : null}
+      {fields.map((field) => {
+        const type = (field.type || "text").toLowerCase();
+        const id = `f-${field.key}`;
+        const error = clientErrors[field.key];
+        const commonLabel = (
+          <label className="type-xs text-[var(--text-muted)]" htmlFor={id}>
+            {field.label ?? field.key}
+            {field.required ? " *" : ""}
+          </label>
+        );
+
+        if (type === "textarea") {
+          return (
+            <div key={field.key} className="space-y-1">
+              {commonLabel}
+              <textarea
+                id={id}
+                className="min-h-[6rem] w-full border border-[var(--border)] bg-white px-3 py-2 type-sm"
+                value={values[field.key] ?? ""}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, [field.key]: e.target.value }))
+                }
+                required={Boolean(field.required)}
+              />
+              {error ? <p className="type-xs text-[var(--danger)]">{error}</p> : null}
+            </div>
+          );
+        }
+
+        if (type === "select") {
+          const opts = optionLabels(field.options);
+          return (
+            <div key={field.key} className="space-y-1">
+              {commonLabel}
+              <select
+                id={id}
+                className="flex h-[var(--control-height)] w-full border border-[var(--border)] bg-white px-3 type-sm"
+                value={values[field.key] ?? ""}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, [field.key]: e.target.value }))
+                }
+                required={Boolean(field.required)}
+              >
+                <option value="">—</option>
+                {opts.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              {error ? <p className="type-xs text-[var(--danger)]">{error}</p> : null}
+            </div>
+          );
+        }
+
+        if (type === "checkbox") {
+          const checked =
+            values[field.key] === "true" ||
+            values[field.key] === "1" ||
+            values[field.key] === "on";
+          return (
+            <div key={field.key} className="flex items-start gap-2">
+              <input
+                id={id}
+                type="checkbox"
+                className="mt-1"
+                checked={checked}
+                onChange={(e) =>
+                  setValues((v) => ({
+                    ...v,
+                    [field.key]: e.target.checked ? "true" : "false",
+                  }))
+                }
+                required={Boolean(field.required)}
+              />
+              <div>
+                <label className="type-sm text-[var(--text-secondary)]" htmlFor={id}>
+                  {field.label ?? field.key}
+                  {field.required ? " *" : ""}
+                </label>
+                {error ? (
+                  <p className="type-xs text-[var(--danger)]">{error}</p>
+                ) : null}
+              </div>
+            </div>
+          );
+        }
+
+        if (type === "file_upload" || type === "file" || type === "upload") {
+          return (
+            <div
+              key={field.key}
+              className="space-y-1 rounded border border-dashed border-[var(--border)] bg-[var(--surface-muted)] p-3"
+              data-testid={`acquire-apply-file-upload-notice-${field.key}`}
+            >
+              <p className="type-xs font-medium text-[var(--text-secondary)]">
+                {field.label ?? field.key}
+                {field.required ? " *" : ""}
+              </p>
+              <p className="type-xs text-[var(--text-muted)]" role="note">
+                Champ en lecture seule — dépôt désactivé ici. Les documents se
+                déposent après candidature via le portail authentifié
+                {field.required
+                  ? " (requis côté schéma ; hors périmètre de cet envoi)."
+                  : "."}
+              </p>
+              {error ? (
+                <p className="type-xs text-[var(--danger)]">{error}</p>
+              ) : null}
+            </div>
+          );
+        }
+
+        const inputType =
+          type === "email" ? "email" : type === "number" ? "number" : "text";
+
+        return (
+          <div key={field.key} className="space-y-1">
+            {commonLabel}
+            <input
+              id={id}
+              className="flex h-[var(--control-height)] w-full border border-[var(--border)] bg-white px-3 type-sm"
+              type={inputType}
+              value={values[field.key] ?? ""}
+              onChange={(e) =>
+                setValues((v) => ({ ...v, [field.key]: e.target.value }))
+              }
+              required={Boolean(field.required)}
+            />
+            {error ? <p className="type-xs text-[var(--danger)]">{error}</p> : null}
+          </div>
+        );
+      })}
+
+      {/* Honeypot — leave empty */}
+      <div
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", opacity: 0, height: 0, overflow: "hidden" }}
+      >
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
+    </>
+  );
+
+  const applyFinalizeContent = (
+    <>
+      {showApplicationToggle ? (
+        <label className="flex items-start gap-2 type-sm text-[var(--text-secondary)]">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={submitFullApplication}
+            onChange={(e) => setSubmitFullApplication(e.target.checked)}
+          />
+          Soumettre candidature complète (dossier + réponses) via l’API publique
+        </label>
+      ) : null}
+
+      {challenge ? (
+        <div className="space-y-1">
+          <label className="type-xs text-[var(--text-muted)]" htmlFor="challenge-answer">
+            {challenge.prompt}
+          </label>
+          <input
+            id="challenge-answer"
+            className="flex h-[var(--control-height)] w-full max-w-[12rem] border border-[var(--border)] bg-white px-3 type-sm"
+            inputMode="numeric"
+            autoComplete="off"
+            value={challengeAnswer}
+            onChange={(e) => setChallengeAnswer(e.target.value)}
+            required
+          />
+        </div>
+      ) : (
+        <p className="type-xs text-[var(--text-muted)]">Chargement du défi anti-bot...</p>
+      )}
+
+      {submitState === "ok" && submitMessage ? (
+        <p className="mt-4 type-sm text-[var(--success)]" role="status">
+          {submitMessage}
+        </p>
+      ) : null}
+
+      {leadCaptured && submitIntent === "LEAD" && formSlug.trim() ? (
+        <div
+          className="mt-4 space-y-3 rounded border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+          data-testid="acquire-apply-followup-application"
+        >
+          <p className="type-sm text-[var(--text-secondary)]">
+            Étape optionnelle — soumettre le dossier candidature avec les mêmes réponses (nouveau
+            challenge requis).
+          </p>
+          <button
+            type="button"
+            disabled={applicationPending}
+            className="inline-flex h-[var(--control-height)] items-center border border-[var(--border)] bg-white px-4 type-sm font-medium"
+            onClick={() => void onSubmitApplicationAfterLead()}
+          >
+            {applicationPending ? "Envoi..." : "Soumettre candidature"}
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+
   return (
     <div className="space-y-8" data-testid="acquire-apply">
       <section className="space-y-2 text-white">
@@ -471,244 +728,61 @@ function AcquireApplyInner() {
         ) : null}
 
         {formSlug && payload && fields.length > 0 ? (
-          <form className="space-y-4" onSubmit={onSubmit} noValidate>
-            {hasFileUploadFields ? (
-              <p
-                className="type-sm text-[var(--text-secondary)]"
-                data-testid="acquire-apply-file-upload-policy"
-                role="note"
-              >
-                Ce formulaire public n’accepte pas de pièces jointes. L’envoi porte sur
-                les champs hors fichiers ; les documents se déposent après candidature
-                via le portail authentifié.
-              </p>
-            ) : null}
-            {fields.map((field) => {
-              const type = (field.type || "text").toLowerCase();
-              const id = `f-${field.key}`;
-              const error = clientErrors[field.key];
-              const commonLabel = (
-                <label className="type-xs text-[var(--text-muted)]" htmlFor={id}>
-                  {field.label ?? field.key}
-                  {field.required ? " *" : ""}
-                </label>
-              );
-
-              if (type === "textarea") {
-                return (
-                  <div key={field.key} className="space-y-1">
-                    {commonLabel}
-                    <textarea
-                      id={id}
-                      className="min-h-[6rem] w-full border border-[var(--border)] bg-white px-3 py-2 type-sm"
-                      value={values[field.key] ?? ""}
-                      onChange={(e) =>
-                        setValues((v) => ({ ...v, [field.key]: e.target.value }))
-                      }
-                      required={Boolean(field.required)}
-                    />
-                    {error ? <p className="type-xs text-[var(--danger)]">{error}</p> : null}
-                  </div>
-                );
-              }
-
-              if (type === "select") {
-                const opts = optionLabels(field.options);
-                return (
-                  <div key={field.key} className="space-y-1">
-                    {commonLabel}
-                    <select
-                      id={id}
-                      className="flex h-[var(--control-height)] w-full border border-[var(--border)] bg-white px-3 type-sm"
-                      value={values[field.key] ?? ""}
-                      onChange={(e) =>
-                        setValues((v) => ({ ...v, [field.key]: e.target.value }))
-                      }
-                      required={Boolean(field.required)}
-                    >
-                      <option value="">—</option>
-                      {opts.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    {error ? <p className="type-xs text-[var(--danger)]">{error}</p> : null}
-                  </div>
-                );
-              }
-
-              if (type === "checkbox") {
-                const checked =
-                  values[field.key] === "true" ||
-                  values[field.key] === "1" ||
-                  values[field.key] === "on";
-                return (
-                  <div key={field.key} className="flex items-start gap-2">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      className="mt-1"
-                      checked={checked}
-                      onChange={(e) =>
-                        setValues((v) => ({
-                          ...v,
-                          [field.key]: e.target.checked ? "true" : "false",
-                        }))
-                      }
-                      required={Boolean(field.required)}
-                    />
-                    <div>
-                      <label className="type-sm text-[var(--text-secondary)]" htmlFor={id}>
-                        {field.label ?? field.key}
-                        {field.required ? " *" : ""}
-                      </label>
-                      {error ? (
-                        <p className="type-xs text-[var(--danger)]">{error}</p>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              }
-
-              if (type === "file_upload" || type === "file" || type === "upload") {
-                return (
-                  <div
-                    key={field.key}
-                    className="space-y-1 rounded border border-dashed border-[var(--border)] bg-[var(--surface-muted)] p-3"
-                    data-testid={`acquire-apply-file-upload-notice-${field.key}`}
-                  >
-                    <p className="type-xs font-medium text-[var(--text-secondary)]">
-                      {field.label ?? field.key}
-                      {field.required ? " *" : ""}
-                    </p>
-                    <p className="type-xs text-[var(--text-muted)]" role="note">
-                      Champ en lecture seule — dépôt désactivé ici. Les documents se
-                      déposent après candidature via le portail authentifié
-                      {field.required
-                        ? " (requis côté schéma ; hors périmètre de cet envoi)."
-                        : "."}
-                    </p>
-                    {error ? (
-                      <p className="type-xs text-[var(--danger)]">{error}</p>
-                    ) : null}
-                  </div>
-                );
-              }
-
-              const inputType =
-                type === "email" ? "email" : type === "number" ? "number" : "text";
-
-              return (
-                <div key={field.key} className="space-y-1">
-                  {commonLabel}
-                  <input
-                    id={id}
-                    className="flex h-[var(--control-height)] w-full border border-[var(--border)] bg-white px-3 type-sm"
-                    type={inputType}
-                    value={values[field.key] ?? ""}
-                    onChange={(e) =>
-                      setValues((v) => ({ ...v, [field.key]: e.target.value }))
-                    }
-                    required={Boolean(field.required)}
-                  />
-                  {error ? <p className="type-xs text-[var(--danger)]">{error}</p> : null}
-                </div>
-              );
-            })}
-
-            {/* Honeypot — leave empty */}
-            <div
-              aria-hidden="true"
-              style={{ position: "absolute", left: "-9999px", opacity: 0, height: 0, overflow: "hidden" }}
-            >
-              <label htmlFor="website">Website</label>
-              <input
-                id="website"
-                name="website"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-              />
-            </div>
-
-            {showApplicationToggle ? (
-              <label className="flex items-start gap-2 type-sm text-[var(--text-secondary)]">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={submitFullApplication}
-                  onChange={(e) => setSubmitFullApplication(e.target.checked)}
-                />
-                Soumettre candidature complète (dossier + réponses) via l’API publique
-              </label>
-            ) : null}
-
-            {challenge ? (
-              <div className="space-y-1">
-                <label className="type-xs text-[var(--text-muted)]" htmlFor="challenge-answer">
-                  {challenge.prompt}
-                </label>
-                <input
-                  id="challenge-answer"
-                  className="flex h-[var(--control-height)] w-full max-w-[12rem] border border-[var(--border)] bg-white px-3 type-sm"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={challengeAnswer}
-                  onChange={(e) => setChallengeAnswer(e.target.value)}
-                  required
-                />
-              </div>
-            ) : (
-              <p className="type-xs text-[var(--text-muted)]">Chargement du défi anti-bot…</p>
-            )}
-
-            <button
-              type="submit"
-              className="inline-flex h-[var(--control-height)] items-center bg-[var(--primary)] px-5 type-sm font-medium text-[var(--on-primary)]"
+          <div className="space-y-4">
+            <Button
+              size="sm"
+              onClick={openApplyModal}
+              data-testid="acquire-apply-open"
             >
               {submitIntent === "APPLICATION" || submitFullApplication
                 ? "Soumettre candidature"
                 : "Envoyer"}
-            </button>
-          </form>
+            </Button>
+            <EdgeFormModal
+              open={applyOpen}
+              onOpenChange={setApplyOpen}
+              title="Candidature"
+              onSubmit={onSubmit}
+              submitLabel={
+                submitIntent === "APPLICATION" || submitFullApplication
+                  ? "Soumettre candidature"
+                  : "Envoyer"
+              }
+              error={submitState === "error" ? submitMessage : null}
+              size="lg"
+              testId="acquire-apply-form"
+              validateStep={
+                isApplyWizard
+                  ? (index) => (index === 0 ? validateAnswersStep() : true)
+                  : undefined
+              }
+              steps={
+                isApplyWizard
+                  ? [
+                      {
+                        id: "reponses",
+                        label: "Vos réponses",
+                        content: applyFieldsContent,
+                      },
+                      {
+                        id: "verification",
+                        label: "Vérification",
+                        content: applyFinalizeContent,
+                      },
+                    ]
+                  : undefined
+              }
+            >
+              {applyFieldsContent}
+              {applyFinalizeContent}
+            </EdgeFormModal>
+          </div>
         ) : null}
 
         {formSlug && payload && fields.length === 0 && !loading ? (
           <p className="type-sm text-[var(--text-muted)]">
             Formulaire publié sans champs exploitables dans schemaDefinition.
           </p>
-        ) : null}
-
-        {submitMessage ? (
-          <p
-            className={`mt-4 type-sm ${submitState === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}
-            role="status"
-          >
-            {submitMessage}
-          </p>
-        ) : null}
-
-        {leadCaptured && submitIntent === "LEAD" && formSlug.trim() ? (
-          <div
-            className="mt-4 space-y-3 rounded border border-[var(--border)] bg-[var(--surface-muted)] p-4"
-            data-testid="acquire-apply-followup-application"
-          >
-            <p className="type-sm text-[var(--text-secondary)]">
-              Étape optionnelle — soumettre le dossier candidature avec les mêmes réponses (nouveau
-              challenge requis).
-            </p>
-            <button
-              type="button"
-              disabled={applicationPending}
-              className="inline-flex h-[var(--control-height)] items-center border border-[var(--border)] bg-white px-4 type-sm font-medium"
-              onClick={() => void onSubmitApplicationAfterLead()}
-            >
-              {applicationPending ? "Envoi…" : "Soumettre candidature"}
-            </button>
-          </div>
         ) : null}
 
         <Link
@@ -732,6 +806,9 @@ function MinimalLeadForm({ productSlug }: { productSlug: string }) {
     prompt: string;
   } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  // Minimal lead capture modal opens on arrival; the card keeps a re-entry
+  // trigger once it is closed.
+  const [open, setOpen] = useState(true);
   const openedAtMs = useRef(Date.now());
 
   useEffect(() => {
@@ -814,7 +891,26 @@ function MinimalLeadForm({ productSlug }: { productSlug: string }) {
   }
 
   return (
-    <form className="mt-4 max-w-md space-y-3" onSubmit={onSubmit}>
+    <>
+      <Button
+        size="sm"
+        onClick={() => {
+          setMsg(null);
+          setOpen(true);
+        }}
+        data-testid="minimal-lead-open"
+      >
+        Capturer le lead
+      </Button>
+      <EdgeFormModal
+        open={open}
+        onOpenChange={setOpen}
+        title="Capture de lead"
+        onSubmit={onSubmit}
+        submitLabel="Capturer le lead"
+        size="sm"
+        testId="minimal-lead-form"
+      >
       <label className="type-xs text-[var(--text-muted)]" htmlFor="minimal-email">
         Email
       </label>
@@ -857,13 +953,8 @@ function MinimalLeadForm({ productSlug }: { productSlug: string }) {
           />
         </div>
       ) : null}
-      <button
-        type="submit"
-        className="inline-flex h-[var(--control-height)] items-center bg-[var(--primary)] px-4 type-sm font-medium text-[var(--on-primary)]"
-      >
-        Capturer le lead
-      </button>
       {msg ? <p className="type-sm text-[var(--text-secondary)]">{msg}</p> : null}
-    </form>
+      </EdgeFormModal>
+    </>
   );
 }

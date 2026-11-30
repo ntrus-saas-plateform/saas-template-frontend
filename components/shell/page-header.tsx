@@ -10,17 +10,28 @@ export function EmptyState({
   description,
   actionLabel,
   onAction,
+  className,
 }: {
   title: string;
-  description: string;
+  description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-[var(--space-3)] rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-[var(--space-6)] py-[var(--space-8)] text-center">
+    <div
+      className={cn(
+        "flex flex-col items-center gap-[var(--space-3)] rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-[var(--space-6)] py-[var(--space-8)] text-center",
+        className,
+      )}
+    >
       <Inbox className="size-[var(--icon-lg)] text-[var(--text-muted)]" aria-hidden />
       <h2 className="type-md text-[var(--text-primary)]">{title}</h2>
-      <p className="max-w-md type-sm text-[var(--text-secondary)]">{description}</p>
+      {description ? (
+        <p className="max-w-md type-sm text-[var(--text-secondary)]">
+          {description}
+        </p>
+      ) : null}
       {actionLabel && onAction ? (
         <Button variant="primary" onClick={onAction}>
           {actionLabel}
@@ -48,7 +59,7 @@ export function ErrorState({
       <p className="max-w-md type-sm text-[var(--text-secondary)]">{description}</p>
       {onRetry ? (
         <Button variant="outline" onClick={onRetry}>
-          Réessayer
+          Retry
         </Button>
       ) : null}
     </div>

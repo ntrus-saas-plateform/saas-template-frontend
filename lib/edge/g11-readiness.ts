@@ -1,5 +1,6 @@
 /**
- * G11 readiness badge helpers (doc 34/39) — never invent AVAILABLE.
+ * G11 commercial-presentability badge — driven by commercialAvailability + metadata.
+ * Never invent PASS from product code hardcodes.
  */
 
 export type G11Badge = {
@@ -30,16 +31,23 @@ export function g11BadgeFromProduct(input: {
   const avail = (input.commercialAvailability ?? "").toUpperCase();
   const meta = input.metadata ?? {};
   const roadmap = String(meta.rgomRoadmapStatus ?? meta.g11 ?? "").toUpperCase();
-  const code = (input.code ?? "").toUpperCase();
+  const g11Pass = String(meta.g11LegalGate ?? meta.g11Pass ?? "").toUpperCase();
 
-  if (avail === "AVAILABLE" && (code === "SYNTIX_PHARMA" || code === "OKAPI_RESTAURANT")) {
-    return { label: "G11 beachhead PASS (publish Legal gate)", tone: "pass" };
+  // Explicit backend/metadata gate only — never invent from product code.
+  if (avail === "AVAILABLE" && (g11Pass === "PASS" || g11Pass === "TRUE" || g11Pass === "1")) {
+    return { label: "G11 PASS (legal gate recorded)", tone: "pass" };
+  }
+  if (avail === "AVAILABLE") {
+    return {
+      label: "Commercially AVAILABLE — G11 legal gate not recorded",
+      tone: "partial",
+    };
   }
   if (avail === "INTERNAL_ONLY" || roadmap === "PLANNED" || roadmap.includes("PARTIAL")) {
     return { label: "G11 PARTIAL — INTERNAL_ONLY", tone: "partial" };
   }
-  if (avail === "CONTROLLED_ROLLOUT") {
-    return { label: "Controlled rollout", tone: "partial" };
+  if (avail === "CONTROLLED_ROLLOUT" || avail === "BETA") {
+    return { label: avail === "BETA" ? "Beta" : "Controlled rollout", tone: "partial" };
   }
   if (avail === "UNAVAILABLE" || avail === "DEPRECATED") {
     return { label: "Not sellable", tone: "blocked" };

@@ -398,12 +398,17 @@ describe("PlacementCapacityPage", () => {
     expect(screen.queryByLabelText(/tenant/i)).toBeNull();
     expect(screen.getByText(/Do not supply a free-form tenant-id/i)).toBeTruthy();
 
+    // The form now lives in a modal: open it through its trigger.
+    fireEvent.click(screen.getByTestId("create-request-open"));
+    expect(screen.queryByLabelText(/tenant/i)).toBeNull();
+
     fireEvent.change(screen.getByLabelText("Provisioning request ID"), {
       target: { value: "22222222-2222-4222-8222-222222222222" },
     });
     fireEvent.change(screen.getByLabelText("Idempotency key"), {
       target: { value: "idem-test-1" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
     fireEvent.change(screen.getByLabelText("Product registry"), {
       target: { value: "pr-1" },
     });
@@ -425,13 +430,14 @@ describe("PlacementCapacityPage", () => {
     fireEvent.change(screen.getByLabelText("Deployment profile"), {
       target: { value: "pf-1" },
     });
-    fireEvent.change(screen.getByLabelText("CPU requirement"), {
-      target: { value: "2" },
-    });
     await waitFor(() => {
       expect(
         (screen.getByLabelText("Technical version") as HTMLSelectElement).value,
       ).toBe("ver-1");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+    fireEvent.change(screen.getByLabelText("CPU requirement"), {
+      target: { value: "2" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Create request" }));
 
@@ -505,6 +511,9 @@ describe("PlacementCapacityPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Capacity" }));
     await waitFor(() => expect(listRegistryPlatforms).toHaveBeenCalled());
     await waitFor(() => expect(listRegistryEnvironments).toHaveBeenCalled());
+
+    // The inventory form now lives in a modal: open it through its trigger.
+    fireEvent.click(screen.getByTestId("create-inventory-open"));
     await waitFor(() => {
       const platformSelect = screen.getByLabelText("Capacity platform");
       expect(
@@ -534,12 +543,6 @@ describe("PlacementCapacityPage", () => {
     fireEvent.change(screen.getByLabelText("Capacity environment"), {
       target: { value: "env-1" },
     });
-    fireEvent.change(screen.getByLabelText("Total capacity"), {
-      target: { value: "50" },
-    });
-    fireEvent.change(screen.getByLabelText("Valid until"), {
-      target: { value: "2099-12-31T00:00" },
-    });
     await waitFor(() => {
       expect(
         (screen.getByLabelText("Capacity platform") as HTMLSelectElement)
@@ -549,6 +552,13 @@ describe("PlacementCapacityPage", () => {
         (screen.getByLabelText("Capacity environment") as HTMLSelectElement)
           .value,
       ).toBe("env-1");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+    fireEvent.change(screen.getByLabelText("Total capacity"), {
+      target: { value: "50" },
+    });
+    fireEvent.change(screen.getByLabelText("Valid until"), {
+      target: { value: "2099-12-31T00:00" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save inventory" }));
     await waitFor(() => {
@@ -568,17 +578,23 @@ describe("PlacementCapacityPage", () => {
     await waitFor(() => expect(listPlacementPolicies).toHaveBeenCalled());
     expect(await screen.findByText("DEFAULT")).toBeTruthy();
 
+    // The policy form now lives in a modal: open it through its trigger.
+    fireEvent.click(screen.getByTestId("create-policy-open"));
     fireEvent.change(screen.getByLabelText("Policy code"), {
       target: { value: "STRICT" },
     });
     fireEvent.change(screen.getByLabelText("Policy name"), {
       target: { value: "Strict" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
     fireEvent.click(screen.getByRole("button", { name: "Create policy" }));
     await waitFor(() => {
       expect(createPlacementPolicy).toHaveBeenCalledWith(
         expect.objectContaining({ code: "STRICT", name: "Strict" }),
       );
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId("create-policy-form")).toBeNull();
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Activate" }));

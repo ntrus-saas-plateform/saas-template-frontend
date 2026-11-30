@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -109,7 +110,7 @@ export function PlacementFilters({
         onChange={(e) => onQChange(e.target.value)}
         aria-label={searchLabel}
       />
-      <select
+      <Select
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
@@ -121,7 +122,7 @@ export function PlacementFilters({
             {s}
           </option>
         ))}
-      </select>
+      </Select>
       {extra}
     </div>
   );

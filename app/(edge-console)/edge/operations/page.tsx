@@ -11,18 +11,11 @@ export const metadata: Metadata = {
 
 /**
  * Edge Admin Console — Platform Operations Center (P9).
+ * Shell pads; studio shell shows dual-mode context banner.
  */
 export default function EdgeOperationsPage() {
   return (
-    <div className="space-y-6 p-6" data-testid="edge-operations-page">
-      <div>
-        <h1 className="text-2xl font-semibold">Operations</h1>
-        <p className="text-sm text-muted-foreground">
-          Platform service catalog and operations overview. Health, alerts and
-          incidents are shown as unavailable until P9.2+ integrations exist —
-          never fabricated.
-        </p>
-      </div>
+    <div data-testid="edge-operations-page">
       <Suspense fallback={<EdgeLoadingState label="Loading operations…" />}>
         <EdgeOperationsModule />
       </Suspense>

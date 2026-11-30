@@ -341,4 +341,17 @@ describe("EdgeKeycloakModule (P7.7 console)", () => {
       }),
     );
   });
+
+  it("ouvre le modal d'enregistrement multi-étapes via son trigger", async () => {
+    renderModule();
+    await screen.findByText("Prod Keycloak");
+    // Fermé au rendu : aucun champ du formulaire visible.
+    expect(screen.queryByTestId("kc-register-form")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("kc-register-open"));
+    expect(await screen.findByTestId("kc-register-form")).toBeTruthy();
+    expect(screen.getByLabelText("Provider ID")).toBeTruthy();
+    expect(screen.getByText("Étape 1 / 2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Suivant" })).toBeTruthy();
+  });
 });

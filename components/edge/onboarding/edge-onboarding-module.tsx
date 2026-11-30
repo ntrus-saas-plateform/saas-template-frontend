@@ -28,6 +28,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -444,6 +445,7 @@ function EdgeOnboardingStudio() {
   return (
     <EdgeStudioShell
       title="Onboarding studio"
+      domainLabel="Onboarding"
       description="Templates, journeys, and CS signals — API state only; never invent CLOSED/PASSED."
       groups={studioGroups}
       section={tab}
@@ -469,59 +471,20 @@ function EdgeOnboardingStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {journeys.total} parcours onboarding
                 </p>
-                {canStart ? (
-                  <Button
-                    type="button"
-                    onClick={() => setJourneyFormOpen((o) => !o)}
-                    data-testid="ob-create-journey-toggle"
-                  >
-                    {journeyFormOpen ? "Annuler" : "Créer un parcours"}
-                  </Button>
-                ) : null}
               </div>
 
-              {journeyFormOpen && canStart ? (
+              {canStart ? (
                 <Card>
                   <CardHeader title="Nouveau parcours (depuis Activation ACTIVE)" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateJourney}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setJourneyFormOpen(true)}
+                      data-testid="ob-journey-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="activationRecordId (P7.10 ACTIVE)"
-                        required
-                        value={journeyForm.activationRecordId}
-                        onChange={(e) =>
-                          setJourneyForm((f) => ({
-                            ...f,
-                            activationRecordId: e.target.value,
-                          }))
-                        }
-                        aria-label="Activation Record ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="templateId (optionnel, PUBLISHED)"
-                        value={journeyForm.templateId}
-                        onChange={(e) =>
-                          setJourneyForm((f) => ({
-                            ...f,
-                            templateId: e.target.value,
-                          }))
-                        }
-                        aria-label="Template ID"
-                      />
-                      <div className="md:col-span-2">
-                        <Button
-                          type="submit"
-                          disabled={createJourney.isPending}
-                        >
-                          {createJourney.isPending ? "Création..." : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un parcours
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -746,72 +709,20 @@ function EdgeOnboardingStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {templates.total} template(s)
                 </p>
-                {canStart ? (
-                  <Button
-                    type="button"
-                    onClick={() => setTemplateFormOpen((o) => !o)}
-                    data-testid="ob-create-template-toggle"
-                  >
-                    {templateFormOpen ? "Annuler" : "Créer un template"}
-                  </Button>
-                ) : null}
               </div>
 
-              {templateFormOpen && canStart ? (
+              {canStart ? (
                 <Card>
                   <CardHeader title="Nouveau template DRAFT" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateTemplate}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setTemplateFormOpen(true)}
+                      data-testid="ob-template-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code"
-                        required
-                        value={templateForm.code}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({
-                            ...f,
-                            code: e.target.value,
-                          }))
-                        }
-                        aria-label="Template code"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="name"
-                        required
-                        value={templateForm.name}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({
-                            ...f,
-                            name: e.target.value,
-                          }))
-                        }
-                        aria-label="Template name"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="description"
-                        value={templateForm.description}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({
-                            ...f,
-                            description: e.target.value,
-                          }))
-                        }
-                        aria-label="Template description"
-                      />
-                      <div className="md:col-span-2">
-                        <Button
-                          type="submit"
-                          disabled={createTemplate.isPending}
-                        >
-                          {createTemplate.isPending ? "Création..." : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un template
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -1105,6 +1016,95 @@ function EdgeOnboardingStudio() {
           </div>
         </EdgePermissionGate>
       )}
+
+      {/* Modal forms live outside the section conditionals so they survive
+          section changes — same permission gates as the original inline forms. */}
+      <EdgePermissionGate permission="platform:onboarding:start">
+        <EdgeFormModal
+          open={journeyFormOpen}
+          onOpenChange={setJourneyFormOpen}
+          title="Nouveau parcours (depuis Activation ACTIVE)"
+          onSubmit={onCreateJourney}
+          submitting={createJourney.isPending}
+          submitLabel="Créer"
+          testId="ob-journey-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="activationRecordId (P7.10 ACTIVE)"
+            required
+            value={journeyForm.activationRecordId}
+            onChange={(e) =>
+              setJourneyForm((f) => ({
+                ...f,
+                activationRecordId: e.target.value,
+              }))
+            }
+            aria-label="Activation Record ID"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="templateId (optionnel, PUBLISHED)"
+            value={journeyForm.templateId}
+            onChange={(e) =>
+              setJourneyForm((f) => ({
+                ...f,
+                templateId: e.target.value,
+              }))
+            }
+            aria-label="Template ID"
+          />
+        </EdgeFormModal>
+
+        <EdgeFormModal
+          open={templateFormOpen}
+          onOpenChange={setTemplateFormOpen}
+          title="Nouveau template DRAFT"
+          onSubmit={onCreateTemplate}
+          submitting={createTemplate.isPending}
+          submitLabel="Créer"
+          testId="ob-template-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="code"
+            required
+            value={templateForm.code}
+            onChange={(e) =>
+              setTemplateForm((f) => ({
+                ...f,
+                code: e.target.value,
+              }))
+            }
+            aria-label="Template code"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="name"
+            required
+            value={templateForm.name}
+            onChange={(e) =>
+              setTemplateForm((f) => ({
+                ...f,
+                name: e.target.value,
+              }))
+            }
+            aria-label="Template name"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="description"
+            value={templateForm.description}
+            onChange={(e) =>
+              setTemplateForm((f) => ({
+                ...f,
+                description: e.target.value,
+              }))
+            }
+            aria-label="Template description"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

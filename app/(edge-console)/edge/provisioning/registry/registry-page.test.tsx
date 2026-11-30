@@ -243,6 +243,8 @@ describe("RegistryManagementPage", () => {
     renderPage();
     await waitFor(() => expect(listRegistryProducts).toHaveBeenCalled());
 
+    // Le formulaire vit désormais dans un modal : l'ouvrir via son trigger.
+    fireEvent.click(screen.getByTestId("create-product-registry-entry-open"));
     fireEvent.change(screen.getByPlaceholderText("Registry code"), {
       target: { value: "NEW" },
     });
@@ -297,6 +299,17 @@ describe("RegistryManagementPage", () => {
     expect(await screen.findByText("•••••••• (ref present)")).toBeTruthy();
     expect(screen.queryByText("vault://secret/db-password-token")).toBeNull();
     expect(document.querySelector('input[type="password"]')).toBeNull();
+
+    // Formulaire converti en modal multi-étapes : ouvrir, remplir l'étape 1,
+    // puis avancer jusqu'au secure config ref.
+    fireEvent.click(screen.getByTestId("create-platform-open"));
+    fireEvent.change(screen.getByPlaceholderText("Code"), {
+      target: { value: "SHARED" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Name"), {
+      target: { value: "Shared" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
     expect(
       screen.getByPlaceholderText(/Secure config ref \(opaque handle only\)/i),
     ).toBeTruthy();

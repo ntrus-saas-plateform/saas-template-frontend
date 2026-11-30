@@ -354,12 +354,14 @@ describe("ProductControlPage", () => {
     expect(await screen.findByText("bb-pc-prod")).toBeTruthy();
     expect(screen.queryByText("vault://edge/pc/prod")).toBeNull();
 
+    fireEvent.click(screen.getByTestId("create-endpoint-open"));
     fireEvent.change(screen.getByLabelText("Product registry"), {
       target: { value: "rrrrrrrr-rrrr-4rrr-8rrr-rrrrrrrrrrrr" },
     });
     fireEvent.change(screen.getByLabelText("Platform"), {
       target: { value: "ffffffff-ffff-4fff-8fff-ffffffffffff" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
     fireEvent.change(screen.getByLabelText("Endpoint code"), {
       target: { value: "bb-pc-new" },
     });
@@ -369,6 +371,7 @@ describe("ProductControlPage", () => {
     fireEvent.change(screen.getByLabelText("Contract version"), {
       target: { value: "1.1.0" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
     fireEvent.change(screen.getByLabelText("Credential reference"), {
       target: { value: "vault://edge/pc/new" },
     });

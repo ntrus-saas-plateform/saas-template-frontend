@@ -25,6 +25,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -225,6 +226,7 @@ function EdgeAgentsStudio() {
   return (
     <EdgeStudioShell
       title="Agents studio"
+      domainLabel="Agents"
       description="Agents outbound-only. Clés vault uniquement. Commandes avec nonce anti-replay. Mutations via P7.4."
       groups={studioGroups}
       section={tab}
@@ -239,59 +241,18 @@ function EdgeAgentsStudio() {
       {tab === "agents" && (
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
           <Card>
-            <CardHeader
-              title="Registre"
-              action={
-                <EdgePermissionGate permission="platform:agents:manage">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setFormOpen((v) => !v)}
-                    data-testid="agents-create-toggle"
-                  >
-                    Nouveau
-                  </Button>
-                </EdgePermissionGate>
-              }
-            />
+            <CardHeader title="Registre" />
             <CardBody className="space-y-2">
-              {formOpen && (
-                <form className="space-y-2 border-b pb-3" onSubmit={onCreate}>
-                  <input
-                    className={fieldControlClass}
-                    placeholder="agent_code"
-                    value={form.agentCode}
-                    onChange={(e) => setForm((f) => ({ ...f, agentCode: e.target.value }))}
-                    required
-                    data-testid="agents-form-code"
-                  />
-                  <input
-                    className={fieldControlClass}
-                    placeholder="display name"
-                    value={form.displayName}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, displayName: e.target.value }))
-                    }
-                    required
-                  />
-                  <input
-                    className={fieldControlClass}
-                    placeholder="vault:agents/pubkey/…"
-                    value={form.publicKeyRef}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, publicKeyRef: e.target.value }))
-                    }
-                    required
-                    data-testid="agents-form-pubkey"
-                  />
-                  <p className="type-xs text-[var(--text-muted)]">
-                    outbound_only=true (forcé). Pas de clé en clair.
-                  </p>
-                  <Button type="submit" size="sm" disabled={createM.isPending}>
-                    Créer (PENDING)
-                  </Button>
-                </form>
-              )}
+              {canManage ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setFormOpen(true)}
+                  data-testid="agents-create-open"
+                >
+                  Nouveau
+                </Button>
+              ) : null}
               {agents.items.length === 0 ? (
                 <EdgeEmptyState title="Aucun agent" description="Créez un agent outbound-only." />
               ) : (
@@ -537,6 +498,51 @@ function EdgeAgentsStudio() {
           </Card>
         </div>
       )}
+
+      {/* Modal form lives outside the section conditionals so it survives
+          section changes — same permission gate as the original inline form. */}
+      <EdgePermissionGate permission="platform:agents:manage">
+        <EdgeFormModal
+          open={formOpen}
+          onOpenChange={setFormOpen}
+          title="Nouveau agent"
+          onSubmit={onCreate}
+          submitting={createM.isPending}
+          submitLabel="Créer (PENDING)"
+          testId="agents-create-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="agent_code"
+            value={form.agentCode}
+            onChange={(e) => setForm((f) => ({ ...f, agentCode: e.target.value }))}
+            required
+            data-testid="agents-form-code"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="display name"
+            value={form.displayName}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, displayName: e.target.value }))
+            }
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="vault:agents/pubkey/..."
+            value={form.publicKeyRef}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, publicKeyRef: e.target.value }))
+            }
+            required
+            data-testid="agents-form-pubkey"
+          />
+          <p className="type-xs text-[var(--text-muted)]">
+            outbound_only=true (forcé). Pas de clé en clair.
+          </p>
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

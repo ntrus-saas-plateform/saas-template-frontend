@@ -9,6 +9,7 @@ import {
   useState,
   type ComponentProps,
   type ReactNode,
+  type RefObject,
 } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,6 +25,7 @@ import {
   CircleHelp,
   Copy,
   ExternalLink,
+  Inbox,
   Keyboard,
   LogOut,
   Menu,
@@ -33,6 +35,7 @@ import {
   ServerCog,
   Settings2,
   Shield,
+  Sparkles,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,8 +56,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { WorkspaceSwitcher } from "@/components/edge/workspace-switcher";
+import { BusinessBackendStatusChip } from "@/components/edge/status/runtime-status";
 import { EdgeCommandMenu } from "@/components/edge/edge-command-menu";
 import { edgeApi } from "@/lib/api/edge";
+import { resolveOperationalAlertHref } from "@/lib/edge/alert-deep-link";
+import { filterCreateActions } from "@/lib/edge/nav-registry";
+import { crumbsFromPath } from "@/lib/edge/route-crumbs";
 import { hasAnyEdgePermission } from "@/lib/edge/permissions";
 import { cn } from "@/lib/utils";
 import { useEdgeSession } from "@/providers/edge-session-provider";
@@ -68,63 +75,6 @@ function userInitials(name?: string | null, email?: string | null): string {
     return `${parts[0]![0]!}${parts[1]![0]!}`.toUpperCase();
   }
   return source.slice(0, 2).toUpperCase();
-}
-
-const CRUMB_LABELS: Record<string, string> = {
-  edge: "Console",
-  catalog: "Catalog",
-  verticals: "Verticals",
-  backends: "Business Backends",
-  tenants: "Tenants",
-  billing: "Billing",
-  subscriptions: "Subscriptions",
-  acquisition: "Acquisition",
-  revenue: "Revenue",
-  operations: "Operations",
-  markets: "Markets",
-  readiness: "Readiness",
-  administrators: "Administrators",
-  security: "Security",
-  audit: "Audit",
-  commercial: "Commercial",
-  marketing: "Marketing",
-  sales: "Sales",
-  provisioning: "Provisioning",
-  "product-controls": "Product Control",
-  registry: "Registry",
-  capacity: "Capacity",
-  workflows: "Workflows",
-  infrastructure: "Infrastructure",
-  configuration: "Configuration",
-  experience: "Experience",
-  lifecycle: "Lifecycle",
-  onboarding: "Onboarding",
-  reconciliation: "Reconciliation",
-  agents: "Agents",
-  certification: "Certification",
-  evidence: "Evidence",
-  workspace: "Workspace",
-  "provisioning-requests": "Provisioning Ops",
-  new: "New",
-  products: "Products",
-};
-
-function crumbsFromPath(pathname: string) {
-  const parts = pathname.split("/").filter(Boolean);
-  const out: Array<{ href: string; label: string }> = [];
-  let acc = "";
-  for (const part of parts) {
-    acc += `/${part}`;
-    const isUuid =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        part,
-      );
-    out.push({
-      href: acc,
-      label: isUuid ? "Detail" : (CRUMB_LABELS[part] ?? part),
-    });
-  }
-  return out;
 }
 
 function unwrapOverview(raw: unknown): OperationsOverview | null {
@@ -143,6 +93,8 @@ function unwrapAlertItems(raw: unknown): Array<{
   severity: string;
   status: string;
   lastSeenAt?: string;
+  incidentId?: string | null;
+  serviceId?: string | null;
 }> {
   if (!raw || typeof raw !== "object") return [];
   const r = raw as {
@@ -162,6 +114,12 @@ function unwrapAlertItems(raw: unknown): Array<{
       id: String(x.id ?? ""),
       title: String(x.title ?? "Alert"),
       severity: String(x.severity ?? "INFO"),
+      incidentId:
+        typeof x.incidentId === "string" && x.incidentId
+          ? x.incidentId
+          : null,
+      serviceId:
+        typeof x.serviceId === "string" && x.serviceId ? x.serviceId : null,
       status: String(x.status ?? ""),
       lastSeenAt:
         typeof x.lastSeenAt === "string" ? x.lastSeenAt : undefined,
@@ -249,15 +207,29 @@ function HeaderIconButton({
 
 export function EdgeTopBar({
   onOpenMobileNav,
+  mobileNavButtonRef,
 }: {
   onOpenMobileNav?: () => void;
+  mobileNavButtonRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const pathname = usePathname() ?? "/edge";
   const auth = useEdgeSession();
-  const { me, permissions, activeWorkspace, activeVerticalId } =
-    useEdgePlatform();
+  const {
+    me,
+    permissions,
+    activeWorkspace,
+    activeVerticalId,
+    chromeMode,
+    isContextSwitching,
+  } = useEdgePlatform();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const createActions = useMemo(
+    () =>
+      filterCreateActions(permissions, chromeMode, hasAnyEdgePermission),
+    [permissions, chromeMode],
+  );
 
   const canOpsOverview = hasAnyEdgePermission(permissions, [
     "platform:operations:overview:read",
@@ -277,9 +249,13 @@ export function EdgeTopBar({
   });
 
   const alertsQ = useQuery({
-    queryKey: ["edge", "header", "alerts"],
+    queryKey: ["edge", "header", "alerts", activeVerticalId ?? "all"],
     enabled: canAlerts,
-    queryFn: () => edgeApi.listOperationalAlerts({ limit: 8 }),
+    queryFn: () =>
+      edgeApi.listOperationalAlerts({
+        limit: 8,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     refetchInterval: 45_000,
     staleTime: 20_000,
   });
@@ -297,21 +273,36 @@ export function EdgeTopBar({
     overview?.alerts?.activeCount ??
     (alertsQ.isSuccess ? alerts.length : 0);
 
-  const crumbs = useMemo(() => crumbsFromPath(pathname), [pathname]);
-  const displayName =
-    auth.user?.name ?? me?.displayName ?? auth.user?.email ?? "Administrator";
-  const email = auth.user?.email ?? me?.email ?? null;
-  const envLabel =
-    process.env.NEXT_PUBLIC_EDGE_ENV_LABEL?.trim() ||
-    (process.env.NODE_ENV === "production" ? "Prod" : "Lab");
-  const envIsProd =
-    envLabel.toLowerCase() === "prod" ||
-    envLabel.toLowerCase() === "production";
   const verticalLabel =
     activeWorkspace?.vertical?.displayName ??
     activeWorkspace?.vertical?.name ??
     activeWorkspace?.vertical?.code ??
     null;
+  const crumbs = useMemo(
+    () =>
+      crumbsFromPath(pathname, {
+        chromeMode,
+        workspaceLabel: verticalLabel,
+      }),
+    [pathname, chromeMode, verticalLabel],
+  );
+  const displayName =
+    auth.user?.name ?? me?.displayName ?? auth.user?.email ?? "Administrator";
+  const email = auth.user?.email ?? me?.email ?? null;
+  const envLabelRaw = process.env.NEXT_PUBLIC_EDGE_ENV_LABEL?.trim() || "";
+  const envLabel =
+    envLabelRaw ||
+    (process.env.NODE_ENV === "production" ? "Prod" : "Dev");
+  const envVerified = Boolean(envLabelRaw);
+  const envIsProd =
+    envLabel.toLowerCase() === "prod" ||
+    envLabel.toLowerCase() === "production";
+  const docsUrlRaw = process.env.NEXT_PUBLIC_EDGE_DOCS_URL?.trim() || null;
+  const docsUrl =
+    docsUrlRaw &&
+    !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(docsUrlRaw)
+      ? docsUrlRaw
+      : null;
   const [modKey] = useState(() =>
     typeof navigator !== "undefined" &&
     /Mac|iPhone|iPad/i.test(navigator.platform)
@@ -337,12 +328,21 @@ export function EdgeTopBar({
           {/* —— Context zone —— */}
           <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
             <div className="lg:hidden">
-              <HeaderIconButton
-                label="Open navigation"
-                onClick={onOpenMobileNav}
-              >
-                <Menu className="size-4" />
-              </HeaderIconButton>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    ref={mobileNavButtonRef}
+                    variant="ghost"
+                    size="icon-sm"
+                    className="size-8 text-[var(--text-secondary)]"
+                    aria-label="Open navigation"
+                    onClick={onOpenMobileNav}
+                  >
+                    <Menu className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Open navigation</TooltipContent>
+              </Tooltip>
             </div>
 
             <Link
@@ -359,6 +359,29 @@ export function EdgeTopBar({
               align="start"
               className="h-8 max-w-[9.5rem] min-w-0 border-[var(--border)] bg-[var(--bg-surface)] px-2 shadow-none sm:max-w-[14rem] md:max-w-[16rem]"
             />
+            <span
+              className={cn(
+                "hidden h-6 shrink-0 items-center rounded-md border px-2 type-xs font-semibold tracking-wide md:inline-flex",
+                chromeMode === "workspace"
+                  ? "border-[color-mix(in_oklab,var(--primary)_35%,var(--border))] bg-[var(--primary-soft)] text-[var(--primary)]"
+                  : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]",
+              )}
+              title={
+                chromeMode === "workspace"
+                  ? "Active vertical / product workspace"
+                  : "Global ecosystem console"
+              }
+            >
+              {chromeMode === "workspace" ? "Workspace" : "Global"}
+            </span>
+            {isContextSwitching ? (
+              <span
+                className="hidden type-xs text-[var(--text-muted)] sm:inline"
+                aria-live="polite"
+              >
+                Switching…
+              </span>
+            ) : null}
 
             <Separator
               orientation="vertical"
@@ -410,36 +433,32 @@ export function EdgeTopBar({
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>Create</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/edge/verticals?create=1">
-                    <Building2 className="size-4" />
-                    Vertical
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href={
-                      activeVerticalId
-                        ? `/edge/catalog/new?verticalId=${activeVerticalId}`
-                        : "/edge/catalog/new"
-                    }
-                  >
-                    <Package className="size-4" />
-                    Product
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/edge/backends">
-                    <ServerCog className="size-4" />
-                    Business Backend
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/edge/tenants">
-                    <Building2 className="size-4" />
-                    Tenant
-                  </Link>
-                </DropdownMenuItem>
+                {createActions.length === 0 ? (
+                  <div className="px-3 py-3 type-sm text-[var(--text-muted)]">
+                    No create permissions for this administrator.
+                  </div>
+                ) : (
+                  createActions.map((action) => {
+                    const href =
+                      typeof action.href === "function"
+                        ? action.href(activeVerticalId)
+                        : action.href;
+                    const Icon =
+                      action.id === "create-product"
+                        ? Package
+                        : action.id === "create-backend"
+                          ? ServerCog
+                          : Building2;
+                    return (
+                      <DropdownMenuItem key={action.id} asChild>
+                        <Link href={href}>
+                          <Icon className="size-4" />
+                          {action.label}
+                        </Link>
+                      </DropdownMenuItem>
+                    );
+                  })
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => setCmdOpen(true)}>
                   <Search className="size-4" />
@@ -462,14 +481,22 @@ export function EdgeTopBar({
             <span
               className={cn(
                 "ml-0.5 hidden h-6 items-center rounded-md border px-2 type-xs font-semibold uppercase tracking-[0.1em] sm:inline-flex",
-                envIsProd
-                  ? "border-[color-mix(in_oklab,var(--danger)_35%,var(--border))] bg-[var(--danger-soft)] text-[var(--danger)]"
-                  : "border-[color-mix(in_oklab,var(--primary)_30%,var(--border))] bg-[var(--primary-soft)] text-[var(--primary)]",
+                !envVerified
+                  ? "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]"
+                  : envIsProd
+                    ? "border-[color-mix(in_oklab,var(--danger)_35%,var(--border))] bg-[var(--danger-soft)] text-[var(--danger)]"
+                    : "border-[color-mix(in_oklab,var(--primary)_30%,var(--border))] bg-[var(--primary-soft)] text-[var(--primary)]",
               )}
-              title={`Runtime environment · ${envLabel}`}
+              title={
+                envVerified
+                  ? `Runtime environment · ${envLabel}`
+                  : `Environment inferred (${envLabel}) — set NEXT_PUBLIC_EDGE_ENV_LABEL`
+              }
             >
               {envLabel}
             </span>
+
+            <BusinessBackendStatusChip className="hidden md:inline-flex" />
 
             <Tooltip>
               <TooltipTrigger asChild>
@@ -479,7 +506,14 @@ export function EdgeTopBar({
                   size="sm"
                   className="hidden h-8 gap-1.5 px-2 text-[var(--text-secondary)] md:inline-flex"
                 >
-                  <Link href="/edge/operations" aria-label="Platform status">
+                  <Link
+                    href="/edge/operations"
+                    aria-label={
+                      chromeMode === "workspace"
+                        ? "Workspace operations status"
+                        : "Platform operations status"
+                    }
+                  >
                     <span
                       className={cn(
                         "size-1.5 shrink-0 rounded-full",
@@ -489,17 +523,27 @@ export function EdgeTopBar({
                     />
                     <Activity className={cn("size-3.5", health.className)} />
                     <span className="hidden max-w-[7rem] truncate type-xs font-medium xl:inline">
-                      {health.label}
+                      {chromeMode === "workspace"
+                        ? `WS · ${health.label}`
+                        : health.label}
                     </span>
                   </Link>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
                 {healthQ.isError
-                  ? "Could not load platform health"
-                  : health.label}
+                  ? "Could not load operations health"
+                  : chromeMode === "workspace"
+                    ? `Workspace-scoped health · ${health.label}`
+                    : `Platform health · ${health.label}`}
               </TooltipContent>
             </Tooltip>
+
+            <HeaderIconButton label="Work Hub" asChild>
+              <Link href="/edge/work" aria-label="Open Work Hub">
+                <Inbox className="size-4" />
+              </Link>
+            </HeaderIconButton>
 
             <DropdownMenu>
               <Tooltip>
@@ -528,14 +572,22 @@ export function EdgeTopBar({
               >
                 <DropdownMenuLabel className="flex items-center justify-between gap-2">
                   <span>Inbox</span>
-                  {canAlerts ? (
+                  <span className="flex items-center gap-2 font-normal">
                     <Link
-                      href="/edge/operations"
-                      className="font-normal text-[var(--primary)] hover:underline"
+                      href="/edge/work?section=notifications"
+                      className="text-[var(--primary)] hover:underline"
                     >
-                      Operations
+                      Work Hub
                     </Link>
-                  ) : null}
+                    {canAlerts ? (
+                      <Link
+                        href="/edge/operations"
+                        className="text-[var(--primary)] hover:underline"
+                      >
+                        Operations
+                      </Link>
+                    ) : null}
+                  </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {!canAlerts ? (
@@ -562,7 +614,7 @@ export function EdgeTopBar({
                   alerts.slice(0, 6).map((a) => (
                     <DropdownMenuItem key={a.id} asChild>
                       <Link
-                        href="/edge/operations"
+                        href={resolveOperationalAlertHref(a)}
                         className="items-start py-2"
                       >
                         <AlertTriangle
@@ -580,6 +632,7 @@ export function EdgeTopBar({
                           </span>
                           <span className="truncate type-xs text-[var(--text-muted)]">
                             {a.severity}
+                            {a.incidentId ? " · linked incident" : ""}
                             {a.lastSeenAt
                               ? ` · ${new Date(a.lastSeenAt).toLocaleString()}`
                               : ""}
@@ -612,6 +665,12 @@ export function EdgeTopBar({
                 <DropdownMenuLabel>Resources</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
+                  <Link href="/edge/design-system">
+                    <Sparkles className="size-4" />
+                    Design System lab
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link href="/edge/provisioning/product-controls">
                     <Cable className="size-4" />
                     BB Product Control
@@ -630,17 +689,20 @@ export function EdgeTopBar({
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <a
-                    href="http://localhost:3000/docs"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                {docsUrl ? (
+                  <DropdownMenuItem asChild>
+                    <a href={docsUrl} target="_blank" rel="noreferrer">
+                      <BookOpen className="size-4" />
+                      Documentation
+                      <ExternalLink className="ml-auto size-3.5 opacity-60" />
+                    </a>
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem disabled>
                     <BookOpen className="size-4" />
-                    API docs
-                    <ExternalLink className="ml-auto size-3.5 opacity-60" />
-                  </a>
-                </DropdownMenuItem>
+                    Docs unavailable
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();

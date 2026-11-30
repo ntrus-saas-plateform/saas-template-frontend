@@ -29,7 +29,7 @@ export function EdgeStudioSectionNav({
     <nav
       aria-label="Studio sections"
       className={cn(
-        "flex w-full flex-col gap-[var(--space-4)] lg:w-56 lg:shrink-0",
+        "flex w-44 shrink-0 flex-col gap-[var(--space-4)] sm:w-56",
         className,
       )}
       data-testid="edge-studio-section-nav"

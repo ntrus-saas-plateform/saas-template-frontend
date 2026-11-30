@@ -3,7 +3,7 @@
 /**
  * P8 — Tenant workspace (360 overview, profile, lifecycle, governance, activity).
  */
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
   EdgeEmptyState,
@@ -23,6 +24,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -40,11 +42,11 @@ import type {
   TenantRiskAssessmentRecord,
 } from "@/types/edge-tenant-management";
 import {
+  DomainStatusBadge,
   ProjectionEmpty,
   SectionProjection,
   formatWhen,
   newIdempotencyKey,
-  statusTone,
 } from "./tenant-management-shared";
 
 type WorkspaceTab =
@@ -324,6 +326,17 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
     staleAfter: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
   });
 
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [policiesOpen, setPoliciesOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [lifecycleOpen, setLifecycleOpen] = useState(false);
+  const [healthOpen, setHealthOpen] = useState(false);
+  const [tagOpen, setTagOpen] = useState(false);
+  const [ownerOpen, setOwnerOpen] = useState(false);
+  const [exceptionOpen, setExceptionOpen] = useState(false);
+  const [migrationOpen, setMigrationOpen] = useState(false);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+
   useEffect(() => {
     if (registry) {
       setProfileForm({
@@ -368,7 +381,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         deploymentProfile: profileForm.deploymentProfile || null,
       });
     },
-    onSuccess: invalidate360,
+    onSuccess: () => {
+      setProfileOpen(false);
+      invalidate360();
+    },
   });
 
   const approveLegalHoldLift = useMutation({
@@ -427,6 +443,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
     onSuccess: () => {
       setLegalHoldConfirm(false);
       setLegalHoldJustification("");
+      setPoliciesOpen(false);
       void qc.invalidateQueries({ queryKey: ["tm", "legal-hold", tenantId] });
       invalidate360();
     },
@@ -467,6 +484,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       }),
     onSuccess: () => {
       setLifecycleForm((f) => ({ ...f, justification: "", riskAssessment: "" }));
+      setLifecycleOpen(false);
       void qc.invalidateQueries({ queryKey: ["tm"] });
     },
   });
@@ -488,6 +506,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         description: "",
         businessJustification: "",
       }));
+      setExceptionOpen(false);
       void qc.invalidateQueries({ queryKey: ["tm"] });
     },
   });
@@ -508,6 +527,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       }),
     onSuccess: () => {
       setMigrationForm((f) => ({ ...f, justification: "" }));
+      setMigrationOpen(false);
       void qc.invalidateQueries({ queryKey: ["tm"] });
     },
   });
@@ -523,6 +543,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       }),
     onSuccess: () => {
       setRecoveryForm((f) => ({ ...f, justification: "" }));
+      setRecoveryOpen(false);
       void qc.invalidateQueries({ queryKey: ["tm"] });
     },
   });
@@ -535,7 +556,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         observedAt: new Date(healthForm.observedAt).toISOString(),
         staleAfter: new Date(healthForm.staleAfter).toISOString(),
       }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["tm", "health-snapshots", tenantId] }),
+    onSuccess: () => {
+      setHealthOpen(false);
+      void qc.invalidateQueries({ queryKey: ["tm", "health-snapshots", tenantId] });
+    },
   });
 
   const evaluateRisk = useMutation({
@@ -556,6 +580,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       edgeApi.addTenantNote(tenantId, { body: noteForm.body, noteType: "GENERAL" }),
     onSuccess: () => {
       setNoteForm({ body: "" });
+      setNoteOpen(false);
       invalidate360();
     },
   });
@@ -564,6 +589,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
     mutationFn: () => edgeApi.addTenantTag(tenantId, tagForm),
     onSuccess: () => {
       setTagForm({ tagKey: "", tagValue: "" });
+      setTagOpen(false);
       invalidate360();
     },
   });
@@ -583,7 +609,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         operationalTeam: ownerForm.operationalTeam || null,
       });
     },
-    onSuccess: invalidate360,
+    onSuccess: () => {
+      setOwnerOpen(false);
+      invalidate360();
+    },
   });
 
   const workspaceTabs = useMemo(
@@ -717,13 +746,9 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       testId="tm-detail-module"
       actions={
         <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-          <Badge tone={statusTone(registry.administrativeStatus)}>
-            {registry.administrativeStatus}
-          </Badge>
-          <Badge tone={statusTone(registry.technicalStatus)}>
-            {registry.technicalStatus}
-          </Badge>
-          <Badge tone={statusTone(healthStatus)}>{healthStatus}</Badge>
+          <DomainStatusBadge status={registry.administrativeStatus} />
+          <DomainStatusBadge status={registry.technicalStatus} />
+          <DomainStatusBadge status={healthStatus} />
           {actionError ? (
             <Alert tone="error" title="Action refusée">
               {(actionError as Error).message}
@@ -742,15 +767,11 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <CardBody className="space-y-[var(--space-2)] type-sm">
               <p>
                 Status:{" "}
-                <Badge tone={statusTone(overview.technical.technicalStatus)}>
-                  {overview.technical.technicalStatus}
-                </Badge>
+                <DomainStatusBadge status={overview.technical.technicalStatus} />
               </p>
               <p>
                 Freshness:{" "}
-                <Badge tone={statusTone(overview.technical.freshness)}>
-                  {overview.technical.freshness}
-                </Badge>
+                <DomainStatusBadge status={overview.technical.freshness} />
               </p>
               <p>Observed at: {formatWhen(overview.technical.observedAt)}</p>
             </CardBody>
@@ -760,11 +781,11 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <CardBody className="space-y-[var(--space-2)] type-sm">
               <p data-testid="tm-detail-health">
                 Status:{" "}
-                <Badge tone={statusTone(healthStatus)}>{healthStatus}</Badge>
+                <DomainStatusBadge status={healthStatus} />
               </p>
               <p data-testid="tm-health-freshness">
                 Freshness:{" "}
-                <Badge tone={statusTone(healthFreshness)}>{healthFreshness}</Badge>
+                <DomainStatusBadge status={healthFreshness} />
               </p>
               <p>Observed at: {formatWhen(overview.health.observedAt)}</p>
             </CardBody>
@@ -774,9 +795,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <CardBody className="space-y-[var(--space-2)] type-sm">
               <p>
                 Availability:{" "}
-                <Badge tone={statusTone(overview.commercial.availability)}>
-                  {overview.commercial.availability}
-                </Badge>
+                <DomainStatusBadge status={overview.commercial.availability} />
               </p>
               <p>Account: {overview.commercial.accountId ?? "—"}</p>
               <p>
@@ -833,9 +852,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <CardBody className="space-y-[var(--space-2)] type-sm">
             <p>
               Availability:{" "}
-              <Badge tone={statusTone(overview.commercial.availability)}>
-                {overview.commercial.availability}
-              </Badge>
+              <DomainStatusBadge status={overview.commercial.availability} />
             </p>
             <p>Product: {overview.commercial.productId}</p>
             <p>Account: {overview.commercial.accountId ?? "—"}</p>
@@ -865,356 +882,39 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <Card>
             <CardHeader title="Metadata" />
             <CardBody>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  updateMetadata.mutate();
-                }}
-                className="grid gap-[var(--space-3)] md:grid-cols-2"
-                data-testid="tm-profile-form"
+              <Button
+                size="sm"
+                onClick={() => setProfileOpen(true)}
+                data-testid="tm-profile-open"
               >
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.displayName}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({ ...f, displayName: e.target.value }))
-                  }
-                  aria-label="Display name"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.classification}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({ ...f, classification: e.target.value }))
-                  }
-                  aria-label="Classification"
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.region}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({ ...f, region: e.target.value }))
-                  }
-                  aria-label="Region"
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.segment}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({ ...f, segment: e.target.value }))
-                  }
-                  aria-label="Segment"
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.locale}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({ ...f, locale: e.target.value }))
-                  }
-                  aria-label="Locale"
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.timezone}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({ ...f, timezone: e.target.value }))
-                  }
-                  aria-label="Timezone"
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.deploymentProfile}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({
-                      ...f,
-                      deploymentProfile: e.target.value,
-                    }))
-                  }
-                  aria-label="Deployment profile"
-                />
-                <input
-                  className={fieldControlClass}
-                  value={profileForm.supportClassification}
-                  onChange={(e) =>
-                    setProfileForm((f) => ({
-                      ...f,
-                      supportClassification: e.target.value,
-                    }))
-                  }
-                  aria-label="Support classification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={updateMetadata.isPending}>
-                    Save metadata
-                  </Button>
-                </div>
-              </form>
+                Edit metadata
+              </Button>
             </CardBody>
           </Card>
 
-          <Card data-testid="tm-policies-form">
+          <Card>
             <CardHeader title="Policies" />
             <CardBody>
-              <form
-                className="grid gap-[var(--space-3)]"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (
-                    policiesForm.legalHold &&
-                    policiesForm.legalHold !== registry?.legalHold &&
-                    !legalHoldConfirm
-                  ) {
-                    return;
-                  }
-                  updatePolicies.mutate();
-                }}
+              <Button
+                size="sm"
+                onClick={() => setPoliciesOpen(true)}
+                data-testid="tm-policies-open"
               >
-                <label className="flex items-center gap-2 type-sm">
-                  <input
-                    type="checkbox"
-                    checked={policiesForm.legalHold}
-                    onChange={(e) => {
-                      setPoliciesForm((f) => ({
-                        ...f,
-                        legalHold: e.target.checked,
-                      }));
-                      if (!e.target.checked) setLegalHoldConfirm(false);
-                    }}
-                  />
-                  Legal hold
-                </label>
-                {policiesForm.legalHold !== registry?.legalHold ? (
-                  <textarea
-                    className={fieldControlClass}
-                    placeholder="Legal hold justification (min 8 characters, required)"
-                    value={legalHoldJustification}
-                    onChange={(e) => setLegalHoldJustification(e.target.value)}
-                    aria-label="Legal hold justification"
-                    rows={3}
-                  />
-                ) : null}
-                {policiesForm.legalHold && !registry?.legalHold ? (
-                  <>
-                    <label className="flex items-center gap-2 type-sm text-[var(--text-muted)]">
-                      <input
-                        type="checkbox"
-                        checked={legalHoldConfirm}
-                        onChange={(e) => setLegalHoldConfirm(e.target.checked)}
-                      />
-                      Confirm legal hold activation request
-                    </label>
-                    <p className="type-xs text-[var(--text-muted)]">
-                      Raising legal hold requires a separate approver (dual approval).
-                      Submit to create a pending RAISE request.
-                    </p>
-                  </>
-                ) : null}
-                {registry?.legalHold && !policiesForm.legalHold ? (
-                  <p className="type-xs text-[var(--text-muted)]">
-                    Lifting legal hold requires a separate approver (dual approval).
-                    Submit to create a pending LIFT request.
-                  </p>
-                ) : null}
-                <label className="flex items-center gap-2 type-sm">
-                  <input
-                    type="checkbox"
-                    checked={policiesForm.deletionProtection}
-                    onChange={(e) =>
-                      setPoliciesForm((f) => ({
-                        ...f,
-                        deletionProtection: e.target.checked,
-                      }))
-                    }
-                  />
-                  Deletion protection
-                </label>
-                {canDeprovisionAuthorize ? (
-                  <div className="space-y-2 border-t border-[var(--border)] pt-3">
-                    <p className="type-xs uppercase text-[var(--text-muted)]">
-                      P7 deprovision authorization
-                    </p>
-                    <label className="flex items-center gap-2 type-sm">
-                      <input
-                        type="checkbox"
-                        checked={deprovForm.authorized}
-                        onChange={(e) =>
-                          setDeprovForm((f) => ({ ...f, authorized: e.target.checked }))
-                        }
-                      />
-                      Authorized
-                    </label>
-                    <label className="flex items-center gap-2 type-sm">
-                      <input
-                        type="checkbox"
-                        checked={deprovForm.confirmed}
-                        onChange={(e) =>
-                          setDeprovForm((f) => ({ ...f, confirmed: e.target.checked }))
-                        }
-                      />
-                      Confirmed
-                    </label>
-                    <label className="flex items-center gap-2 type-sm">
-                      <input
-                        type="checkbox"
-                        checked={deprovForm.liftDeletionProtection}
-                        onChange={(e) =>
-                          setDeprovForm((f) => ({
-                            ...f,
-                            liftDeletionProtection: e.target.checked,
-                          }))
-                        }
-                      />
-                      Also lift deletion protection
-                    </label>
-                    <textarea
-                      className={fieldControlClass}
-                      placeholder="Deprovision authorization justification"
-                      value={deprovForm.justification}
-                      onChange={(e) =>
-                        setDeprovForm((f) => ({ ...f, justification: e.target.value }))
-                      }
-                      aria-label="Deprovision authorization justification"
-                      rows={2}
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={
-                        authorizeDeprovision.isPending ||
-                        !deprovForm.authorized ||
-                        !deprovForm.confirmed ||
-                        deprovForm.justification.trim().length < 8
-                      }
-                      onClick={() => authorizeDeprovision.mutate()}
-                    >
-                      Authorize deprovision flags
-                    </Button>
-                  </div>
-                ) : null}
-                <input
-                  className={fieldControlClass}
-                  placeholder="dataResidencyRef"
-                  value={policiesForm.dataResidencyRef}
-                  onChange={(e) =>
-                    setPoliciesForm((f) => ({
-                      ...f,
-                      dataResidencyRef: e.target.value,
-                    }))
-                  }
-                  aria-label="Data residency ref"
-                />
-              {legalHoldRequests.items.length > 0 ? (
-                <ul className="space-y-2 type-sm border-t border-[var(--border)] pt-3">
-                  <li className="type-xs uppercase text-[var(--text-muted)]">
-                    Legal hold change requests
-                  </li>
-                  {legalHoldRequests.items.map((req) => (
-                    <li
-                      key={req.id}
-                      className="flex flex-wrap items-center gap-2 rounded border border-[var(--border)] p-2"
-                    >
-                      <span>{req.action}</span>
-                      <Badge tone={statusTone(req.status)}>{req.status}</Badge>
-                      <span className="type-xs text-[var(--text-muted)]">
-                        {formatWhen(req.createdAt)}
-                      </span>
-                      {req.status === "PENDING" && canLegalHoldApprove ? (
-                        <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={
-                              approveLegalHoldLift.isPending ||
-                              rejectLegalHoldLift.isPending
-                            }
-                            onClick={() => approveLegalHoldLift.mutate(req.id)}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={
-                              approveLegalHoldLift.isPending ||
-                              rejectLegalHoldLift.isPending
-                            }
-                            onClick={() => rejectLegalHoldLift.mutate(req.id)}
-                          >
-                            Reject
-                          </Button>
-                        </>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-                <input
-                  className={fieldControlClass}
-                  placeholder="retentionPolicyRef"
-                  value={policiesForm.retentionPolicyRef}
-                  onChange={(e) =>
-                    setPoliciesForm((f) => ({
-                      ...f,
-                      retentionPolicyRef: e.target.value,
-                    }))
-                  }
-                  aria-label="Retention policy ref"
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="securityPolicyRef"
-                  value={policiesForm.securityPolicyRef}
-                  onChange={(e) =>
-                    setPoliciesForm((f) => ({
-                      ...f,
-                      securityPolicyRef: e.target.value,
-                    }))
-                  }
-                  aria-label="Security policy ref"
-                />
-                <Button
-                  type="submit"
-                  disabled={
-                    updatePolicies.isPending ||
-                    (policiesForm.legalHold &&
-                      policiesForm.legalHold !== registry?.legalHold &&
-                      !legalHoldConfirm) ||
-                    (policiesForm.legalHold !== registry?.legalHold &&
-                      legalHoldJustification.trim().length < 8)
-                  }
-                >
-                  Save policies
-                </Button>
-              </form>
+                Edit policies
+              </Button>
             </CardBody>
           </Card>
 
           <Card>
             <CardHeader title="Notes" />
             <CardBody>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!noteForm.body.trim()) return;
-                  addNote.mutate();
-                }}
-                className="flex flex-col gap-[var(--space-2)]"
+              <Button
+                size="sm"
+                onClick={() => setNoteOpen(true)}
+                data-testid="tm-note-open"
               >
-                <textarea
-                  className={fieldControlClass}
-                  rows={3}
-                  required
-                  value={noteForm.body}
-                  onChange={(e) => setNoteForm({ body: e.target.value })}
-                  aria-label="Note body"
-                  data-testid="tm-note-input"
-                />
-                <Button type="submit" disabled={addNote.isPending}>
-                  Add note
-                </Button>
-              </form>
+                Add note
+              </Button>
               {overview.notes.length > 0 ? (
                 <ul className="mt-[var(--space-4)] space-y-[var(--space-2)] type-sm">
                   {overview.notes.map((n) => (
@@ -1237,47 +937,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <Card>
             <CardHeader title="Request lifecycle action" />
             <CardBody>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!lifecycleForm.justification.trim()) return;
-                  requestLifecycle.mutate();
-                }}
-                className="grid gap-[var(--space-3)] md:grid-cols-2"
-                data-testid="tm-lifecycle-form"
+              <Button
+                size="sm"
+                onClick={() => setLifecycleOpen(true)}
+                data-testid="tm-lifecycle-open"
               >
-                <select
-                  className={fieldControlClass}
-                  value={lifecycleForm.requestType}
-                  onChange={(e) =>
-                    setLifecycleForm((f) => ({ ...f, requestType: e.target.value }))
-                  }
-                  aria-label="Request type"
-                >
-                  <option value="SUSPEND">SUSPEND</option>
-                  <option value="RESUME">RESUME</option>
-                  <option value="TERMINATE">TERMINATE</option>
-                </select>
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  rows={2}
-                  required
-                  placeholder="Justification"
-                  value={lifecycleForm.justification}
-                  onChange={(e) =>
-                    setLifecycleForm((f) => ({
-                      ...f,
-                      justification: e.target.value,
-                    }))
-                  }
-                  aria-label="Justification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={requestLifecycle.isPending}>
-                    Submit request
-                  </Button>
-                </div>
-              </form>
+                Request lifecycle action
+              </Button>
             </CardBody>
           </Card>
           {lifecycleListQ.isLoading ? (
@@ -1293,7 +959,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                 return (
                   <li key={r.id} className="rounded border border-[var(--border)] p-2">
                     {r.requestType}{" "}
-                    <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                    <DomainStatusBadge status={r.status} />
                     {delegation ? (
                       <>
                         {" "}
@@ -1354,15 +1020,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <CardHeader title="Registry health signal" />
             <CardBody className="type-sm space-y-1">
               <p>
-                Status: <Badge tone={statusTone(healthStatus)}>{healthStatus}</Badge>
+                Status: <DomainStatusBadge status={healthStatus} />
               </p>
               <p>Observed: {formatWhen(overview.health.observedAt)}</p>
               {overview.latestHealthSnapshot ? (
                 <p>
                   Latest snapshot:{" "}
-                  <Badge tone={statusTone(overview.latestHealthSnapshot.overallStatus)}>
-                    {overview.latestHealthSnapshot.overallStatus}
-                  </Badge>
+                  <DomainStatusBadge status={overview.latestHealthSnapshot.overallStatus} />
                 </p>
               ) : (
                 <ProjectionEmpty label="Latest health snapshot in 360" />
@@ -1370,64 +1034,16 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             </CardBody>
           </Card>
           {canUpdate ? (
-            <Card data-testid="tm-health-record-form">
+            <Card>
               <CardHeader title="Record health snapshot" />
               <CardBody>
-                <form
-                  className="grid gap-[var(--space-2)] md:grid-cols-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    recordHealth.mutate();
-                  }}
+                <Button
+                  size="sm"
+                  onClick={() => setHealthOpen(true)}
+                  data-testid="tm-health-record-open"
                 >
-                  <select
-                    className={fieldControlClass}
-                    value={healthForm.overallStatus}
-                    onChange={(e) =>
-                      setHealthForm((f) => ({ ...f, overallStatus: e.target.value }))
-                    }
-                    aria-label="Overall status"
-                  >
-                    <option value="UNKNOWN">UNKNOWN</option>
-                    <option value="HEALTHY">HEALTHY</option>
-                    <option value="DEGRADED">DEGRADED</option>
-                    <option value="CRITICAL">CRITICAL</option>
-                  </select>
-                  <input
-                    className={fieldControlClass}
-                    required
-                    value={healthForm.sourceSystem}
-                    onChange={(e) =>
-                      setHealthForm((f) => ({ ...f, sourceSystem: e.target.value }))
-                    }
-                    aria-label="Source system"
-                  />
-                  <input
-                    className={fieldControlClass}
-                    type="datetime-local"
-                    required
-                    value={healthForm.observedAt}
-                    onChange={(e) =>
-                      setHealthForm((f) => ({ ...f, observedAt: e.target.value }))
-                    }
-                    aria-label="Observed at"
-                  />
-                  <input
-                    className={fieldControlClass}
-                    type="datetime-local"
-                    required
-                    value={healthForm.staleAfter}
-                    onChange={(e) =>
-                      setHealthForm((f) => ({ ...f, staleAfter: e.target.value }))
-                    }
-                    aria-label="Stale after"
-                  />
-                  <div className="md:col-span-2">
-                    <Button type="submit" disabled={recordHealth.isPending}>
-                      Record snapshot
-                    </Button>
-                  </div>
-                </form>
+                  Record health snapshot
+                </Button>
               </CardBody>
             </Card>
           ) : null}
@@ -1449,9 +1065,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                   {healthSnapshots.items.map((s) => (
                     <tr key={s.id} className="border-t border-[var(--border)]">
                       <td className="p-2">
-                        <Badge tone={statusTone(s.overallStatus)}>
-                          {s.overallStatus}
-                        </Badge>
+                        <DomainStatusBadge status={s.overallStatus} />
                       </td>
                       <td className="p-2">{s.sourceSystem}</td>
                       <td className="p-2">{formatWhen(s.observedAt)}</td>
@@ -1498,36 +1112,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                 )}
               </ul>
               {canTags ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!tagForm.tagKey.trim() || !tagForm.tagValue.trim()) return;
-                    addTag.mutate();
-                  }}
-                  className="flex flex-col gap-2 sm:flex-row"
+                <Button
+                  size="sm"
+                  onClick={() => setTagOpen(true)}
+                  data-testid="tm-tag-open"
                 >
-                  <input
-                    className={fieldControlClass}
-                    placeholder="tagKey"
-                    value={tagForm.tagKey}
-                    onChange={(e) =>
-                      setTagForm((f) => ({ ...f, tagKey: e.target.value }))
-                    }
-                    aria-label="Tag key"
-                  />
-                  <input
-                    className={fieldControlClass}
-                    placeholder="tagValue"
-                    value={tagForm.tagValue}
-                    onChange={(e) =>
-                      setTagForm((f) => ({ ...f, tagValue: e.target.value }))
-                    }
-                    aria-label="Tag value"
-                  />
-                  <Button type="submit" disabled={addTag.isPending}>
-                    Add tag
-                  </Button>
-                </form>
+                  Add tag
+                </Button>
               ) : null}
             </CardBody>
           </Card>
@@ -1535,51 +1126,24 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <Card>
               <CardHeader title="Owner assignment" />
               <CardBody>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    assignOwner.mutate();
-                  }}
-                  className="flex flex-col gap-2"
+                <Button
+                  size="sm"
+                  onClick={() => setOwnerOpen(true)}
+                  data-testid="tm-owner-open"
                 >
-                  <input
-                    className={fieldControlClass}
-                    value={ownerForm.internalOwnerId}
-                    onChange={(e) =>
-                      setOwnerForm((f) => ({
-                        ...f,
-                        internalOwnerId: e.target.value,
-                      }))
-                    }
-                    aria-label="Internal owner id"
-                  />
-                  <input
-                    className={fieldControlClass}
-                    value={ownerForm.operationalTeam}
-                    onChange={(e) =>
-                      setOwnerForm((f) => ({
-                        ...f,
-                        operationalTeam: e.target.value,
-                      }))
-                    }
-                    aria-label="Operational team"
-                  />
-                  <Button type="submit" disabled={assignOwner.isPending}>
-                    Assign owner
-                  </Button>
-                </form>
+                  Assign owner
+                </Button>
               </CardBody>
             </Card>
           ) : null}
           <Card className="lg:col-span-2">
             <CardHeader title="Governance posture" />
             <CardBody className="flex flex-wrap gap-[var(--space-3)] type-sm">
-              <Badge tone={statusTone(registry.governanceStatus)}>
-                {registry.governanceStatus}
-              </Badge>
-              <Badge tone={statusTone(registry.riskLevel)}>
-                Risk: {registry.riskLevel}
-              </Badge>
+              <DomainStatusBadge status={registry.governanceStatus} />
+              <DomainStatusBadge
+                status={registry.riskLevel}
+                label={`Risk: ${registry.riskLevel}`}
+              />
             </CardBody>
           </Card>
         </div>
@@ -1591,7 +1155,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <CardBody className="flex flex-wrap items-center justify-between gap-2 type-sm">
               <p>
                 Registry risk:{" "}
-                <Badge tone={statusTone(registry.riskLevel)}>{registry.riskLevel}</Badge>
+                <DomainStatusBadge status={registry.riskLevel} />
               </p>
               {overview.risk ? (
                 <p>
@@ -1621,7 +1185,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <ul className="space-y-2 type-sm" data-testid="tm-risk-list">
               {riskAssessments.items.map((ra) => (
                 <li key={ra.id} className="rounded border border-[var(--border)] p-2">
-                  <Badge tone={statusTone(ra.riskLevel)}>{ra.riskLevel}</Badge> · rule{" "}
+                  <DomainStatusBadge status={ra.riskLevel} /> · rule{" "}
                   {ra.ruleVersion} · {formatWhen(ra.evaluatedAt)}
                 </li>
               ))}
@@ -1635,74 +1199,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <Card>
             <CardHeader title="Request exception" />
             <CardBody>
-              <form
-                className="grid gap-2 md:grid-cols-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestException.mutate();
-                }}
-                data-testid="tm-detail-exception-form"
+              <Button
+                size="sm"
+                onClick={() => setExceptionOpen(true)}
+                data-testid="tm-detail-exception-open"
               >
-                <select
-                  className={fieldControlClass}
-                  value={exceptionForm.exceptionType}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, exceptionType: e.target.value }))
-                  }
-                  aria-label="Exception type"
-                >
-                  <option value="OPERATIONAL">OPERATIONAL</option>
-                  <option value="POLICY">POLICY</option>
-                </select>
-                <input
-                  className={fieldControlClass}
-                  type="datetime-local"
-                  required
-                  value={exceptionForm.startsAt}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, startsAt: e.target.value }))
-                  }
-                  aria-label="Starts at"
-                />
-                <input
-                  className={fieldControlClass}
-                  type="datetime-local"
-                  required
-                  value={exceptionForm.expiresAt}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, expiresAt: e.target.value }))
-                  }
-                  aria-label="Expires at"
-                />
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  value={exceptionForm.description}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({ ...f, description: e.target.value }))
-                  }
-                  aria-label="Description"
-                />
-                <textarea
-                  className={`${fieldControlClass} md:col-span-2`}
-                  required
-                  rows={2}
-                  value={exceptionForm.businessJustification}
-                  onChange={(e) =>
-                    setExceptionForm((f) => ({
-                      ...f,
-                      businessJustification: e.target.value,
-                    }))
-                  }
-                  aria-label="Business justification"
-                />
-                <div className="md:col-span-2">
-                  <Button type="submit" disabled={requestException.isPending}>
-                    Submit exception
-                  </Button>
-                </div>
-              </form>
+                Request exception
+              </Button>
             </CardBody>
           </Card>
           {exceptions.items.map((ex) => (
@@ -1710,7 +1213,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
               <CardBody className="flex justify-between gap-2 type-sm">
                 <span>
                   {ex.exceptionType}{" "}
-                  <Badge tone={statusTone(ex.status)}>{ex.status}</Badge>
+                  <DomainStatusBadge status={ex.status} />
                 </span>
                 {canExceptionApprove && ex.status === "ACTIVE" ? (
                   <Button
@@ -1738,45 +1241,20 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <Card>
             <CardHeader title="Request migration" />
             <CardBody>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestMigration.mutate();
-                }}
-                className="grid gap-2"
+              <Button
+                size="sm"
+                onClick={() => setMigrationOpen(true)}
+                data-testid="tm-detail-migration-open"
               >
-                <select
-                  className={fieldControlClass}
-                  value={migrationForm.migrationType}
-                  onChange={(e) =>
-                    setMigrationForm((f) => ({ ...f, migrationType: e.target.value }))
-                  }
-                  aria-label="Migration type"
-                >
-                  <option value="REGION">REGION</option>
-                  <option value="DATABASE">DATABASE</option>
-                </select>
-                <textarea
-                  className={fieldControlClass}
-                  required
-                  rows={2}
-                  value={migrationForm.justification}
-                  onChange={(e) =>
-                    setMigrationForm((f) => ({ ...f, justification: e.target.value }))
-                  }
-                  aria-label="Justification"
-                />
-                <Button type="submit" disabled={requestMigration.isPending}>
-                  Submit migration
-                </Button>
-              </form>
+                Request migration
+              </Button>
             </CardBody>
           </Card>
           {migrations.items.map((m) => (
             <Card key={m.id}>
               <CardBody className="type-sm">
                 {m.migrationType}{" "}
-                <Badge tone={statusTone(m.status)}>{m.status}</Badge>
+                <DomainStatusBadge status={m.status} />
               </CardBody>
             </Card>
           ))}
@@ -1788,45 +1266,20 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <Card>
             <CardHeader title="Request recovery" />
             <CardBody>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  requestRecovery.mutate();
-                }}
-                className="grid gap-2"
+              <Button
+                size="sm"
+                onClick={() => setRecoveryOpen(true)}
+                data-testid="tm-detail-recovery-open"
               >
-                <select
-                  className={fieldControlClass}
-                  value={recoveryForm.recoveryType}
-                  onChange={(e) =>
-                    setRecoveryForm((f) => ({ ...f, recoveryType: e.target.value }))
-                  }
-                  aria-label="Recovery type"
-                >
-                  <option value="FULL_TENANT">FULL_TENANT</option>
-                  <option value="DATABASE">DATABASE</option>
-                </select>
-                <textarea
-                  className={fieldControlClass}
-                  required
-                  rows={2}
-                  value={recoveryForm.justification}
-                  onChange={(e) =>
-                    setRecoveryForm((f) => ({ ...f, justification: e.target.value }))
-                  }
-                  aria-label="Justification"
-                />
-                <Button type="submit" disabled={requestRecovery.isPending}>
-                  Submit recovery
-                </Button>
-              </form>
+                Request recovery
+              </Button>
             </CardBody>
           </Card>
           {recoveries.items.map((r) => (
             <Card key={r.id}>
               <CardBody className="type-sm">
                 {r.recoveryType}{" "}
-                <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                <DomainStatusBadge status={r.status} />
               </CardBody>
             </Card>
           ))}
@@ -1893,6 +1346,732 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           )}
         </EdgePermissionGate>
       )}
+
+      {/* Modal forms live outside the section conditionals so they survive
+          section changes — same permission gates as the original inline forms. */}
+      <EdgePermissionGate permission="platform:tenant_management:update_metadata">
+        <EdgeFormModal
+          open={profileOpen}
+          onOpenChange={setProfileOpen}
+          title="Metadata"
+          onSubmit={() => updateMetadata.mutate()}
+          submitting={updateMetadata.isPending}
+          submitLabel="Save metadata"
+          testId="tm-profile-form"
+          validateStep={(index) =>
+            index === 0
+              ? profileForm.displayName.trim()
+                ? true
+                : "Display name is required."
+              : true
+          }
+          steps={[
+            {
+              id: "identity",
+              label: "Identity",
+              content: (
+                <>
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.displayName}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({
+                        ...f,
+                        displayName: e.target.value,
+                      }))
+                    }
+                    aria-label="Display name"
+                    required
+                  />
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.classification}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({
+                        ...f,
+                        classification: e.target.value,
+                      }))
+                    }
+                    aria-label="Classification"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.region}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({ ...f, region: e.target.value }))
+                    }
+                    aria-label="Region"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.segment}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({ ...f, segment: e.target.value }))
+                    }
+                    aria-label="Segment"
+                  />
+                </>
+              ),
+            },
+            {
+              id: "locale",
+              label: "Locale & runtime",
+              content: (
+                <>
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.locale}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({ ...f, locale: e.target.value }))
+                    }
+                    aria-label="Locale"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.timezone}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({ ...f, timezone: e.target.value }))
+                    }
+                    aria-label="Timezone"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.deploymentProfile}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({
+                        ...f,
+                        deploymentProfile: e.target.value,
+                      }))
+                    }
+                    aria-label="Deployment profile"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    value={profileForm.supportClassification}
+                    onChange={(e) =>
+                      setProfileForm((f) => ({
+                        ...f,
+                        supportClassification: e.target.value,
+                      }))
+                    }
+                    aria-label="Support classification"
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+
+        <EdgeFormModal
+          open={policiesOpen}
+          onOpenChange={setPoliciesOpen}
+          title="Policies"
+          onSubmit={() => {
+            if (
+              policiesForm.legalHold &&
+              policiesForm.legalHold !== registry?.legalHold &&
+              !legalHoldConfirm
+            ) {
+              return;
+            }
+            updatePolicies.mutate();
+          }}
+          submitting={updatePolicies.isPending}
+          submitLabel="Save policies"
+          testId="tm-policies-form"
+          steps={[
+            {
+              id: "protection",
+              label: "Hold & protection",
+              content: (
+                <>
+                  <label className="flex items-center gap-2 type-sm">
+                    <input
+                      type="checkbox"
+                      checked={policiesForm.legalHold}
+                      onChange={(e) => {
+                        setPoliciesForm((f) => ({
+                          ...f,
+                          legalHold: e.target.checked,
+                        }));
+                        if (!e.target.checked) setLegalHoldConfirm(false);
+                      }}
+                    />
+                    Legal hold
+                  </label>
+                  {policiesForm.legalHold !== registry?.legalHold ? (
+                    <textarea
+                      className={fieldControlClass}
+                      placeholder="Legal hold justification (min 8 characters, required)"
+                      value={legalHoldJustification}
+                      onChange={(e) => setLegalHoldJustification(e.target.value)}
+                      aria-label="Legal hold justification"
+                      rows={3}
+                    />
+                  ) : null}
+                  {policiesForm.legalHold && !registry?.legalHold ? (
+                    <>
+                      <label className="flex items-center gap-2 type-sm text-[var(--text-muted)]">
+                        <input
+                          type="checkbox"
+                          checked={legalHoldConfirm}
+                          onChange={(e) => setLegalHoldConfirm(e.target.checked)}
+                        />
+                        Confirm legal hold activation request
+                      </label>
+                      <p className="type-xs text-[var(--text-muted)]">
+                        Raising legal hold requires a separate approver (dual
+                        approval). Submit to create a pending RAISE request.
+                      </p>
+                    </>
+                  ) : null}
+                  {registry?.legalHold && !policiesForm.legalHold ? (
+                    <p className="type-xs text-[var(--text-muted)]">
+                      Lifting legal hold requires a separate approver (dual
+                      approval). Submit to create a pending LIFT request.
+                    </p>
+                  ) : null}
+                  <label className="flex items-center gap-2 type-sm">
+                    <input
+                      type="checkbox"
+                      checked={policiesForm.deletionProtection}
+                      onChange={(e) =>
+                        setPoliciesForm((f) => ({
+                          ...f,
+                          deletionProtection: e.target.checked,
+                        }))
+                      }
+                    />
+                    Deletion protection
+                  </label>
+                  {legalHoldRequests.items.length > 0 ? (
+                    <ul className="space-y-2 type-sm border-t border-[var(--border)] pt-3">
+                      <li className="type-xs uppercase text-[var(--text-muted)]">
+                        Legal hold change requests
+                      </li>
+                      {legalHoldRequests.items.map((req) => (
+                        <li
+                          key={req.id}
+                          className="flex flex-wrap items-center gap-2 rounded border border-[var(--border)] p-2"
+                        >
+                          <span>{req.action}</span>
+                          <DomainStatusBadge status={req.status} />
+                          <span className="type-xs text-[var(--text-muted)]">
+                            {formatWhen(req.createdAt)}
+                          </span>
+                          {req.status === "PENDING" && canLegalHoldApprove ? (
+                            <>
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={
+                                  approveLegalHoldLift.isPending ||
+                                  rejectLegalHoldLift.isPending
+                                }
+                                onClick={() => approveLegalHoldLift.mutate(req.id)}
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={
+                                  approveLegalHoldLift.isPending ||
+                                  rejectLegalHoldLift.isPending
+                                }
+                                onClick={() => rejectLegalHoldLift.mutate(req.id)}
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              ),
+            },
+            {
+              id: "references",
+              label: "Deprovision & references",
+              content: (
+                <>
+                  {canDeprovisionAuthorize ? (
+                    <div className="space-y-2 border-t border-[var(--border)] pt-3">
+                      <p className="type-xs uppercase text-[var(--text-muted)]">
+                        P7 deprovision authorization
+                      </p>
+                      <label className="flex items-center gap-2 type-sm">
+                        <input
+                          type="checkbox"
+                          checked={deprovForm.authorized}
+                          onChange={(e) =>
+                            setDeprovForm((f) => ({
+                              ...f,
+                              authorized: e.target.checked,
+                            }))
+                          }
+                        />
+                        Authorized
+                      </label>
+                      <label className="flex items-center gap-2 type-sm">
+                        <input
+                          type="checkbox"
+                          checked={deprovForm.confirmed}
+                          onChange={(e) =>
+                            setDeprovForm((f) => ({
+                              ...f,
+                              confirmed: e.target.checked,
+                            }))
+                          }
+                        />
+                        Confirmed
+                      </label>
+                      <label className="flex items-center gap-2 type-sm">
+                        <input
+                          type="checkbox"
+                          checked={deprovForm.liftDeletionProtection}
+                          onChange={(e) =>
+                            setDeprovForm((f) => ({
+                              ...f,
+                              liftDeletionProtection: e.target.checked,
+                            }))
+                          }
+                        />
+                        Also lift deletion protection
+                      </label>
+                      <textarea
+                        className={fieldControlClass}
+                        placeholder="Deprovision authorization justification"
+                        value={deprovForm.justification}
+                        onChange={(e) =>
+                          setDeprovForm((f) => ({
+                            ...f,
+                            justification: e.target.value,
+                          }))
+                        }
+                        aria-label="Deprovision authorization justification"
+                        rows={2}
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={
+                          authorizeDeprovision.isPending ||
+                          !deprovForm.authorized ||
+                          !deprovForm.confirmed ||
+                          deprovForm.justification.trim().length < 8
+                        }
+                        onClick={() => authorizeDeprovision.mutate()}
+                      >
+                        Authorize deprovision flags
+                      </Button>
+                    </div>
+                  ) : null}
+                  <input
+                    className={fieldControlClass}
+                    placeholder="dataResidencyRef"
+                    value={policiesForm.dataResidencyRef}
+                    onChange={(e) =>
+                      setPoliciesForm((f) => ({
+                        ...f,
+                        dataResidencyRef: e.target.value,
+                      }))
+                    }
+                    aria-label="Data residency ref"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="retentionPolicyRef"
+                    value={policiesForm.retentionPolicyRef}
+                    onChange={(e) =>
+                      setPoliciesForm((f) => ({
+                        ...f,
+                        retentionPolicyRef: e.target.value,
+                      }))
+                    }
+                    aria-label="Retention policy ref"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="securityPolicyRef"
+                    value={policiesForm.securityPolicyRef}
+                    onChange={(e) =>
+                      setPoliciesForm((f) => ({
+                        ...f,
+                        securityPolicyRef: e.target.value,
+                      }))
+                    }
+                    aria-label="Security policy ref"
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+
+        <EdgeFormModal
+          open={noteOpen}
+          onOpenChange={setNoteOpen}
+          title="Notes"
+          onSubmit={() => {
+            if (!noteForm.body.trim()) return;
+            addNote.mutate();
+          }}
+          submitting={addNote.isPending}
+          submitLabel="Add note"
+          testId="tm-notes-form"
+        >
+          <textarea
+            className={fieldControlClass}
+            rows={3}
+            required
+            value={noteForm.body}
+            onChange={(e) => setNoteForm({ body: e.target.value })}
+            aria-label="Note body"
+            data-testid="tm-note-input"
+          />
+        </EdgeFormModal>
+
+        {canTags ? (
+          <EdgeFormModal
+            open={tagOpen}
+            onOpenChange={setTagOpen}
+            title="Tags"
+            onSubmit={() => {
+              if (!tagForm.tagKey.trim() || !tagForm.tagValue.trim()) return;
+              addTag.mutate();
+            }}
+            submitting={addTag.isPending}
+            submitLabel="Add tag"
+            testId="tm-tags-form"
+          >
+            <input
+              className={fieldControlClass}
+              placeholder="tagKey"
+              value={tagForm.tagKey}
+              onChange={(e) =>
+                setTagForm((f) => ({ ...f, tagKey: e.target.value }))
+              }
+              aria-label="Tag key"
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="tagValue"
+              value={tagForm.tagValue}
+              onChange={(e) =>
+                setTagForm((f) => ({ ...f, tagValue: e.target.value }))
+              }
+              aria-label="Tag value"
+            />
+          </EdgeFormModal>
+        ) : null}
+
+        {canOwner ? (
+          <EdgeFormModal
+            open={ownerOpen}
+            onOpenChange={setOwnerOpen}
+            title="Owner assignment"
+            onSubmit={() => assignOwner.mutate()}
+            submitting={assignOwner.isPending}
+            submitLabel="Assign owner"
+            testId="tm-owner-form"
+          >
+            <input
+              className={fieldControlClass}
+              value={ownerForm.internalOwnerId}
+              onChange={(e) =>
+                setOwnerForm((f) => ({
+                  ...f,
+                  internalOwnerId: e.target.value,
+                }))
+              }
+              aria-label="Internal owner id"
+            />
+            <input
+              className={fieldControlClass}
+              value={ownerForm.operationalTeam}
+              onChange={(e) =>
+                setOwnerForm((f) => ({
+                  ...f,
+                  operationalTeam: e.target.value,
+                }))
+              }
+              aria-label="Operational team"
+            />
+          </EdgeFormModal>
+        ) : null}
+      </EdgePermissionGate>
+
+      {canUpdate ? (
+        <EdgeFormModal
+          open={healthOpen}
+          onOpenChange={setHealthOpen}
+          title="Record health snapshot"
+          onSubmit={() => recordHealth.mutate()}
+          submitting={recordHealth.isPending}
+          submitLabel="Record snapshot"
+          testId="tm-health-record-form"
+        >
+          <Select
+            className={fieldControlClass}
+            value={healthForm.overallStatus}
+            onChange={(e) =>
+              setHealthForm((f) => ({ ...f, overallStatus: e.target.value }))
+            }
+            aria-label="Overall status"
+          >
+            <option value="UNKNOWN">UNKNOWN</option>
+            <option value="HEALTHY">HEALTHY</option>
+            <option value="DEGRADED">DEGRADED</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </Select>
+          <input
+            className={fieldControlClass}
+            required
+            value={healthForm.sourceSystem}
+            onChange={(e) =>
+              setHealthForm((f) => ({ ...f, sourceSystem: e.target.value }))
+            }
+            aria-label="Source system"
+          />
+          <input
+            className={fieldControlClass}
+            type="datetime-local"
+            required
+            value={healthForm.observedAt}
+            onChange={(e) =>
+              setHealthForm((f) => ({ ...f, observedAt: e.target.value }))
+            }
+            aria-label="Observed at"
+          />
+          <input
+            className={fieldControlClass}
+            type="datetime-local"
+            required
+            value={healthForm.staleAfter}
+            onChange={(e) =>
+              setHealthForm((f) => ({ ...f, staleAfter: e.target.value }))
+            }
+            aria-label="Stale after"
+          />
+        </EdgeFormModal>
+      ) : null}
+
+      <EdgePermissionGate permission="platform:tenant_management:lifecycle:request">
+        <EdgeFormModal
+          open={lifecycleOpen}
+          onOpenChange={setLifecycleOpen}
+          title="Request lifecycle action"
+          onSubmit={() => {
+            if (!lifecycleForm.justification.trim()) return;
+            requestLifecycle.mutate();
+          }}
+          submitting={requestLifecycle.isPending}
+          submitLabel="Submit request"
+          testId="tm-lifecycle-form"
+        >
+          <Select
+            className={fieldControlClass}
+            value={lifecycleForm.requestType}
+            onChange={(e) =>
+              setLifecycleForm((f) => ({ ...f, requestType: e.target.value }))
+            }
+            aria-label="Request type"
+          >
+            <option value="SUSPEND">SUSPEND</option>
+            <option value="RESUME">RESUME</option>
+            <option value="TERMINATE">TERMINATE</option>
+          </Select>
+          <textarea
+            className={`${fieldControlClass} md:col-span-2`}
+            rows={2}
+            required
+            placeholder="Justification"
+            value={lifecycleForm.justification}
+            onChange={(e) =>
+              setLifecycleForm((f) => ({
+                ...f,
+                justification: e.target.value,
+              }))
+            }
+            aria-label="Justification"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:exception:request">
+        <EdgeFormModal
+          open={exceptionOpen}
+          onOpenChange={setExceptionOpen}
+          title="Request exception"
+          onSubmit={() => requestException.mutate()}
+          submitting={requestException.isPending}
+          submitLabel="Submit exception"
+          testId="tm-detail-exception-form"
+          validateStep={(index) =>
+            index === 0
+              ? exceptionForm.startsAt && exceptionForm.expiresAt
+                ? true
+                : "Start and expiry dates are required."
+              : true
+          }
+          steps={[
+            {
+              id: "window",
+              label: "Window",
+              content: (
+                <>
+                  <Select
+                    className={fieldControlClass}
+                    value={exceptionForm.exceptionType}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        exceptionType: e.target.value,
+                      }))
+                    }
+                    aria-label="Exception type"
+                  >
+                    <option value="OPERATIONAL">OPERATIONAL</option>
+                    <option value="POLICY">POLICY</option>
+                  </Select>
+                  <input
+                    className={fieldControlClass}
+                    type="datetime-local"
+                    required
+                    value={exceptionForm.startsAt}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        startsAt: e.target.value,
+                      }))
+                    }
+                    aria-label="Starts at"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    type="datetime-local"
+                    required
+                    value={exceptionForm.expiresAt}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        expiresAt: e.target.value,
+                      }))
+                    }
+                    aria-label="Expires at"
+                  />
+                </>
+              ),
+            },
+            {
+              id: "justification",
+              label: "Justification",
+              content: (
+                <>
+                  <textarea
+                    className={`${fieldControlClass} md:col-span-2`}
+                    required
+                    rows={2}
+                    value={exceptionForm.description}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        description: e.target.value,
+                      }))
+                    }
+                    aria-label="Description"
+                  />
+                  <textarea
+                    className={`${fieldControlClass} md:col-span-2`}
+                    required
+                    rows={2}
+                    value={exceptionForm.businessJustification}
+                    onChange={(e) =>
+                      setExceptionForm((f) => ({
+                        ...f,
+                        businessJustification: e.target.value,
+                      }))
+                    }
+                    aria-label="Business justification"
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:migration:request">
+        <EdgeFormModal
+          open={migrationOpen}
+          onOpenChange={setMigrationOpen}
+          title="Request migration"
+          onSubmit={() => requestMigration.mutate()}
+          submitting={requestMigration.isPending}
+          submitLabel="Submit migration"
+          testId="tm-detail-migration-form"
+        >
+          <Select
+            className={fieldControlClass}
+            value={migrationForm.migrationType}
+            onChange={(e) =>
+              setMigrationForm((f) => ({ ...f, migrationType: e.target.value }))
+            }
+            aria-label="Migration type"
+          >
+            <option value="REGION">REGION</option>
+            <option value="DATABASE">DATABASE</option>
+          </Select>
+          <textarea
+            className={fieldControlClass}
+            required
+            rows={2}
+            value={migrationForm.justification}
+            onChange={(e) =>
+              setMigrationForm((f) => ({ ...f, justification: e.target.value }))
+            }
+            aria-label="Justification"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:tenant_management:recovery:request">
+        <EdgeFormModal
+          open={recoveryOpen}
+          onOpenChange={setRecoveryOpen}
+          title="Request recovery"
+          onSubmit={() => requestRecovery.mutate()}
+          submitting={requestRecovery.isPending}
+          submitLabel="Submit recovery"
+          testId="tm-detail-recovery-form"
+        >
+          <Select
+            className={fieldControlClass}
+            value={recoveryForm.recoveryType}
+            onChange={(e) =>
+              setRecoveryForm((f) => ({ ...f, recoveryType: e.target.value }))
+            }
+            aria-label="Recovery type"
+          >
+            <option value="FULL_TENANT">FULL_TENANT</option>
+            <option value="DATABASE">DATABASE</option>
+          </Select>
+          <textarea
+            className={fieldControlClass}
+            required
+            rows={2}
+            value={recoveryForm.justification}
+            onChange={(e) =>
+              setRecoveryForm((f) => ({ ...f, justification: e.target.value }))
+            }
+            aria-label="Justification"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

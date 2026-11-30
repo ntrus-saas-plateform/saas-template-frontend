@@ -16,6 +16,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { Select } from "@/components/ui/select";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -356,6 +357,7 @@ function EdgeActivationStudio() {
   return (
     <EdgeStudioShell
       title="Activation studio"
+      domainLabel="Activation"
       description="Technical readiness & activation via P7.4 — never invents ACTIVE. Technical ≠ commercial."
       groups={studioGroups}
       section={tab}
@@ -383,99 +385,22 @@ function EdgeActivationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {evaluations.total} évaluation(s) de readiness
                 </p>
-                {canEvaluate ? (
-                  <Button
-                    type="button"
-                    onClick={() => setEvalFormOpen((o) => !o)}
-                    data-testid="act-eval-toggle"
-                  >
-                    {evalFormOpen ? "Annuler" : "Créer une évaluation"}
-                  </Button>
-                ) : null}
               </div>
 
-              {evalFormOpen && canEvaluate ? (
+              {canEvaluate ? (
                 <Card>
                   <CardHeader title="Nouvelle évaluation de readiness" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateEvaluation}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        createEvaluation.reset();
+                        setEvalFormOpen(true);
+                      }}
+                      data-testid="act-eval-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="tenantId"
-                        required
-                        value={evalForm.tenantId}
-                        onChange={(e) =>
-                          setEvalForm((f) => ({
-                            ...f,
-                            tenantId: e.target.value,
-                          }))
-                        }
-                        aria-label="Tenant ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="productId"
-                        required
-                        value={evalForm.productId}
-                        onChange={(e) =>
-                          setEvalForm((f) => ({
-                            ...f,
-                            productId: e.target.value,
-                          }))
-                        }
-                        aria-label="Product ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="provisioningRequestId (P7.1)"
-                        required
-                        value={evalForm.provisioningRequestId}
-                        onChange={(e) =>
-                          setEvalForm((f) => ({
-                            ...f,
-                            provisioningRequestId: e.target.value,
-                          }))
-                        }
-                        aria-label="Provisioning request ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="subscriptionId (optionnel)"
-                        value={evalForm.subscriptionId}
-                        onChange={(e) =>
-                          setEvalForm((f) => ({
-                            ...f,
-                            subscriptionId: e.target.value,
-                          }))
-                        }
-                        aria-label="Subscription ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="accountId (optionnel)"
-                        value={evalForm.accountId}
-                        onChange={(e) =>
-                          setEvalForm((f) => ({
-                            ...f,
-                            accountId: e.target.value,
-                          }))
-                        }
-                        aria-label="Account ID"
-                      />
-                      <div className="md:col-span-2">
-                        <Button
-                          type="submit"
-                          disabled={createEvaluation.isPending}
-                        >
-                          {createEvaluation.isPending
-                            ? "Création..."
-                            : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer une évaluation
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -646,114 +571,22 @@ function EdgeActivationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {records.total} record(s) d&apos;activation
                 </p>
-                {canActivate ? (
-                  <Button
-                    type="button"
-                    onClick={() => setRecordFormOpen((o) => !o)}
-                    data-testid="act-record-toggle"
-                  >
-                    {recordFormOpen ? "Annuler" : "Créer un record"}
-                  </Button>
-                ) : null}
               </div>
 
-              {recordFormOpen && canActivate ? (
+              {canActivate ? (
                 <Card>
                   <CardHeader title="Nouveau record d'activation" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateRecord}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        createRecord.reset();
+                        setRecordFormOpen(true);
+                      }}
+                      data-testid="act-record-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="tenantId"
-                        required
-                        value={recordForm.tenantId}
-                        onChange={(e) =>
-                          setRecordForm((f) => ({
-                            ...f,
-                            tenantId: e.target.value,
-                          }))
-                        }
-                        aria-label="Tenant ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="productId"
-                        required
-                        value={recordForm.productId}
-                        onChange={(e) =>
-                          setRecordForm((f) => ({
-                            ...f,
-                            productId: e.target.value,
-                          }))
-                        }
-                        aria-label="Product ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="provisioningRequestId (P7.1)"
-                        required
-                        value={recordForm.provisioningRequestId}
-                        onChange={(e) =>
-                          setRecordForm((f) => ({
-                            ...f,
-                            provisioningRequestId: e.target.value,
-                          }))
-                        }
-                        aria-label="Provisioning request ID"
-                      />
-                      <Select
-                        value={recordForm.readinessEvaluationId}
-                        onChange={(e) =>
-                          setRecordForm((f) => ({
-                            ...f,
-                            readinessEvaluationId: e.target.value,
-                          }))
-                        }
-                        aria-label="Évaluation de readiness"
-                      >
-                        <option value="">Évaluation (optionnel)</option>
-                        {evaluations.items.map((ev) => (
-                          <option key={ev.id} value={ev.id}>
-                            {ev.id.slice(0, 8)}… — {ev.evaluationStatus}
-                          </option>
-                        ))}
-                      </Select>
-                      <input
-                        className={fieldControlClass}
-                        placeholder="subscriptionId (optionnel)"
-                        value={recordForm.subscriptionId}
-                        onChange={(e) =>
-                          setRecordForm((f) => ({
-                            ...f,
-                            subscriptionId: e.target.value,
-                          }))
-                        }
-                        aria-label="Subscription ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="accountId (optionnel)"
-                        value={recordForm.accountId}
-                        onChange={(e) =>
-                          setRecordForm((f) => ({
-                            ...f,
-                            accountId: e.target.value,
-                          }))
-                        }
-                        aria-label="Account ID"
-                      />
-                      <div className="md:col-span-2">
-                        <Button
-                          type="submit"
-                          disabled={createRecord.isPending}
-                        >
-                          {createRecord.isPending ? "Création..." : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un record
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -989,6 +822,219 @@ function EdgeActivationStudio() {
           </div>
         </EdgePermissionGate>
       )}
+      {/* Modal forms live outside the section conditionals so their open
+          state survives tab changes — same permission gates as the inline
+          forms they replaced. */}
+      {canEvaluate ? (
+        <EdgeFormModal
+          open={evalFormOpen}
+          onOpenChange={setEvalFormOpen}
+          title="Nouvelle évaluation de readiness"
+          onSubmit={onCreateEvaluation}
+          submitting={createEvaluation.isPending}
+          submitLabel="Créer"
+          error={
+            createEvaluation.error
+              ? (createEvaluation.error as Error).message
+              : null
+          }
+          testId="act-eval-form"
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="tenantId"
+                    required
+                    value={evalForm.tenantId}
+                    onChange={(e) =>
+                      setEvalForm((f) => ({
+                        ...f,
+                        tenantId: e.target.value,
+                      }))
+                    }
+                    aria-label="Tenant ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="productId"
+                    required
+                    value={evalForm.productId}
+                    onChange={(e) =>
+                      setEvalForm((f) => ({
+                        ...f,
+                        productId: e.target.value,
+                      }))
+                    }
+                    aria-label="Product ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="provisioningRequestId (P7.1)"
+                    required
+                    value={evalForm.provisioningRequestId}
+                    onChange={(e) =>
+                      setEvalForm((f) => ({
+                        ...f,
+                        provisioningRequestId: e.target.value,
+                      }))
+                    }
+                    aria-label="Provisioning request ID"
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "options",
+              label: "Options",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="subscriptionId (optionnel)"
+                    value={evalForm.subscriptionId}
+                    onChange={(e) =>
+                      setEvalForm((f) => ({
+                        ...f,
+                        subscriptionId: e.target.value,
+                      }))
+                    }
+                    aria-label="Subscription ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="accountId (optionnel)"
+                    value={evalForm.accountId}
+                    onChange={(e) =>
+                      setEvalForm((f) => ({
+                        ...f,
+                        accountId: e.target.value,
+                      }))
+                    }
+                    aria-label="Account ID"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
+
+      {canActivate ? (
+        <EdgeFormModal
+          open={recordFormOpen}
+          onOpenChange={setRecordFormOpen}
+          title="Nouveau record d'activation"
+          onSubmit={onCreateRecord}
+          submitting={createRecord.isPending}
+          submitLabel="Créer"
+          error={
+            createRecord.error ? (createRecord.error as Error).message : null
+          }
+          testId="act-record-form"
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="tenantId"
+                    required
+                    value={recordForm.tenantId}
+                    onChange={(e) =>
+                      setRecordForm((f) => ({
+                        ...f,
+                        tenantId: e.target.value,
+                      }))
+                    }
+                    aria-label="Tenant ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="productId"
+                    required
+                    value={recordForm.productId}
+                    onChange={(e) =>
+                      setRecordForm((f) => ({
+                        ...f,
+                        productId: e.target.value,
+                      }))
+                    }
+                    aria-label="Product ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="provisioningRequestId (P7.1)"
+                    required
+                    value={recordForm.provisioningRequestId}
+                    onChange={(e) =>
+                      setRecordForm((f) => ({
+                        ...f,
+                        provisioningRequestId: e.target.value,
+                      }))
+                    }
+                    aria-label="Provisioning request ID"
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "options",
+              label: "Options",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    value={recordForm.readinessEvaluationId}
+                    onChange={(e) =>
+                      setRecordForm((f) => ({
+                        ...f,
+                        readinessEvaluationId: e.target.value,
+                      }))
+                    }
+                    aria-label="Évaluation de readiness"
+                  >
+                    <option value="">Évaluation (optionnel)</option>
+                    {evaluations.items.map((ev) => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.id.slice(0, 8)}… — {ev.evaluationStatus}
+                      </option>
+                    ))}
+                  </Select>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="subscriptionId (optionnel)"
+                    value={recordForm.subscriptionId}
+                    onChange={(e) =>
+                      setRecordForm((f) => ({
+                        ...f,
+                        subscriptionId: e.target.value,
+                      }))
+                    }
+                    aria-label="Subscription ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="accountId (optionnel)"
+                    value={recordForm.accountId}
+                    onChange={(e) =>
+                      setRecordForm((f) => ({
+                        ...f,
+                        accountId: e.target.value,
+                      }))
+                    }
+                    aria-label="Account ID"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
     </EdgeStudioShell>
   );
 }

@@ -18,6 +18,9 @@ import {
 } from "@/components/edge/studio";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { NumberValue } from "@/components/ui/money-value";
+import { KeyValueList } from "@/components/ui/key-value";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
 
@@ -184,6 +187,8 @@ function EdgeSecurityStudio() {
   return (
     <EdgeStudioShell
       title="Security studio"
+      domainLabel="Platform security"
+      forceMode="global"
       description="Sessions, MFA posture, delegations, and break-glass controls."
       groups={studioGroups}
       section={tab}
@@ -282,9 +287,7 @@ function EdgeSecurityStudio() {
             />
           ) : null}
           {mfaQ.isSuccess ? (
-            <pre className="max-h-40 overflow-auto rounded bg-[var(--surface-muted)] p-3 type-xs">
-              {JSON.stringify(mfaQ.data ?? { status: "unavailable" }, null, 2)}
-            </pre>
+            <MfaPosturePanel data={mfaQ.data} />
           ) : null}
         </section>
       ) : null}
@@ -376,5 +379,88 @@ function EdgeSecurityStudio() {
         </section>
       ) : null}
     </EdgeStudioShell>
+  );
+}
+
+function MfaPosturePanel({ data }: { data: unknown }) {
+  const raw =
+    data && typeof data === "object"
+      ? (data as Record<string, unknown>)
+      : null;
+  if (!raw || Object.keys(raw).length === 0) {
+    return (
+      <p className="type-sm text-[var(--text-muted)]">Unavailable</p>
+    );
+  }
+
+  const status =
+    typeof raw.status === "string"
+      ? raw.status
+      : typeof raw.enforcementStatus === "string"
+        ? raw.enforcementStatus
+        : null;
+  const enforced =
+    typeof raw.enforcedForAll === "boolean"
+      ? raw.enforcedForAll
+      : typeof raw.required === "boolean"
+        ? raw.required
+        : null;
+  const enrolled =
+    typeof raw.enrolledCount === "number"
+      ? raw.enrolledCount
+      : typeof raw.enrolledAdministrators === "number"
+        ? raw.enrolledAdministrators
+        : null;
+  const policy =
+    typeof raw.policy === "string"
+      ? raw.policy
+      : typeof raw.policyName === "string"
+        ? raw.policyName
+        : null;
+
+  const known =
+    status != null || enforced != null || enrolled != null || policy != null;
+
+  if (!known) {
+    return (
+      <p className="type-sm text-[var(--text-muted)]">
+        MFA posture payload present but no recognized fields — raw data not
+        displayed as inventable metrics.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-[var(--space-3)]">
+      <div className="flex flex-wrap items-center gap-2">
+        {status ? <StatusBadge status={status} label={status} /> : null}
+        {enforced != null ? (
+          <StatusBadge
+            tone={enforced ? "success" : "warning"}
+            label={enforced ? "Enforced for all" : "Not fully enforced"}
+          />
+        ) : null}
+      </div>
+      <KeyValueList
+        columns={2}
+        items={[
+          {
+            label: "Enrolled administrators",
+            value:
+              enrolled != null ? (
+                <NumberValue value={enrolled} />
+              ) : (
+                <span className="text-[var(--text-muted)]">Unavailable</span>
+              ),
+          },
+          {
+            label: "Policy",
+            value: policy ?? (
+              <span className="text-[var(--text-muted)]">Unavailable</span>
+            ),
+          },
+        ]}
+      />
+    </div>
   );
 }

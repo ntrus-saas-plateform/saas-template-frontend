@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/shell/page-header";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -13,43 +15,34 @@ import {
   EdgeLoadingState,
 } from "@/components/edge/states";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
 import { G11ProductBadge } from "@/components/edge/g11-product-badge";
 import { edgeApi } from "@/lib/api/edge";
+import { badgeToneFromStatus } from "@/lib/design-system/status";
+import { PRODUCT_LIFECYCLE_STATUSES } from "@/lib/edge/product-lifecycle";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { isCommerciallyPresentable } from "@/lib/edge/public-acquisition";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
 import type { EdgeProductLifecycleStatus } from "@/types/edge";
 
 const STATUS_OPTIONS: Array<EdgeProductLifecycleStatus | ""> = [
   "",
-  "DRAFT",
-  "CONFIGURING",
-  "TECHNICAL_VALIDATION",
-  "READY_FOR_PUBLICATION",
-  "PUBLISHED",
-  "DEPRECATED",
-  "RETIRED",
-  "ARCHIVED",
+  ...PRODUCT_LIFECYCLE_STATUSES,
 ];
 
 function statusTone(
   status?: string,
 ): "default" | "success" | "warning" | "danger" | "info" {
-  switch (status) {
-    case "PUBLISHED":
-      return "success";
-    case "READY_FOR_PUBLICATION":
-    case "TECHNICAL_VALIDATION":
-      return "info";
-    case "DEPRECATED":
-    case "RETIRED":
-      return "warning";
-    case "ARCHIVED":
-      return "danger";
-    default:
-      return "default";
+  if (status === "PUBLISHED") return "success";
+  if (status === "READY_FOR_PUBLICATION" || status === "TECHNICAL_VALIDATION") {
+    return "info";
   }
+  if (status === "DEPRECATED" || status === "RETIRED") return "warning";
+  if (status === "ARCHIVED") return "danger";
+  return badgeToneFromStatus(status);
 }
 
 export default function EdgeCatalogPage() {
@@ -90,64 +83,111 @@ export default function EdgeCatalogPage() {
   }
 
   return (
-    <div className="space-y-[var(--space-5)]">
-      <header className="flex flex-wrap items-end justify-between gap-[var(--space-3)]">
-        <div className="space-y-[var(--space-1)]">
-          <h1 className="type-xl font-semibold text-[var(--text-primary)]">
-            Product catalog
-          </h1>
-          <p className="type-sm text-[var(--text-secondary)]">
-            Edge products across verticals and lifecycle stages.
-          </p>
-        </div>
-        <EdgePermissionGate permission="platform:products:create">
-          <Button asChild>
-            <Link href="/edge/catalog/new">New product</Link>
-          </Button>
-        </EdgePermissionGate>
-      </header>
+    <div className="ds-page">
+      <EdgeContextModeBanner domainLabel="Product catalog" />
+      <PageHeader
+        title="Product catalog"
+        description="Governed catalog products. Each product belongs to a Vertical/Product Workspace (same business identity perimeter). Studio configuration, markets, readiness and backends are linked domains — not duplicates."
+        status={<StatusBadge tone="neutral" label="Global catalog" />}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/edge/verticals">Verticals studio</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/edge/markets">Markets</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/edge/readiness">Readiness</Link>
+            </Button>
+            <EdgePermissionGate permission="platform:products:create">
+              <Button asChild>
+                <Link href="/edge/catalog/new">New product</Link>
+              </Button>
+            </EdgePermissionGate>
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-        <label className="space-y-1 type-sm text-[var(--text-secondary)]">
-          <span className="block type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Status
-          </span>
-          <select
-            className={`${fieldControlClass} min-w-[14rem]`}
-            value={status}
-            onChange={(e) =>
-              setStatus(e.target.value as EdgeProductLifecycleStatus | "")
-            }
-          >
-            <option value="">All statuses</option>
-            {STATUS_OPTIONS.filter(Boolean).map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex cursor-pointer items-center gap-2 type-sm text-[var(--text-secondary)]">
-          <input
-            type="checkbox"
-            className="size-4 accent-[var(--primary)]"
-            checked={availableOnly}
-            onChange={(e) => setAvailableOnly(e.target.checked)}
-          />
-          Available only (public discovery)
-        </label>
-        {activeVerticalId ? (
-          <label className="flex cursor-pointer items-center gap-2 type-sm text-[var(--text-secondary)]">
-            <input
-              type="checkbox"
-              className="size-4 accent-[var(--primary)]"
-              checked={allVerticals}
-              onChange={(e) => setAllVerticals(e.target.checked)}
-            />
-            All verticals (bypass workspace switch)
-          </label>
-        ) : null}
-      </div>
+      <FilterBar
+        chips={[
+          ...(status
+            ? [
+                {
+                  id: "status",
+                  label: `Status: ${status}`,
+                  onRemove: () => setStatus(""),
+                },
+              ]
+            : []),
+          ...(availableOnly
+            ? [
+                {
+                  id: "available",
+                  label: "Available only",
+                  onRemove: () => setAvailableOnly(false),
+                },
+              ]
+            : []),
+          ...(activeVerticalId && allVerticals
+            ? [
+                {
+                  id: "all-verticals",
+                  label: "All verticals",
+                  onRemove: () => setAllVerticals(false),
+                },
+              ]
+            : []),
+        ]}
+        onClearAll={
+          status || availableOnly || (activeVerticalId && allVerticals)
+            ? () => {
+                setStatus("");
+                setAvailableOnly(false);
+                setAllVerticals(false);
+              }
+            : undefined
+        }
+        actions={
+          <>
+            <Select
+              className={`${fieldControlClass} min-w-[14rem]`}
+              value={status}
+              onChange={(e) =>
+                setStatus(e.target.value as EdgeProductLifecycleStatus | "")
+              }
+              aria-label="Filter by product status"
+            >
+              <option value="">All statuses</option>
+              {STATUS_OPTIONS.filter(Boolean).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Select>
+            <label className="flex cursor-pointer items-center gap-2 type-sm text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                className="size-4 accent-[var(--primary)]"
+                checked={availableOnly}
+                onChange={(e) => setAvailableOnly(e.target.checked)}
+              />
+              Available only
+            </label>
+            {activeVerticalId ? (
+              <label className="flex cursor-pointer items-center gap-2 type-sm text-[var(--text-secondary)]">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-[var(--primary)]"
+                  checked={allVerticals}
+                  onChange={(e) => setAllVerticals(e.target.checked)}
+                />
+                All verticals
+              </label>
+            ) : null}
+          </>
+        }
+      />
 
       {query.isLoading ? <EdgeLoadingState /> : null}
       {query.isError ? (

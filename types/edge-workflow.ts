@@ -86,6 +86,17 @@ export type WorkflowListQuery = {
   status?: string;
   q?: string;
   workflowId?: string;
+  /** Dual-mode workspace scope via product → vertical */
+  verticalId?: string;
+  productId?: string;
+  /** Human-task assignee filter */
+  assignee?: string;
+  /** Only unassigned human tasks */
+  unassignedOnly?: boolean;
+  /** ISO timestamp — created_at >= */
+  createdAfter?: string;
+  /** ISO timestamp — due_at <= (overdue window for tasks) */
+  dueBefore?: string;
 };
 
 export type WorkflowStepDefinition = {

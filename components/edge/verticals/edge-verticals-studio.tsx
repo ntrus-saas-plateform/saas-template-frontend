@@ -11,8 +11,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { BackLink } from "@/components/ui/back-link";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
+import { RuntimeStatusDot } from "@/components/edge/status/runtime-status";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -109,6 +114,7 @@ function EdgeVerticalsListInner() {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const createMutation = useMutation({
     mutationFn: async () =>
@@ -173,43 +179,64 @@ function EdgeVerticalsListInner() {
 
       {tab === "registry" ? (
         <section className="space-y-[var(--space-4)]">
-          <div className="flex flex-wrap gap-[var(--space-3)]">
-            <input
-              className={`${fieldControlClass} max-w-xs`}
-              placeholder="Search code or name…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <select
-              className={`${fieldControlClass} max-w-[14rem]`}
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="">All statuses</option>
-              {[
-                "DRAFT",
-                "CONFIGURING",
-                "READY_FOR_ACTIVATION",
-                "ACTIVE",
-                "SUSPENDED",
-                "DEACTIVATED",
-                "DEPRECATED",
-                "RETIRED",
-                "ARCHIVED",
-              ].map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              onClick={() => void query.refetch()}
-              disabled={query.isFetching}
-            >
-              Refresh
-            </Button>
-          </div>
+          <FilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search code or name…"
+            chips={
+              status
+                ? [
+                    {
+                      id: "status",
+                      label: `Status: ${status}`,
+                      onRemove: () => setStatus(""),
+                    },
+                  ]
+                : []
+            }
+            onClearAll={
+              search || status
+                ? () => {
+                    setSearch("");
+                    setStatus("");
+                  }
+                : undefined
+            }
+            actions={
+              <>
+                <Select
+                  className={`${fieldControlClass} max-w-[14rem]`}
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  aria-label="Filter verticals by status"
+                >
+                  <option value="">All statuses</option>
+                  {[
+                    "DRAFT",
+                    "CONFIGURING",
+                    "READY_FOR_ACTIVATION",
+                    "ACTIVE",
+                    "SUSPENDED",
+                    "DEACTIVATED",
+                    "DEPRECATED",
+                    "RETIRED",
+                    "ARCHIVED",
+                  ].map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  variant="outline"
+                  onClick={() => void query.refetch()}
+                  disabled={query.isFetching}
+                >
+                  Refresh
+                </Button>
+              </>
+            }
+          />
 
           {query.isLoading ? <EdgeLoadingState /> : null}
           {query.isError ? (
@@ -242,7 +269,13 @@ function EdgeVerticalsListInner() {
                         {[v.code, v.slug].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <Badge>{v.status ?? "—"}</Badge>
+                    <span className="flex shrink-0 items-center gap-[var(--space-3)]">
+                      <RuntimeStatusDot verticalId={v.id} />
+                      <StatusBadge
+                        status={v.status ?? undefined}
+                        label={v.status ?? "—"}
+                      />
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -252,17 +285,7 @@ function EdgeVerticalsListInner() {
       ) : null}
 
       {tab === "create" && canCreate ? (
-        <form
-          className="max-w-xl space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]"
-          onSubmit={(e: FormEvent) => {
-            e.preventDefault();
-            if (!code.trim() || !displayName.trim()) {
-              setFormError("Code and display name are required.");
-              return;
-            }
-            createMutation.mutate();
-          }}
-        >
+        <div className="max-w-xl space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
           <h2 className="type-md font-semibold text-[var(--text-primary)]">
             Create vertical
           </h2>
@@ -321,15 +344,93 @@ function EdgeVerticalsListInner() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
-          {formError ? (
-            <p className="type-sm text-[var(--danger)]" role="alert">
-              {formError}
-            </p>
-          ) : null}
-          <Button type="submit" disabled={createMutation.isPending}>
-            {createMutation.isPending ? "Creating…" : "Create vertical"}
+          <Button
+            size="sm"
+            onClick={() => {
+              setFormError(null);
+              setCreateOpen(true);
+            }}
+            data-testid="vertical-create-open"
+          >
+            Create vertical
           </Button>
-        </form>
+        </div>
+      ) : null}
+
+      {canCreate ? (
+        <EdgeFormModal
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          title="Create vertical"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            if (!code.trim() || !displayName.trim()) {
+              setFormError("Code and display name are required.");
+              return;
+            }
+            createMutation.mutate();
+          }}
+          submitting={createMutation.isPending}
+          submitLabel="Create vertical"
+          error={formError}
+          testId="vertical-create-form"
+        >
+          <label className="block space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Code
+            </span>
+            <input
+              className={fieldControlClass}
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.toUpperCase());
+                if (!slug) setSlug(slugify(e.target.value));
+              }}
+              placeholder="PHARMACY"
+              required
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Display name
+            </span>
+            <input
+              className={fieldControlClass}
+              value={displayName}
+              onChange={(e) => {
+                setDisplayName(e.target.value);
+                if (!slug || slug === slugify(code)) {
+                  setSlug(slugify(e.target.value));
+                }
+              }}
+              placeholder="Pharmacy"
+              required
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Slug
+            </span>
+            <input
+              className={fieldControlClass}
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="pharmacy"
+              required
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Description
+            </span>
+            <textarea
+              className={fieldControlClass}
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
+        </EdgeFormModal>
       ) : null}
     </EdgeStudioShell>
   );
@@ -383,6 +484,8 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  const [editOpen, setEditOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   const [displayName, setDisplayName] = useState("");
   const [description, setDescription] = useState("");
@@ -548,6 +651,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     onSuccess: async () => {
       setActionErr(null);
       setActionMsg("Vertical updated.");
+      setEditOpen(false);
       await invalidateVertical();
     },
     onError: (err) => {
@@ -565,6 +669,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
       setInviteAdminId("");
       setActionErr(null);
       setActionMsg("Membership invitation created.");
+      setInviteOpen(false);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "verticals", verticalId, "memberships"],
       });
@@ -733,7 +838,15 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
           onSectionChange={(id) => setTab(id as DetailTabId)}
           actions={
             <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-              <Badge>{verticalQuery.data.status ?? "—"}</Badge>
+              <StatusBadge
+                status={verticalQuery.data.status ?? undefined}
+                label={verticalQuery.data.status ?? "—"}
+              />
+              <RuntimeStatusDot
+                verticalId={verticalId}
+                showLabel
+                className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-2 py-1"
+              />
               <Button
                 variant="outline"
                 onClick={() => void switchWorkspace(verticalId)}
@@ -766,39 +879,20 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
           {tab === "overview" ? (
             <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
               <EdgePermissionGate permission="platform:verticals:update">
-                <form
-                  className="space-y-[var(--space-3)]"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    updateMutation.mutate();
-                  }}
-                >
+                <div className="space-y-[var(--space-3)]">
                   <h2 className="type-md font-semibold">Edit profile</h2>
-                  <label className="block space-y-1">
-                    <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      Display name
-                    </span>
-                    <input
-                      className={fieldControlClass}
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      Description
-                    </span>
-                    <textarea
-                      className={fieldControlClass}
-                      rows={4}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                    />
-                  </label>
-                  <Button type="submit" disabled={updateMutation.isPending}>
-                    {updateMutation.isPending ? "Saving…" : "Save changes"}
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setActionErr(null);
+                      setActionMsg(null);
+                      setEditOpen(true);
+                    }}
+                    data-testid="vertical-edit-open"
+                  >
+                    Edit profile
                   </Button>
-                </form>
+                </div>
               </EdgePermissionGate>
               {!hasEdgePermission(permissions, "platform:verticals:update") &&
               permissionKnown ? (
@@ -1011,36 +1105,19 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               ) : null}
 
               <EdgePermissionGate permission="membership:invite">
-                <form
-                  className="flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!inviteAdminId) return;
-                    inviteMutation.mutate();
-                  }}
-                >
-                  <label className="min-w-[16rem] flex-1 space-y-1">
-                    <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      Administrator
-                    </span>
-                    <select
-                      className={fieldControlClass}
-                      value={inviteAdminId}
-                      onChange={(e) => setInviteAdminId(e.target.value)}
-                      required
-                    >
-                      <option value="">Select…</option>
-                      {(adminsQuery.data ?? []).map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.displayName ?? a.email ?? a.id}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <Button type="submit" disabled={inviteMutation.isPending}>
-                    {inviteMutation.isPending ? "Inviting…" : "Invite"}
+                <div className="flex flex-wrap items-end gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setActionErr(null);
+                      setActionMsg(null);
+                      setInviteOpen(true);
+                    }}
+                    data-testid="vertical-invite-open"
+                  >
+                    Invite administrator
                   </Button>
-                </form>
+                </div>
               </EdgePermissionGate>
             </section>
           ) : null}
@@ -1150,6 +1227,82 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               ) : null}
             </section>
           ) : null}
+      {/* Modal forms live outside the section conditionals so their open
+          state and success messages survive tab changes — same permission
+          gates as the inline forms they replaced. */}
+      <EdgePermissionGate permission="platform:verticals:update">
+        <EdgeFormModal
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          title="Edit profile"
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateMutation.mutate();
+          }}
+          submitting={updateMutation.isPending}
+          submitLabel="Save changes"
+          error={actionErr}
+          testId="vertical-edit-form"
+        >
+          <label className="block space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Display name
+            </span>
+            <input
+              className={fieldControlClass}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Description
+            </span>
+            <textarea
+              className={fieldControlClass}
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="membership:invite">
+        <EdgeFormModal
+          open={inviteOpen}
+          onOpenChange={setInviteOpen}
+          title="Invite administrator"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!inviteAdminId) return;
+            inviteMutation.mutate();
+          }}
+          submitting={inviteMutation.isPending}
+          submitLabel="Invite"
+          error={actionErr}
+          testId="vertical-invite-form"
+        >
+          <label className="min-w-[16rem] flex-1 space-y-1">
+            <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Administrator
+            </span>
+            <Select
+              className={fieldControlClass}
+              value={inviteAdminId}
+              onChange={(e) => setInviteAdminId(e.target.value)}
+              required
+            >
+              <option value="">Select…</option>
+              {(adminsQuery.data ?? []).map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.displayName ?? a.email ?? a.id}
+                </option>
+              ))}
+            </Select>
+          </label>
+        </EdgeFormModal>
+      </EdgePermissionGate>
         </EdgeStudioShell>
       ) : null}
     </div>

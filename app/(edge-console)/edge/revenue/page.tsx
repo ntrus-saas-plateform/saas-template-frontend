@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 /**
  * Edge Admin Console — Revenue Operations (P11).
- * Header chrome lives in EdgeStudioShell inside the module.
+ * Shell pads; studio shell shows dual-mode context banner.
  */
 export default function EdgeRevenuePage() {
   return (
-    <div className="p-6" data-testid="edge-revenue-page">
+    <div data-testid="edge-revenue-page">
       <EdgeRevenueModule />
     </div>
   );

@@ -200,5 +200,18 @@ describe("EdgeActivationModule (P7.10 console)", () => {
     expect(screen.getByTestId("act-check-auth.p71_revalidated")).toBeTruthy();
     expect(getActivationEvaluation).toHaveBeenCalledWith("eval-1");
   });
+
+  it("ouvre le modal d'évaluation multi-étapes via son trigger", async () => {
+    renderModule();
+    await screen.findByLabelText("Choisir une évaluation");
+    // Fermé au rendu : aucun champ du formulaire visible.
+    expect(screen.queryByTestId("act-eval-form")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("act-eval-open"));
+    expect(await screen.findByTestId("act-eval-form")).toBeTruthy();
+    expect(screen.getByLabelText("Tenant ID")).toBeTruthy();
+    expect(screen.getByText("Étape 1 / 2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Suivant" })).toBeTruthy();
+  });
 });
 

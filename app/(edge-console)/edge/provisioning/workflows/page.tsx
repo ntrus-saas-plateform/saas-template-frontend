@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
   WorkflowCountCard,
@@ -136,6 +137,7 @@ function WorkflowOperationsStudio() {
   const [formError, setFormError] = useState<string | null>(null);
   const [taskReason, setTaskReason] = useState<Record<string, string>>({});
   const [assignTo, setAssignTo] = useState<Record<string, string>>({});
+  const [defFormOpen, setDefFormOpen] = useState(false);
 
   const [defForm, setDefForm] = useState({
     code: "",
@@ -342,6 +344,7 @@ function WorkflowOperationsStudio() {
         description: "",
         domain: "provisioning",
       });
+      setDefFormOpen(false);
       await invalidate();
     },
     onError: (err) => setFormError(workflowErrMessage(err)),
@@ -604,66 +607,22 @@ function WorkflowOperationsStudio() {
             permission="platform:workflow_definition:manage"
             fallback={null}
           >
-            <form
-              className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]"
-              onSubmit={onCreateDefinition}
-              aria-label="Create draft definition"
-            >
+            <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
               <h2 className="type-sm font-semibold">Create draft definition</h2>
               <p className="type-xs text-[var(--text-muted)]">
                 Uses noop:checkpoint → noop:approve only (no P7.5+ handlers).
               </p>
-              <div className="grid gap-[var(--space-3)] md:grid-cols-2">
-                <input
-                  className={fieldControlClass}
-                  placeholder="Code"
-                  value={defForm.code}
-                  onChange={(e) =>
-                    setDefForm((f) => ({ ...f, code: e.target.value }))
-                  }
-                  aria-label="Definition code"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Name"
-                  value={defForm.name}
-                  onChange={(e) =>
-                    setDefForm((f) => ({ ...f, name: e.target.value }))
-                  }
-                  aria-label="Definition name"
-                  required
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Description"
-                  value={defForm.description}
-                  onChange={(e) =>
-                    setDefForm((f) => ({ ...f, description: e.target.value }))
-                  }
-                  aria-label="Definition description"
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Domain"
-                  value={defForm.domain}
-                  onChange={(e) =>
-                    setDefForm((f) => ({ ...f, domain: e.target.value }))
-                  }
-                  aria-label="Definition domain"
-                />
-              </div>
-              <WorkflowDependencyGraph
-                steps={defaultDraftSnapshot().steps}
-                label="Draft dependency graph"
-              />
               <Button
-                type="submit"
-                disabled={createDefinition.isPending}
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setDefFormOpen(true);
+                }}
+                data-testid="create-definition-open"
               >
-                Create draft
+                Create draft definition
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
 
           {definitionsQuery.isLoading ? (
@@ -1246,6 +1205,69 @@ function WorkflowOperationsStudio() {
           </div>
         </section>
       ) : null}
+
+      {/* Modal form lives outside the section conditionals so draft state
+          survives section changes (cf. administrators studio). */}
+      <EdgePermissionGate
+        permission="platform:workflow_definition:manage"
+        fallback={null}
+      >
+        <EdgeFormModal
+          open={defFormOpen}
+          onOpenChange={setDefFormOpen}
+          title="Create draft definition"
+          onSubmit={onCreateDefinition}
+          submitting={createDefinition.isPending}
+          submitLabel="Create draft"
+          error={formError}
+          testId="create-definition-form"
+        >
+          <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+            <input
+              className={fieldControlClass}
+              placeholder="Code"
+              value={defForm.code}
+              onChange={(e) =>
+                setDefForm((f) => ({ ...f, code: e.target.value }))
+              }
+              aria-label="Definition code"
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Name"
+              value={defForm.name}
+              onChange={(e) =>
+                setDefForm((f) => ({ ...f, name: e.target.value }))
+              }
+              aria-label="Definition name"
+              required
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Description"
+              value={defForm.description}
+              onChange={(e) =>
+                setDefForm((f) => ({ ...f, description: e.target.value }))
+              }
+              aria-label="Definition description"
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Domain"
+              value={defForm.domain}
+              onChange={(e) =>
+                setDefForm((f) => ({ ...f, domain: e.target.value }))
+              }
+              aria-label="Definition domain"
+            />
+          </div>
+          <WorkflowDependencyGraph
+            steps={defaultDraftSnapshot().steps}
+            label="Draft dependency graph"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

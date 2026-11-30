@@ -5,16 +5,34 @@ import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Checkbox,
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@/components/ui/form";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
+import { useEdgePlatform } from "@/providers/edge-platform-provider";
 import {
   EdgeEmptyState,
   EdgeErrorState,
   EdgeLoadingState,
 } from "@/components/edge/states";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import Link from "next/link";
+
+function asRecordList(data: unknown): Record<string, unknown>[] {
+  if (Array.isArray(data)) return data as Record<string, unknown>[];
+  if (!data || typeof data !== "object") return [];
+  const obj = data as { data?: unknown; items?: unknown };
+  if (Array.isArray(obj.data)) return obj.data as Record<string, unknown>[];
+  if (Array.isArray(obj.items)) return obj.items as Record<string, unknown>[];
+  return [];
+}
 
 export default function OpportunityWorkspacePage() {
   const params = useParams<{ id: string }>();
@@ -29,6 +47,39 @@ export default function OpportunityWorkspacePage() {
   const [riskForm, setRiskForm] = useState({ code: "", title: "" });
   const [competitorName, setCompetitorName] = useState("");
   const [offerForm, setOfferForm] = useState({ productId: "", planId: "" });
+  const [proposalForm, setProposalForm] = useState({
+    title: "",
+    quoteId: "",
+    language: "en",
+    templateCode: "",
+  });
+  const [revisionForm, setRevisionForm] = useState({
+    quoteId: "",
+    changeReason: "",
+    description: "Revised line",
+    quantity: "1",
+    unitPrice: "1000",
+    discountPercent: "0",
+    planId: "",
+  });
+  const [assessmentForm, setAssessmentForm] = useState({
+    templateCode: "",
+    currentSituation: "",
+    objectives: "",
+  });
+  const [addRiskOpen, setAddRiskOpen] = useState(false);
+  const [addCompetitorOpen, setAddCompetitorOpen] = useState(false);
+  const [createOfferOpen, setCreateOfferOpen] = useState(false);
+  const [createProposalOpen, setCreateProposalOpen] = useState(false);
+  const [createRevisionOpen, setCreateRevisionOpen] = useState(false);
+  const [createAssessmentOpen, setCreateAssessmentOpen] = useState(false);
+  const [addContactOpen, setAddContactOpen] = useState(false);
+  const [contactForm, setContactForm] = useState({
+    contactId: "",
+    roleOnOpportunity: "INFLUENCER",
+    isPrimary: false,
+  });
+  const { activeVerticalId } = useEdgePlatform();
 
   const query = useQuery({
     queryKey: ["edge", "sales", "opportunity", id],
@@ -81,6 +132,30 @@ export default function OpportunityWorkspacePage() {
       return data ?? [];
     },
     enabled: Boolean(id),
+  });
+
+  const opportunityAccountId = (
+    query.data as { opportunity?: { accountId?: string } } | undefined
+  )?.opportunity?.accountId;
+
+  const contactsQuery = useQuery({
+    queryKey: [
+      "edge",
+      "sales",
+      "contacts",
+      "for-opportunity",
+      opportunityAccountId ?? "all",
+      activeVerticalId,
+    ],
+    queryFn: async () => {
+      const { data } = await edgeApi.listSalesContacts({
+        accountId: opportunityAccountId || undefined,
+        verticalId: activeVerticalId ?? undefined,
+      });
+      return data;
+    },
+    enabled: Boolean(id) && addContactOpen,
+    retry: false,
   });
 
   const planPickOptions = useMemo(
@@ -179,6 +254,7 @@ export default function OpportunityWorkspacePage() {
         title: riskForm.title,
       }),
     onSuccess: () => {
+      setAddRiskOpen(false);
       setRiskForm({ code: "", title: "" });
       void queryClient.invalidateQueries({
         queryKey: ["edge", "sales", "opportunity", id],
@@ -192,6 +268,7 @@ export default function OpportunityWorkspacePage() {
         competitorName,
       }),
     onSuccess: () => {
+      setAddCompetitorOpen(false);
       setCompetitorName("");
       void queryClient.invalidateQueries({
         queryKey: ["edge", "sales", "opportunity", id],
@@ -209,6 +286,7 @@ export default function OpportunityWorkspacePage() {
         planStatus: "PUBLISHED",
       }),
     onSuccess: () => {
+      setCreateOfferOpen(false);
       setOfferForm({ productId: "", planId: "" });
       void offersQuery.refetch();
       void queryClient.invalidateQueries({
@@ -216,6 +294,124 @@ export default function OpportunityWorkspacePage() {
       });
     },
   });
+
+  const createProposal = useMutation({
+    mutationFn: () =>
+      edgeApi.createSalesProposal({
+        opportunityId: id,
+        title: proposalForm.title.trim(),
+        quoteId: proposalForm.quoteId.trim() || null,
+        language: proposalForm.language.trim() || undefined,
+        templateCode: proposalForm.templateCode.trim() || null,
+      }),
+    onSuccess: () => {
+      setCreateProposalOpen(false);
+      setProposalForm({
+        title: "",
+        quoteId: "",
+        language: "en",
+        templateCode: "",
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "opportunity", id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "proposals"],
+      });
+    },
+  });
+
+  const createQuoteRevision = useMutation({
+    mutationFn: () =>
+      edgeApi.createSalesQuoteRevision(revisionForm.quoteId.trim(), {
+        changeReason: revisionForm.changeReason.trim(),
+        lines: [
+          {
+            lineNumber: 1,
+            description: revisionForm.description.trim(),
+            quantity: Number(revisionForm.quantity),
+            unitPrice: Number(revisionForm.unitPrice),
+            discountPercent: revisionForm.discountPercent
+              ? Number(revisionForm.discountPercent)
+              : undefined,
+            planId: revisionForm.planId.trim() || null,
+          },
+        ],
+      }),
+    onSuccess: () => {
+      setCreateRevisionOpen(false);
+      setRevisionForm({
+        quoteId: "",
+        changeReason: "",
+        description: "Revised line",
+        quantity: "1",
+        unitPrice: "1000",
+        discountPercent: "0",
+        planId: "",
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "opportunity", id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "quotes"],
+      });
+    },
+  });
+
+  const createAssessment = useMutation({
+    mutationFn: () =>
+      edgeApi.createOpportunityAssessment(id, {
+        templateCode: assessmentForm.templateCode.trim() || null,
+        currentSituation: assessmentForm.currentSituation.trim() || null,
+        objectives: assessmentForm.objectives.trim() || null,
+      }),
+    onSuccess: () => {
+      setCreateAssessmentOpen(false);
+      setAssessmentForm({
+        templateCode: "",
+        currentSituation: "",
+        objectives: "",
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "opportunity", id],
+      });
+    },
+  });
+
+  const addOpportunityContact = useMutation({
+    mutationFn: () =>
+      edgeApi.addSalesOpportunityContact(id, {
+        contactId: contactForm.contactId,
+        roleOnOpportunity: contactForm.roleOnOpportunity || undefined,
+        isPrimary: contactForm.isPrimary,
+      }),
+    onSuccess: () => {
+      setAddContactOpen(false);
+      setContactForm({
+        contactId: "",
+        roleOnOpportunity: "INFLUENCER",
+        isPrimary: false,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "opportunity", id],
+      });
+    },
+  });
+
+  const contactPickOptions = useMemo(() => {
+    const items = asRecordList(contactsQuery.data);
+    return items
+      .map((c) => {
+        const cid = String(c.id ?? "").trim();
+        if (!cid) return null;
+        const name = [c.firstName, c.lastName].filter(Boolean).join(" ").trim();
+        return {
+          id: cid,
+          label: `${name || cid.slice(0, 8)} · ${String(c.emailNormalized ?? c.jobTitle ?? "").slice(0, 24)}`,
+        };
+      })
+      .filter((o): o is { id: string; label: string } => Boolean(o));
+  }, [contactsQuery.data]);
 
   const stages = useMemo(() => {
     const board = boardQuery.data as
@@ -271,6 +467,10 @@ export default function OpportunityWorkspacePage() {
   const status = String(opp.status ?? "");
   const isClosed = status === "WON" || status === "LOST";
   const currentStageId = String(opp.stageId ?? data.stage?.id ?? "");
+  const quotePickOptions = asRecordList(ws?.quotes).map((q) => ({
+    id: String(q.id),
+    label: `${String(q.quoteNumber ?? q.id).slice(0, 16)} · ${String(q.status ?? "")}`,
+  }));
 
   return (
     <EdgePermissionGate permission="platform:sales:opportunities:read">
@@ -303,8 +503,7 @@ export default function OpportunityWorkspacePage() {
                   <label className="text-xs text-muted-foreground">
                     Target stage
                   </label>
-                  <select
-                    className={fieldControlClass}
+                  <Select
                     value={toStageId}
                     onChange={(e) => setToStageId(e.target.value)}
                   >
@@ -316,7 +515,7 @@ export default function OpportunityWorkspacePage() {
                           {s.name} ({s.code})
                         </option>
                       ))}
-                  </select>
+                  </Select>
                 </div>
                 <Button
                   disabled={!toStageId || transition.isPending}
@@ -370,8 +569,7 @@ export default function OpportunityWorkspacePage() {
               gates when configured.
             </p>
             <div className="flex flex-wrap items-end gap-3">
-              <select
-                className={fieldControlClass}
+              <Select
                 value={closeStageId}
                 onChange={(e) => setCloseStageId(e.target.value)}
               >
@@ -381,9 +579,9 @@ export default function OpportunityWorkspacePage() {
                     {s.name} ({s.code})
                   </option>
                 ))}
-              </select>
-              <input
-                className={fieldControlClass + " min-w-[14rem] flex-1"}
+              </Select>
+              <Input
+                className="min-w-[14rem] flex-1"
                 placeholder="Reason (optional)"
                 value={closeReason}
                 onChange={(e) => setCloseReason(e.target.value)}
@@ -403,61 +601,43 @@ export default function OpportunityWorkspacePage() {
           </section>
         </EdgePermissionGate>
 
+        <EdgePermissionGate permission="platform:sales:opportunities:update">
+          <section className="space-y-3 rounded-xl border border-border/70 p-4">
+            <h2 className="text-sm font-medium">Opportunity contacts</h2>
+            <p className="text-xs text-muted-foreground">
+              Link CRM contacts to this opportunity with a buying-committee role.
+            </p>
+            <Button
+              size="sm"
+              data-testid="add-opportunity-contact-open"
+              onClick={() => {
+                addOpportunityContact.reset();
+                setAddContactOpen(true);
+              }}
+            >
+              Add contact
+            </Button>
+          </section>
+        </EdgePermissionGate>
+
         <div className="grid gap-4 lg:grid-cols-2">
           <EdgePermissionGate permission="platform:sales:opportunities:update">
             <section className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">Risks &amp; competitors</h2>
-              <form
-                className="flex flex-wrap gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  addRisk.mutate();
-                }}
+              <Button
+                size="sm"
+                data-testid="add-risk-open"
+                onClick={() => setAddRiskOpen(true)}
               >
-                <input
-                  className={fieldControlClass}
-                  placeholder="Risk code"
-                  value={riskForm.code}
-                  onChange={(e) =>
-                    setRiskForm((f) => ({ ...f, code: e.target.value }))
-                  }
-                  required
-                />
-                <input
-                  className={fieldControlClass + " min-w-[10rem] flex-1"}
-                  placeholder="Title"
-                  value={riskForm.title}
-                  onChange={(e) =>
-                    setRiskForm((f) => ({ ...f, title: e.target.value }))
-                  }
-                  required
-                />
-                <Button type="submit" size="sm" disabled={addRisk.isPending}>
-                  Add risk
-                </Button>
-              </form>
-              <form
-                className="flex flex-wrap gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  addCompetitor.mutate();
-                }}
+                Add risk
+              </Button>
+              <Button
+                size="sm"
+                data-testid="add-competitor-open"
+                onClick={() => setAddCompetitorOpen(true)}
               >
-                <input
-                  className={fieldControlClass + " min-w-[12rem] flex-1"}
-                  placeholder="Competitor name"
-                  value={competitorName}
-                  onChange={(e) => setCompetitorName(e.target.value)}
-                  required
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={addCompetitor.isPending}
-                >
-                  Add competitor
-                </Button>
-              </form>
+                Add competitor
+              </Button>
               <div className="grid gap-2 sm:grid-cols-2 text-xs text-muted-foreground">
                 <Panel
                   title="Risks"
@@ -476,43 +656,13 @@ export default function OpportunityWorkspacePage() {
           <EdgePermissionGate permission="platform:sales:opportunities:update">
             <section className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">Offer configurations</h2>
-              <form
-                className="grid gap-2 sm:grid-cols-3"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  createOffer.mutate();
-                }}
+              <Button
+                size="sm"
+                data-testid="create-offer-open"
+                onClick={() => setCreateOfferOpen(true)}
               >
-                <ListOrUuidField
-                  value={offerForm.productId}
-                  onChange={(productId) =>
-                    setOfferForm((f) => ({
-                      ...f,
-                      productId,
-                      planId: "",
-                    }))
-                  }
-                  options={productPickOptions}
-                  placeholder="Select product"
-                  fallbackPlaceholder="Product ID"
-                  required
-                  aria-label="Offer product"
-                />
-                <ListOrUuidField
-                  value={offerForm.planId}
-                  onChange={(planId) =>
-                    setOfferForm((f) => ({ ...f, planId }))
-                  }
-                  options={planPickOptions}
-                  placeholder="Select plan"
-                  fallbackPlaceholder="Plan ID"
-                  required
-                  aria-label="Offer plan"
-                />
-                <Button type="submit" size="sm" disabled={createOffer.isPending}>
-                  Create offer
-                </Button>
-              </form>
+                Create offer
+              </Button>
               <Panel
                 title="Offers (API list)"
                 items={
@@ -568,6 +718,13 @@ export default function OpportunityWorkspacePage() {
 
         <EdgePermissionGate permission="platform:sales:assessments:manage">
           <section className="flex flex-wrap gap-3 rounded-xl border border-border/70 p-4">
+            <Button
+              size="sm"
+              data-testid="create-assessment-open"
+              onClick={() => setCreateAssessmentOpen(true)}
+            >
+              Create assessment
+            </Button>
             <input
               className={fieldControlClass + " min-w-[14rem] flex-1"}
               placeholder="Assessment ID"
@@ -593,18 +750,51 @@ export default function OpportunityWorkspacePage() {
         </EdgePermissionGate>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <Panel
-            title="Assessments"
-            items={ws?.assessments}
-            empty="No assessments"
-          />
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-medium">Assessments</h2>
+            </div>
+            <Panel
+              title="Assessments"
+              items={ws?.assessments}
+              empty="No assessments"
+            />
+          </div>
           <Panel title="Offers" items={ws?.offers} empty="No offer configs" />
-          <Panel title="Quotes" items={ws?.quotes} empty="No quotes" />
-          <Panel
-            title="Proposals"
-            items={ws?.proposals}
-            empty="No proposals"
-          />
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-medium">Quotes</h2>
+              <EdgePermissionGate permission="platform:sales:quotes:create">
+                <Button
+                  size="sm"
+                  data-testid="create-quote-revision-open"
+                  onClick={() => setCreateRevisionOpen(true)}
+                >
+                  Revise quote
+                </Button>
+              </EdgePermissionGate>
+            </div>
+            <Panel title="Quotes" items={ws?.quotes} empty="No quotes" />
+          </div>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-medium">Proposals</h2>
+              <EdgePermissionGate permission="platform:sales:proposals:manage">
+                <Button
+                  size="sm"
+                  data-testid="create-proposal-open"
+                  onClick={() => setCreateProposalOpen(true)}
+                >
+                  Create proposal
+                </Button>
+              </EdgePermissionGate>
+            </div>
+            <Panel
+              title="Proposals"
+              items={ws?.proposals}
+              empty="No proposals"
+            />
+          </div>
           <Panel
             title="Contracts"
             items={ws?.contracts}
@@ -622,6 +812,430 @@ export default function OpportunityWorkspacePage() {
             {ws.closeReadiness.note}
           </p>
         ) : null}
+
+        {/* Modal forms live outside the section conditionals so success
+            states survive section changes (cf. administrators studio). */}
+        <EdgePermissionGate permission="platform:sales:opportunities:update">
+          <EdgeFormModal
+            open={addRiskOpen}
+            onOpenChange={setAddRiskOpen}
+            title="Add risk"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addRisk.mutate();
+            }}
+            submitting={addRisk.isPending}
+            submitLabel="Add risk"
+            testId="add-risk-form"
+          >
+            <div className="flex flex-wrap gap-2">
+              <input
+                className={fieldControlClass}
+                placeholder="Risk code"
+                value={riskForm.code}
+                onChange={(e) =>
+                  setRiskForm((f) => ({ ...f, code: e.target.value }))
+                }
+                required
+              />
+              <input
+                className={fieldControlClass + " min-w-[10rem] flex-1"}
+                placeholder="Title"
+                value={riskForm.title}
+                onChange={(e) =>
+                  setRiskForm((f) => ({ ...f, title: e.target.value }))
+                }
+                required
+              />
+            </div>
+          </EdgeFormModal>
+
+          <EdgeFormModal
+            open={addCompetitorOpen}
+            onOpenChange={setAddCompetitorOpen}
+            title="Add competitor"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addCompetitor.mutate();
+            }}
+            submitting={addCompetitor.isPending}
+            submitLabel="Add competitor"
+            testId="add-competitor-form"
+          >
+            <div className="flex flex-wrap gap-2">
+              <input
+                className={fieldControlClass + " min-w-[12rem] flex-1"}
+                placeholder="Competitor name"
+                value={competitorName}
+                onChange={(e) => setCompetitorName(e.target.value)}
+                required
+              />
+            </div>
+          </EdgeFormModal>
+
+          <EdgeFormModal
+            open={addContactOpen}
+            onOpenChange={setAddContactOpen}
+            title="Add opportunity contact"
+            description="Attach a CRM contact to this opportunity."
+            onSubmit={(e) => {
+              e.preventDefault();
+              addOpportunityContact.mutate();
+            }}
+            submitting={addOpportunityContact.isPending}
+            submitLabel="Add contact"
+            error={
+              addOpportunityContact.isError
+                ? ((addOpportunityContact.error as EdgeApiError)?.message ??
+                  "Add contact failed")
+                : null
+            }
+            testId="add-opportunity-contact-form"
+          >
+            <Field label="Contact" required>
+              <ListOrUuidField
+                value={contactForm.contactId}
+                onChange={(contactId) =>
+                  setContactForm((f) => ({ ...f, contactId }))
+                }
+                options={contactPickOptions}
+                placeholder="Select contact"
+                fallbackPlaceholder="Contact ID"
+                required
+              />
+            </Field>
+            <Field label="Role on opportunity">
+              <Select
+                value={contactForm.roleOnOpportunity}
+                onChange={(e) =>
+                  setContactForm((f) => ({
+                    ...f,
+                    roleOnOpportunity: e.target.value,
+                  }))
+                }
+              >
+                <option value="PRIMARY_CONTACT">PRIMARY_CONTACT</option>
+                <option value="DECISION_MAKER">DECISION_MAKER</option>
+                <option value="ECONOMIC_BUYER">ECONOMIC_BUYER</option>
+                <option value="TECHNICAL_BUYER">TECHNICAL_BUYER</option>
+                <option value="EXECUTIVE_SPONSOR">EXECUTIVE_SPONSOR</option>
+                <option value="INFLUENCER">INFLUENCER</option>
+                <option value="LEGAL_CONTACT">LEGAL_CONTACT</option>
+                <option value="PARTNER_REPRESENTATIVE">
+                  PARTNER_REPRESENTATIVE
+                </option>
+              </Select>
+            </Field>
+            <Checkbox
+              checked={contactForm.isPrimary}
+              onChange={(e) =>
+                setContactForm((f) => ({
+                  ...f,
+                  isPrimary: e.target.checked,
+                }))
+              }
+            >
+              Primary contact on opportunity
+            </Checkbox>
+          </EdgeFormModal>
+
+          <EdgeFormModal
+            open={createOfferOpen}
+            onOpenChange={setCreateOfferOpen}
+            title="Create offer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              createOffer.mutate();
+            }}
+            submitting={createOffer.isPending}
+            submitLabel="Create offer"
+            testId="create-offer-form"
+            validateStep={(index) =>
+              index === 0
+                ? offerForm.productId
+                  ? true
+                  : "Select a product."
+                : true
+            }
+            steps={[
+              {
+                id: "product",
+                label: "Product",
+                content: (
+                  <div className="grid gap-2">
+                    <ListOrUuidField
+                      value={offerForm.productId}
+                      onChange={(productId) =>
+                        setOfferForm((f) => ({
+                          ...f,
+                          productId,
+                          planId: "",
+                        }))
+                      }
+                      options={productPickOptions}
+                      placeholder="Select product"
+                      fallbackPlaceholder="Product ID"
+                      required
+                      aria-label="Offer product"
+                    />
+                  </div>
+                ),
+              },
+              {
+                id: "plan",
+                label: "Plan",
+                content: (
+                  <div className="grid gap-2">
+                    <ListOrUuidField
+                      value={offerForm.planId}
+                      onChange={(planId) =>
+                        setOfferForm((f) => ({ ...f, planId }))
+                      }
+                      options={planPickOptions}
+                      placeholder="Select plan"
+                      fallbackPlaceholder="Plan ID"
+                      required
+                      aria-label="Offer plan"
+                    />
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:sales:proposals:manage">
+          <EdgeFormModal
+            open={createProposalOpen}
+            onOpenChange={setCreateProposalOpen}
+            title="Create proposal"
+            onSubmit={(e) => {
+              e.preventDefault();
+              createProposal.mutate();
+            }}
+            submitting={createProposal.isPending}
+            submitLabel="Create proposal"
+            error={
+              createProposal.isError
+                ? ((createProposal.error as EdgeApiError)?.message ??
+                  "Create proposal failed")
+                : null
+            }
+            testId="create-proposal-form"
+          >
+            <Field label="Title" required>
+              <Input
+                value={proposalForm.title}
+                onChange={(e) =>
+                  setProposalForm((f) => ({ ...f, title: e.target.value }))
+                }
+                placeholder="Proposal title"
+                required
+              />
+            </Field>
+            <Field label="Linked quote">
+              <ListOrUuidField
+                value={proposalForm.quoteId}
+                onChange={(quoteId) =>
+                  setProposalForm((f) => ({ ...f, quoteId }))
+                }
+                options={quotePickOptions}
+                placeholder="Select quote (optional)"
+                fallbackPlaceholder="Quote ID"
+              />
+            </Field>
+            <Field label="Language">
+              <Select
+                value={proposalForm.language}
+                onChange={(e) =>
+                  setProposalForm((f) => ({ ...f, language: e.target.value }))
+                }
+              >
+                <option value="en">en</option>
+                <option value="fr">fr</option>
+                <option value="es">es</option>
+                <option value="de">de</option>
+              </Select>
+            </Field>
+            <Field label="Template code">
+              <Input
+                value={proposalForm.templateCode}
+                onChange={(e) =>
+                  setProposalForm((f) => ({
+                    ...f,
+                    templateCode: e.target.value,
+                  }))
+                }
+                placeholder="Optional template code"
+              />
+            </Field>
+          </EdgeFormModal>
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:sales:quotes:create">
+          <EdgeFormModal
+            open={createRevisionOpen}
+            onOpenChange={setCreateRevisionOpen}
+            title="Revise quote"
+            onSubmit={(e) => {
+              e.preventDefault();
+              createQuoteRevision.mutate();
+            }}
+            submitting={createQuoteRevision.isPending}
+            submitLabel="Create revision"
+            error={
+              createQuoteRevision.isError
+                ? ((createQuoteRevision.error as EdgeApiError)?.message ??
+                  "Quote revision failed")
+                : null
+            }
+            testId="create-quote-revision-form"
+          >
+            <Field label="Quote" required>
+              <ListOrUuidField
+                value={revisionForm.quoteId}
+                onChange={(quoteId) =>
+                  setRevisionForm((f) => ({ ...f, quoteId }))
+                }
+                options={quotePickOptions}
+                placeholder="Select quote"
+                fallbackPlaceholder="Quote ID"
+                required
+              />
+            </Field>
+            <Field label="Change reason" required>
+              <Textarea
+                value={revisionForm.changeReason}
+                onChange={(e) =>
+                  setRevisionForm((f) => ({
+                    ...f,
+                    changeReason: e.target.value,
+                  }))
+                }
+                placeholder="Why revise this quote?"
+                required
+              />
+            </Field>
+            <Field label="Line description" required>
+              <Input
+                value={revisionForm.description}
+                onChange={(e) =>
+                  setRevisionForm((f) => ({
+                    ...f,
+                    description: e.target.value,
+                  }))
+                }
+                required
+              />
+            </Field>
+            <Field label="Quantity" required>
+              <Input
+                type="number"
+                min="0"
+                step="any"
+                value={revisionForm.quantity}
+                onChange={(e) =>
+                  setRevisionForm((f) => ({ ...f, quantity: e.target.value }))
+                }
+                required
+              />
+            </Field>
+            <Field label="Unit price" required>
+              <Input
+                type="number"
+                min="0"
+                step="any"
+                value={revisionForm.unitPrice}
+                onChange={(e) =>
+                  setRevisionForm((f) => ({ ...f, unitPrice: e.target.value }))
+                }
+                required
+              />
+            </Field>
+            <Field label="Discount percent">
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                step="any"
+                value={revisionForm.discountPercent}
+                onChange={(e) =>
+                  setRevisionForm((f) => ({
+                    ...f,
+                    discountPercent: e.target.value,
+                  }))
+                }
+              />
+            </Field>
+            <Field label="Plan ID">
+              <Input
+                value={revisionForm.planId}
+                onChange={(e) =>
+                  setRevisionForm((f) => ({ ...f, planId: e.target.value }))
+                }
+                placeholder="Optional plan ID"
+              />
+            </Field>
+          </EdgeFormModal>
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:sales:assessments:manage">
+          <EdgeFormModal
+            open={createAssessmentOpen}
+            onOpenChange={setCreateAssessmentOpen}
+            title="Create assessment"
+            onSubmit={(e) => {
+              e.preventDefault();
+              createAssessment.mutate();
+            }}
+            submitting={createAssessment.isPending}
+            submitLabel="Create assessment"
+            error={
+              createAssessment.isError
+                ? ((createAssessment.error as EdgeApiError)?.message ??
+                  "Create assessment failed")
+                : null
+            }
+            testId="create-assessment-form"
+          >
+            <Field label="Template code">
+              <Input
+                value={assessmentForm.templateCode}
+                onChange={(e) =>
+                  setAssessmentForm((f) => ({
+                    ...f,
+                    templateCode: e.target.value,
+                  }))
+                }
+                placeholder="Optional template code"
+              />
+            </Field>
+            <Field label="Current situation">
+              <Textarea
+                value={assessmentForm.currentSituation}
+                onChange={(e) =>
+                  setAssessmentForm((f) => ({
+                    ...f,
+                    currentSituation: e.target.value,
+                  }))
+                }
+                placeholder="Describe the current situation"
+              />
+            </Field>
+            <Field label="Objectives">
+              <Textarea
+                value={assessmentForm.objectives}
+                onChange={(e) =>
+                  setAssessmentForm((f) => ({
+                    ...f,
+                    objectives: e.target.value,
+                  }))
+                }
+                placeholder="Customer objectives"
+              />
+            </Field>
+          </EdgeFormModal>
+        </EdgePermissionGate>
       </div>
     </EdgePermissionGate>
   );

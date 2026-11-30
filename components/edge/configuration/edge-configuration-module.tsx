@@ -26,6 +26,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -425,6 +426,7 @@ function EdgeConfigurationStudio() {
   return (
     <EdgeStudioShell
       title="Configuration studio"
+      domainLabel="Configuration"
       description="Schemas, templates, bundles and tenant assignments — secrets never rendered."
       groups={studioGroups}
       section={tab}
@@ -450,62 +452,20 @@ function EdgeConfigurationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {schemas.total} schema(s) — JSON Schema versionné, checksum immuable.
                 </p>
-                {canManage ? (
-                  <Button
-                    type="button"
-                    onClick={() => setSchemaFormOpen((o) => !o)}
-                    data-testid="cfg-schema-toggle"
-                  >
-                    {schemaFormOpen ? "Annuler" : "Créer un schema"}
-                  </Button>
-                ) : null}
               </div>
 
-              {schemaFormOpen && canManage ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Nouveau schema de configuration" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateSchema}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setSchemaFormOpen(true)}
+                      data-testid="cfg-schema-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code (ex. runtime-knobs)"
-                        required
-                        value={schemaForm.code}
-                        onChange={(e) =>
-                          setSchemaForm((f) => ({ ...f, code: e.target.value }))
-                        }
-                        aria-label="Code schema"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Nom"
-                        required
-                        value={schemaForm.name}
-                        onChange={(e) =>
-                          setSchemaForm((f) => ({ ...f, name: e.target.value }))
-                        }
-                        aria-label="Nom schema"
-                      />
-                      <textarea
-                        className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
-                        value={schemaForm.schemaJson}
-                        onChange={(e) =>
-                          setSchemaForm((f) => ({
-                            ...f,
-                            schemaJson: e.target.value,
-                          }))
-                        }
-                        aria-label="JSON Schema"
-                      />
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={createSchema.isPending}>
-                          {createSchema.isPending ? "Création..." : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un schema
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -568,79 +528,20 @@ function EdgeConfigurationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {templates.total} template(s)
                 </p>
-                {canManage ? (
-                  <Button
-                    type="button"
-                    onClick={() => setTemplateFormOpen((o) => !o)}
-                  >
-                    {templateFormOpen ? "Annuler" : "Créer un template"}
-                  </Button>
-                ) : null}
               </div>
 
-              {templateFormOpen && canManage ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Nouveau template" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateTemplate}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setTemplateFormOpen(true)}
+                      data-testid="cfg-template-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code"
-                        required
-                        value={templateForm.code}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({ ...f, code: e.target.value }))
-                        }
-                        aria-label="Code template"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Nom"
-                        required
-                        value={templateForm.name}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({ ...f, name: e.target.value }))
-                        }
-                        aria-label="Nom template"
-                      />
-                      <Select
-                        value={templateForm.schemaId}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({
-                            ...f,
-                            schemaId: e.target.value,
-                          }))
-                        }
-                        aria-label="Schema"
-                        required
-                      >
-                        <option value="">Schema</option>
-                        {schemas.items.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.code} (v{s.schemaVersion})
-                          </option>
-                        ))}
-                      </Select>
-                      <textarea
-                        className={`${fieldControlClass} md:col-span-2 min-h-[80px] font-mono type-sm`}
-                        value={templateForm.draftPayload}
-                        onChange={(e) =>
-                          setTemplateForm((f) => ({
-                            ...f,
-                            draftPayload: e.target.value,
-                          }))
-                        }
-                        aria-label="Draft payload JSON"
-                      />
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={createTemplate.isPending}>
-                          Créer
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un template
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -697,80 +598,20 @@ function EdgeConfigurationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {bundles.total} bundle(s) — unités déployables
                 </p>
-                {canManage ? (
-                  <Button
-                    type="button"
-                    onClick={() => setBundleFormOpen((o) => !o)}
-                  >
-                    {bundleFormOpen ? "Annuler" : "Créer un bundle"}
-                  </Button>
-                ) : null}
               </div>
 
-              {bundleFormOpen && canManage ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Nouveau bundle" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateBundle}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setBundleFormOpen(true)}
+                      data-testid="cfg-bundle-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code"
-                        required
-                        value={bundleForm.code}
-                        onChange={(e) =>
-                          setBundleForm((f) => ({ ...f, code: e.target.value }))
-                        }
-                        aria-label="Code bundle"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Nom"
-                        required
-                        value={bundleForm.name}
-                        onChange={(e) =>
-                          setBundleForm((f) => ({ ...f, name: e.target.value }))
-                        }
-                        aria-label="Nom bundle"
-                      />
-                      <Select
-                        value={bundleForm.templateId}
-                        onChange={(e) =>
-                          setBundleForm((f) => ({
-                            ...f,
-                            templateId: e.target.value,
-                          }))
-                        }
-                        aria-label="Template"
-                        required
-                      >
-                        <option value="">Template</option>
-                        {templates.items.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.code} (v{t.latestVersion})
-                          </option>
-                        ))}
-                      </Select>
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Version template"
-                        value={bundleForm.templateVersion}
-                        onChange={(e) =>
-                          setBundleForm((f) => ({
-                            ...f,
-                            templateVersion: e.target.value,
-                          }))
-                        }
-                        aria-label="Version template"
-                      />
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={createBundle.isPending}>
-                          Créer
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un bundle
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -1093,6 +934,173 @@ function EdgeConfigurationStudio() {
           </div>
         </EdgePermissionGate>
       )}
+
+      {/* Modal forms live outside the section conditionals so they survive
+          section changes — same permission gates as the original inline forms. */}
+      <EdgePermissionGate permission="platform:configuration:manage">
+        <EdgeFormModal
+          open={schemaFormOpen}
+          onOpenChange={setSchemaFormOpen}
+          title="Nouveau schema de configuration"
+          onSubmit={onCreateSchema}
+          submitting={createSchema.isPending}
+          submitLabel="Créer"
+          testId="cfg-schema-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="code (ex. runtime-knobs)"
+            required
+            value={schemaForm.code}
+            onChange={(e) =>
+              setSchemaForm((f) => ({ ...f, code: e.target.value }))
+            }
+            aria-label="Code schema"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Nom"
+            required
+            value={schemaForm.name}
+            onChange={(e) =>
+              setSchemaForm((f) => ({ ...f, name: e.target.value }))
+            }
+            aria-label="Nom schema"
+          />
+          <textarea
+            className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
+            value={schemaForm.schemaJson}
+            onChange={(e) =>
+              setSchemaForm((f) => ({
+                ...f,
+                schemaJson: e.target.value,
+              }))
+            }
+            aria-label="JSON Schema"
+          />
+        </EdgeFormModal>
+
+        <EdgeFormModal
+          open={templateFormOpen}
+          onOpenChange={setTemplateFormOpen}
+          title="Nouveau template"
+          onSubmit={onCreateTemplate}
+          submitting={createTemplate.isPending}
+          submitLabel="Créer"
+          testId="cfg-template-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="code"
+            required
+            value={templateForm.code}
+            onChange={(e) =>
+              setTemplateForm((f) => ({ ...f, code: e.target.value }))
+            }
+            aria-label="Code template"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Nom"
+            required
+            value={templateForm.name}
+            onChange={(e) =>
+              setTemplateForm((f) => ({ ...f, name: e.target.value }))
+            }
+            aria-label="Nom template"
+          />
+          <Select
+            value={templateForm.schemaId}
+            onChange={(e) =>
+              setTemplateForm((f) => ({
+                ...f,
+                schemaId: e.target.value,
+              }))
+            }
+            aria-label="Schema"
+            required
+          >
+            <option value="">Schema</option>
+            {schemas.items.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.code} (v{s.schemaVersion})
+              </option>
+            ))}
+          </Select>
+          <textarea
+            className={`${fieldControlClass} md:col-span-2 min-h-[80px] font-mono type-sm`}
+            value={templateForm.draftPayload}
+            onChange={(e) =>
+              setTemplateForm((f) => ({
+                ...f,
+                draftPayload: e.target.value,
+              }))
+            }
+            aria-label="Draft payload JSON"
+          />
+        </EdgeFormModal>
+
+        <EdgeFormModal
+          open={bundleFormOpen}
+          onOpenChange={setBundleFormOpen}
+          title="Nouveau bundle"
+          onSubmit={onCreateBundle}
+          submitting={createBundle.isPending}
+          submitLabel="Créer"
+          testId="cfg-bundle-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="code"
+            required
+            value={bundleForm.code}
+            onChange={(e) =>
+              setBundleForm((f) => ({ ...f, code: e.target.value }))
+            }
+            aria-label="Code bundle"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Nom"
+            required
+            value={bundleForm.name}
+            onChange={(e) =>
+              setBundleForm((f) => ({ ...f, name: e.target.value }))
+            }
+            aria-label="Nom bundle"
+          />
+          <Select
+            value={bundleForm.templateId}
+            onChange={(e) =>
+              setBundleForm((f) => ({
+                ...f,
+                templateId: e.target.value,
+              }))
+            }
+            aria-label="Template"
+            required
+          >
+            <option value="">Template</option>
+            {templates.items.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.code} (v{t.latestVersion})
+              </option>
+            ))}
+          </Select>
+          <input
+            className={fieldControlClass}
+            placeholder="Version template"
+            value={bundleForm.templateVersion}
+            onChange={(e) =>
+              setBundleForm((f) => ({
+                ...f,
+                templateVersion: e.target.value,
+              }))
+            }
+            aria-label="Version template"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

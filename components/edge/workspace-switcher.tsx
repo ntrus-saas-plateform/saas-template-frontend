@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Building2, Check, ChevronDown, Plus, Search } from "lucide-react";
+import {
+  Building2,
+  Check,
+  ChevronDown,
+  LayoutGrid,
+  Plus,
+  Search,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,7 +20,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { findWorkspaceOption } from "@/lib/edge/resolve-active-vertical";
+import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
+import { useToast } from "@/components/feedback/toast";
+import { RuntimeStatusDot } from "@/components/edge/status/runtime-status";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { EdgeVertical } from "@/types/edge";
 
 function verticalLabel(vertical?: EdgeVertical | null) {
@@ -39,7 +51,7 @@ function statusTone(status?: string | null) {
   return "bg-[var(--text-muted)]";
 }
 
-/** Edge vertical / workspace switcher — Vercel-style team context control. */
+/** Edge vertical / workspace switcher — never invents an active context. */
 export function WorkspaceSwitcher({
   className,
   align = "start",
@@ -47,14 +59,39 @@ export function WorkspaceSwitcher({
   className?: string;
   align?: "start" | "center" | "end";
 }) {
-  const { workspaces, activeVerticalId, switchWorkspace, isLoading } =
-    useEdgePlatform();
-  const [pending, setPending] = useState(false);
+  const {
+    workspaces,
+    activeVerticalId,
+    chromeMode,
+    switchWorkspace,
+    exitWorkspace,
+    isLoading,
+    isContextSwitching,
+    contextSwitchStatus,
+    contextSwitchError,
+    clearContextSwitchError,
+    permissions,
+  } = useEdgePlatform();
+  const toast = useToast();
   const [filter, setFilter] = useState("");
 
-  const active =
-    workspaces.find((w) => w.vertical.id === activeVerticalId) ??
-    workspaces[0];
+  const active = findWorkspaceOption(workspaces, activeVerticalId);
+  const busy = isContextSwitching;
+  const phaseLabel =
+    contextSwitchStatus === "validating"
+      ? "Validating…"
+      : contextSwitchStatus === "switching" || contextSwitchStatus === "pending"
+        ? "Switching…"
+        : contextSwitchStatus === "synchronizing"
+          ? "Syncing…"
+          : null;
+  const canCreateVertical = hasEdgePermission(
+    permissions,
+    "platform:verticals:create",
+  );
+  const canExit =
+    hasEdgePermission(permissions, "workspace:switch") ||
+    hasEdgePermission(permissions, "security:sessions:revoke");
 
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -88,7 +125,7 @@ export function WorkspaceSwitcher({
         <Link href="/edge/verticals">
           <Building2 className="size-3.5 shrink-0 text-[var(--text-muted)]" />
           <span className="truncate">
-            {isLoading ? "Loading…" : "Select vertical"}
+            {isLoading ? "Loading…" : "No workspace"}
           </span>
         </Link>
       </Button>
@@ -105,24 +142,42 @@ export function WorkspaceSwitcher({
         <Button
           variant="outline"
           size="sm"
-          disabled={pending}
-          aria-label="Select vertical workspace"
+          disabled={busy}
+          aria-label={
+            chromeMode === "workspace"
+              ? "Active vertical workspace"
+              : "Select vertical workspace"
+          }
+          aria-busy={busy || undefined}
           className={cn(
             "h-8 max-w-full min-w-[8rem] gap-1.5 border-[var(--border)] bg-[var(--bg-surface)] px-2 font-medium shadow-none sm:max-w-[16rem]",
             className,
           )}
         >
-          <span
-            className={cn(
-              "size-1.5 shrink-0 rounded-full",
-              statusTone(active?.vertical.status),
-            )}
-            aria-hidden
-          />
-          <Building2 className="size-3.5 shrink-0 text-[var(--text-muted)]" />
-          <span className="min-w-0 flex-1 truncate text-left">
-            {verticalLabel(active?.vertical)}
-          </span>
+          {active ? (
+            <>
+              <span
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  statusTone(active.vertical.status),
+                )}
+                aria-hidden
+                title={`Lifecycle · ${active.vertical.status ?? "unknown"}`}
+              />
+              <RuntimeStatusDot verticalId={active.vertical.id} />
+              <Building2 className="size-3.5 shrink-0 text-[var(--text-muted)]" />
+              <span className="min-w-0 flex-1 truncate text-left">
+                {phaseLabel ?? verticalLabel(active.vertical)}
+              </span>
+            </>
+          ) : (
+            <>
+              <LayoutGrid className="size-3.5 shrink-0 text-[var(--text-muted)]" />
+              <span className="min-w-0 flex-1 truncate text-left text-[var(--text-muted)]">
+                {phaseLabel ?? "Global console"}
+              </span>
+            </>
+          )}
           <ChevronDown className="size-3.5 shrink-0 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
@@ -132,12 +187,59 @@ export function WorkspaceSwitcher({
       >
         <div className="border-b border-[var(--border)] px-3 py-2">
           <DropdownMenuLabel className="px-0 py-0">
-            Switch vertical
+            Context
           </DropdownMenuLabel>
           <p className="mt-0.5 type-xs text-[var(--text-muted)]">
-            Context for catalog, provisioning & BB control
+            Dot = vertical lifecycle · probe = workspace runtime (not platform)
           </p>
+          {contextSwitchStatus === "error" && contextSwitchError ? (
+            <div className="mt-2 rounded-[var(--radius-sm)] border border-[var(--danger)]/40 px-2 py-1.5" role="alert">
+              <p className="type-xs text-[var(--danger)]">{contextSwitchError}</p>
+              <button
+                type="button"
+                className="mt-1 type-xs font-medium text-[var(--primary)] underline"
+                onClick={() => clearContextSwitchError()}
+              >
+                Dismiss
+              </button>
+            </div>
+          ) : null}
         </div>
+
+        <div className="p-1">
+          <DropdownMenuItem
+            disabled={busy || chromeMode === "global" || !canExit}
+            className="items-start py-2"
+            onSelect={() => {
+              if (busy || chromeMode === "global" || !canExit) return;
+              void exitWorkspace().catch((err: unknown) => {
+                toast.push({
+                  title: "Could not exit workspace",
+                  description:
+                    err instanceof Error ? err.message : "Try again",
+                  tone: "danger",
+                });
+              });
+            }}
+          >
+            <LayoutGrid className="mt-0.5 size-4 shrink-0 text-[var(--text-muted)]" />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate font-medium">Platform / Global</span>
+              <span className="truncate type-xs text-[var(--text-muted)]">
+                {chromeMode === "global"
+                  ? "Currently in global console"
+                  : canExit
+                    ? "Leave workspace session"
+                    : "Requires workspace:switch"}
+              </span>
+            </span>
+            {chromeMode === "global" ? (
+              <Check className="mt-0.5 size-4 shrink-0 text-[var(--primary)]" />
+            ) : null}
+          </DropdownMenuItem>
+        </div>
+
+        <DropdownMenuSeparator className="my-0" />
 
         {workspaces.length > 5 ? (
           <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-2">
@@ -159,18 +261,23 @@ export function WorkspaceSwitcher({
             </p>
           ) : (
             filtered.map((ws) => {
-              const selected =
-                ws.vertical.id === (activeVerticalId ?? active?.vertical.id);
+              const selected = ws.vertical.id === activeVerticalId;
               return (
                 <DropdownMenuItem
                   key={ws.vertical.id}
-                  disabled={pending}
+                  disabled={busy}
                   className="items-start py-2"
                   onSelect={() => {
-                    if (selected) return;
-                    setPending(true);
-                    void switchWorkspace(ws.vertical.id).finally(() =>
-                      setPending(false),
+                    if (selected || busy) return;
+                    void switchWorkspace(ws.vertical.id).catch(
+                      (err: unknown) => {
+                        toast.push({
+                          title: "Could not switch workspace",
+                          description:
+                            err instanceof Error ? err.message : "Try again",
+                          tone: "danger",
+                        });
+                      },
                     );
                   }}
                 >
@@ -180,17 +287,31 @@ export function WorkspaceSwitcher({
                       statusTone(ws.vertical.status),
                     )}
                     aria-hidden
+                    title={`Lifecycle · ${ws.vertical.status ?? "unknown"}`}
                   />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate font-medium">
                       {verticalLabel(ws.vertical)}
                     </span>
-                    <span className="truncate type-xs text-[var(--text-muted)]">
-                      {[ws.vertical.code, ws.vertical.status]
-                        .filter(Boolean)
-                        .join(" · ")}
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {ws.vertical.code ? (
+                        <span className="truncate type-xs text-[var(--text-muted)]">
+                          {ws.vertical.code}
+                        </span>
+                      ) : null}
+                      {ws.vertical.status ? (
+                        <StatusBadge
+                          status={ws.vertical.status}
+                          label={ws.vertical.status}
+                          size="sm"
+                        />
+                      ) : null}
                     </span>
                   </span>
+                  <RuntimeStatusDot
+                    verticalId={ws.vertical.id}
+                    className="mt-1.5 shrink-0"
+                  />
                   {selected ? (
                     <Check className="mt-0.5 size-4 shrink-0 text-[var(--primary)]" />
                   ) : null}
@@ -208,12 +329,14 @@ export function WorkspaceSwitcher({
               Manage verticals
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/edge/verticals?create=1">
-              <Plus className="size-4" />
-              Create vertical
-            </Link>
-          </DropdownMenuItem>
+          {canCreateVertical ? (
+            <DropdownMenuItem asChild>
+              <Link href="/edge/verticals?create=1">
+                <Plus className="size-4" />
+                Create vertical
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

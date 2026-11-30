@@ -2,13 +2,22 @@ import { describe, expect, it } from "vitest";
 import { g11BadgeFromProduct } from "./g11-readiness";
 
 describe("g11BadgeFromProduct", () => {
-  it("marks beachhead AVAILABLE with Legal gate note", () => {
+  it("does not invent PASS from beachhead product codes alone", () => {
     const b = g11BadgeFromProduct({
       code: "SYNTIX_PHARMA",
       commercialAvailability: "AVAILABLE",
     });
+    expect(b.tone).toBe("partial");
+    expect(b.label).toMatch(/legal gate not recorded/i);
+  });
+
+  it("marks PASS only when metadata records the legal gate", () => {
+    const b = g11BadgeFromProduct({
+      code: "SYNTIX_PHARMA",
+      commercialAvailability: "AVAILABLE",
+      metadata: { g11LegalGate: "PASS" },
+    });
     expect(b.tone).toBe("pass");
-    expect(b.label).toMatch(/Legal/);
   });
 
   it("marks INTERNAL_ONLY as PARTIAL", () => {

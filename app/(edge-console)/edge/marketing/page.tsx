@@ -1,10 +1,17 @@
 "use client";
 
-import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import {
+  Checkbox,
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@/components/ui/form";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
@@ -13,6 +20,7 @@ import {
   EdgeForbiddenState,
   EdgeLoadingState,
 } from "@/components/edge/states";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   MarketingStudioEditor,
   emptyStudio,
@@ -149,6 +157,130 @@ type Row = {
   currency?: string;
 };
 
+type FormFieldRow = {
+  name: string;
+  type: string;
+  required: boolean;
+};
+
+type JourneyStepRow = {
+  key: string;
+  type: string;
+  next: string;
+  toStatus: string;
+};
+
+const CONTENT_TYPES = [
+  "ARTICLE",
+  "PRODUCT_PAGE",
+  "VERTICAL_PAGE",
+  "PRESENTATION",
+  "OFFER_DESCRIPTION",
+  "CASE_STUDY",
+  "TESTIMONIAL",
+  "WHITEPAPER",
+  "GUIDE",
+  "COMMERCIAL_DOC",
+  "INFOGRAPHIC",
+  "VIDEO",
+  "IMAGE",
+  "BANNER",
+  "SOCIAL_POST",
+  "NEWSLETTER",
+  "EVENT_INVITE",
+  "WHATSAPP_MESSAGE",
+  "DEMO_SCRIPT",
+] as const;
+
+const LANDING_PAGE_TYPES = [
+  "PRODUCT",
+  "VERTICAL",
+  "SEGMENT",
+  "CAMPAIGN",
+  "LAUNCH",
+  "DEMO",
+  "TRIAL",
+  "EVENT",
+  "PARTNER",
+  "CONTACT",
+  "RESOURCE_DOWNLOAD",
+] as const;
+
+const CHANNEL_TYPES = [
+  "EMAIL",
+  "WHATSAPP_BUSINESS",
+  "WEB_NOTIFICATION",
+  "SOCIAL",
+  "DIGITAL_ADS",
+  "PHYSICAL_EVENT",
+  "WEBINAR",
+  "PARTNER",
+  "REFERRAL",
+  "WEB_PUBLICATION",
+  "DIRECT_SALES",
+] as const;
+
+const CHANNEL_STATUSES = [
+  "DISABLED",
+  "CONFIGURING",
+  "ACTIVE",
+  "SUSPENDED",
+] as const;
+
+const JOURNEY_TRIGGER_TYPES = [
+  "FORM_SUBMITTED",
+  "DEMO_REQUESTED",
+  "RESOURCE_DOWNLOADED",
+  "WEBINAR_REGISTERED",
+  "EVENT_ATTENDED",
+  "TRIAL_REQUESTED",
+  "INACTIVE_AFTER_INTERACTION",
+  "MANUAL",
+] as const;
+
+const JOURNEY_STEP_TYPES = [
+  "SEND_MESSAGE",
+  "UPDATE_STATUS",
+  "SCORE_LEAD",
+  "WAIT",
+  "STOP",
+  "BRANCH",
+] as const;
+
+const LEAD_STATUS_OPTIONS = [
+  "NEW",
+  "IDENTIFIED",
+  "ENGAGED",
+  "MARKETING_QUALIFIED",
+  "SALES_ACCEPTED",
+  "DISQUALIFIED",
+  "CONVERTED",
+  "RECYCLED",
+  "NURTURING",
+] as const;
+
+const FORM_FIELD_TYPES = [
+  "text",
+  "email",
+  "tel",
+  "textarea",
+  "number",
+  "select",
+  "checkbox",
+] as const;
+
+const DEFAULT_FORM_FIELDS: FormFieldRow[] = [
+  { name: "email", type: "email", required: true },
+  { name: "fullName", type: "text", required: false },
+];
+
+const DEFAULT_JOURNEY_STEPS: JourneyStepRow[] = [
+  { key: "engage", type: "UPDATE_STATUS", next: "stop", toStatus: "ENGAGED" },
+  { key: "stop", type: "STOP", next: "", toStatus: "" },
+];
+
+const DEFAULT_CONTENT_BODY = '{\n  "draft": true\n}';
+
 export default function EdgeMarketingPage() {
   return (
     <Suspense fallback={<EdgeLoadingState label="Loading marketing studio…" />}>
@@ -172,6 +304,22 @@ function EdgeMarketingStudio() {
   const [productId, setProductId] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [strategyOpen, setStrategyOpen] = useState(false);
+  const [audienceOpen, setAudienceOpen] = useState(false);
+  const [campaignOpen, setCampaignOpen] = useState(false);
+  const [acquisitionFormOpen, setAcquisitionFormOpen] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [suppressionOpen, setSuppressionOpen] = useState(false);
+  const [contentOpen, setContentOpen] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [landingOpen, setLandingOpen] = useState(false);
+  const [channelOpen, setChannelOpen] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [journeyOpen, setJourneyOpen] = useState(false);
+  const [journeyExecOpen, setJourneyExecOpen] = useState(false);
+  const [attributionOpen, setAttributionOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
+
   const [strategyCode, setStrategyCode] = useState("");
   const [strategyName, setStrategyName] = useState("");
   const [audienceCode, setAudienceCode] = useState("");
@@ -179,10 +327,13 @@ function EdgeMarketingStudio() {
   const [campaignCode, setCampaignCode] = useState("");
   const [campaignName, setCampaignName] = useState("");
   const [campaignType, setCampaignType] = useState("LEAD_GENERATION");
+  const [campaignObjective, setCampaignObjective] = useState("");
   const [formCode, setFormCode] = useState("");
   const [formName, setFormName] = useState("");
   const [formSlug, setFormSlug] = useState("");
   const [formType, setFormType] = useState("DEMO_REQUEST");
+  const [formFields, setFormFields] =
+    useState<FormFieldRow[]>(DEFAULT_FORM_FIELDS);
   const [budgetCode, setBudgetCode] = useState("");
   const [budgetName, setBudgetName] = useState("");
   const [budgetAmount, setBudgetAmount] = useState("");
@@ -190,13 +341,26 @@ function EdgeMarketingStudio() {
 
   const [contentCode, setContentCode] = useState("");
   const [contentName, setContentName] = useState("");
+  const [contentType, setContentType] = useState<string>("ARTICLE");
+  const [contentBodyJson, setContentBodyJson] = useState(DEFAULT_CONTENT_BODY);
   const [landingCode, setLandingCode] = useState("");
   const [landingName, setLandingName] = useState("");
   const [landingSlug, setLandingSlug] = useState("");
+  const [landingPageType, setLandingPageType] = useState<string>("CAMPAIGN");
   const [channelCode, setChannelCode] = useState("");
   const [channelName, setChannelName] = useState("");
+  const [channelType, setChannelType] = useState<string>("EMAIL");
+  const [channelStatus, setChannelStatus] = useState<string>("CONFIGURING");
+  const [channelSecretRef, setChannelSecretRef] = useState(
+    "vault:marketing/email/default",
+  );
   const [journeyCode, setJourneyCode] = useState("");
   const [journeyName, setJourneyName] = useState("");
+  const [journeyTriggerType, setJourneyTriggerType] =
+    useState<string>("FORM_SUBMITTED");
+  const [journeyEntryStepKey, setJourneyEntryStepKey] = useState("engage");
+  const [journeySteps, setJourneySteps] =
+    useState<JourneyStepRow[]>(DEFAULT_JOURNEY_STEPS);
   const [templateCode, setTemplateCode] = useState("");
   const [templateName, setTemplateName] = useState("");
   const [templateChannelType, setTemplateChannelType] = useState("EMAIL");
@@ -228,10 +392,13 @@ function EdgeMarketingStudio() {
   );
 
   const productsQuery = useQuery({
-    queryKey: ["edge", "products", "marketing"],
+    queryKey: ["edge", "products", "marketing", activeVerticalId],
     enabled: anyAllowed,
     queryFn: async () => {
-      const { data } = await edgeApi.listProducts({ limit: 100 });
+      const { data } = await edgeApi.listProducts({
+        limit: 100,
+        verticalId: activeVerticalId ?? undefined,
+      });
       return data ?? [];
     },
   });
@@ -369,7 +536,7 @@ function EdgeMarketingStudio() {
   );
 
   const budgetsQuery = useQuery({
-    queryKey: ["edge", "marketing", "budgets"],
+    queryKey: ["edge", "marketing", "budgets", activeVerticalId],
     enabled: anyAllowed && tab === "budgets",
     queryFn: async () => {
       const { data } = await edgeApi.listMarketingBudgets();
@@ -405,7 +572,7 @@ function EdgeMarketingStudio() {
   });
 
   const channelsQuery = useQuery({
-    queryKey: ["edge", "marketing", "channels"],
+    queryKey: ["edge", "marketing", "channels", activeVerticalId],
     enabled: anyAllowed && tab === "channels",
     queryFn: async () => {
       const { data } = await edgeApi.listMarketingChannels();
@@ -414,7 +581,7 @@ function EdgeMarketingStudio() {
   });
 
   const templatesQuery = useQuery({
-    queryKey: ["edge", "marketing", "templates"],
+    queryKey: ["edge", "marketing", "templates", activeVerticalId],
     enabled: anyAllowed && tab === "templates",
     queryFn: async () => {
       const { data } = await edgeApi.listMarketingTemplates();
@@ -498,7 +665,7 @@ function EdgeMarketingStudio() {
   });
 
   const attributionQuery = useQuery({
-    queryKey: ["edge", "marketing", "attribution"],
+    queryKey: ["edge", "marketing", "attribution", activeVerticalId],
     enabled: anyAllowed && tab === "attribution",
     queryFn: async () => {
       const { data } = await edgeApi.listMarketingAttributionModels();
@@ -566,6 +733,7 @@ function EdgeMarketingStudio() {
     onSuccess: async () => {
       setStrategyCode("");
       setStrategyName("");
+      setStrategyOpen(false);
       await invalidate("strategies");
     },
     onError: (err) =>
@@ -591,6 +759,7 @@ function EdgeMarketingStudio() {
     onSuccess: async () => {
       setAudienceCode("");
       setAudienceName("");
+      setAudienceOpen(false);
       await invalidate("audiences");
     },
     onError: (err) =>
@@ -604,11 +773,13 @@ function EdgeMarketingStudio() {
         name: campaignName.trim(),
         campaignType,
         productId,
-        objective: "Generate qualified demand — measured only",
+        objective: campaignObjective.trim() || null,
       }),
     onSuccess: async () => {
       setCampaignCode("");
       setCampaignName("");
+      setCampaignObjective("");
+      setCampaignOpen(false);
       await invalidate("campaigns");
     },
     onError: (err) =>
@@ -619,16 +790,20 @@ function EdgeMarketingStudio() {
     mutationFn: async () => {
       const leadCapture =
         formType === "CONTACT" || formType === "DEMO_REQUEST";
+      const fields = formFields
+        .map((f) => ({
+          name: f.name.trim(),
+          type: f.type.trim() || "text",
+          required: Boolean(f.required),
+        }))
+        .filter((f) => f.name.length > 0);
       return edgeApi.createMarketingForm({
         code: formCode.trim(),
         name: formName.trim(),
         formType,
         slug: formSlug.trim(),
         productId: productId || null,
-        fields: [
-          { name: "email", required: true },
-          { name: "fullName", required: false },
-        ],
+        fields,
         ...(leadCapture
           ? {
               metadata: {
@@ -644,6 +819,8 @@ function EdgeMarketingStudio() {
       setFormCode("");
       setFormName("");
       setFormSlug("");
+      setFormFields(DEFAULT_FORM_FIELDS);
+      setAcquisitionFormOpen(false);
       await invalidate("forms");
     },
     onError: (err) =>
@@ -664,24 +841,48 @@ function EdgeMarketingStudio() {
       setBudgetCode("");
       setBudgetName("");
       setBudgetAmount("");
+      setBudgetOpen(false);
       await invalidate("budgets");
     },
     onError: (err) =>
       setFormError(err instanceof EdgeApiError ? err.message : "Create failed"),
   });
 
+  const parseContentBody = (): Record<string, unknown> | null => {
+    const raw = contentBodyJson.trim();
+    if (!raw) return { draft: true };
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (
+        parsed == null ||
+        typeof parsed !== "object" ||
+        Array.isArray(parsed)
+      ) {
+        setFormError("Content body must be a JSON object.");
+        return null;
+      }
+      return parsed as Record<string, unknown>;
+    } catch {
+      setFormError("Content body must be valid JSON.");
+      return null;
+    }
+  };
+
   const createContent = useMutation({
-    mutationFn: async () =>
+    mutationFn: async (body: Record<string, unknown>) =>
       edgeApi.createMarketingContent({
         code: contentCode.trim(),
         name: contentName.trim(),
-        contentType: "ARTICLE",
+        contentType,
         productId: productId || null,
-        body: { draft: true },
+        body,
       }),
     onSuccess: async () => {
       setContentCode("");
       setContentName("");
+      setContentType("ARTICLE");
+      setContentBodyJson(DEFAULT_CONTENT_BODY);
+      setContentOpen(false);
       await invalidate("contents");
     },
     onError: (err) =>
@@ -693,7 +894,7 @@ function EdgeMarketingStudio() {
       edgeApi.createMarketingLandingPage({
         code: landingCode.trim(),
         name: landingName.trim(),
-        pageType: "CAMPAIGN",
+        pageType: landingPageType,
         slug: landingSlug.trim(),
         productId: productId || null,
       }),
@@ -701,6 +902,8 @@ function EdgeMarketingStudio() {
       setLandingCode("");
       setLandingName("");
       setLandingSlug("");
+      setLandingPageType("CAMPAIGN");
+      setLandingOpen(false);
       await invalidate("landing");
     },
     onError: (err) =>
@@ -711,14 +914,18 @@ function EdgeMarketingStudio() {
     mutationFn: async () =>
       edgeApi.upsertMarketingChannel({
         code: channelCode.trim(),
-        channelType: "EMAIL",
+        channelType,
         displayName: channelName.trim(),
-        status: "CONFIGURING",
-        secretRef: "vault:marketing/email/default",
+        status: channelStatus,
+        secretRef: channelSecretRef.trim() || null,
       }),
     onSuccess: async () => {
       setChannelCode("");
       setChannelName("");
+      setChannelType("EMAIL");
+      setChannelStatus("CONFIGURING");
+      setChannelSecretRef("vault:marketing/email/default");
+      setChannelOpen(false);
       await invalidate("channels");
     },
     onError: (err) =>
@@ -761,6 +968,7 @@ function EdgeMarketingStudio() {
       setReceiptAttemptId("");
       setReceiptEventId("");
       setFormError(null);
+      setReceiptOpen(false);
       await invalidate("channels");
     },
     onError: (err) =>
@@ -783,6 +991,7 @@ function EdgeMarketingStudio() {
       setTemplateCode("");
       setTemplateName("");
       setTemplateSubject("");
+      setTemplateOpen(false);
       await invalidate("templates");
     },
     onError: (err) =>
@@ -800,6 +1009,7 @@ function EdgeMarketingStudio() {
     onSuccess: async () => {
       setSuppressionEmail("");
       setSuppressionLeadId("");
+      setSuppressionOpen(false);
       await invalidate("suppressions");
     },
     onError: (err) =>
@@ -807,28 +1017,53 @@ function EdgeMarketingStudio() {
   });
 
   const createJourney = useMutation({
-    mutationFn: async () =>
-      edgeApi.createMarketingJourney({
+    mutationFn: async () => {
+      const steps = journeySteps
+        .map((s) => {
+          const key = s.key.trim();
+          const type = s.type.trim();
+          if (!key || !type) return null;
+          const step: {
+            key: string;
+            type: string;
+            next?: string | null;
+            toStatus?: string;
+          } = { key, type };
+          const next = s.next.trim();
+          if (next) step.next = next;
+          else if (type === "STOP") step.next = null;
+          const toStatus = s.toStatus.trim();
+          if (toStatus) step.toStatus = toStatus;
+          return step;
+        })
+        .filter(
+          (
+            s,
+          ): s is {
+            key: string;
+            type: string;
+            next?: string | null;
+            toStatus?: string;
+          } => Boolean(s),
+        );
+      return edgeApi.createMarketingJourney({
         code: journeyCode.trim(),
         name: journeyName.trim(),
-        triggerType: "FORM_SUBMITTED",
+        triggerType: journeyTriggerType,
         productId: productId || null,
         definition: {
-          entryStepKey: "engage",
-          steps: [
-            {
-              key: "engage",
-              type: "UPDATE_STATUS",
-              toStatus: "ENGAGED",
-              next: "stop",
-            },
-            { key: "stop", type: "STOP" },
-          ],
+          entryStepKey: journeyEntryStepKey.trim() || steps[0]?.key || "start",
+          steps,
         },
-      }),
+      });
+    },
     onSuccess: async () => {
       setJourneyCode("");
       setJourneyName("");
+      setJourneyTriggerType("FORM_SUBMITTED");
+      setJourneyEntryStepKey("engage");
+      setJourneySteps(DEFAULT_JOURNEY_STEPS);
+      setJourneyOpen(false);
       await invalidate("journeys");
     },
     onError: (err) =>
@@ -904,7 +1139,7 @@ function EdgeMarketingStudio() {
       onSectionChange={(id) => setTab(id as Tab)}
       actions={
         <>
-          <select
+          <Select
             className={fieldControlClass}
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
@@ -916,7 +1151,7 @@ function EdgeMarketingStudio() {
                 {p.name} ({p.code})
               </option>
             ))}
-          </select>
+          </Select>
           {formError ? (
             <p className="type-sm text-[var(--danger)]" role="alert">
               {formError}
@@ -961,32 +1196,19 @@ function EdgeMarketingStudio() {
       {tab === "strategies" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:strategy:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createStrategy.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create strategy</h2>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={strategyCode}
-                onChange={(e) => setStrategyCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={strategyName}
-                onChange={(e) => setStrategyName(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createStrategy.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setStrategyOpen(true);
+                }}
+                data-testid="strategy-open"
+              >
                 Create strategy
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {strategiesQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1021,36 +1243,19 @@ function EdgeMarketingStudio() {
       {tab === "audiences" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:audience:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createAudience.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create audience</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Rules reference P2 ICPs/segments — never fork commercial
-                definitions.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={audienceCode}
-                onChange={(e) => setAudienceCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={audienceName}
-                onChange={(e) => setAudienceName(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createAudience.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setAudienceOpen(true);
+                }}
+                data-testid="audience-open"
+              >
                 Create audience
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {audiencesQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1083,47 +1288,19 @@ function EdgeMarketingStudio() {
       {tab === "campaigns" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:campaign:create">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                if (!productId) {
-                  setFormError("Select a product before creating a campaign.");
-                  return;
-                }
-                createCampaign.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create campaign</h2>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={campaignCode}
-                onChange={(e) => setCampaignCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={campaignName}
-                onChange={(e) => setCampaignName(e.target.value)}
-                required
-              />
-              <select
-                className={fieldControlClass}
-                value={campaignType}
-                onChange={(e) => setCampaignType(e.target.value)}
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setCampaignOpen(true);
+                }}
+                data-testid="campaign-open"
               >
-                <option value="LEAD_GENERATION">Lead generation</option>
-                <option value="DEMO_REQUEST">Demo request</option>
-                <option value="PRODUCT_LAUNCH">Product launch</option>
-                <option value="VERTICAL_ACQUISITION">Vertical acquisition</option>
-                <option value="FREE_TRIAL_ACQUISITION">Free trial</option>
-              </select>
-              <Button type="submit" disabled={createCampaign.isPending}>
                 Create campaign
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {campaignsQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1189,53 +1366,21 @@ function EdgeMarketingStudio() {
       {tab === "forms" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:form:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createForm.mutate();
-              }}
-            >
-              <h2 className="type-md font-semibold">Create acquisition form</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Public submissions never create tenants or subscriptions.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={formCode}
-                onChange={(e) => setFormCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={formName}
-                onChange={(e) => setFormName(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Public slug"
-                value={formSlug}
-                onChange={(e) => setFormSlug(e.target.value)}
-                required
-              />
-              <select
-                className={fieldControlClass}
-                value={formType}
-                onChange={(e) => setFormType(e.target.value)}
+            <div className="grid max-w-xl gap-[var(--space-3)]">
+              <h2 className="type-md font-semibold">
+                Create acquisition form
+              </h2>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setAcquisitionFormOpen(true);
+                }}
+                data-testid="acquisition-open"
               >
-                <option value="DEMO_REQUEST">Demo request</option>
-                <option value="CONTACT">Contact</option>
-                <option value="TRIAL_REQUEST">Trial request</option>
-                <option value="QUOTE_REQUEST">Quote request</option>
-                <option value="PARTNERSHIP">Partnership</option>
-              </select>
-              <Button type="submit" disabled={createForm.isPending}>
                 Create form
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {formsQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1352,52 +1497,23 @@ function EdgeMarketingStudio() {
               )
             ) : null}
             <EdgePermissionGate permission="platform:marketing:lead:manage">
-              <form
-                className="grid max-w-xl gap-[var(--space-3)]"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  if (!leadInspectId.trim()) {
-                    setFormError("Select a lead before withdrawing consent.");
-                    return;
-                  }
-                  withdrawLeadConsent.mutate();
-                }}
-              >
+              <div className="grid max-w-xl gap-[var(--space-3)]">
                 <h3 className="type-sm font-semibold">Withdraw consent</h3>
-                <select
-                  className={fieldControlClass}
-                  value={consentPurpose}
-                  onChange={(e) => setConsentPurpose(e.target.value)}
-                >
-                  <option value="MARKETING">Marketing</option>
-                  <option value="PRODUCT_UPDATES">Product updates</option>
-                  <option value="SALES_OUTREACH">Sales outreach</option>
-                </select>
-                <select
-                  className={fieldControlClass}
-                  value={consentChannel}
-                  onChange={(e) => setConsentChannel(e.target.value)}
-                >
-                  <option value="EMAIL">Email</option>
-                  <option value="SMS">SMS</option>
-                  <option value="WHATSAPP">WhatsApp</option>
-                  <option value="PUSH">Push</option>
-                </select>
                 <Button
-                  type="submit"
+                  type="button"
                   variant="outline"
-                  disabled={
-                    withdrawLeadConsent.isPending || !leadInspectId.trim()
-                  }
+                  size="sm"
+                  disabled={!leadInspectId.trim()}
+                  onClick={() => {
+                    setFormError(null);
+                    setConsentWithdrawResult(null);
+                    setConsentOpen(true);
+                  }}
+                  data-testid="consent-open"
                 >
                   Withdraw consent
                 </Button>
-                {consentWithdrawResult ? (
-                  <pre className="type-xs overflow-auto rounded border border-[var(--border)] p-2">
-                    {consentWithdrawResult}
-                  </pre>
-                ) : null}
-              </form>
+              </div>
             </EdgePermissionGate>
           </div>
         </section>
@@ -1406,59 +1522,19 @@ function EdgeMarketingStudio() {
       {tab === "suppressions" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:lead:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                if (!suppressionEmail.trim() && !suppressionLeadId.trim()) {
-                  setFormError("Provide an email or lead id for suppression.");
-                  return;
-                }
-                createSuppression.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Add suppression</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Suppressions block channel sends — consent and bounce hygiene.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Email (normalized)"
-                value={suppressionEmail}
-                onChange={(e) => setSuppressionEmail(e.target.value)}
-              />
-              <ListOrUuidField
-                value={suppressionLeadId}
-                onChange={setSuppressionLeadId}
-                options={leadPickOptions}
-                placeholder="Select lead (optional)"
-                fallbackPlaceholder="Lead id (optional)"
-              />
-              <select
-                className={fieldControlClass}
-                value={suppressionChannel}
-                onChange={(e) => setSuppressionChannel(e.target.value)}
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setSuppressionOpen(true);
+                }}
+                data-testid="suppression-open"
               >
-                <option value="EMAIL">Email</option>
-                <option value="SMS">SMS</option>
-                <option value="WHATSAPP">WhatsApp</option>
-                <option value="PUSH">Push</option>
-              </select>
-              <select
-                className={fieldControlClass}
-                value={suppressionReason}
-                onChange={(e) => setSuppressionReason(e.target.value)}
-              >
-                <option value="MANUAL">Manual</option>
-                <option value="UNSUBSCRIBE">Unsubscribe</option>
-                <option value="CONSENT_WITHDRAWN">Consent withdrawn</option>
-                <option value="BOUNCE">Bounce</option>
-                <option value="COMPLAINT">Complaint</option>
-              </select>
-              <Button type="submit" disabled={createSuppression.isPending}>
                 Add suppression
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
             <input
@@ -1506,32 +1582,19 @@ function EdgeMarketingStudio() {
       {tab === "content" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:content:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createContent.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create content</h2>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={contentCode}
-                onChange={(e) => setContentCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={contentName}
-                onChange={(e) => setContentName(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createContent.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setContentOpen(true);
+                }}
+                data-testid="content-open"
+              >
                 Create content
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {contentsQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1623,57 +1686,21 @@ function EdgeMarketingStudio() {
       {tab === "templates" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:content:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createTemplate.mutate();
-              }}
-            >
-              <h2 className="type-md font-semibold">Create message template</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Channel templates for governed deliveries — not a general CMS.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={templateCode}
-                onChange={(e) => setTemplateCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
-                required
-              />
-              <select
-                className={fieldControlClass}
-                value={templateChannelType}
-                onChange={(e) => setTemplateChannelType(e.target.value)}
+            <div className="grid max-w-xl gap-[var(--space-3)]">
+              <h2 className="type-md font-semibold">
+                Create message template
+              </h2>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setTemplateOpen(true);
+                }}
+                data-testid="template-open"
               >
-                <option value="EMAIL">Email</option>
-                <option value="SMS">SMS</option>
-                <option value="WHATSAPP">WhatsApp</option>
-                <option value="PUSH">Push</option>
-              </select>
-              <input
-                className={fieldControlClass}
-                placeholder="Locale"
-                value={templateLocale}
-                onChange={(e) => setTemplateLocale(e.target.value)}
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Subject (email)"
-                value={templateSubject}
-                onChange={(e) => setTemplateSubject(e.target.value)}
-              />
-              <Button type="submit" disabled={createTemplate.isPending}>
                 Create template
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {templatesQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1716,39 +1743,19 @@ function EdgeMarketingStudio() {
       {tab === "landing" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:landing_page:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createLanding.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create landing page</h2>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={landingCode}
-                onChange={(e) => setLandingCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={landingName}
-                onChange={(e) => setLandingName(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Slug"
-                value={landingSlug}
-                onChange={(e) => setLandingSlug(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createLanding.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setLandingOpen(true);
+                }}
+                data-testid="landing-open"
+              >
                 Create landing page
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {landingsQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1819,37 +1826,19 @@ function EdgeMarketingStudio() {
       {tab === "channels" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:integrations:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                upsertChannel.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Register channel</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                EMAIL uses Resend when MARKETING_CHANNEL_ADAPTER=resend (or
-                auto). Secrets via env/secretRef only. Hand-off is ACCEPTED;
-                DELIVERED only after a signed Resend webhook receipt.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={channelCode}
-                onChange={(e) => setChannelCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Display name"
-                value={channelName}
-                onChange={(e) => setChannelName(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={upsertChannel.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setChannelOpen(true);
+                }}
+                data-testid="channel-open"
+              >
                 Save channel
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {channelsQuery.isLoading ? (
             <EdgeLoadingState />
@@ -1881,54 +1870,21 @@ function EdgeMarketingStudio() {
             </ul>
           )}
           <EdgePermissionGate permission="platform:marketing:integrations:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-4)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                ingestDeliveryReceipt.mutate();
-              }}
-            >
-              <h2 className="type-md font-semibold">Manual delivery receipt</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Operator ingest only — production DELIVERED uses signed Resend
-                webhooks.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Delivery attempt ID"
-                value={receiptAttemptId}
-                onChange={(e) => setReceiptAttemptId(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Provider event ID"
-                value={receiptEventId}
-                onChange={(e) => setReceiptEventId(e.target.value)}
-                required
-              />
-              <select
-                className={fieldControlClass}
-                value={receiptStatus}
-                onChange={(e) => setReceiptStatus(e.target.value)}
+            <div className="grid max-w-xl gap-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-4)]">
+              <h2 className="type-md font-semibold">
+                Manual delivery receipt
+              </h2>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setReceiptOpen(true);
+                }}
+                data-testid="receipt-open"
               >
-                {[
-                  "DELIVERED",
-                  "FAILED",
-                  "BOUNCED",
-                  "OPENED",
-                  "CLICKED",
-                  "UNKNOWN",
-                ].map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              <Button type="submit" disabled={ingestDeliveryReceipt.isPending}>
                 Ingest receipt
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
         </section>
       ) : null}
@@ -1936,35 +1892,19 @@ function EdgeMarketingStudio() {
       {tab === "journeys" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:automation:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createJourney.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create journey</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Deterministic steps — consent gates stop marketing sends.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={journeyCode}
-                onChange={(e) => setJourneyCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={journeyName}
-                onChange={(e) => setJourneyName(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createJourney.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setJourneyOpen(true);
+                }}
+                data-testid="journey-open"
+              >
                 Create journey
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {journeysQuery.isLoading ? (
             <EdgeLoadingState />
@@ -2016,46 +1956,22 @@ function EdgeMarketingStudio() {
             </ul>
           )}
           <EdgePermissionGate permission="platform:marketing:automation:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-4)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                if (!journeyExecJourneyId.trim() || !journeyExecLeadId.trim()) {
-                  setFormError("Select a journey and a lead for execution.");
-                  return;
-                }
-                startJourneyExecution.mutate();
-              }}
-            >
-              <h2 className="type-md font-semibold">Start journey execution</h2>
-              <ListOrUuidField
-                value={journeyExecJourneyId}
-                onChange={setJourneyExecJourneyId}
-                options={journeyPickOptions}
-                placeholder="Select journey"
-                fallbackPlaceholder="Journey id"
-                required
-              />
-              <ListOrUuidField
-                value={journeyExecLeadId}
-                onChange={setJourneyExecLeadId}
-                options={leadPickOptions}
-                placeholder="Select lead"
-                fallbackPlaceholder="Lead id"
-                required
-              />
+            <div className="grid max-w-xl gap-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-4)]">
+              <h2 className="type-md font-semibold">
+                Start journey execution
+              </h2>
               <Button
-                type="submit"
-                disabled={startJourneyExecution.isPending}
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setJourneyExecResult(null);
+                  setJourneyExecOpen(true);
+                }}
+                data-testid="journey-exec-open"
               >
                 Start execution
               </Button>
-              {journeyExecResult ? (
-                <pre className="type-xs overflow-auto rounded border border-[var(--border)] p-2">
-                  {journeyExecResult}
-                </pre>
-              ) : null}
-            </form>
+            </div>
             <Button
               type="button"
               variant="outline"
@@ -2202,45 +2118,20 @@ function EdgeMarketingStudio() {
             </div>
           </EdgePermissionGate>
           <EdgePermissionGate permission="platform:marketing:analytics:read">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                calculateAttribution.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Calculate attribution</h2>
-              <ListOrUuidField
-                value={attrLeadId}
-                onChange={setAttrLeadId}
-                options={leadPickOptions}
-                placeholder="Select lead"
-                fallbackPlaceholder="Lead ID"
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Model code"
-                value={attrModelCode}
-                onChange={(e) => setAttrModelCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Conversion key"
-                value={attrConversionKey}
-                onChange={(e) => setAttrConversionKey(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={calculateAttribution.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setAttrCalcResult(null);
+                  setAttributionOpen(true);
+                }}
+                data-testid="attribution-open"
+              >
                 Calculate
               </Button>
-              {attrCalcResult ? (
-                <pre className="type-xs overflow-auto rounded border border-[var(--border)] p-2">
-                  {attrCalcResult}
-                </pre>
-              ) : null}
-            </form>
+            </div>
           </EdgePermissionGate>
           {attributionQuery.isLoading ? (
             <EdgeLoadingState />
@@ -2320,49 +2211,19 @@ function EdgeMarketingStudio() {
       {tab === "budgets" ? (
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:marketing:budget:manage">
-            <form
-              className="grid max-w-xl gap-[var(--space-3)]"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                createBudget.mutate();
-              }}
-            >
+            <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">Create budget</h2>
-              <p className="type-xs text-[var(--text-muted)]">
-                Pilotage only — not accounting SoT.
-              </p>
-              <input
-                className={fieldControlClass}
-                placeholder="Code"
-                value={budgetCode}
-                onChange={(e) => setBudgetCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Name"
-                value={budgetName}
-                onChange={(e) => setBudgetName(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Planned amount"
-                value={budgetAmount}
-                onChange={(e) => setBudgetAmount(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Currency"
-                value={budgetCurrency}
-                onChange={(e) => setBudgetCurrency(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createBudget.isPending}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setBudgetOpen(true);
+                }}
+                data-testid="budget-open"
+              >
                 Create budget
               </Button>
-            </form>
+            </div>
           </EdgePermissionGate>
           {budgetsQuery.isLoading ? (
             <EdgeLoadingState />
@@ -2393,6 +2254,1125 @@ function EdgeMarketingStudio() {
           )}
         </section>
       ) : null}
+
+      {/* Modal forms live outside the section conditionals so success states
+          survive section changes. Each keeps the permission gate of the
+          original form. */}
+      <EdgePermissionGate permission="platform:marketing:strategy:manage">
+        <EdgeFormModal
+          open={strategyOpen}
+          onOpenChange={setStrategyOpen}
+          title="Create strategy"
+          onSubmit={() => createStrategy.mutate()}
+          submitting={createStrategy.isPending}
+          submitLabel="Create strategy"
+          error={formError}
+          size="sm"
+          testId="strategy-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="Code"
+            value={strategyCode}
+            onChange={(e) => setStrategyCode(e.target.value)}
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Name"
+            value={strategyName}
+            onChange={(e) => setStrategyName(e.target.value)}
+            required
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:audience:manage">
+        <EdgeFormModal
+          open={audienceOpen}
+          onOpenChange={setAudienceOpen}
+          title="Create audience"
+          onSubmit={() => createAudience.mutate()}
+          submitting={createAudience.isPending}
+          submitLabel="Create audience"
+          error={formError}
+          size="sm"
+          testId="audience-form"
+        >
+          <p className="type-xs text-[var(--text-muted)]">
+            Rules reference P2 ICPs/segments — never fork commercial
+            definitions.
+          </p>
+          <input
+            className={fieldControlClass}
+            placeholder="Code"
+            value={audienceCode}
+            onChange={(e) => setAudienceCode(e.target.value)}
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Name"
+            value={audienceName}
+            onChange={(e) => setAudienceName(e.target.value)}
+            required
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:campaign:create">
+        <EdgeFormModal
+          open={campaignOpen}
+          onOpenChange={setCampaignOpen}
+          title="Create campaign"
+          onSubmit={() => {
+            if (!productId) {
+              setFormError("Select a product before creating a campaign.");
+              return;
+            }
+            createCampaign.mutate();
+          }}
+          submitting={createCampaign.isPending}
+          submitLabel="Create campaign"
+          error={formError}
+          size="sm"
+          testId="campaign-form"
+        >
+          <Field label="Code" required>
+            <Input
+              placeholder="Code"
+              value={campaignCode}
+              onChange={(e) => setCampaignCode(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Name" required>
+            <Input
+              placeholder="Name"
+              value={campaignName}
+              onChange={(e) => setCampaignName(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Campaign type" required>
+            <Select
+              value={campaignType}
+              onChange={(e) => setCampaignType(e.target.value)}
+            >
+              <option value="LEAD_GENERATION">Lead generation</option>
+              <option value="DEMO_REQUEST">Demo request</option>
+              <option value="PRODUCT_LAUNCH">Product launch</option>
+              <option value="VERTICAL_ACQUISITION">Vertical acquisition</option>
+              <option value="FREE_TRIAL_ACQUISITION">Free trial</option>
+            </Select>
+          </Field>
+          <Field label="Objective" hint="Optional — measured outcomes only">
+            <Textarea
+              placeholder="Generate qualified demand — measured only"
+              value={campaignObjective}
+              onChange={(e) => setCampaignObjective(e.target.value)}
+              rows={3}
+            />
+          </Field>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:form:manage">
+        <EdgeFormModal
+          open={acquisitionFormOpen}
+          onOpenChange={setAcquisitionFormOpen}
+          title="Create acquisition form"
+          onSubmit={() => {
+            if (
+              formFields.filter((f) => f.name.trim()).length === 0
+            ) {
+              setFormError("Add at least one form field with a name.");
+              return;
+            }
+            createForm.mutate();
+          }}
+          submitting={createForm.isPending}
+          submitLabel="Create form"
+          error={formError}
+          size="md"
+          testId="acquisition-form"
+          validateStep={(index) => {
+            if (index !== 2) return true;
+            if (formFields.filter((f) => f.name.trim()).length === 0) {
+              return "Add at least one form field with a name.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <>
+                  <p className="type-xs text-[var(--text-muted)]">
+                    Public submissions never create tenants or subscriptions.
+                  </p>
+                  <Field label="Code" required>
+                    <Input
+                      placeholder="Code"
+                      value={formCode}
+                      onChange={(e) => setFormCode(e.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field label="Name" required>
+                    <Input
+                      placeholder="Name"
+                      value={formName}
+                      onChange={(e) => setFormName(e.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field label="Public slug" required>
+                    <Input
+                      placeholder="Public slug"
+                      value={formSlug}
+                      onChange={(e) => setFormSlug(e.target.value)}
+                      required
+                    />
+                  </Field>
+                </>
+              ),
+            },
+            {
+              id: "type",
+              label: "Type",
+              content: (
+                <Field label="Form type" required>
+                  <Select
+                    value={formType}
+                    onChange={(e) => setFormType(e.target.value)}
+                  >
+                    <option value="DEMO_REQUEST">Demo request</option>
+                    <option value="CONTACT">Contact</option>
+                    <option value="TRIAL_REQUEST">Trial request</option>
+                    <option value="QUOTE_REQUEST">Quote request</option>
+                    <option value="PARTNERSHIP">Partnership</option>
+                  </Select>
+                </Field>
+              ),
+            },
+            {
+              id: "fields",
+              label: "Fields",
+              content: (
+                <div className="space-y-[var(--space-3)]">
+                  <p className="type-xs text-[var(--text-muted)]">
+                    Define submission field schema (name, type, required).
+                  </p>
+                  {formFields.map((row, index) => (
+                    <div
+                      key={`form-field-${index}`}
+                      className="grid gap-[var(--space-2)] sm:grid-cols-[1fr_8rem_auto_auto]"
+                    >
+                      <Field label={index === 0 ? "Name" : ""}>
+                        <Input
+                          placeholder="Field name"
+                          value={row.name}
+                          onChange={(e) =>
+                            setFormFields((prev) =>
+                              prev.map((f, i) =>
+                                i === index
+                                  ? { ...f, name: e.target.value }
+                                  : f,
+                              ),
+                            )
+                          }
+                          required
+                        />
+                      </Field>
+                      <Field label={index === 0 ? "Type" : ""}>
+                        <Select
+                          value={row.type}
+                          onChange={(e) =>
+                            setFormFields((prev) =>
+                              prev.map((f, i) =>
+                                i === index
+                                  ? { ...f, type: e.target.value }
+                                  : f,
+                              ),
+                            )
+                          }
+                        >
+                          {FORM_FIELD_TYPES.map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <div
+                        className={
+                          index === 0
+                            ? "flex items-end pb-[var(--space-1)]"
+                            : "flex items-center"
+                        }
+                      >
+                        <Checkbox
+                          checked={row.required}
+                          onChange={(e) =>
+                            setFormFields((prev) =>
+                              prev.map((f, i) =>
+                                i === index
+                                  ? { ...f, required: e.target.checked }
+                                  : f,
+                              ),
+                            )
+                          }
+                        >
+                          Required
+                        </Checkbox>
+                      </div>
+                      <div
+                        className={
+                          index === 0
+                            ? "flex items-end pb-[var(--space-1)]"
+                            : "flex items-center"
+                        }
+                      >
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={formFields.length <= 1}
+                          onClick={() =>
+                            setFormFields((prev) =>
+                              prev.filter((_, i) => i !== index),
+                            )
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setFormFields((prev) => [
+                        ...prev,
+                        { name: "", type: "text", required: false },
+                      ])
+                    }
+                  >
+                    Add field
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:lead:manage">
+        <EdgeFormModal
+          open={consentOpen}
+          onOpenChange={setConsentOpen}
+          title="Withdraw consent"
+          onSubmit={() => {
+            if (!leadInspectId.trim()) {
+              setFormError("Select a lead before withdrawing consent.");
+              return;
+            }
+            withdrawLeadConsent.mutate();
+          }}
+          submitting={withdrawLeadConsent.isPending}
+          submitLabel="Withdraw consent"
+          error={formError}
+          size="sm"
+          testId="consent-form"
+        >
+          <Field label="Purpose">
+            <Select
+              value={consentPurpose}
+              onChange={(e) => setConsentPurpose(e.target.value)}
+            >
+              <option value="MARKETING">Marketing</option>
+              <option value="PRODUCT_UPDATES">Product updates</option>
+              <option value="SALES_OUTREACH">Sales outreach</option>
+            </Select>
+          </Field>
+          <Field label="Channel">
+            <Select
+              value={consentChannel}
+              onChange={(e) => setConsentChannel(e.target.value)}
+            >
+              <option value="EMAIL">Email</option>
+              <option value="SMS">SMS</option>
+              <option value="WHATSAPP">WhatsApp</option>
+              <option value="PUSH">Push</option>
+            </Select>
+          </Field>
+          {consentWithdrawResult ? (
+            <pre className="type-xs overflow-auto rounded border border-[var(--border)] p-2">
+              {consentWithdrawResult}
+            </pre>
+          ) : null}
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:lead:manage">
+        <EdgeFormModal
+          open={suppressionOpen}
+          onOpenChange={setSuppressionOpen}
+          title="Add suppression"
+          onSubmit={() => {
+            if (!suppressionEmail.trim() && !suppressionLeadId.trim()) {
+              setFormError("Provide an email or lead id for suppression.");
+              return;
+            }
+            createSuppression.mutate();
+          }}
+          submitting={createSuppression.isPending}
+          submitLabel="Add suppression"
+          error={formError}
+          size="md"
+          testId="suppression-form"
+          validateStep={(index) => {
+            if (index !== 0) return true;
+            if (!suppressionEmail.trim() && !suppressionLeadId.trim()) {
+              return "Provide an email or lead id for suppression.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "target",
+              label: "Target",
+              content: (
+                <>
+                  <p className="type-xs text-[var(--text-muted)]">
+                    Suppressions block channel sends — consent and bounce
+                    hygiene.
+                  </p>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Email (normalized)"
+                    value={suppressionEmail}
+                    onChange={(e) => setSuppressionEmail(e.target.value)}
+                  />
+                  <ListOrUuidField
+                    value={suppressionLeadId}
+                    onChange={setSuppressionLeadId}
+                    options={leadPickOptions}
+                    placeholder="Select lead (optional)"
+                    fallbackPlaceholder="Lead id (optional)"
+                  />
+                </>
+              ),
+            },
+            {
+              id: "channel-reason",
+              label: "Channel & reason",
+              content: (
+                <>
+                  <Field label="Channel">
+                    <Select
+                      value={suppressionChannel}
+                      onChange={(e) => setSuppressionChannel(e.target.value)}
+                    >
+                      <option value="EMAIL">Email</option>
+                      <option value="SMS">SMS</option>
+                      <option value="WHATSAPP">WhatsApp</option>
+                      <option value="PUSH">Push</option>
+                    </Select>
+                  </Field>
+                  <Field label="Reason">
+                    <Select
+                      value={suppressionReason}
+                      onChange={(e) => setSuppressionReason(e.target.value)}
+                    >
+                      <option value="MANUAL">Manual</option>
+                      <option value="UNSUBSCRIBE">Unsubscribe</option>
+                      <option value="CONSENT_WITHDRAWN">
+                        Consent withdrawn
+                      </option>
+                      <option value="BOUNCE">Bounce</option>
+                      <option value="COMPLAINT">Complaint</option>
+                    </Select>
+                  </Field>
+                </>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:content:manage">
+        <EdgeFormModal
+          open={contentOpen}
+          onOpenChange={setContentOpen}
+          title="Create content"
+          onSubmit={() => {
+            const body = parseContentBody();
+            if (!body) return;
+            createContent.mutate(body);
+          }}
+          submitting={createContent.isPending}
+          submitLabel="Create content"
+          error={formError}
+          size="md"
+          testId="content-form"
+        >
+          <Field label="Code" required>
+            <Input
+              placeholder="Code"
+              value={contentCode}
+              onChange={(e) => setContentCode(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Name" required>
+            <Input
+              placeholder="Name"
+              value={contentName}
+              onChange={(e) => setContentName(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Content type" required>
+            <Select
+              value={contentType}
+              onChange={(e) => setContentType(e.target.value)}
+            >
+              {CONTENT_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label="Body (JSON)"
+            hint="Must be a JSON object — sent as createMarketingContent.body"
+          >
+            <Textarea
+              value={contentBodyJson}
+              onChange={(e) => setContentBodyJson(e.target.value)}
+              rows={6}
+              spellCheck={false}
+            />
+          </Field>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:content:manage">
+        <EdgeFormModal
+          open={templateOpen}
+          onOpenChange={setTemplateOpen}
+          title="Create message template"
+          onSubmit={() => createTemplate.mutate()}
+          submitting={createTemplate.isPending}
+          submitLabel="Create template"
+          error={formError}
+          size="md"
+          testId="template-form"
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <>
+                  <p className="type-xs text-[var(--text-muted)]">
+                    Channel templates for governed deliveries — not a general
+                    CMS.
+                  </p>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Code"
+                    value={templateCode}
+                    onChange={(e) => setTemplateCode(e.target.value)}
+                    required
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Name"
+                    value={templateName}
+                    onChange={(e) => setTemplateName(e.target.value)}
+                    required
+                  />
+                </>
+              ),
+            },
+            {
+              id: "delivery",
+              label: "Delivery",
+              content: (
+                <>
+                  <Field label="Channel">
+                    <Select
+                      value={templateChannelType}
+                      onChange={(e) => setTemplateChannelType(e.target.value)}
+                    >
+                      <option value="EMAIL">Email</option>
+                      <option value="SMS">SMS</option>
+                      <option value="WHATSAPP">WhatsApp</option>
+                      <option value="PUSH">Push</option>
+                    </Select>
+                  </Field>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Locale"
+                    value={templateLocale}
+                    onChange={(e) => setTemplateLocale(e.target.value)}
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Subject (email)"
+                    value={templateSubject}
+                    onChange={(e) => setTemplateSubject(e.target.value)}
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:landing_page:manage">
+        <EdgeFormModal
+          open={landingOpen}
+          onOpenChange={setLandingOpen}
+          title="Create landing page"
+          onSubmit={() => createLanding.mutate()}
+          submitting={createLanding.isPending}
+          submitLabel="Create landing page"
+          error={formError}
+          size="sm"
+          testId="landing-form"
+        >
+          <Field label="Code" required>
+            <Input
+              placeholder="Code"
+              value={landingCode}
+              onChange={(e) => setLandingCode(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Name" required>
+            <Input
+              placeholder="Name"
+              value={landingName}
+              onChange={(e) => setLandingName(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Slug" required>
+            <Input
+              placeholder="Slug"
+              value={landingSlug}
+              onChange={(e) => setLandingSlug(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Page type" required>
+            <Select
+              value={landingPageType}
+              onChange={(e) => setLandingPageType(e.target.value)}
+            >
+              {LANDING_PAGE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:integrations:manage">
+        <EdgeFormModal
+          open={channelOpen}
+          onOpenChange={setChannelOpen}
+          title="Register channel"
+          onSubmit={() => upsertChannel.mutate()}
+          submitting={upsertChannel.isPending}
+          submitLabel="Save channel"
+          error={formError}
+          size="md"
+          testId="channel-form"
+        >
+          <p className="type-xs text-[var(--text-muted)]">
+            EMAIL uses Resend when MARKETING_CHANNEL_ADAPTER=resend (or auto).
+            Secrets via env/secretRef only. Hand-off is ACCEPTED; DELIVERED only
+            after a signed Resend webhook receipt.
+          </p>
+          <Field label="Code" required>
+            <Input
+              placeholder="Code"
+              value={channelCode}
+              onChange={(e) => setChannelCode(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Display name" required>
+            <Input
+              placeholder="Display name"
+              value={channelName}
+              onChange={(e) => setChannelName(e.target.value)}
+              required
+            />
+          </Field>
+          <Field label="Channel type" required>
+            <Select
+              value={channelType}
+              onChange={(e) => setChannelType(e.target.value)}
+            >
+              {CHANNEL_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Status" required>
+            <Select
+              value={channelStatus}
+              onChange={(e) => setChannelStatus(e.target.value)}
+            >
+              {CHANNEL_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label="Secret ref"
+            hint="Optional vault/env reference — never paste raw secrets"
+          >
+            <Input
+              placeholder="vault:marketing/email/default"
+              value={channelSecretRef}
+              onChange={(e) => setChannelSecretRef(e.target.value)}
+            />
+          </Field>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:integrations:manage">
+        <EdgeFormModal
+          open={receiptOpen}
+          onOpenChange={setReceiptOpen}
+          title="Manual delivery receipt"
+          onSubmit={() => ingestDeliveryReceipt.mutate()}
+          submitting={ingestDeliveryReceipt.isPending}
+          submitLabel="Ingest receipt"
+          error={formError}
+          size="sm"
+          testId="receipt-form"
+        >
+          <p className="type-xs text-[var(--text-muted)]">
+            Operator ingest only — production DELIVERED uses signed Resend
+            webhooks.
+          </p>
+          <input
+            className={fieldControlClass}
+            placeholder="Delivery attempt ID"
+            value={receiptAttemptId}
+            onChange={(e) => setReceiptAttemptId(e.target.value)}
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Provider event ID"
+            value={receiptEventId}
+            onChange={(e) => setReceiptEventId(e.target.value)}
+            required
+          />
+          <Field label="Status">
+            <Select
+              value={receiptStatus}
+              onChange={(e) => setReceiptStatus(e.target.value)}
+            >
+              {[
+                "DELIVERED",
+                "FAILED",
+                "BOUNCED",
+                "OPENED",
+                "CLICKED",
+                "UNKNOWN",
+              ].map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:automation:manage">
+        <EdgeFormModal
+          open={journeyOpen}
+          onOpenChange={setJourneyOpen}
+          title="Create journey"
+          onSubmit={() => {
+            if (journeySteps.filter((s) => s.key.trim() && s.type.trim()).length === 0) {
+              setFormError("Add at least one journey step with key and type.");
+              return;
+            }
+            if (!journeyEntryStepKey.trim()) {
+              setFormError("Entry step key is required.");
+              return;
+            }
+            createJourney.mutate();
+          }}
+          submitting={createJourney.isPending}
+          submitLabel="Create journey"
+          error={formError}
+          size="lg"
+          testId="journey-form"
+          validateStep={(index) => {
+            if (index === 1 && !journeyEntryStepKey.trim()) {
+              return "Entry step key is required.";
+            }
+            if (
+              index === 1 &&
+              journeySteps.filter((s) => s.key.trim() && s.type.trim()).length ===
+                0
+            ) {
+              return "Add at least one journey step with key and type.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <>
+                  <p className="type-xs text-[var(--text-muted)]">
+                    Deterministic steps — consent gates stop marketing sends.
+                  </p>
+                  <Field label="Code" required>
+                    <Input
+                      placeholder="Code"
+                      value={journeyCode}
+                      onChange={(e) => setJourneyCode(e.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field label="Name" required>
+                    <Input
+                      placeholder="Name"
+                      value={journeyName}
+                      onChange={(e) => setJourneyName(e.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field label="Trigger type" required>
+                    <Select
+                      value={journeyTriggerType}
+                      onChange={(e) => setJourneyTriggerType(e.target.value)}
+                    >
+                      {JOURNEY_TRIGGER_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </>
+              ),
+            },
+            {
+              id: "definition",
+              label: "Definition",
+              content: (
+                <div className="space-y-[var(--space-3)]">
+                  <Field
+                    label="Entry step key"
+                    required
+                    hint="Must match one of the step keys below"
+                  >
+                    <Input
+                      placeholder="engage"
+                      value={journeyEntryStepKey}
+                      onChange={(e) => setJourneyEntryStepKey(e.target.value)}
+                      required
+                    />
+                  </Field>
+                  {journeySteps.map((row, index) => (
+                    <div
+                      key={`journey-step-${index}`}
+                      className="space-y-[var(--space-2)] border-t border-[var(--border)] pt-[var(--space-3)]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="type-xs font-medium text-[var(--text-secondary)]">
+                          Step {index + 1}
+                        </p>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={journeySteps.length <= 1}
+                          onClick={() =>
+                            setJourneySteps((prev) =>
+                              prev.filter((_, i) => i !== index),
+                            )
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                      <div className="grid gap-[var(--space-2)] sm:grid-cols-2">
+                        <Field label="Key" required>
+                          <Input
+                            placeholder="step-key"
+                            value={row.key}
+                            onChange={(e) =>
+                              setJourneySteps((prev) =>
+                                prev.map((s, i) =>
+                                  i === index
+                                    ? { ...s, key: e.target.value }
+                                    : s,
+                                ),
+                              )
+                            }
+                            required
+                          />
+                        </Field>
+                        <Field label="Type" required>
+                          <Select
+                            value={row.type}
+                            onChange={(e) =>
+                              setJourneySteps((prev) =>
+                                prev.map((s, i) =>
+                                  i === index
+                                    ? { ...s, type: e.target.value }
+                                    : s,
+                                ),
+                              )
+                            }
+                          >
+                            {JOURNEY_STEP_TYPES.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+                        <Field label="Next step key">
+                          <Input
+                            placeholder="optional next key"
+                            value={row.next}
+                            onChange={(e) =>
+                              setJourneySteps((prev) =>
+                                prev.map((s, i) =>
+                                  i === index
+                                    ? { ...s, next: e.target.value }
+                                    : s,
+                                ),
+                              )
+                            }
+                          />
+                        </Field>
+                        <Field
+                          label="To status"
+                          hint="Used when type is UPDATE_STATUS"
+                        >
+                          <Select
+                            value={row.toStatus}
+                            onChange={(e) =>
+                              setJourneySteps((prev) =>
+                                prev.map((s, i) =>
+                                  i === index
+                                    ? { ...s, toStatus: e.target.value }
+                                    : s,
+                                ),
+                              )
+                            }
+                          >
+                            <option value="">—</option>
+                            {LEAD_STATUS_OPTIONS.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setJourneySteps((prev) => [
+                        ...prev,
+                        {
+                          key: "",
+                          type: "STOP",
+                          next: "",
+                          toStatus: "",
+                        },
+                      ])
+                    }
+                  >
+                    Add step
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:automation:manage">
+        <EdgeFormModal
+          open={journeyExecOpen}
+          onOpenChange={setJourneyExecOpen}
+          title="Start journey execution"
+          onSubmit={() => {
+            if (!journeyExecJourneyId.trim() || !journeyExecLeadId.trim()) {
+              setFormError("Select a journey and a lead for execution.");
+              return;
+            }
+            startJourneyExecution.mutate();
+          }}
+          submitting={startJourneyExecution.isPending}
+          submitLabel="Start execution"
+          error={formError}
+          size="sm"
+          testId="journey-exec-form"
+        >
+          <ListOrUuidField
+            value={journeyExecJourneyId}
+            onChange={setJourneyExecJourneyId}
+            options={journeyPickOptions}
+            placeholder="Select journey"
+            fallbackPlaceholder="Journey id"
+            required
+          />
+          <ListOrUuidField
+            value={journeyExecLeadId}
+            onChange={setJourneyExecLeadId}
+            options={leadPickOptions}
+            placeholder="Select lead"
+            fallbackPlaceholder="Lead id"
+            required
+          />
+          {journeyExecResult ? (
+            <pre className="type-xs overflow-auto rounded border border-[var(--border)] p-2">
+              {journeyExecResult}
+            </pre>
+          ) : null}
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:analytics:read">
+        <EdgeFormModal
+          open={attributionOpen}
+          onOpenChange={setAttributionOpen}
+          title="Calculate attribution"
+          onSubmit={() => calculateAttribution.mutate()}
+          submitting={calculateAttribution.isPending}
+          submitLabel="Calculate"
+          error={formError}
+          size="sm"
+          testId="attribution-form"
+        >
+          <ListOrUuidField
+            value={attrLeadId}
+            onChange={setAttrLeadId}
+            options={leadPickOptions}
+            placeholder="Select lead"
+            fallbackPlaceholder="Lead ID"
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Model code"
+            value={attrModelCode}
+            onChange={(e) => setAttrModelCode(e.target.value)}
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Conversion key"
+            value={attrConversionKey}
+            onChange={(e) => setAttrConversionKey(e.target.value)}
+            required
+          />
+          {attrCalcResult ? (
+            <pre className="type-xs overflow-auto rounded border border-[var(--border)] p-2">
+              {attrCalcResult}
+            </pre>
+          ) : null}
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:marketing:budget:manage">
+        <EdgeFormModal
+          open={budgetOpen}
+          onOpenChange={setBudgetOpen}
+          title="Create budget"
+          onSubmit={() => createBudget.mutate()}
+          submitting={createBudget.isPending}
+          submitLabel="Create budget"
+          error={formError}
+          size="md"
+          testId="budget-form"
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <>
+                  <p className="type-xs text-[var(--text-muted)]">
+                    Pilotage only — not accounting SoT.
+                  </p>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Code"
+                    value={budgetCode}
+                    onChange={(e) => setBudgetCode(e.target.value)}
+                    required
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Name"
+                    value={budgetName}
+                    onChange={(e) => setBudgetName(e.target.value)}
+                    required
+                  />
+                </>
+              ),
+            },
+            {
+              id: "amount",
+              label: "Amount",
+              content: (
+                <>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Planned amount"
+                    value={budgetAmount}
+                    onChange={(e) => setBudgetAmount(e.target.value)}
+                    required
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Currency"
+                    value={budgetCurrency}
+                    onChange={(e) => setBudgetCurrency(e.target.value)}
+                    required
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

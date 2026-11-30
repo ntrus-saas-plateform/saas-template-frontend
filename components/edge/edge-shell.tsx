@@ -3,51 +3,29 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  Boxes,
-  Building2,
-  Cable,
-  CheckCircle2,
-  ChevronDown,
-  ClipboardList,
-  LayoutDashboard,
-  LogOut,
-  Package,
-  Settings2,
-  Shield,
-  Store,
-  Tags,
-  Megaphone,
-  Handshake,
-  CreditCard,
-  TrendingUp,
-  Gauge,
-  RefreshCw,
-  Repeat,
-  Rocket,
-  Scale,
-  ServerCog,
-  ShoppingBag,
-  SlidersHorizontal,
-  Sparkles,
-  Bot,
-  Award,
-  FileSearch,
-  Activity,
-  Users,
-  Workflow,
-  X,
-} from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { ChevronDown, LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EdgeTopBar } from "@/components/edge/edge-top-bar";
+import { useFocusTrap } from "@/hooks/use-focus-trap";
+import {
+  EDGE_NAV_GROUPS,
+  EDGE_WORKSPACE_GROUPS,
+  isNavHrefActive,
+  navPathname,
+  resolveNavHref,
+  workspaceManagedHrefs,
+  type EdgeNavItemDef,
+} from "@/lib/edge/nav-registry";
 import { hasAnyEdgePermission } from "@/lib/edge/permissions";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/components/feedback/toast";
 import { useEdgeSession } from "@/providers/edge-session-provider";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
 
@@ -56,194 +34,38 @@ type NavItem = {
   label: string;
   icon: ComponentType<{ className?: string }>;
   disabled?: boolean;
-  /** When set, item is shown only if the user has any of these permissions. */
   requiredAnyPermissions?: string[];
 };
 
-type NavGroup = {
-  title: string;
-  items: NavItem[];
-};
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    title: "Platform",
-    items: [
-      { href: "/edge", label: "Portfolio", icon: LayoutDashboard },
-      { href: "/edge/catalog", label: "Catalog", icon: Package },
-      { href: "/edge/commercial", label: "Commercial", icon: Tags },
-      { href: "/edge/marketing", label: "Marketing", icon: Megaphone },
-      { href: "/edge/sales", label: "Sales", icon: Handshake },
-      {
-        href: "/edge/acquisition",
-        label: "Acquisition",
-        icon: ShoppingBag,
-        requiredAnyPermissions: [
-          "platform:acquisition:read",
-          "platform:acquisition:manage",
-        ],
-      },
-      {
-        href: "/edge/revenue",
-        label: "Revenue",
-        icon: TrendingUp,
-        requiredAnyPermissions: [
-          "platform:revenue:read",
-          "platform:business:read",
-        ],
-      },
-      { href: "/edge/subscriptions", label: "Subscriptions", icon: RefreshCw },
-      { href: "/edge/billing", label: "Billing", icon: CreditCard },
-    ],
-  },
-  {
-    title: "Tenants",
-    items: [
-      {
-        href: "/edge/operations",
-        label: "Operations",
-        icon: Activity,
-        requiredAnyPermissions: [
-          "platform:operations:overview:read",
-          "platform:service_catalog:read",
-          "platform:operations:alerts:read",
-        ],
-      },
-      { href: "/edge/tenants", label: "Tenant Management", icon: Building2 },
-      {
-        href: "/edge/provisioning-requests",
-        label: "Provisioning Ops",
-        icon: ServerCog,
-      },
-    ],
-  },
-  {
-    title: "Provisioning",
-    items: [
-      {
-        href: "/edge/provisioning/registry",
-        label: "Registry",
-        icon: Boxes,
-      },
-      {
-        href: "/edge/provisioning/capacity",
-        label: "Placement & Capacity",
-        icon: Gauge,
-      },
-      {
-        href: "/edge/provisioning/workflows",
-        label: "Workflows",
-        icon: Workflow,
-      },
-      {
-        href: "/edge/provisioning/product-controls",
-        label: "BB · Product Control",
-        icon: Cable,
-      },
-      {
-        href: "/edge/provisioning/infrastructure",
-        label: "Infrastructure & DB",
-        icon: ServerCog,
-      },
-      {
-        href: "/edge/provisioning/configuration",
-        label: "Configuration",
-        icon: SlidersHorizontal,
-      },
-      {
-        href: "/edge/provisioning/experience",
-        label: "Experience",
-        icon: Sparkles,
-      },
-      {
-        href: "/edge/provisioning/readiness",
-        label: "Readiness",
-        icon: CheckCircle2,
-      },
-      {
-        href: "/edge/provisioning/lifecycle",
-        label: "Lifecycle",
-        icon: Repeat,
-      },
-      {
-        href: "/edge/provisioning/onboarding",
-        label: "Onboarding",
-        icon: Rocket,
-      },
-      {
-        href: "/edge/provisioning/reconciliation",
-        label: "Reconciliation",
-        icon: Scale,
-      },
-      {
-        href: "/edge/provisioning/agents",
-        label: "Connectivity Agents",
-        icon: Bot,
-      },
-      {
-        href: "/edge/provisioning/certification",
-        label: "Certification",
-        icon: Award,
-      },
-      {
-        href: "/edge/provisioning/evidence",
-        label: "Evidence Viewer",
-        icon: FileSearch,
-      },
-    ],
-  },
-  {
-    title: "Governance",
-    items: [
-      { href: "/edge/markets", label: "Markets", icon: Store },
-      { href: "/edge/readiness", label: "Market readiness", icon: CheckCircle2 },
-      { href: "/edge/verticals", label: "Verticals studio", icon: Building2 },
-      { href: "/edge/backends", label: "Business Backends", icon: ServerCog },
-      { href: "/edge/administrators", label: "Administrators", icon: Users },
-      { href: "/edge/security", label: "Security", icon: Shield },
-      { href: "/edge/audit", label: "Audit", icon: ClipboardList },
-    ],
-  },
-];
-
-function workspaceNav(activeVerticalId: string | null): NavItem[] {
-  const items: NavItem[] = [
-    { href: "/edge/workspace", label: "Overview", icon: LayoutDashboard },
-    {
-      href: "/edge/workspace/configuration",
-      label: "Configuration",
-      icon: Settings2,
-    },
-    {
-      href: "/edge/workspace/administration",
-      label: "Administration",
-      icon: Users,
-    },
-    { href: "/edge/security", label: "Security", icon: Shield },
-  ];
-  if (activeVerticalId) {
-    items.splice(1, 0, {
-      href: `/edge/verticals/${activeVerticalId}/products`,
-      label: "Products",
-      icon: Package,
-    });
-    items.splice(2, 0, {
-      href: "/edge/commercial",
-      label: "Commercial",
-      icon: Tags,
-    });
-  }
-  return items;
+function toNavItem(
+  def: EdgeNavItemDef,
+  activeVerticalId: string | null,
+): NavItem | null {
+  if (def.hrefForVertical && !activeVerticalId) return null;
+  return {
+    href: resolveNavHref(def, activeVerticalId),
+    label: def.label,
+    icon: def.icon,
+    requiredAnyPermissions: def.requiredAnyPermissions,
+  };
 }
 
-function itemIsActive(pathname: string, href: string) {
-  if (href === "/edge") return pathname === "/edge";
-  return pathname === href || pathname.startsWith(`${href}/`);
+function itemIsActive(
+  pathname: string,
+  href: string,
+  searchParams?: URLSearchParams | { get(name: string): string | null },
+) {
+  return isNavHrefActive(pathname, href, searchParams);
 }
 
-function groupContainsPath(pathname: string, items: NavItem[]) {
+function groupContainsPath(
+  pathname: string,
+  items: NavItem[],
+  searchParams?: URLSearchParams | { get(name: string): string | null },
+) {
   return items.some(
-    (item) => !item.disabled && itemIsActive(pathname, item.href),
+    (item) =>
+      !item.disabled && itemIsActive(pathname, item.href, searchParams),
   );
 }
 
@@ -273,6 +95,7 @@ function NavSection({
   title,
   items,
   pathname,
+  searchParams,
   open,
   onToggle,
   onNavigate,
@@ -280,6 +103,7 @@ function NavSection({
   title: string;
   items: NavItem[];
   pathname: string;
+  searchParams?: URLSearchParams | { get(name: string): string | null };
   open: boolean;
   onToggle: () => void;
   onNavigate?: () => void;
@@ -287,7 +111,8 @@ function NavSection({
   if (!items.length) return null;
   const panelId = `edge-nav-${title.toLowerCase().replace(/\s+/g, "-")}`;
   const activeCount = items.filter(
-    (item) => !item.disabled && itemIsActive(pathname, item.href),
+    (item) =>
+      !item.disabled && itemIsActive(pathname, item.href, searchParams),
   ).length;
 
   return (
@@ -326,7 +151,9 @@ function NavSection({
         >
           {items.map((item) => {
             const Icon = item.icon;
-            const active = !item.disabled && itemIsActive(pathname, item.href);
+            const active =
+              !item.disabled &&
+              itemIsActive(pathname, item.href, searchParams);
             if (item.disabled) {
               return (
                 <span
@@ -360,59 +187,119 @@ function NavSection({
 
 function EdgeSidebarNav({
   pathname,
+  searchParams,
   permissions,
   activeVerticalId,
-  hasWorkspace,
+  chromeMode,
   onNavigate,
 }: {
   pathname: string;
+  searchParams: URLSearchParams | { get(name: string): string | null };
   permissions: string[];
   activeVerticalId: string | null;
-  hasWorkspace: boolean;
+  chromeMode: "global" | "workspace";
   onNavigate?: () => void;
 }) {
   const sections = useMemo(() => {
-    const list = NAV_GROUPS.map((group) => ({
+    const managed =
+      chromeMode === "workspace" && activeVerticalId
+        ? workspaceManagedHrefs(activeVerticalId)
+        : null;
+
+    const platform = EDGE_NAV_GROUPS.map((group) => ({
       title: group.title,
-      items: filterNavItems(group.items, permissions),
+      items: filterNavItems(
+        group.items
+          .map((def) => toNavItem(def, activeVerticalId))
+          .filter((item): item is NavItem => item != null)
+          // Avoid false twins: same destination already in Workspace nav.
+          .filter((item) => !managed?.has(navPathname(item.href))),
+        permissions,
+      ),
     })).filter((g) => g.items.length > 0);
 
-    if (hasWorkspace) {
-      list.push({
-        title: "Workspace",
-        items: workspaceNav(activeVerticalId),
-      });
+    // Workspace groups first when in workspace mode (confirmed vertical only).
+    if (chromeMode === "workspace" && activeVerticalId) {
+      const workspace = EDGE_WORKSPACE_GROUPS.map((group) => ({
+        title: group.title,
+        items: filterNavItems(
+          group.items
+            .map((def) => toNavItem(def, activeVerticalId))
+            .filter((item): item is NavItem => item != null),
+          permissions,
+        ),
+      })).filter((g) => g.items.length > 0);
+      return [...workspace, ...platform];
     }
-    return list;
-  }, [permissions, hasWorkspace, activeVerticalId]);
+    return platform;
+  }, [permissions, activeVerticalId, chromeMode]);
 
-  const activeSectionTitle = useMemo(() => {
-    const hit = sections.find((s) => groupContainsPath(pathname, s.items));
-    return hit?.title ?? sections[0]?.title ?? null;
-  }, [pathname, sections]);
+  const activeSectionTitles = useMemo(
+    () =>
+      new Set(
+        sections
+          .filter((s) => groupContainsPath(pathname, s.items, searchParams))
+          .map((s) => s.title),
+      ),
+    [pathname, searchParams, sections],
+  );
 
-  /** Accordion: one open section at a time. */
-  const [openTitle, setOpenTitle] = useState<string | null>(activeSectionTitle);
-
-  useEffect(() => {
-    if (activeSectionTitle) setOpenTitle(activeSectionTitle);
-  }, [activeSectionTitle]);
+  /** Multi-expand: route-active sections stay open; user can toggle others. */
+  const [userOpen, setUserOpen] = useState<Record<string, boolean>>({});
+  const [routeKey, setRouteKey] = useState(pathname);
+  if (pathname !== routeKey) {
+    setRouteKey(pathname);
+    setUserOpen({});
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-[var(--space-3)] sm:p-[var(--space-4)]">
+      {chromeMode === "workspace" ? (
+        <div
+          className="mb-2 rounded-[var(--radius-sm)] border border-[var(--primary)]/25 bg-[var(--primary-soft)] px-3 py-2"
+          role="status"
+        >
+          <p className="type-xs font-semibold uppercase tracking-[0.1em] text-[var(--primary)]">
+            Workspace scope
+          </p>
+          <p className="type-xs text-[var(--text-secondary)]">
+            Managing one vertical / product
+          </p>
+        </div>
+      ) : (
+        <div
+          className="mb-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2"
+          role="status"
+        >
+          <p className="type-xs font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+            Global console
+          </p>
+          <p className="type-xs text-[var(--text-secondary)]">
+            Ecosystem-wide control plane
+          </p>
+        </div>
+      )}
       {sections.map((section) => {
-        const open = openTitle === section.title;
+        const userForced = userOpen[section.title];
+        const open =
+          userForced !== undefined
+            ? userForced
+            : activeSectionTitles.has(section.title) ||
+              (activeSectionTitles.size === 0 &&
+                section.title === sections[0]?.title);
         return (
           <NavSection
             key={section.title}
             title={section.title}
             items={section.items}
             pathname={pathname}
+            searchParams={searchParams}
             open={open}
             onToggle={() =>
-              setOpenTitle((prev) =>
-                prev === section.title ? null : section.title,
-              )
+              setUserOpen((prev) => ({
+                ...prev,
+                [section.title]: !open,
+              }))
             }
             onNavigate={onNavigate}
           />
@@ -424,10 +311,50 @@ function EdgeSidebarNav({
 
 export function EdgeShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const auth = useEdgeSession();
-  const { activeVerticalId, workspaces, permissions } = useEdgePlatform();
-  const hasWorkspace = Boolean(activeVerticalId) || workspaces.length > 0;
+  const {
+    activeVerticalId,
+    activeWorkspace,
+    permissions,
+    chromeMode,
+    isContextSwitching,
+    contextSwitchStatus,
+    contextSwitchError,
+    clearContextSwitchError,
+  } = useEdgePlatform();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const modeLabel =
+    chromeMode === "workspace"
+      ? (activeWorkspace?.vertical?.displayName ??
+          activeWorkspace?.vertical?.name ??
+          activeWorkspace?.vertical?.code ??
+          "Workspace")
+      : null;
+  const modeSubtitle =
+    chromeMode === "workspace" ? "Vertical workspace" : "Global console";
+  const toast = useToast();
+  const toastedSwitchErrorRef = useRef<string | null>(null);
+
+  useFocusTrap(mobileNavOpen, drawerRef, menuButtonRef);
+
+  useEffect(() => {
+    if (contextSwitchStatus === "error" && contextSwitchError) {
+      if (toastedSwitchErrorRef.current === contextSwitchError) return;
+      toastedSwitchErrorRef.current = contextSwitchError;
+      toast.push({
+        title: "Workspace context error",
+        description: contextSwitchError,
+        tone: "danger",
+      });
+      return;
+    }
+    if (contextSwitchStatus === "idle") {
+      toastedSwitchErrorRef.current = null;
+    }
+  }, [contextSwitchError, contextSwitchStatus, toast]);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -435,7 +362,12 @@ export function EdgeShell({ children }: { children: ReactNode }) {
       if (e.key === "Escape") setMobileNavOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [mobileNavOpen]);
 
   useEffect(() => {
@@ -450,6 +382,12 @@ export function EdgeShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="fixed inset-0 z-0 flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[var(--z-modal)] focus:rounded-md focus:bg-[var(--bg-surface)] focus:px-3 focus:py-2 focus:type-sm focus:font-medium focus:text-[var(--text-primary)] focus:outline focus:outline-2 focus:outline-[var(--primary)]"
+      >
+        Skip to main content
+      </a>
       <aside className="hidden h-full w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-surface)] lg:flex">
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--border)] px-4">
           <Link
@@ -470,18 +408,44 @@ export function EdgeShell({ children }: { children: ReactNode }) {
                 Okapi Edge
               </span>
               <span className="block truncate type-xs text-[var(--text-muted)]">
-                Platform control
+                {modeSubtitle}
+                {modeLabel ? ` · ${modeLabel}` : ""}
               </span>
             </span>
           </Link>
         </div>
         <EdgeSidebarNav
           pathname={pathname}
+          searchParams={searchParams}
           permissions={permissions}
           activeVerticalId={activeVerticalId}
-          hasWorkspace={hasWorkspace}
+          chromeMode={chromeMode}
         />
         <div className="shrink-0 space-y-[var(--space-2)] border-t border-[var(--border)] p-[var(--space-4)]">
+          {isContextSwitching ? (
+            <p className="type-xs text-[var(--text-muted)]" aria-live="polite">
+              {contextSwitchStatus === "validating"
+                ? "Validating workspace…"
+                : contextSwitchStatus === "synchronizing"
+                  ? "Synchronizing session…"
+                  : "Switching workspace…"}
+            </p>
+          ) : null}
+          {contextSwitchStatus === "error" && contextSwitchError ? (
+            <div
+              className="rounded-[var(--radius-sm)] border border-[var(--danger)]/40 bg-[var(--danger-soft,transparent)] px-2 py-1.5"
+              role="alert"
+            >
+              <p className="type-xs text-[var(--danger)]">{contextSwitchError}</p>
+              <button
+                type="button"
+                className="mt-1 type-xs font-medium text-[var(--primary)] underline"
+                onClick={() => clearContextSwitchError()}
+              >
+                Dismiss
+              </button>
+            </div>
+          ) : null}
           <div className="flex items-center justify-between gap-[var(--space-2)]">
             <div className="min-w-0">
               <p className="truncate type-sm font-medium text-[var(--text-primary)]">
@@ -504,10 +468,18 @@ export function EdgeShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <EdgeTopBar onOpenMobileNav={() => setMobileNavOpen(true)} />
+        <EdgeTopBar
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+          mobileNavButtonRef={menuButtonRef}
+        />
         <main
           id="main-content"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-4)] sm:p-[var(--space-6)]"
+          tabIndex={-1}
+          aria-busy={isContextSwitching || undefined}
+          className={cn(
+            "min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-4)] sm:p-[var(--space-6)]",
+            isContextSwitching && "pointer-events-none opacity-60",
+          )}
         >
           <div className="mx-auto w-full max-w-[var(--page-max,72rem)]">
             {children}
@@ -524,6 +496,7 @@ export function EdgeShell({ children }: { children: ReactNode }) {
             onClick={() => setMobileNavOpen(false)}
           />
           <div
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Edge navigation"
@@ -544,7 +517,8 @@ export function EdgeShell({ children }: { children: ReactNode }) {
                     Okapi Edge
                   </p>
                   <p className="truncate type-xs text-[var(--text-muted)]">
-                    Platform control
+                    {modeSubtitle}
+                    {modeLabel ? ` · ${modeLabel}` : ""}
                   </p>
                 </div>
               </div>
@@ -560,9 +534,10 @@ export function EdgeShell({ children }: { children: ReactNode }) {
             </div>
             <EdgeSidebarNav
               pathname={pathname}
+              searchParams={searchParams}
               permissions={permissions}
               activeVerticalId={activeVerticalId}
-              hasWorkspace={hasWorkspace}
+              chromeMode={chromeMode}
               onNavigate={() => setMobileNavOpen(false)}
             />
           </div>

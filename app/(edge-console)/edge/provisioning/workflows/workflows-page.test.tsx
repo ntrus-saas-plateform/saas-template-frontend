@@ -373,6 +373,7 @@ describe("WorkflowOperationsPage", () => {
     expect(await screen.findByText("Demo Flow")).toBeTruthy();
     expect(screen.getByText("read-only")).toBeTruthy();
 
+    fireEvent.click(screen.getByTestId("create-definition-open"));
     fireEvent.change(screen.getByLabelText("Definition code"), {
       target: { value: "NEW" },
     });

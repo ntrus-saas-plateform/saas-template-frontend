@@ -1,0 +1,1190 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, Plus, RefreshCw, Save, UserPlus } from "lucide-react";
+import { PageHeader } from "@/components/shell/page-header";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
+import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
+import {
+  EdgeEmptyState,
+  EdgeErrorState,
+  EdgeForbiddenState,
+  EdgeLoadingState,
+} from "@/components/edge/states";
+import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { edgeApi, EdgeApiError } from "@/lib/api/edge";
+import {
+  ACCOUNT_TYPE_OPTIONS,
+  COMPANY_SIZE_OPTIONS,
+  accountDisplayName,
+  accountStatusLabel,
+  accountStatusTone,
+  accountTypeLabel,
+  accountsFiltersFromSavedView,
+  accountsToCsv,
+  downloadTextFile,
+  formatAccountCreatedResult,
+  summarizeBulkAssign,
+  unwrapAccountList,
+  unwrapAdministrators,
+  unwrapExportJob,
+  unwrapSavedViews,
+  type BulkAssignResult,
+} from "@/lib/edge/customers";
+import { hasEdgePermission } from "@/lib/edge/permissions";
+import { useEdgePlatform } from "@/providers/edge-platform-provider";
+import { useToast } from "@/components/feedback/toast";
+import type { CommercialAccount } from "@/types/edge-customers";
+import { cn } from "@/lib/utils";
+
+const PAGE_SIZE = 25;
+
+const emptyForm = {
+  legalName: "",
+  tradeName: "",
+  accountType: "BUSINESS_ORGANIZATION",
+  country: "",
+  region: "",
+  city: "",
+  addressLine1: "",
+  industry: "",
+  companySize: "",
+  website: "",
+  emailDomain: "",
+  phoneNormalized: "",
+  legalIdentifier: "",
+  legalIdentifierType: "",
+  forceCreateDespiteDuplicates: false,
+};
+
+export function EdgeCustomersModule({
+  embedded = false,
+}: {
+  /** When true, omit full page chrome (used inside Sales studio accounts tab). */
+  embedded?: boolean;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const {
+    permissions,
+    activeVerticalId,
+    activeWorkspace,
+    chromeMode,
+    isLoading: platformLoading,
+  } = useEdgePlatform();
+
+  const canRead = hasEdgePermission(permissions, "platform:sales:accounts:read");
+  const canCreate = hasEdgePermission(
+    permissions,
+    "platform:sales:accounts:create",
+  );
+  const canUpdate = hasEdgePermission(
+    permissions,
+    "platform:sales:accounts:update",
+  );
+  const canExport =
+    hasEdgePermission(permissions, "platform:sales:analytics:read") ||
+    canRead;
+
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [unassignedOnly, setUnassignedOnly] = useState(false);
+  const [ownerFilter, setOwnerFilter] = useState("");
+  const [page, setPage] = useState(0);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [saveViewOpen, setSaveViewOpen] = useState(false);
+  const [saveViewName, setSaveViewName] = useState("");
+  const [bulkOwnerId, setBulkOwnerId] = useState("");
+  const [bulkResults, setBulkResults] = useState<BulkAssignResult[] | null>(
+    null,
+  );
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [form, setForm] = useState(emptyForm);
+  const [dupPreview, setDupPreview] = useState<string | null>(null);
+
+  const listQuery = useQuery({
+    queryKey: [
+      "edge",
+      "sales",
+      "accounts",
+      activeVerticalId ?? "all",
+      q,
+      status,
+      unassignedOnly,
+      ownerFilter,
+      page,
+    ],
+    enabled: canRead,
+    queryFn: () =>
+      edgeApi.listSalesAccounts({
+        q: q.trim() || undefined,
+        status: status || undefined,
+        unassignedOnly: unassignedOnly || undefined,
+        ownerAdministratorId:
+          !unassignedOnly && ownerFilter ? ownerFilter : undefined,
+        verticalId: activeVerticalId ?? undefined,
+        limit: PAGE_SIZE,
+        offset: page * PAGE_SIZE,
+      }),
+  });
+
+  const adminsQuery = useQuery({
+    queryKey: ["edge", "administrators", "picker"],
+    enabled: canRead,
+    queryFn: () => edgeApi.listAdministrators("page=1&limit=100"),
+    staleTime: 60_000,
+  });
+
+  const viewsQuery = useQuery({
+    queryKey: ["edge", "sales", "views", "ACCOUNT"],
+    enabled: canRead,
+    queryFn: () => edgeApi.listSalesSavedViews("ACCOUNT"),
+    staleTime: 30_000,
+  });
+
+  const overviewQuery = useQuery({
+    queryKey: ["edge", "sales", "overview", activeVerticalId ?? "all"],
+    enabled: canRead && !embedded,
+    queryFn: () =>
+      edgeApi.getSalesOverview({ verticalId: activeVerticalId ?? undefined }),
+  });
+
+  const { items, total } = useMemo(
+    () => unwrapAccountList(listQuery.data),
+    [listQuery.data],
+  );
+
+  const admins = useMemo(
+    () => unwrapAdministrators(adminsQuery.data),
+    [adminsQuery.data],
+  );
+  const adminLabel = useMemo(() => {
+    const map = new Map(admins.map((a) => [a.id, a.label]));
+    return (id: string | null | undefined) =>
+      id ? (map.get(id) ?? `${id.slice(0, 8)}…`) : "Unassigned";
+  }, [admins]);
+
+  const savedViews = useMemo(
+    () => unwrapSavedViews(viewsQuery.data),
+    [viewsQuery.data],
+  );
+
+  const overview = useMemo(() => {
+    const raw = overviewQuery.data as
+      | { data?: { accountsTotal?: number }; accountsTotal?: number }
+      | undefined;
+    return raw?.data ?? raw ?? null;
+  }, [overviewQuery.data]);
+
+  const workspaceLabel =
+    activeWorkspace?.vertical?.displayName ??
+    activeWorkspace?.vertical?.name ??
+    activeWorkspace?.vertical?.code ??
+    null;
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const res = await edgeApi.createSalesAccount({
+        legalName: form.legalName.trim(),
+        tradeName: form.tradeName.trim() || null,
+        accountType: form.accountType,
+        country: form.country.trim() || null,
+        region: form.region.trim() || null,
+        city: form.city.trim() || null,
+        addressLine1: form.addressLine1.trim() || null,
+        industry: form.industry.trim() || null,
+        companySize: form.companySize || null,
+        website: form.website.trim() || null,
+        emailDomain: form.emailDomain.trim() || null,
+        phoneNormalized: form.phoneNormalized.trim() || null,
+        legalIdentifier: form.legalIdentifier.trim() || null,
+        legalIdentifierType: form.legalIdentifierType.trim() || null,
+        verticalId: activeVerticalId ?? null,
+        forceCreateDespiteDuplicates: form.forceCreateDespiteDuplicates,
+      });
+      return formatAccountCreatedResult(res);
+    },
+    onSuccess: (result) => {
+      setCreateOpen(false);
+      setForm(emptyForm);
+      setDupPreview(null);
+      void queryClient.invalidateQueries({ queryKey: ["edge", "sales", "accounts"] });
+      void queryClient.invalidateQueries({ queryKey: ["edge", "sales", "overview"] });
+      toast.push({
+        title: "Customer account created",
+        description: result.account
+          ? `${accountDisplayName(result.account)} · ${result.account.accountNumber}`
+          : "Commercial account registered",
+        tone: "success",
+      });
+      if (result.account?.id) {
+        router.push(`/edge/customers/${result.account.id}`);
+      }
+    },
+  });
+
+  const exportMutation = useMutation({
+    mutationFn: async () => {
+      const raw = await edgeApi.exportSalesEntities({
+        entityType: "ACCOUNT",
+        format: "CSV",
+        verticalId: activeVerticalId ?? undefined,
+        filters: {
+          verticalId: activeVerticalId ?? undefined,
+          status: status || undefined,
+          q: q.trim() || undefined,
+          unassignedOnly: unassignedOnly || undefined,
+          ownerAdministratorId: ownerFilter || undefined,
+        },
+      });
+      return unwrapExportJob(raw);
+    },
+    onSuccess: (job) => {
+      if (job.status === "DENIED") {
+        toast.push({
+          title: "Export denied",
+          description: job.denialReason ?? "Missing export permission",
+          tone: "danger",
+        });
+        return;
+      }
+      const csv = accountsToCsv(job.payload);
+      downloadTextFile(
+        `customers-${activeVerticalId ?? "global"}-${Date.now()}.csv`,
+        csv,
+      );
+      toast.push({
+        title: "Export ready",
+        description: `${job.rowCount} account(s) · scoped to active workspace`,
+        tone: "success",
+      });
+    },
+    onError: (err) => {
+      toast.push({
+        title: "Export failed",
+        description:
+          err instanceof EdgeApiError ? err.message : "Could not export",
+        tone: "danger",
+      });
+    },
+  });
+
+  const saveViewMutation = useMutation({
+    mutationFn: () =>
+      edgeApi.createSalesSavedView({
+        name: saveViewName.trim(),
+        scope: "PERSONAL",
+        entityType: "ACCOUNT",
+        filters: {
+          q: q.trim() || undefined,
+          status: status || undefined,
+          unassignedOnly: unassignedOnly || undefined,
+          ownerAdministratorId: ownerFilter || undefined,
+          verticalId: activeVerticalId ?? undefined,
+        },
+      }),
+    onSuccess: () => {
+      setSaveViewOpen(false);
+      setSaveViewName("");
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "views", "ACCOUNT"],
+      });
+      toast.push({ title: "View saved", tone: "success" });
+    },
+  });
+
+  const bulkAssignMutation = useMutation({
+    mutationFn: async () => {
+      const ids = [...selected];
+      const results: BulkAssignResult[] = [];
+      for (const accountId of ids) {
+        try {
+          await edgeApi.updateSalesAccount(accountId, {
+            ownerAdministratorId: bulkOwnerId || null,
+            verticalId: activeVerticalId ?? undefined,
+          });
+          results.push({ accountId, ok: true });
+        } catch (err) {
+          results.push({
+            accountId,
+            ok: false,
+            error:
+              err instanceof EdgeApiError
+                ? err.message
+                : err instanceof Error
+                  ? err.message
+                  : "Failed",
+          });
+        }
+      }
+      return results;
+    },
+    onSuccess: (results) => {
+      setBulkResults(results);
+      const summary = summarizeBulkAssign(results);
+      void queryClient.invalidateQueries({
+        queryKey: ["edge", "sales", "accounts"],
+      });
+      toast.push({
+        title: "Bulk assignment finished",
+        description: `${summary.ok} ok · ${summary.failed} failed`,
+        tone: summary.failed ? "warning" : "success",
+      });
+      if (summary.failed === 0) {
+        setSelected(new Set());
+      }
+    },
+  });
+
+  const applySavedView = (viewId: string) => {
+    const view = savedViews.find((v) => v.id === viewId);
+    if (!view) return;
+    const next = accountsFiltersFromSavedView(view);
+    setQ(next.q);
+    setStatus(next.status);
+    setUnassignedOnly(next.unassignedOnly);
+    setOwnerFilter(next.ownerAdministratorId);
+    setPage(0);
+    setSelected(new Set());
+  };
+
+  const toggleRow = (key: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const createError =
+    createMutation.error instanceof EdgeApiError
+      ? createMutation.error.message
+      : createMutation.error
+        ? "Could not create account"
+        : null;
+
+  const checkDuplicates = async () => {
+    if (!form.legalName.trim()) {
+      setDupPreview("Enter a legal name first.");
+      return;
+    }
+    try {
+      const raw = await edgeApi.findSalesAccountDuplicates({
+        legalName: form.legalName.trim(),
+        legalIdentifier: form.legalIdentifier.trim() || null,
+        emailDomain: form.emailDomain.trim() || null,
+        phoneNormalized: form.phoneNormalized.trim() || null,
+        country: form.country.trim() || null,
+        verticalId: activeVerticalId ?? null,
+      });
+      const list = Array.isArray(raw)
+        ? raw
+        : Array.isArray((raw as { data?: unknown[] })?.data)
+          ? (raw as { data: unknown[] }).data
+          : [];
+      if (!list.length) {
+        setDupPreview("No matching accounts in this workspace scope.");
+        return;
+      }
+      setDupPreview(
+        `${list.length} possible match(es). Review before forcing create.`,
+      );
+    } catch (err) {
+      setDupPreview(
+        err instanceof EdgeApiError ? err.message : "Duplicate check failed",
+      );
+    }
+  };
+
+  if (platformLoading) {
+    return <EdgeLoadingState label="Loading workspace…" />;
+  }
+
+  if (!canRead) {
+    return (
+      <EdgeForbiddenState description="Requires platform:sales:accounts:read." />
+    );
+  }
+
+  const header = (
+    <PageHeader
+      title="Customers & Accounts"
+      description={
+        chromeMode === "workspace"
+          ? `SaaS customer relationships for ${workspaceLabel ?? "this vertical"} — not end consumers, not tenants.`
+          : "Commercial accounts across the ecosystem. Prefer a Vertical Workspace for scoped portfolio work."
+      }
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void listQuery.refetch()}
+            disabled={listQuery.isFetching}
+          >
+            <RefreshCw className={cn("size-3.5", listQuery.isFetching && "animate-spin")} />
+            Refresh
+          </Button>
+          {canExport ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="customers-export"
+              disabled={exportMutation.isPending}
+              onClick={() => exportMutation.mutate()}
+            >
+              <Download className="size-3.5" />
+              Export
+            </Button>
+          ) : null}
+          {canRead ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSaveViewName("");
+                setSaveViewOpen(true);
+              }}
+            >
+              <Save className="size-3.5" />
+              Save view
+            </Button>
+          ) : null}
+          {canUpdate && selected.size > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="customers-bulk-assign"
+              onClick={() => {
+                setBulkResults(null);
+                setBulkOwnerId("");
+                setBulkOpen(true);
+              }}
+            >
+              <UserPlus className="size-3.5" />
+              Assign ({selected.size})
+            </Button>
+          ) : null}
+          {canCreate ? (
+            <Button
+              type="button"
+              size="sm"
+              data-testid="customers-create-open"
+              onClick={() => {
+                createMutation.reset();
+                setDupPreview(null);
+                setForm(emptyForm);
+                setCreateOpen(true);
+              }}
+            >
+              <Plus className="size-3.5" />
+              Add customer
+            </Button>
+          ) : null}
+        </div>
+      }
+    />
+  );
+
+  return (
+    <div className="space-y-[var(--space-5)]" data-testid="edge-customers-module">
+      {!embedded ? (
+        <>
+          <EdgeContextModeBanner domainLabel="Customers & Accounts" />
+          {header}
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="type-md font-semibold text-[var(--text-primary)]">
+              Customers & Accounts
+            </h2>
+            <p className="type-xs text-[var(--text-muted)]">
+              Commercial accounts (P4) — open the dedicated module for Account 360.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href="/edge/customers">Open full module</Link>
+            </Button>
+            {canCreate ? (
+              <Button
+                size="sm"
+                data-testid="customers-create-open"
+                onClick={() => {
+                  createMutation.reset();
+                  setForm(emptyForm);
+                  setCreateOpen(true);
+                }}
+              >
+                <Plus className="size-3.5" />
+                Add customer
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {!embedded && overview?.accountsTotal != null ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
+            <p className="type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Accounts in scope
+            </p>
+            <p className="type-lg font-semibold text-[var(--text-primary)]">
+              {overview.accountsTotal}
+            </p>
+            <p className="type-xs text-[var(--text-secondary)]">
+              From sales overview · vertical-scoped when workspace is active
+            </p>
+          </div>
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
+            <p className="type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Directory page
+            </p>
+            <p className="type-lg font-semibold text-[var(--text-primary)]">
+              {items.length}
+              <span className="type-sm font-normal text-[var(--text-muted)]">
+                {" "}
+                / {total}
+              </span>
+            </p>
+            <p className="type-xs text-[var(--text-secondary)]">
+              Server-side search & pagination
+            </p>
+          </div>
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
+            <p className="type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Scope
+            </p>
+            <p className="type-md font-semibold text-[var(--text-primary)]">
+              {chromeMode === "workspace"
+                ? (workspaceLabel ?? "Workspace")
+                : "Global console"}
+            </p>
+            <p className="type-xs text-[var(--text-secondary)]">
+              Customer ≠ tenant ≠ BB organization
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      <FilterBar
+        search={q}
+        onSearchChange={(v) => {
+          setQ(v);
+          setPage(0);
+        }}
+        searchPlaceholder="Search name, number, domain…"
+        chips={[
+          ...(status
+            ? [
+                {
+                  id: "status",
+                  label: `Status: ${accountStatusLabel(status)}`,
+                  onRemove: () => {
+                    setStatus("");
+                    setPage(0);
+                  },
+                },
+              ]
+            : []),
+          ...(unassignedOnly
+            ? [
+                {
+                  id: "unassigned",
+                  label: "Unassigned owner",
+                  onRemove: () => {
+                    setUnassignedOnly(false);
+                    setPage(0);
+                  },
+                },
+              ]
+            : []),
+          ...(ownerFilter
+            ? [
+                {
+                  id: "owner",
+                  label: `Owner: ${adminLabel(ownerFilter)}`,
+                  onRemove: () => {
+                    setOwnerFilter("");
+                    setPage(0);
+                  },
+                },
+              ]
+            : []),
+        ]}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
+              <span className="sr-only">Saved views</span>
+              <Select
+                className={fieldControlClass + " h-8 w-auto max-w-[10rem]"}
+                value=""
+                aria-label="Apply saved view"
+                onChange={(e) => {
+                  if (e.target.value) applySavedView(e.target.value);
+                }}
+              >
+                <option value="">Saved views…</option>
+                {savedViews.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
+              <span className="sr-only">Status filter</span>
+              <Select
+                className={fieldControlClass + " h-8 w-auto"}
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value);
+                  setPage(0);
+                }}
+                aria-label="Filter by account status"
+              >
+                <option value="">All statuses</option>
+                {["PROSPECT", "QUALIFIED", "ACTIVE_CUSTOMER", "INACTIVE", "ARCHIVED"].map(
+                  (s) => (
+                    <option key={s} value={s}>
+                      {accountStatusLabel(s)}
+                    </option>
+                  ),
+                )}
+              </Select>
+            </label>
+            <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
+              <span className="sr-only">Owner filter</span>
+              <Select
+                className={fieldControlClass + " h-8 w-auto max-w-[12rem]"}
+                value={ownerFilter}
+                disabled={unassignedOnly}
+                onChange={(e) => {
+                  setOwnerFilter(e.target.value);
+                  setUnassignedOnly(false);
+                  setPage(0);
+                }}
+                aria-label="Filter by account owner"
+              >
+                <option value="">All owners</option>
+                {admins.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <Button
+              type="button"
+              size="sm"
+              variant={unassignedOnly ? "secondary" : "outline"}
+              aria-pressed={unassignedOnly}
+              onClick={() => {
+                setUnassignedOnly((v) => !v);
+                setOwnerFilter("");
+                setPage(0);
+              }}
+            >
+              Unassigned
+            </Button>
+          </div>
+        }
+      />
+
+      {listQuery.isLoading ? (
+        <EdgeLoadingState label="Loading customers…" />
+      ) : listQuery.isError ? (
+        <EdgeErrorState
+          error={listQuery.error}
+          onRetry={() => void listQuery.refetch()}
+        />
+      ) : items.length === 0 ? (
+        <EdgeEmptyState
+          title="No customer accounts"
+          description={
+            q || status || unassignedOnly || ownerFilter
+              ? "No accounts match the current filters in this workspace scope."
+              : "Register the first SaaS customer relationship for this vertical."
+          }
+        />
+      ) : (
+        <>
+          <DataTable<CommercialAccount>
+            density="compact"
+            stickyHeader
+            rowKey={(row) => row.id}
+            rows={items}
+            selectedKeys={canUpdate ? selected : undefined}
+            onToggleRow={canUpdate ? toggleRow : undefined}
+            emptyTitle="No customer accounts"
+            columns={[
+              {
+                id: "name",
+                header: "Customer",
+                cell: (row) => (
+                  <div className="min-w-0">
+                    <Link
+                      href={`/edge/customers/${row.id}`}
+                      className="font-medium text-[var(--primary)] hover:underline"
+                    >
+                      {accountDisplayName(row)}
+                    </Link>
+                    <p className="type-xs text-[var(--text-muted)]">
+                      {row.accountNumber}
+                      {row.legalIdentifier ? ` · ${row.legalIdentifier}` : ""}
+                    </p>
+                  </div>
+                ),
+              },
+              {
+                id: "type",
+                header: "Type",
+                cell: (row) => (
+                  <span className="type-sm text-[var(--text-secondary)]">
+                    {accountTypeLabel(row.accountType)}
+                  </span>
+                ),
+              },
+              {
+                id: "status",
+                header: "Lifecycle",
+                cell: (row) => (
+                  <StatusBadge
+                    tone={accountStatusTone(row.status)}
+                    label={accountStatusLabel(row.status)}
+                  />
+                ),
+              },
+              {
+                id: "geo",
+                header: "Location",
+                cell: (row) => (
+                  <span className="type-sm text-[var(--text-secondary)]">
+                    {[row.city, row.country].filter(Boolean).join(", ") || "—"}
+                  </span>
+                ),
+              },
+              {
+                id: "industry",
+                header: "Industry",
+                cell: (row) => (
+                  <span className="type-sm text-[var(--text-secondary)]">
+                    {row.industry ?? "—"}
+                  </span>
+                ),
+              },
+              {
+                id: "owner",
+                header: "Owner",
+                cell: (row) => (
+                  <span className="type-sm text-[var(--text-secondary)]">
+                    {adminLabel(row.ownerAdministratorId)}
+                  </span>
+                ),
+              },
+              {
+                id: "updated",
+                header: "Updated",
+                cell: (row) => (
+                  <span className="type-xs text-[var(--text-muted)]">
+                    {row.updatedAt
+                      ? new Date(row.updatedAt).toLocaleString()
+                      : "—"}
+                  </span>
+                ),
+              },
+            ]}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="type-xs text-[var(--text-muted)]">
+              Showing {page * PAGE_SIZE + 1}–
+              {Math.min((page + 1) * PAGE_SIZE, total)} of {total}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={page === 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+              >
+                Previous
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={(page + 1) * PAGE_SIZE >= total}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
+
+      <EdgePermissionGate permission="platform:sales:accounts:create">
+        <EdgeFormModal
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          title="Register customer account"
+          description="Creates a P4 commercial account for the SaaS relationship. Does not create a tenant, subscription, or BB organization."
+          size="lg"
+          dirty={Boolean(form.legalName || form.tradeName)}
+          submitting={createMutation.isPending}
+          submitLabel="Create account"
+          error={createError}
+          testId="customers-create-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            createMutation.mutate();
+          }}
+          footerExtra={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => void checkDuplicates()}
+            >
+              Check duplicates
+            </Button>
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 sm:col-span-2">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Legal name *
+              </span>
+              <input
+                required
+                className={fieldControlClass}
+                value={form.legalName}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, legalName: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Trade name
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.tradeName}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, tradeName: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Account type
+              </span>
+              <Select
+                value={form.accountType}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, accountType: e.target.value }))
+                }
+              >
+                {ACCOUNT_TYPE_OPTIONS.map((t) => (
+                  <option key={t} value={t}>
+                    {accountTypeLabel(t)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Country
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.country}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, country: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Region
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.region}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, region: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                City
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.city}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, city: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1 sm:col-span-2">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Address
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.addressLine1}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, addressLine1: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Industry / category
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.industry}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, industry: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Company size
+              </span>
+              <Select
+                value={form.companySize}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, companySize: e.target.value }))
+                }
+              >
+                <option value="">—</option>
+                {COMPANY_SIZE_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Legal identifier
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.legalIdentifier}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, legalIdentifier: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Identifier type
+              </span>
+              <input
+                className={fieldControlClass}
+                placeholder="SIRET, VAT, EIN…"
+                value={form.legalIdentifierType}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    legalIdentifierType: e.target.value,
+                  }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Email domain
+              </span>
+              <input
+                className={fieldControlClass}
+                placeholder="company.com"
+                value={form.emailDomain}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, emailDomain: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Phone (normalized)
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.phoneNormalized}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, phoneNormalized: e.target.value }))
+                }
+              />
+            </label>
+            <label className="space-y-1 sm:col-span-2">
+              <span className="type-xs font-medium text-[var(--text-secondary)]">
+                Website
+              </span>
+              <input
+                className={fieldControlClass}
+                value={form.website}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, website: e.target.value }))
+                }
+              />
+            </label>
+            {dupPreview ? (
+              <p
+                className="sm:col-span-2 type-sm text-[var(--warning)]"
+                role="status"
+              >
+                {dupPreview}
+              </p>
+            ) : null}
+            <label className="flex items-center gap-2 sm:col-span-2 type-sm">
+              <input
+                type="checkbox"
+                checked={form.forceCreateDespiteDuplicates}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    forceCreateDespiteDuplicates: e.target.checked,
+                  }))
+                }
+              />
+              Force create despite possible duplicates (audited conflict override)
+            </label>
+            {chromeMode === "workspace" && !activeVerticalId ? (
+              <p className="sm:col-span-2 type-sm text-[var(--danger)]">
+                Workspace vertical is not confirmed — creation is unsafe until
+                context is synchronized.
+              </p>
+            ) : null}
+          </div>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgeFormModal
+        open={saveViewOpen}
+        onOpenChange={setSaveViewOpen}
+        title="Save directory view"
+        description="Persists current filters as a personal ACCOUNT saved view (P4 sales views)."
+        submitting={saveViewMutation.isPending}
+        submitLabel="Save view"
+        error={
+          saveViewMutation.error instanceof EdgeApiError
+            ? saveViewMutation.error.message
+            : saveViewMutation.error
+              ? "Could not save view"
+              : null
+        }
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!saveViewName.trim()) return;
+          saveViewMutation.mutate();
+        }}
+      >
+        <label className="space-y-1">
+          <span className="type-xs font-medium">View name *</span>
+          <input
+            required
+            className={fieldControlClass}
+            value={saveViewName}
+            onChange={(e) => setSaveViewName(e.target.value)}
+            aria-label="Saved view name"
+          />
+        </label>
+      </EdgeFormModal>
+
+      <EdgePermissionGate permission="platform:sales:accounts:update">
+        <EdgeFormModal
+          open={bulkOpen}
+          onOpenChange={setBulkOpen}
+          title="Bulk assign owners"
+          description={`${selected.size} account(s) selected. Each update is authorized independently; partial failures are reported.`}
+          submitting={bulkAssignMutation.isPending}
+          submitLabel="Assign selected"
+          error={
+            bulkAssignMutation.error instanceof EdgeApiError
+              ? bulkAssignMutation.error.message
+              : null
+          }
+          testId="customers-bulk-assign-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            bulkAssignMutation.mutate();
+          }}
+        >
+          <div className="space-y-3">
+            <label className="space-y-1 block">
+              <span className="type-xs font-medium">Owner administrator</span>
+              <Select
+                value={bulkOwnerId}
+                onChange={(e) => setBulkOwnerId(e.target.value)}
+                aria-label="Bulk assign owner"
+              >
+                <option value="">Unassign</option>
+                {admins.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            {bulkResults ? (
+              <div
+                className="max-h-48 overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] p-2"
+                role="status"
+                aria-live="polite"
+              >
+                <p className="type-xs text-[var(--text-muted)] mb-2">
+                  {summarizeBulkAssign(bulkResults).ok} ok ·{" "}
+                  {summarizeBulkAssign(bulkResults).failed} failed
+                </p>
+                <ul className="space-y-1">
+                  {bulkResults.map((r) => (
+                    <li key={r.accountId} className="type-xs">
+                      <span
+                        className={
+                          r.ok
+                            ? "text-[var(--success)]"
+                            : "text-[var(--danger)]"
+                        }
+                      >
+                        {r.ok ? "OK" : "FAIL"}
+                      </span>{" "}
+                      {r.accountId.slice(0, 8)}…
+                      {r.error ? ` — ${r.error}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+    </div>
+  );
+}

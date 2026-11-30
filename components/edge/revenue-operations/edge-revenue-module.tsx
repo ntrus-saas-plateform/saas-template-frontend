@@ -21,6 +21,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { edgeApi } from "@/lib/api/edge";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
@@ -280,8 +281,12 @@ function EdgeRevenueStudio() {
   });
 
   const metricsQuery = useQuery({
-    queryKey: ["edge", "revenue", "metrics"],
-    queryFn: () => edgeApi.listRevenueMetricDefinitions({ limit: 100 }),
+    queryKey: ["edge", "revenue", "metrics", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listRevenueMetricDefinitions({
+        limit: 100,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled: canRead && activeTab === "metrics",
   });
 
@@ -327,7 +332,7 @@ function EdgeRevenueStudio() {
   });
 
   const commissionQuery = useQuery({
-    queryKey: ["edge", "revenue", "commission", "plans"],
+    queryKey: ["edge", "revenue", "commission", "plans", activeVerticalId],
     queryFn: () => edgeApi.listCommissionPlans(),
     enabled:
       hasEdgePermission(permissions, "platform:commission:read") &&
@@ -357,8 +362,12 @@ function EdgeRevenueStudio() {
     unwrapData<RevenueForecast[]>(forecastsQuery.data) ?? [];
 
   const alertsQuery = useQuery({
-    queryKey: ["edge", "business", "alerts"],
-    queryFn: () => edgeApi.listBusinessAlerts({ limit: 50 }),
+    queryKey: ["edge", "business", "alerts", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBusinessAlerts({
+        limit: 50,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled:
       hasAnyEdgePermission(permissions, [
         "platform:business:read",
@@ -367,8 +376,12 @@ function EdgeRevenueStudio() {
   });
 
   const reportsQuery = useQuery({
-    queryKey: ["edge", "business", "reports"],
-    queryFn: () => edgeApi.listBusinessReports({ limit: 50 }),
+    queryKey: ["edge", "business", "reports", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listBusinessReports({
+        limit: 50,
+        verticalId: activeVerticalId ?? undefined,
+      }),
     enabled:
       hasAnyEdgePermission(permissions, [
         "platform:business:reports:manage",
@@ -378,7 +391,7 @@ function EdgeRevenueStudio() {
   });
 
   const auditQuery = useQuery({
-    queryKey: ["edge", "business", "audit"],
+    queryKey: ["edge", "business", "audit", activeVerticalId],
     queryFn: () => edgeApi.listBusinessAudit({ limit: 50 }),
     enabled:
       hasEdgePermission(permissions, "platform:business:governance:manage") &&
@@ -507,6 +520,7 @@ function EdgeRevenueStudio() {
   );
   const [calcMsg, setCalcMsg] = useState<string | null>(null);
   const [approveMsg, setApproveMsg] = useState<string | null>(null);
+  const [calcOpen, setCalcOpen] = useState(false);
 
   const [churnStart, setChurnStart] = useState("");
   const [churnEnd, setChurnEnd] = useState("");
@@ -525,6 +539,7 @@ function EdgeRevenueStudio() {
   const [decisionCode, setDecisionCode] = useState("");
   const [decisionTitle, setDecisionTitle] = useState("");
   const [decisionMsg, setDecisionMsg] = useState<string | null>(null);
+  const [decisionOpen, setDecisionOpen] = useState(false);
 
   const computeChurnMutation = useMutation({
     mutationFn: () =>
@@ -674,6 +689,7 @@ function EdgeRevenueStudio() {
   return (
     <EdgeStudioShell
       title="Revenue studio"
+      domainLabel="Revenue"
       description="Analytics & workflows only — no invoice/payment/subscription writes. Contracted ≠ invoiced ≠ collected. GRR excludes expansion."
       groups={studioGroups}
       section={activeTab}
@@ -1374,114 +1390,20 @@ function EdgeRevenueStudio() {
             </div>
           ) : null}
           {canCommissionCalc ? (
-            <div
-              className="space-y-[var(--space-2)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-3)]"
-              data-testid="commission-calc-panel"
-            >
+            <div className="space-y-[var(--space-2)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-3)]">
               <p className="type-sm font-semibold">Calculate snapshot</p>
-              <div className="flex flex-wrap gap-2">
-                <input
-                  className={fieldControlClass}
-                  placeholder="Plan id (uuid)"
-                  aria-label="Calculation plan id"
-                  value={calcPlanId}
-                  onChange={(e) => setCalcPlanId(e.target.value)}
-                />
-                <input
-                  className={fieldControlClass}
-                  placeholder="Calculation key"
-                  aria-label="Calculation key"
-                  value={calcKey}
-                  onChange={(e) => setCalcKey(e.target.value)}
-                />
-                <input
-                  className={fieldControlClass}
-                  type="date"
-                  aria-label="Calculation period start"
-                  value={calcStart}
-                  onChange={(e) => setCalcStart(e.target.value)}
-                />
-                <input
-                  className={fieldControlClass}
-                  type="date"
-                  aria-label="Calculation period end"
-                  value={calcEnd}
-                  onChange={(e) => setCalcEnd(e.target.value)}
-                />
-                <input
-                  className={fieldControlClass}
-                  type="number"
-                  placeholder="Basis amount (optional)"
-                  aria-label="Basis amount"
-                  value={calcBasis}
-                  onChange={(e) => setCalcBasis(e.target.value)}
-                />
-                <Button
-                  disabled={
-                    !calcPlanId.trim() ||
-                    !calcKey.trim() ||
-                    !calcStart ||
-                    !calcEnd ||
-                    calculateMutation.isPending
-                  }
-                  onClick={() => calculateMutation.mutate()}
-                  data-testid="calculate-commission"
-                >
-                  {calculateMutation.isPending ? "Calculating..." : "Calculate"}
-                </Button>
-              </div>
-              {calcMsg ? (
-                <p className="type-sm text-[var(--text-secondary)]">{calcMsg}</p>
-              ) : null}
-              {calculation ? (
-                <div
-                  className="space-y-[var(--space-2)] rounded-[var(--radius-sm)] border border-[var(--border)] p-[var(--space-3)]"
-                  data-testid="commission-calc-result"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      tone={
-                        calculation.status === "APPROVED"
-                          ? "success"
-                          : calculation.status === "REJECTED" ||
-                              calculation.status === "SUPERSEDED"
-                            ? "danger"
-                            : "info"
-                      }
-                    >
-                      {calculation.status}
-                    </Badge>
-                    <span className="type-sm font-mono">
-                      {calculation.totalAmount != null
-                        ? `${calculation.totalAmount} ${calculation.currency}`
-                        : "Amount unavailable — no basis (never invented)"}
-                    </span>
-                    <span className="type-xs text-[var(--text-muted)]">
-                      quality {calculation.dataQuality} · v
-                      {calculation.version}
-                    </span>
-                  </div>
-                  {canCommissionApprove &&
-                  (calculation.status === "CALCULATED" ||
-                    calculation.status === "PENDING_APPROVAL") ? (
-                    <Button
-                      variant="outline"
-                      disabled={approveMutation.isPending}
-                      onClick={() => approveMutation.mutate()}
-                      data-testid="approve-commission"
-                    >
-                      {approveMutation.isPending
-                        ? "Approving..."
-                        : "Approve (SoD)"}
-                    </Button>
-                  ) : null}
-                  {approveMsg ? (
-                    <p className="type-sm text-[var(--text-secondary)]">
-                      {approveMsg}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
+              <Button
+                size="sm"
+                onClick={() => {
+                  setCalcMsg(null);
+                  setApproveMsg(null);
+                  setCalculation(null);
+                  setCalcOpen(true);
+                }}
+                data-testid="commission-calc-open"
+              >
+                Calculate snapshot
+              </Button>
             </div>
           ) : null}
           {planMsg ? (
@@ -1533,36 +1455,18 @@ function EdgeRevenueStudio() {
         <section className="space-y-3" data-testid="rev-reports">
           <h2 className="type-md font-semibold">Business reports &amp; audit</h2>
           {hasEdgePermission(permissions, "platform:business:manage") ? (
-            <form
-              className="flex flex-wrap gap-2 rounded border border-[var(--border)] p-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                createDecisionMutation.mutate();
-              }}
-            >
-              <input
-                className={fieldControlClass}
-                placeholder="Decision code"
-                value={decisionCode}
-                onChange={(e) => setDecisionCode(e.target.value)}
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Title"
-                value={decisionTitle}
-                onChange={(e) => setDecisionTitle(e.target.value)}
-                required
-              />
-              <Button type="submit" disabled={createDecisionMutation.isPending}>
+            <div className="flex flex-wrap gap-2 rounded border border-[var(--border)] p-3">
+              <Button
+                size="sm"
+                onClick={() => {
+                  setDecisionMsg(null);
+                  setDecisionOpen(true);
+                }}
+                data-testid="record-decision-open"
+              >
                 Record decision
               </Button>
-              {decisionMsg ? (
-                <p className="w-full type-xs text-[var(--text-secondary)]">
-                  {decisionMsg}
-                </p>
-              ) : null}
-            </form>
+            </div>
           ) : null}
           <QueryShell
             loading={reportsQuery.isLoading}
@@ -1624,6 +1528,183 @@ function EdgeRevenueStudio() {
             </DenseTable>
           </QueryShell>
         </section>
+      ) : null}
+      {/* Modal forms live outside the section conditionals so success states
+          (calculation snapshot, recorded decision) survive section changes. */}
+      {canCommissionCalc ? (
+        <EdgeFormModal
+          open={calcOpen}
+          onOpenChange={setCalcOpen}
+          title="Calculate snapshot"
+          onSubmit={() => {
+            // Same guard as the original disabled Calculate button.
+            if (
+              !calcPlanId.trim() ||
+              !calcKey.trim() ||
+              !calcStart ||
+              !calcEnd ||
+              calculateMutation.isPending
+            ) {
+              return;
+            }
+            calculateMutation.mutate();
+          }}
+          submitting={calculateMutation.isPending}
+          submitLabel="Calculate"
+          size="md"
+          testId="commission-calc-panel"
+          validateStep={(index) => {
+            if (index !== 0) return true;
+            if (!calcPlanId.trim() || !calcKey.trim()) {
+              return "Plan id and calculation key are required.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Plan id (uuid)"
+                    aria-label="Calculation plan id"
+                    value={calcPlanId}
+                    onChange={(e) => setCalcPlanId(e.target.value)}
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Calculation key"
+                    aria-label="Calculation key"
+                    value={calcKey}
+                    onChange={(e) => setCalcKey(e.target.value)}
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "period",
+              label: "Period",
+              content: (
+                <div className="space-y-[var(--space-2)]">
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      className={fieldControlClass}
+                      type="date"
+                      aria-label="Calculation period start"
+                      value={calcStart}
+                      onChange={(e) => setCalcStart(e.target.value)}
+                    />
+                    <input
+                      className={fieldControlClass}
+                      type="date"
+                      aria-label="Calculation period end"
+                      value={calcEnd}
+                      onChange={(e) => setCalcEnd(e.target.value)}
+                    />
+                    <input
+                      className={fieldControlClass}
+                      type="number"
+                      placeholder="Basis amount (optional)"
+                      aria-label="Basis amount"
+                      value={calcBasis}
+                      onChange={(e) => setCalcBasis(e.target.value)}
+                    />
+                  </div>
+                  {calcMsg ? (
+                    <p className="type-sm text-[var(--text-secondary)]">
+                      {calcMsg}
+                    </p>
+                  ) : null}
+                  {calculation ? (
+                    <div
+                      className="space-y-[var(--space-2)] rounded-[var(--radius-sm)] border border-[var(--border)] p-[var(--space-3)]"
+                      data-testid="commission-calc-result"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          tone={
+                            calculation.status === "APPROVED"
+                              ? "success"
+                              : calculation.status === "REJECTED" ||
+                                  calculation.status === "SUPERSEDED"
+                                ? "danger"
+                                : "info"
+                          }
+                        >
+                          {calculation.status}
+                        </Badge>
+                        <span className="type-sm font-mono">
+                          {calculation.totalAmount != null
+                            ? `${calculation.totalAmount} ${calculation.currency}`
+                            : "Amount unavailable — no basis (never invented)"}
+                        </span>
+                        <span className="type-xs text-[var(--text-muted)]">
+                          quality {calculation.dataQuality} · v
+                          {calculation.version}
+                        </span>
+                      </div>
+                      {canCommissionApprove &&
+                      (calculation.status === "CALCULATED" ||
+                        calculation.status === "PENDING_APPROVAL") ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={approveMutation.isPending}
+                          onClick={() => approveMutation.mutate()}
+                          data-testid="approve-commission"
+                        >
+                          {approveMutation.isPending
+                            ? "Approving..."
+                            : "Approve (SoD)"}
+                        </Button>
+                      ) : null}
+                      {approveMsg ? (
+                        <p className="type-sm text-[var(--text-secondary)]">
+                          {approveMsg}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
+
+      {hasEdgePermission(permissions, "platform:business:manage") ? (
+        <EdgeFormModal
+          open={decisionOpen}
+          onOpenChange={setDecisionOpen}
+          title="Record decision"
+          onSubmit={() => createDecisionMutation.mutate()}
+          submitting={createDecisionMutation.isPending}
+          submitLabel="Record decision"
+          size="sm"
+          testId="record-decision-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="Decision code"
+            value={decisionCode}
+            onChange={(e) => setDecisionCode(e.target.value)}
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="Title"
+            value={decisionTitle}
+            onChange={(e) => setDecisionTitle(e.target.value)}
+            required
+          />
+          {decisionMsg ? (
+            <p className="w-full type-xs text-[var(--text-secondary)]">
+              {decisionMsg}
+            </p>
+          ) : null}
+        </EdgeFormModal>
       ) : null}
     </EdgeStudioShell>
   );

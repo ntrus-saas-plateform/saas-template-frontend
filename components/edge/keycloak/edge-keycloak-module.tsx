@@ -17,6 +17,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { Select } from "@/components/ui/select";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -359,6 +360,7 @@ function EdgeKeycloakStudio() {
   return (
     <EdgeStudioShell
       title="Keycloak studio"
+      domainLabel="Keycloak"
       description="Infrastructure topology only — never tenant users, orgs, roles, or invitations."
       groups={studioGroups}
       section={tab}
@@ -390,90 +392,22 @@ function EdgeKeycloakStudio() {
                   {servers.items.length} serveur(s) enregistré(s) — les credentials restent
                   chiffrés côté serveur (Vault), jamais affichés.
                 </p>
-                {canManage ? (
-                  <Button type="button" onClick={() => setRegisterOpen((o) => !o)}>
-                    {registerOpen ? "Annuler" : "Enregistrer un serveur"}
-                  </Button>
-                ) : null}
               </div>
 
-              {registerOpen && canManage ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Enregistrer un serveur Keycloak" />
                   <CardBody>
-                    <form onSubmit={onRegister} className="grid gap-[var(--space-3)] md:grid-cols-2">
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Provider ID"
-                        required
-                        value={registerForm.providerId}
-                        onChange={(e) =>
-                          setRegisterForm((f) => ({ ...f, providerId: e.target.value }))
-                        }
-                        aria-label="Provider ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Code (ex. kc-prod-1)"
-                        required
-                        value={registerForm.code}
-                        onChange={(e) => setRegisterForm((f) => ({ ...f, code: e.target.value }))}
-                        aria-label="Code"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Nom"
-                        required
-                        value={registerForm.name}
-                        onChange={(e) => setRegisterForm((f) => ({ ...f, name: e.target.value }))}
-                        aria-label="Nom"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="https://keycloak.example.com"
-                        required
-                        value={registerForm.baseUrl}
-                        onChange={(e) =>
-                          setRegisterForm((f) => ({ ...f, baseUrl: e.target.value }))
-                        }
-                        aria-label="Base URL"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Admin realm (master)"
-                        value={registerForm.adminRealm}
-                        onChange={(e) =>
-                          setRegisterForm((f) => ({ ...f, adminRealm: e.target.value }))
-                        }
-                        aria-label="Admin realm"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Admin client ID"
-                        required
-                        value={registerForm.adminClientId}
-                        onChange={(e) =>
-                          setRegisterForm((f) => ({ ...f, adminClientId: e.target.value }))
-                        }
-                        aria-label="Admin client ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        type="password"
-                        placeholder="Credential (secret → Vault)"
-                        value={registerForm.adminCredential}
-                        onChange={(e) =>
-                          setRegisterForm((f) => ({ ...f, adminCredential: e.target.value }))
-                        }
-                        aria-label="Credential"
-                        autoComplete="new-password"
-                      />
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={registerServer.isPending}>
-                          {registerServer.isPending ? "Enregistrement..." : "Enregistrer"}
-                        </Button>
-                      </div>
-                    </form>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        registerServer.reset();
+                        setRegisterOpen(true);
+                      }}
+                      data-testid="kc-register-open"
+                    >
+                      Enregistrer un serveur
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -684,6 +618,106 @@ function EdgeKeycloakStudio() {
           </div>
         </EdgePermissionGate>
       )}
+      {canManage ? (
+        <EdgeFormModal
+          open={registerOpen}
+          onOpenChange={setRegisterOpen}
+          title="Enregistrer un serveur Keycloak"
+          onSubmit={onRegister}
+          submitting={registerServer.isPending}
+          submitLabel="Enregistrer"
+          error={
+            registerServer.error
+              ? (registerServer.error as Error).message
+              : null
+          }
+          testId="kc-register-form"
+          steps={[
+            {
+              id: "server",
+              label: "Serveur",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Provider ID"
+                    required
+                    value={registerForm.providerId}
+                    onChange={(e) =>
+                      setRegisterForm((f) => ({ ...f, providerId: e.target.value }))
+                    }
+                    aria-label="Provider ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Code (ex. kc-prod-1)"
+                    required
+                    value={registerForm.code}
+                    onChange={(e) => setRegisterForm((f) => ({ ...f, code: e.target.value }))}
+                    aria-label="Code"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Nom"
+                    required
+                    value={registerForm.name}
+                    onChange={(e) => setRegisterForm((f) => ({ ...f, name: e.target.value }))}
+                    aria-label="Nom"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="https://keycloak.example.com"
+                    required
+                    value={registerForm.baseUrl}
+                    onChange={(e) =>
+                      setRegisterForm((f) => ({ ...f, baseUrl: e.target.value }))
+                    }
+                    aria-label="Base URL"
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "administration",
+              label: "Administration",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Admin realm (master)"
+                    value={registerForm.adminRealm}
+                    onChange={(e) =>
+                      setRegisterForm((f) => ({ ...f, adminRealm: e.target.value }))
+                    }
+                    aria-label="Admin realm"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Admin client ID"
+                    required
+                    value={registerForm.adminClientId}
+                    onChange={(e) =>
+                      setRegisterForm((f) => ({ ...f, adminClientId: e.target.value }))
+                    }
+                    aria-label="Admin client ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    type="password"
+                    placeholder="Credential (secret → Vault)"
+                    value={registerForm.adminCredential}
+                    onChange={(e) =>
+                      setRegisterForm((f) => ({ ...f, adminCredential: e.target.value }))
+                    }
+                    aria-label="Credential"
+                    autoComplete="new-password"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
     </EdgeStudioShell>
   );
 }

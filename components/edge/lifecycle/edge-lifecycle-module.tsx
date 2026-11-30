@@ -27,6 +27,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -297,6 +298,7 @@ function EdgeLifecycleStudio() {
   return (
     <EdgeStudioShell
       title="Lifecycle studio"
+      domainLabel="Lifecycle"
       description="Technical suspend / resume / deprovision via P7.4 — never invents SUSPENDED/DEPROVISIONED."
       groups={studioGroups}
       section={tab}
@@ -322,68 +324,20 @@ function EdgeLifecycleStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {records.total} record(s) lifecycle
                 </p>
-                {canSuspend ? (
-                  <Button
-                    type="button"
-                    onClick={() => setFormOpen((o) => !o)}
-                    data-testid="lc-create-toggle"
-                  >
-                    {formOpen ? "Annuler" : "Créer un record"}
-                  </Button>
-                ) : null}
               </div>
 
-              {formOpen && canSuspend ? (
+              {canSuspend ? (
                 <Card>
                   <CardHeader title="Nouveau record lifecycle (depuis Activation ACTIVE)" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreate}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setFormOpen(true)}
+                      data-testid="lc-create-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="activationRecordId (P7.10 ACTIVE)"
-                        required
-                        value={form.activationRecordId}
-                        onChange={(e) =>
-                          setForm((f) => ({
-                            ...f,
-                            activationRecordId: e.target.value,
-                          }))
-                        }
-                        aria-label="Activation Record ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="retentionPolicyRef (optionnel)"
-                        value={form.retentionPolicyRef}
-                        onChange={(e) =>
-                          setForm((f) => ({
-                            ...f,
-                            retentionPolicyRef: e.target.value,
-                          }))
-                        }
-                        aria-label="Retention policy ref"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="exportEvidenceRef (optionnel)"
-                        value={form.exportEvidenceRef}
-                        onChange={(e) =>
-                          setForm((f) => ({
-                            ...f,
-                            exportEvidenceRef: e.target.value,
-                          }))
-                        }
-                        aria-label="Export evidence ref"
-                      />
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={createRecord.isPending}>
-                          {createRecord.isPending ? "Création..." : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un record
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -496,95 +450,20 @@ function EdgeLifecycleStudio() {
                             Resume
                           </Button>
                         ) : null}
-                        {canDeprovision ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            data-testid="lc-deprovision-toggle"
-                            onClick={() => setDeprovisionOpen((o) => !o)}
-                          >
-                            {deprovisionOpen ? "Annuler" : "Deprovision"}
-                          </Button>
-                        ) : null}
                       </div>
 
-                      {deprovisionOpen && canDeprovision ? (
+                      {canDeprovision ? (
                         <Card>
                           <CardHeader title="Déprovisionnement technique (destructif)" />
                           <CardBody>
-                            <form
-                              onSubmit={onDeprovision}
-                              className="grid gap-[var(--space-3)]"
-                              data-testid="lc-deprovision-form"
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setDeprovisionOpen(true)}
+                              data-testid="lc-deprovision-open"
                             >
-                              <input
-                                className={fieldControlClass}
-                                placeholder="reason (obligatoire)"
-                                required
-                                value={deprovisionForm.reason}
-                                onChange={(e) =>
-                                  setDeprovisionForm((f) => ({
-                                    ...f,
-                                    reason: e.target.value,
-                                  }))
-                                }
-                                aria-label="Reason"
-                              />
-                              <input
-                                className={fieldControlClass}
-                                placeholder="exportEvidenceRef"
-                                value={deprovisionForm.exportEvidenceRef}
-                                onChange={(e) =>
-                                  setDeprovisionForm((f) => ({
-                                    ...f,
-                                    exportEvidenceRef: e.target.value,
-                                  }))
-                                }
-                                aria-label="Export evidence ref"
-                              />
-                              <label className="flex items-center gap-2 type-sm">
-                                <input
-                                  type="checkbox"
-                                  checked={deprovisionForm.authorized}
-                                  onChange={(e) =>
-                                    setDeprovisionForm((f) => ({
-                                      ...f,
-                                      authorized: e.target.checked,
-                                    }))
-                                  }
-                                  data-testid="lc-deprovision-authorized"
-                                />
-                                authorized === true
-                              </label>
-                              <label className="flex items-center gap-2 type-sm">
-                                <input
-                                  type="checkbox"
-                                  checked={deprovisionForm.confirmed}
-                                  onChange={(e) =>
-                                    setDeprovisionForm((f) => ({
-                                      ...f,
-                                      confirmed: e.target.checked,
-                                    }))
-                                  }
-                                  data-testid="lc-deprovision-confirmed"
-                                />
-                                confirmed === true
-                              </label>
-                              <Button
-                                type="submit"
-                                data-testid="lc-deprovision-submit"
-                                disabled={
-                                  deprovisionRecord.isPending ||
-                                  !deprovisionForm.authorized ||
-                                  !deprovisionForm.confirmed ||
-                                  !deprovisionForm.reason.trim()
-                                }
-                              >
-                                {deprovisionRecord.isPending
-                                  ? "Lancement..."
-                                  : "Lancer deprovision"}
-                              </Button>
-                            </form>
+                              Deprovision
+                            </Button>
                           </CardBody>
                         </Card>
                       ) : null}
@@ -695,6 +574,148 @@ function EdgeLifecycleStudio() {
           </div>
         </EdgePermissionGate>
       )}
+
+      {/* Modal forms live outside the section conditionals so they survive
+          section changes — same permission gates as the original inline forms. */}
+      <EdgePermissionGate permission="platform:lifecycle:suspend">
+        <EdgeFormModal
+          open={formOpen}
+          onOpenChange={setFormOpen}
+          title="Nouveau record lifecycle (depuis Activation ACTIVE)"
+          onSubmit={onCreate}
+          submitting={createRecord.isPending}
+          submitLabel="Créer"
+          testId="lc-create-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="activationRecordId (P7.10 ACTIVE)"
+            required
+            value={form.activationRecordId}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                activationRecordId: e.target.value,
+              }))
+            }
+            aria-label="Activation Record ID"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="retentionPolicyRef (optionnel)"
+            value={form.retentionPolicyRef}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                retentionPolicyRef: e.target.value,
+              }))
+            }
+            aria-label="Retention policy ref"
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="exportEvidenceRef (optionnel)"
+            value={form.exportEvidenceRef}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                exportEvidenceRef: e.target.value,
+              }))
+            }
+            aria-label="Export evidence ref"
+          />
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:lifecycle:deprovision">
+        <EdgeFormModal
+          open={deprovisionOpen}
+          onOpenChange={setDeprovisionOpen}
+          title="Déprovisionnement technique (destructif)"
+          onSubmit={onDeprovision}
+          submitting={deprovisionRecord.isPending}
+          submitLabel="Lancer deprovision"
+          testId="lc-deprovision-form"
+          validateStep={(index) =>
+            index === 0
+              ? deprovisionForm.reason.trim()
+                ? true
+                : "Le motif (reason) est requis."
+              : true
+          }
+          steps={[
+            {
+              id: "details",
+              label: "Motif",
+              content: (
+                <>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="reason (obligatoire)"
+                    required
+                    value={deprovisionForm.reason}
+                    onChange={(e) =>
+                      setDeprovisionForm((f) => ({
+                        ...f,
+                        reason: e.target.value,
+                      }))
+                    }
+                    aria-label="Reason"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="exportEvidenceRef"
+                    value={deprovisionForm.exportEvidenceRef}
+                    onChange={(e) =>
+                      setDeprovisionForm((f) => ({
+                        ...f,
+                        exportEvidenceRef: e.target.value,
+                      }))
+                    }
+                    aria-label="Export evidence ref"
+                  />
+                </>
+              ),
+            },
+            {
+              id: "confirmation",
+              label: "Confirmation",
+              content: (
+                <>
+                  <label className="flex items-center gap-2 type-sm">
+                    <input
+                      type="checkbox"
+                      checked={deprovisionForm.authorized}
+                      onChange={(e) =>
+                        setDeprovisionForm((f) => ({
+                          ...f,
+                          authorized: e.target.checked,
+                        }))
+                      }
+                      data-testid="lc-deprovision-authorized"
+                    />
+                    authorized === true
+                  </label>
+                  <label className="flex items-center gap-2 type-sm">
+                    <input
+                      type="checkbox"
+                      checked={deprovisionForm.confirmed}
+                      onChange={(e) =>
+                        setDeprovisionForm((f) => ({
+                          ...f,
+                          confirmed: e.target.checked,
+                        }))
+                      }
+                      data-testid="lc-deprovision-confirmed"
+                    />
+                    confirmed === true
+                  </label>
+                </>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

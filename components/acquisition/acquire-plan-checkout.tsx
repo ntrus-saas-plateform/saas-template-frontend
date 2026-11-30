@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { fieldControlClass } from "@/components/ui/field-control";
 
 type Challenge = {
@@ -32,7 +33,9 @@ export function AcquirePlanCheckout({
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [open, setOpen] = useState(false);
+  // Public checkout CTA: the modal opens on arrival (deep link friendly); the
+  // plan card keeps the trigger visible for re-entry once it is closed.
+  const [open, setOpen] = useState(true);
   const openedAtMs = useRef(Date.now());
 
   useEffect(() => {
@@ -129,29 +132,32 @@ export function AcquirePlanCheckout({
     }
   }
 
-  if (!open) {
-    return (
+  return (
+    <>
       <Button
         type="button"
         size="sm"
         variant="outline"
         onClick={() => setOpen(true)}
+        data-testid="acquire-plan-checkout-open"
       >
         {ctaLabel?.trim() || `Choisir ${planTitle}`}
       </Button>
-    );
-  }
-
-  return (
-    <form
-      className="mt-3 grid max-w-md gap-2 rounded border border-[var(--border)] p-3"
-      onSubmit={onSubmit}
-      data-testid="acquire-plan-checkout"
-    >
-      <p className="type-xs text-[var(--text-muted)]">
-        Checkout public — pas de carte bancaire stockée ici. Plan PUBLISHED
-        requis.
-      </p>
+      <EdgeFormModal
+        open={open}
+        onOpenChange={setOpen}
+        title="Checkout"
+        onSubmit={onSubmit}
+        submitting={pending}
+        submitLabel="Démarrer le checkout"
+        error={error}
+        size="sm"
+        testId="acquire-plan-checkout"
+      >
+        <p className="type-xs text-[var(--text-muted)]">
+          Checkout public — pas de carte bancaire stockée ici. Plan PUBLISHED
+          requis.
+        </p>
       <input
         className={fieldControlClass}
         type="email"
@@ -187,24 +193,7 @@ export function AcquirePlanCheckout({
         className="hidden"
         aria-hidden
       />
-      {error ? (
-        <p className="type-xs text-[var(--danger)]" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={pending || !challenge}>
-          {pending ? "Création…" : "Démarrer le checkout"}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={() => setOpen(false)}
-        >
-          Annuler
-        </Button>
-      </div>
-    </form>
+      </EdgeFormModal>
+    </>
   );
 }

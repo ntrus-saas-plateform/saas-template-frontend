@@ -484,9 +484,10 @@ export function buildThemeCss(t: AtlasTheme): string {
     `  --secondary: ${c.secondary};\n  --accent: ${c.accent};\n\n` +
     `  --success: ${c.success};\n  --warning: ${c.warning};\n  --danger: ${c.danger};\n  --info: ${c.info};\n` +
     `  --success-soft: ${d.successSoft};\n  --warning-soft: ${d.warningSoft};\n  --danger-soft: ${d.dangerSoft};\n  --info-soft: ${d.infoSoft};\n\n` +
-    `  --bg-app: ${c.bgApp};\n  --bg-surface: ${c.bgSurface};\n  --bg-elevated: ${c.bgSurface};\n\n` +
-    `  --text-primary: ${c.textPrimary};\n  --text-secondary: ${c.textSecondary};\n  --text-muted: ${c.textMuted};\n\n` +
+    `  --bg-app: ${c.bgApp};\n  --bg-canvas: ${c.bgApp};\n  --bg-surface: ${c.bgSurface};\n  --bg-elevated: ${c.bgSurface};\n\n` +
+    `  --text-primary: ${c.textPrimary};\n  --text-secondary: ${c.textSecondary};\n  --text-muted: ${c.textMuted};\n  --text-link: ${c.primary};\n\n` +
     `  --border: ${c.border};\n  --border-strong: ${c.borderStrong};\n\n` +
+    `  --status-healthy: ${c.success};\n  --status-unknown: ${c.textMuted};\n\n` +
     `  --radius: 10px;\n  --radius-sm: 6px;\n}`
   );
 }

@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const listExperienceProfiles = vi.fn();
@@ -189,5 +189,17 @@ describe("EdgeExperienceModule (P7.9 console)", () => {
     expect(screen.getByText("retail-pos")).toBeTruthy();
     expect(screen.getByText("Retail POS")).toBeTruthy();
     expect(listExperienceProfiles).toHaveBeenCalled();
+  });
+
+  it("ouvre le modal de création de profil via son trigger", async () => {
+    renderModule();
+    const trigger = await screen.findByTestId("exp-profile-open");
+    // Fermé au rendu : aucun champ du formulaire visible.
+    expect(screen.queryByTestId("exp-profile-form")).toBeNull();
+
+    fireEvent.click(trigger);
+    expect(await screen.findByTestId("exp-profile-form")).toBeTruthy();
+    expect(screen.getByLabelText("Code profil")).toBeTruthy();
+    expect(screen.getByLabelText("Nom profil")).toBeTruthy();
   });
 });

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
  */
 export default function EdgeAcquisitionPage() {
   return (
-    <div className="p-6" data-testid="edge-acquisition-page">
+    <div data-testid="edge-acquisition-page">
       <EdgeAcquisitionModule />
     </div>
   );

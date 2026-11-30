@@ -63,6 +63,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/providers/edge-platform-provider", () => ({
   useEdgePlatform: () => ({
+    chromeMode: "global",
+    activeVerticalId: null,
+    activeWorkspace: null,
+    workspaces: [],
+    exitWorkspace: async () => undefined,
+    isContextSwitching: false,
     permissions: [
       "platform:service_catalog:read",
       "platform:service_catalog:manage",

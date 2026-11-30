@@ -84,6 +84,8 @@ export type OperationsListPage<T> = {
 export type OperationsListFilter = {
   status?: string;
   serviceId?: string;
+  /** Workspace switch scope — services of this vertical. */
+  verticalId?: string;
   limit?: number;
   offset?: number;
 };
@@ -759,6 +761,7 @@ export type OperationalExceptionRecord = {
   approverId: string | null;
   expiresAt: string;
   compensatingControls: string | null;
+  verticalId?: string | null;
   createdAt: string;
 };
 

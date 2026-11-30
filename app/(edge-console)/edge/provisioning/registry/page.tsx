@@ -1,11 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/form";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -377,6 +379,12 @@ function RegistryManagementStudio() {
     contractId: "",
   });
   const [formError, setFormError] = useState<string | null>(null);
+  const [productOpen, setProductOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
+  const [platformOpen, setPlatformOpen] = useState(false);
+  const [envOpen, setEnvOpen] = useState(false);
+  const [contractOpen, setContractOpen] = useState(false);
+  const [compatOpen, setCompatOpen] = useState(false);
 
   const compatVersionsQuery = useQuery({
     queryKey: [
@@ -407,6 +415,7 @@ function RegistryManagementStudio() {
         description: productForm.description.trim() || null,
       }),
     onSuccess: async () => {
+      setProductOpen(false);
       setProductForm({ productId: "", code: "", name: "", description: "" });
       setFormError(null);
       await invalidate(["products"]);
@@ -422,6 +431,7 @@ function RegistryManagementStudio() {
         changeSummary: versionForm.changeSummary.trim() || null,
       }),
     onSuccess: async () => {
+      setVersionOpen(false);
       setVersionForm({
         technicalVersion: "",
         releaseChannel: "STABLE",
@@ -443,6 +453,7 @@ function RegistryManagementStudio() {
         secureConfigRef: platformForm.secureConfigRef.trim() || null,
       }),
     onSuccess: async () => {
+      setPlatformOpen(false);
       setPlatformForm({
         code: "",
         name: "",
@@ -466,6 +477,7 @@ function RegistryManagementStudio() {
         region: envForm.region.trim() || null,
       }),
     onSuccess: async () => {
+      setEnvOpen(false);
       setEnvForm({
         platformId: "",
         code: "",
@@ -490,6 +502,7 @@ function RegistryManagementStudio() {
         connectivityModel: contractForm.connectivityModel.trim(),
       }),
     onSuccess: async () => {
+      setContractOpen(false);
       setContractForm({
         productId: "",
         platformId: "",
@@ -507,6 +520,7 @@ function RegistryManagementStudio() {
   const evaluateCompat = useMutation({
     mutationFn: () => edgeApi.evaluateRegistryCompatibility(compatForm),
     onSuccess: async () => {
+      setCompatOpen(false);
       setFormError(null);
       await invalidate(["compatibility"]);
     },
@@ -591,7 +605,7 @@ function RegistryManagementStudio() {
           }}
           extra={
             tab === "versions" ? (
-              <select
+              <Select
                 className={fieldControlClass}
                 value={versionProductId}
                 onChange={(e) => {
@@ -606,7 +620,7 @@ function RegistryManagementStudio() {
                     {p.code} — {p.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : null
           }
         />
@@ -626,10 +640,6 @@ function RegistryManagementStudio() {
         />
       )}
 
-      {formError ? (
-        <p className="type-sm text-[var(--danger)]">{formError}</p>
-      ) : null}
-
       {tab === "products" ? (
         <EdgePermissionGate permission="platform:product_registry:read">
           <ProductsTab
@@ -637,14 +647,10 @@ function RegistryManagementStudio() {
             offset={offset}
             onOffsetChange={setOffset}
             canManage={canManageProducts}
-            catalogProducts={catalogProducts}
-            productForm={productForm}
-            setProductForm={setProductForm}
-            onCreate={(e) => {
-              e.preventDefault();
-              createProduct.mutate();
+            onCreateOpen={() => {
+              setFormError(null);
+              setProductOpen(true);
             }}
-            creating={createProduct.isPending}
           />
         </EdgePermissionGate>
       ) : null}
@@ -657,13 +663,10 @@ function RegistryManagementStudio() {
             offset={offset}
             onOffsetChange={setOffset}
             canManage={canManageProducts}
-            versionForm={versionForm}
-            setVersionForm={setVersionForm}
-            onCreate={(e) => {
-              e.preventDefault();
-              createVersion.mutate();
+            onCreateOpen={() => {
+              setFormError(null);
+              setVersionOpen(true);
             }}
-            creating={createVersion.isPending}
           />
         </EdgePermissionGate>
       ) : null}
@@ -675,13 +678,10 @@ function RegistryManagementStudio() {
             offset={offset}
             onOffsetChange={setOffset}
             canManage={canManagePlatforms}
-            platformForm={platformForm}
-            setPlatformForm={setPlatformForm}
-            onCreate={(e) => {
-              e.preventDefault();
-              createPlatform.mutate();
+            onCreateOpen={() => {
+              setFormError(null);
+              setPlatformOpen(true);
             }}
-            creating={createPlatform.isPending}
           />
         </EdgePermissionGate>
       ) : null}
@@ -693,14 +693,10 @@ function RegistryManagementStudio() {
             offset={offset}
             onOffsetChange={setOffset}
             canManage={canManageEnvironments}
-            platforms={platforms}
-            envForm={envForm}
-            setEnvForm={setEnvForm}
-            onCreate={(e) => {
-              e.preventDefault();
-              createEnvironment.mutate();
+            onCreateOpen={() => {
+              setFormError(null);
+              setEnvOpen(true);
             }}
-            creating={createEnvironment.isPending}
           />
         </EdgePermissionGate>
       ) : null}
@@ -723,15 +719,10 @@ function RegistryManagementStudio() {
             offset={offset}
             onOffsetChange={setOffset}
             canManage={canManageContracts}
-            catalogProducts={catalogProducts}
-            platforms={platforms}
-            contractForm={contractForm}
-            setContractForm={setContractForm}
-            onCreate={(e) => {
-              e.preventDefault();
-              createContract.mutate();
+            onCreateOpen={() => {
+              setFormError(null);
+              setContractOpen(true);
             }}
-            creating={createContract.isPending}
           />
         </EdgePermissionGate>
       ) : null}
@@ -742,34 +733,10 @@ function RegistryManagementStudio() {
           query={compatibilityQuery}
           offset={offset}
           onOffsetChange={setOffset}
-          registryProducts={registryProducts}
-          versions={
-            unwrapRegistryList<ProductTechnicalVersion>(compatVersionsQuery.data)
-              .items
-          }
-          platforms={platforms}
-          environments={
-            unwrapRegistryList<RuntimeEnvironment>(environmentsQuery.data).items
-          }
-          profiles={
-            unwrapRegistryList<DeploymentProfile>(profilesQuery.data).items
-          }
-          contracts={
-            unwrapRegistryList<ProductControlContract>(contractsQuery.data)
-              .items
-          }
-          compatForm={compatForm}
-          setCompatForm={setCompatForm}
-          onEvaluate={(e) => {
-            e.preventDefault();
-            evaluateCompat.mutate();
+          onCreateOpen={() => {
+            setFormError(null);
+            setCompatOpen(true);
           }}
-          evaluating={evaluateCompat.isPending}
-          evaluateError={
-            evaluateCompat.isError
-              ? registryErrMessage(evaluateCompat.error)
-              : null
-          }
         />
       ) : null}
 
@@ -782,6 +749,597 @@ function RegistryManagementStudio() {
           />
         </EdgePermissionGate>
       ) : null}
+
+      {/* Form modals live outside the tab conditionals (same permission gates
+          as the original inline forms) so they survive section changes. */}
+      <EdgePermissionGate permission="platform:product_registry:read">
+        <EdgeFormModal
+          open={productOpen}
+          onOpenChange={setProductOpen}
+          title="Create product registry entry"
+          onSubmit={() => createProduct.mutate()}
+          submitting={createProduct.isPending}
+          submitLabel="Create"
+          error={formError}
+          size="md"
+          testId="create-product-registry-entry-form"
+        >
+          <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+            <Select
+              className={fieldControlClass}
+              required
+              value={productForm.productId}
+              onChange={(e) =>
+                setProductForm({ ...productForm, productId: e.target.value })
+              }
+            >
+              <option value="">Catalog product…</option>
+              {catalogProducts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} — {p.name}
+                </option>
+              ))}
+            </Select>
+            <input
+              className={fieldControlClass}
+              required
+              placeholder="Registry code"
+              value={productForm.code}
+              onChange={(e) =>
+                setProductForm({ ...productForm, code: e.target.value })
+              }
+            />
+            <input
+              className={fieldControlClass}
+              required
+              placeholder="Name"
+              value={productForm.name}
+              onChange={(e) =>
+                setProductForm({ ...productForm, name: e.target.value })
+              }
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Description"
+              value={productForm.description}
+              onChange={(e) =>
+                setProductForm({ ...productForm, description: e.target.value })
+              }
+            />
+          </div>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:product_registry:read">
+        <EdgeFormModal
+          open={versionOpen}
+          onOpenChange={setVersionOpen}
+          title="Create technical version"
+          onSubmit={() => createVersion.mutate()}
+          submitting={createVersion.isPending}
+          submitLabel="Create version"
+          error={formError}
+          size="md"
+          testId="create-technical-version-form"
+        >
+          <div className="grid gap-[var(--space-3)] md:grid-cols-3">
+            <input
+              className={fieldControlClass}
+              required
+              placeholder="Technical version (e.g. 1.2.0)"
+              value={versionForm.technicalVersion}
+              onChange={(e) =>
+                setVersionForm({
+                  ...versionForm,
+                  technicalVersion: e.target.value,
+                })
+              }
+            />
+            <Select
+              className={fieldControlClass}
+              required
+              value={versionForm.releaseChannel}
+              onChange={(e) =>
+                setVersionForm({
+                  ...versionForm,
+                  releaseChannel: e.target.value,
+                })
+              }
+            >
+              <option value="STABLE">STABLE</option>
+              <option value="LTS">LTS</option>
+              <option value="BETA">BETA</option>
+              <option value="DEV">DEV</option>
+              <option value="HOTFIX">HOTFIX</option>
+            </Select>
+            <input
+              className={fieldControlClass}
+              placeholder="Change summary"
+              value={versionForm.changeSummary}
+              onChange={(e) =>
+                setVersionForm({
+                  ...versionForm,
+                  changeSummary: e.target.value,
+                })
+              }
+            />
+          </div>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:product_platforms:read">
+        <EdgeFormModal
+          open={platformOpen}
+          onOpenChange={setPlatformOpen}
+          title="Create platform"
+          onSubmit={() => createPlatform.mutate()}
+          submitting={createPlatform.isPending}
+          submitLabel="Create"
+          error={formError}
+          size="md"
+          testId="create-platform-form"
+          validateStep={(index) => {
+            if (index !== 0) return true;
+            if (!platformForm.code.trim() || !platformForm.name.trim()) {
+              return "Code and name are required.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Code"
+                    value={platformForm.code}
+                    onChange={(e) =>
+                      setPlatformForm({ ...platformForm, code: e.target.value })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Name"
+                    value={platformForm.name}
+                    onChange={(e) =>
+                      setPlatformForm({
+                        ...platformForm,
+                        name: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "configuration",
+              label: "Configuration",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    value={platformForm.platformType}
+                    onChange={(e) =>
+                      setPlatformForm({
+                        ...platformForm,
+                        platformType: e.target.value,
+                      })
+                    }
+                  >
+                    {PLATFORM_TYPE_OPTIONS.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </Select>
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Description"
+                    value={platformForm.description}
+                    onChange={(e) =>
+                      setPlatformForm({
+                        ...platformForm,
+                        description: e.target.value,
+                      })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Secure config ref (opaque handle only)"
+                    value={platformForm.secureConfigRef}
+                    onChange={(e) =>
+                      setPlatformForm({
+                        ...platformForm,
+                        secureConfigRef: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:runtime_environments:read">
+        <EdgeFormModal
+          open={envOpen}
+          onOpenChange={setEnvOpen}
+          title="Create runtime environment"
+          onSubmit={() => createEnvironment.mutate()}
+          submitting={createEnvironment.isPending}
+          submitLabel="Create"
+          error={formError}
+          size="md"
+          testId="create-runtime-environment-form"
+          validateStep={(index) => {
+            if (index !== 0) return true;
+            if (!envForm.platformId) return "Select a platform.";
+            return true;
+          }}
+          steps={[
+            {
+              id: "platform",
+              label: "Platform",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={envForm.platformId}
+                    onChange={(e) =>
+                      setEnvForm({ ...envForm, platformId: e.target.value })
+                    }
+                  >
+                    <option value="">Platform…</option>
+                    {platforms.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    value={envForm.environmentType}
+                    onChange={(e) =>
+                      setEnvForm({
+                        ...envForm,
+                        environmentType: e.target.value,
+                      })
+                    }
+                  >
+                    {ENVIRONMENT_TYPE_OPTIONS.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+            {
+              id: "identity",
+              label: "Identity",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Code"
+                    value={envForm.code}
+                    onChange={(e) =>
+                      setEnvForm({ ...envForm, code: e.target.value })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Name"
+                    value={envForm.name}
+                    onChange={(e) =>
+                      setEnvForm({ ...envForm, name: e.target.value })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Region"
+                    value={envForm.region}
+                    onChange={(e) =>
+                      setEnvForm({ ...envForm, region: e.target.value })
+                    }
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:product_control_contracts:read">
+        <EdgeFormModal
+          open={contractOpen}
+          onOpenChange={setContractOpen}
+          title="Create control contract"
+          onSubmit={() => createContract.mutate()}
+          submitting={createContract.isPending}
+          submitLabel="Create"
+          error={formError}
+          size="md"
+          testId="create-control-contract-form"
+          validateStep={(index) => {
+            if (index !== 0) return true;
+            if (!contractForm.productId || !contractForm.platformId) {
+              return "Catalog product and platform are required.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "parties",
+              label: "Parties",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={contractForm.productId}
+                    onChange={(e) =>
+                      setContractForm({
+                        ...contractForm,
+                        productId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Catalog product…</option>
+                    {catalogProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={contractForm.platformId}
+                    onChange={(e) =>
+                      setContractForm({
+                        ...contractForm,
+                        platformId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Platform…</option>
+                    {platforms.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+            {
+              id: "definition",
+              label: "Definition",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Contract code"
+                    value={contractForm.contractCode}
+                    onChange={(e) =>
+                      setContractForm({
+                        ...contractForm,
+                        contractCode: e.target.value,
+                      })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Contract version"
+                    value={contractForm.contractVersion}
+                    onChange={(e) =>
+                      setContractForm({
+                        ...contractForm,
+                        contractVersion: e.target.value,
+                      })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Schema version"
+                    value={contractForm.schemaVersion}
+                    onChange={(e) =>
+                      setContractForm({
+                        ...contractForm,
+                        schemaVersion: e.target.value,
+                      })
+                    }
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Connectivity model"
+                    value={contractForm.connectivityModel}
+                    onChange={(e) =>
+                      setContractForm({
+                        ...contractForm,
+                        connectivityModel: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:registry_compatibility:evaluate">
+        <EdgeFormModal
+          open={compatOpen}
+          onOpenChange={setCompatOpen}
+          title="Evaluate compatibility"
+          onSubmit={() => evaluateCompat.mutate()}
+          submitting={evaluateCompat.isPending}
+          submitLabel="Evaluate"
+          error={formError}
+          size="md"
+          testId="evaluate-compatibility-form"
+          validateStep={(index) => {
+            if (index !== 0) return true;
+            if (
+              !compatForm.productRegistryId ||
+              !compatForm.technicalVersionId
+            ) {
+              return "Select a product registry and technical version.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "baseline",
+              label: "Baseline",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={compatForm.productRegistryId}
+                    onChange={(e) =>
+                      setCompatForm({
+                        ...compatForm,
+                        productRegistryId: e.target.value,
+                        technicalVersionId: "",
+                      })
+                    }
+                  >
+                    <option value="">Product registry…</option>
+                    {registryProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={compatForm.technicalVersionId}
+                    onChange={(e) =>
+                      setCompatForm({
+                        ...compatForm,
+                        technicalVersionId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Technical version…</option>
+                    {unwrapRegistryList<ProductTechnicalVersion>(
+                      compatVersionsQuery.data,
+                    ).items.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.technicalVersion} ({v.versionStatus})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+            {
+              id: "target",
+              label: "Target stack",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={compatForm.platformId}
+                    onChange={(e) =>
+                      setCompatForm({
+                        ...compatForm,
+                        platformId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Platform…</option>
+                    {platforms.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={compatForm.environmentId}
+                    onChange={(e) =>
+                      setCompatForm({
+                        ...compatForm,
+                        environmentId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Environment…</option>
+                    {unwrapRegistryList<RuntimeEnvironment>(
+                      environmentsQuery.data,
+                    ).items.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.code}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={compatForm.profileId}
+                    onChange={(e) =>
+                      setCompatForm({
+                        ...compatForm,
+                        profileId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Profile…</option>
+                    {unwrapRegistryList<DeploymentProfile>(
+                      profilesQuery.data,
+                    ).items.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={compatForm.contractId}
+                    onChange={(e) =>
+                      setCompatForm({
+                        ...compatForm,
+                        contractId: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="">Contract…</option>
+                    {unwrapRegistryList<ProductControlContract>(
+                      contractsQuery.data,
+                    ).items.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.contractCode}@{c.contractVersion}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }
@@ -791,90 +1349,32 @@ function ProductsTab({
   offset,
   onOffsetChange,
   canManage,
-  catalogProducts,
-  productForm,
-  setProductForm,
-  onCreate,
-  creating,
+  onCreateOpen,
 }: {
   query: ReturnType<typeof useQuery>;
   offset: number;
   onOffsetChange: (n: number) => void;
   canManage: boolean;
-  catalogProducts: EdgeProduct[];
-  productForm: {
-    productId: string;
-    code: string;
-    name: string;
-    description: string;
-  };
-  setProductForm: (v: {
-    productId: string;
-    code: string;
-    name: string;
-    description: string;
-  }) => void;
-  onCreate: (e: FormEvent) => void;
-  creating: boolean;
+  onCreateOpen: () => void;
 }) {
   const list = unwrapRegistryList<ProductRegistryRecord>(query.data);
   return (
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
-        <form
-          onSubmit={onCreate}
-          className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2"
-        >
+        <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
             Create product registry entry
           </p>
-          <select
-            className={fieldControlClass}
-            required
-            value={productForm.productId}
-            onChange={(e) =>
-              setProductForm({ ...productForm, productId: e.target.value })
-            }
-          >
-            <option value="">Catalog product…</option>
-            {catalogProducts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Registry code"
-            value={productForm.code}
-            onChange={(e) =>
-              setProductForm({ ...productForm, code: e.target.value })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Name"
-            value={productForm.name}
-            onChange={(e) =>
-              setProductForm({ ...productForm, name: e.target.value })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            placeholder="Description"
-            value={productForm.description}
-            onChange={(e) =>
-              setProductForm({ ...productForm, description: e.target.value })
-            }
-          />
           <div className="md:col-span-2">
-            <Button type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create"}
+            <Button
+              size="sm"
+              onClick={onCreateOpen}
+              data-testid="create-product-registry-entry-open"
+            >
+              Create product registry entry
             </Button>
           </div>
-        </form>
+        </div>
       ) : null}
 
       {query.isLoading ? (
@@ -952,28 +1452,14 @@ function VersionsTab({
   offset,
   onOffsetChange,
   canManage,
-  versionForm,
-  setVersionForm,
-  onCreate,
-  creating,
+  onCreateOpen,
 }: {
   productId: string;
   query: ReturnType<typeof useQuery>;
   offset: number;
   onOffsetChange: (n: number) => void;
   canManage: boolean;
-  versionForm: {
-    technicalVersion: string;
-    releaseChannel: string;
-    changeSummary: string;
-  };
-  setVersionForm: (v: {
-    technicalVersion: string;
-    releaseChannel: string;
-    changeSummary: string;
-  }) => void;
-  onCreate: (e: FormEvent) => void;
-  creating: boolean;
+  onCreateOpen: () => void;
 }) {
   if (!productId) {
     return (
@@ -987,59 +1473,20 @@ function VersionsTab({
   return (
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
-        <form
-          onSubmit={onCreate}
-          className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-3"
-        >
+        <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-3">
           <p className="type-sm font-semibold md:col-span-3">
             Create technical version
           </p>
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Technical version (e.g. 1.2.0)"
-            value={versionForm.technicalVersion}
-            onChange={(e) =>
-              setVersionForm({
-                ...versionForm,
-                technicalVersion: e.target.value,
-              })
-            }
-          />
-          <select
-            className={fieldControlClass}
-            required
-            value={versionForm.releaseChannel}
-            onChange={(e) =>
-              setVersionForm({
-                ...versionForm,
-                releaseChannel: e.target.value,
-              })
-            }
-          >
-            <option value="STABLE">STABLE</option>
-            <option value="LTS">LTS</option>
-            <option value="BETA">BETA</option>
-            <option value="DEV">DEV</option>
-            <option value="HOTFIX">HOTFIX</option>
-          </select>
-          <input
-            className={fieldControlClass}
-            placeholder="Change summary"
-            value={versionForm.changeSummary}
-            onChange={(e) =>
-              setVersionForm({
-                ...versionForm,
-                changeSummary: e.target.value,
-              })
-            }
-          />
           <div className="md:col-span-3">
-            <Button type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create version"}
+            <Button
+              size="sm"
+              onClick={onCreateOpen}
+              data-testid="create-technical-version-open"
+            >
+              Create technical version
             </Button>
           </div>
-        </form>
+        </div>
       ) : null}
       {query.isLoading ? (
         <EdgeLoadingState label="Loading versions…" />
@@ -1101,103 +1548,30 @@ function PlatformsTab({
   offset,
   onOffsetChange,
   canManage,
-  platformForm,
-  setPlatformForm,
-  onCreate,
-  creating,
+  onCreateOpen,
 }: {
   query: ReturnType<typeof useQuery>;
   offset: number;
   onOffsetChange: (n: number) => void;
   canManage: boolean;
-  platformForm: {
-    code: string;
-    name: string;
-    description: string;
-    platformType: string;
-    secureConfigRef: string;
-  };
-  setPlatformForm: (v: {
-    code: string;
-    name: string;
-    description: string;
-    platformType: string;
-    secureConfigRef: string;
-  }) => void;
-  onCreate: (e: FormEvent) => void;
-  creating: boolean;
+  onCreateOpen: () => void;
 }) {
   const list = unwrapRegistryList<ProductPlatform>(query.data);
   return (
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
-        <form
-          onSubmit={onCreate}
-          className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2"
-        >
+        <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">Create platform</p>
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Code"
-            value={platformForm.code}
-            onChange={(e) =>
-              setPlatformForm({ ...platformForm, code: e.target.value })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Name"
-            value={platformForm.name}
-            onChange={(e) =>
-              setPlatformForm({ ...platformForm, name: e.target.value })
-            }
-          />
-          <select
-            className={fieldControlClass}
-            value={platformForm.platformType}
-            onChange={(e) =>
-              setPlatformForm({
-                ...platformForm,
-                platformType: e.target.value,
-              })
-            }
-          >
-            {PLATFORM_TYPE_OPTIONS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <input
-            className={fieldControlClass}
-            placeholder="Description"
-            value={platformForm.description}
-            onChange={(e) =>
-              setPlatformForm({
-                ...platformForm,
-                description: e.target.value,
-              })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            placeholder="Secure config ref (opaque handle only)"
-            value={platformForm.secureConfigRef}
-            onChange={(e) =>
-              setPlatformForm({
-                ...platformForm,
-                secureConfigRef: e.target.value,
-              })
-            }
-          />
           <div className="md:col-span-2">
-            <Button type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create"}
+            <Button
+              size="sm"
+              onClick={onCreateOpen}
+              data-testid="create-platform-open"
+            >
+              Create platform
             </Button>
           </div>
-        </form>
+        </div>
       ) : null}
       {query.isLoading ? (
         <EdgeLoadingState label="Loading platforms…" />
@@ -1271,101 +1645,32 @@ function EnvironmentsTab({
   offset,
   onOffsetChange,
   canManage,
-  platforms,
-  envForm,
-  setEnvForm,
-  onCreate,
-  creating,
+  onCreateOpen,
 }: {
   query: ReturnType<typeof useQuery>;
   offset: number;
   onOffsetChange: (n: number) => void;
   canManage: boolean;
-  platforms: ProductPlatform[];
-  envForm: {
-    platformId: string;
-    code: string;
-    name: string;
-    environmentType: string;
-    region: string;
-  };
-  setEnvForm: (v: {
-    platformId: string;
-    code: string;
-    name: string;
-    environmentType: string;
-    region: string;
-  }) => void;
-  onCreate: (e: FormEvent) => void;
-  creating: boolean;
+  onCreateOpen: () => void;
 }) {
   const list = unwrapRegistryList<RuntimeEnvironment>(query.data);
   return (
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
-        <form
-          onSubmit={onCreate}
-          className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2"
-        >
+        <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
             Create runtime environment
           </p>
-          <select
-            className={fieldControlClass}
-            required
-            value={envForm.platformId}
-            onChange={(e) =>
-              setEnvForm({ ...envForm, platformId: e.target.value })
-            }
-          >
-            <option value="">Platform…</option>
-            {platforms.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            value={envForm.environmentType}
-            onChange={(e) =>
-              setEnvForm({ ...envForm, environmentType: e.target.value })
-            }
-          >
-            {ENVIRONMENT_TYPE_OPTIONS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Code"
-            value={envForm.code}
-            onChange={(e) => setEnvForm({ ...envForm, code: e.target.value })}
-          />
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Name"
-            value={envForm.name}
-            onChange={(e) => setEnvForm({ ...envForm, name: e.target.value })}
-          />
-          <input
-            className={fieldControlClass}
-            placeholder="Region"
-            value={envForm.region}
-            onChange={(e) =>
-              setEnvForm({ ...envForm, region: e.target.value })
-            }
-          />
           <div className="md:col-span-2">
-            <Button type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create"}
+            <Button
+              size="sm"
+              onClick={onCreateOpen}
+              data-testid="create-runtime-environment-open"
+            >
+              Create runtime environment
             </Button>
           </div>
-        </form>
+        </div>
       ) : null}
       {query.isLoading ? (
         <EdgeLoadingState label="Loading environments…" />
@@ -1507,133 +1812,32 @@ function ContractsTab({
   offset,
   onOffsetChange,
   canManage,
-  catalogProducts,
-  platforms,
-  contractForm,
-  setContractForm,
-  onCreate,
-  creating,
+  onCreateOpen,
 }: {
   query: ReturnType<typeof useQuery>;
   offset: number;
   onOffsetChange: (n: number) => void;
   canManage: boolean;
-  catalogProducts: EdgeProduct[];
-  platforms: ProductPlatform[];
-  contractForm: {
-    productId: string;
-    platformId: string;
-    contractCode: string;
-    contractVersion: string;
-    schemaVersion: string;
-    connectivityModel: string;
-  };
-  setContractForm: (v: {
-    productId: string;
-    platformId: string;
-    contractCode: string;
-    contractVersion: string;
-    schemaVersion: string;
-    connectivityModel: string;
-  }) => void;
-  onCreate: (e: FormEvent) => void;
-  creating: boolean;
+  onCreateOpen: () => void;
 }) {
   const list = unwrapRegistryList<ProductControlContract>(query.data);
   return (
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
-        <form
-          onSubmit={onCreate}
-          className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2"
-        >
+        <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
             Create control contract
           </p>
-          <select
-            className={fieldControlClass}
-            required
-            value={contractForm.productId}
-            onChange={(e) =>
-              setContractForm({ ...contractForm, productId: e.target.value })
-            }
-          >
-            <option value="">Catalog product…</option>
-            {catalogProducts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            required
-            value={contractForm.platformId}
-            onChange={(e) =>
-              setContractForm({ ...contractForm, platformId: e.target.value })
-            }
-          >
-            <option value="">Platform…</option>
-            {platforms.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Contract code"
-            value={contractForm.contractCode}
-            onChange={(e) =>
-              setContractForm({
-                ...contractForm,
-                contractCode: e.target.value,
-              })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Contract version"
-            value={contractForm.contractVersion}
-            onChange={(e) =>
-              setContractForm({
-                ...contractForm,
-                contractVersion: e.target.value,
-              })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Schema version"
-            value={contractForm.schemaVersion}
-            onChange={(e) =>
-              setContractForm({
-                ...contractForm,
-                schemaVersion: e.target.value,
-              })
-            }
-          />
-          <input
-            className={fieldControlClass}
-            required
-            placeholder="Connectivity model"
-            value={contractForm.connectivityModel}
-            onChange={(e) =>
-              setContractForm({
-                ...contractForm,
-                connectivityModel: e.target.value,
-              })
-            }
-          />
           <div className="md:col-span-2">
-            <Button type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create"}
+            <Button
+              size="sm"
+              onClick={onCreateOpen}
+              data-testid="create-control-contract-open"
+            >
+              Create control contract
             </Button>
           </div>
-        </form>
+        </div>
       ) : null}
       {query.isLoading ? (
         <EdgeLoadingState label="Loading contracts…" />
@@ -1703,165 +1907,32 @@ function CompatibilityTab({
   query,
   offset,
   onOffsetChange,
-  registryProducts,
-  versions,
-  platforms,
-  environments,
-  profiles,
-  contracts,
-  compatForm,
-  setCompatForm,
-  onEvaluate,
-  evaluating,
-  evaluateError,
+  onCreateOpen,
 }: {
   canEvaluate: boolean;
   query: ReturnType<typeof useQuery>;
   offset: number;
   onOffsetChange: (n: number) => void;
-  registryProducts: ProductRegistryRecord[];
-  versions: ProductTechnicalVersion[];
-  platforms: ProductPlatform[];
-  environments: RuntimeEnvironment[];
-  profiles: DeploymentProfile[];
-  contracts: ProductControlContract[];
-  compatForm: {
-    productRegistryId: string;
-    technicalVersionId: string;
-    platformId: string;
-    environmentId: string;
-    profileId: string;
-    contractId: string;
-  };
-  setCompatForm: (v: {
-    productRegistryId: string;
-    technicalVersionId: string;
-    platformId: string;
-    environmentId: string;
-    profileId: string;
-    contractId: string;
-  }) => void;
-  onEvaluate: (e: FormEvent) => void;
-  evaluating: boolean;
-  evaluateError: string | null;
+  onCreateOpen: () => void;
 }) {
   const list = unwrapRegistryList<CompatibilityEvaluation>(query.data);
   return (
     <section className="space-y-[var(--space-4)]">
       {canEvaluate ? (
-        <form
-          onSubmit={onEvaluate}
-          className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2"
-        >
+        <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
             Evaluate compatibility
           </p>
-          <select
-            className={fieldControlClass}
-            required
-            value={compatForm.productRegistryId}
-            onChange={(e) =>
-              setCompatForm({
-                ...compatForm,
-                productRegistryId: e.target.value,
-                technicalVersionId: "",
-              })
-            }
-          >
-            <option value="">Product registry…</option>
-            {registryProducts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            required
-            value={compatForm.technicalVersionId}
-            onChange={(e) =>
-              setCompatForm({
-                ...compatForm,
-                technicalVersionId: e.target.value,
-              })
-            }
-          >
-            <option value="">Technical version…</option>
-            {versions.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.technicalVersion} ({v.versionStatus})
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            required
-            value={compatForm.platformId}
-            onChange={(e) =>
-              setCompatForm({ ...compatForm, platformId: e.target.value })
-            }
-          >
-            <option value="">Platform…</option>
-            {platforms.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code}
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            required
-            value={compatForm.environmentId}
-            onChange={(e) =>
-              setCompatForm({ ...compatForm, environmentId: e.target.value })
-            }
-          >
-            <option value="">Environment…</option>
-            {environments.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.code}
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            required
-            value={compatForm.profileId}
-            onChange={(e) =>
-              setCompatForm({ ...compatForm, profileId: e.target.value })
-            }
-          >
-            <option value="">Profile…</option>
-            {profiles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code}
-              </option>
-            ))}
-          </select>
-          <select
-            className={fieldControlClass}
-            required
-            value={compatForm.contractId}
-            onChange={(e) =>
-              setCompatForm({ ...compatForm, contractId: e.target.value })
-            }
-          >
-            <option value="">Contract…</option>
-            {contracts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.contractCode}@{c.contractVersion}
-              </option>
-            ))}
-          </select>
-          <div className="md:col-span-2 space-y-2">
-            <Button type="submit" disabled={evaluating}>
-              {evaluating ? "Evaluating…" : "Evaluate"}
+          <div className="md:col-span-2">
+            <Button
+              size="sm"
+              onClick={onCreateOpen}
+              data-testid="evaluate-compatibility-open"
+            >
+              Evaluate compatibility
             </Button>
-            {evaluateError ? (
-              <p className="type-sm text-[var(--danger)]">{evaluateError}</p>
-            ) : null}
           </div>
-        </form>
+        </div>
       ) : (
         <EdgeForbiddenState description="Compatibility evaluation requires platform:registry_compatibility:evaluate" />
       )}

@@ -27,6 +27,7 @@ import {
   useStudioSectionParam,
   type StudioSectionGroup,
 } from "@/components/edge/studio";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { unwrapInfraList } from "@/lib/edge/infrastructure";
 import { edgeApi } from "@/lib/api/edge";
@@ -327,6 +328,7 @@ function EdgeReconciliationStudio() {
   return (
     <EdgeStudioShell
       title="Reconciliation studio"
+      domainLabel="Reconciliation"
       description="Observe / remediate via P7.4. UNKNOWN ≠ deleted. Never invent REMEDIATED."
       groups={studioGroups}
       section={tab}
@@ -348,60 +350,20 @@ function EdgeReconciliationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {runs.total} runs — UNKNOWN ≠ deleted · remédiations via P7.4
                 </p>
-                {canRun ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    data-testid="recon-create-run"
-                    onClick={() => setRunFormOpen((o) => !o)}
-                  >
-                    Nouveau run
-                  </Button>
-                ) : null}
               </div>
 
-              {runFormOpen ? (
+              {canRun ? (
                 <Card>
                   <CardHeader title="Créer un run" />
                   <CardBody>
-                    <form className="grid gap-3 md:grid-cols-2" onSubmit={onCreateRun}>
-                      <ListOrUuidField
-                        value={runForm.tenantId}
-                        onChange={(v) =>
-                          setRunForm((f) => ({ ...f, tenantId: v }))
-                        }
-                        options={tenantPickOptions}
-                        placeholder="Select tenant (optional)"
-                        fallbackPlaceholder="tenantId (UUID)"
-                      />
-                      <ListOrUuidField
-                        value={runForm.productId}
-                        onChange={(v) =>
-                          setRunForm((f) => ({ ...f, productId: v }))
-                        }
-                        options={productPickOptions}
-                        placeholder="Select product (optional)"
-                        fallbackPlaceholder="productId (UUID)"
-                      />
-                      <label className="flex items-center gap-2 type-sm md:col-span-2">
-                        <input
-                          type="checkbox"
-                          checked={runForm.providerUnreachable}
-                          onChange={(e) =>
-                            setRunForm((f) => ({
-                              ...f,
-                              providerUnreachable: e.target.checked,
-                            }))
-                          }
-                        />
-                        Simuler providerUnreachable (⇒ UNKNOWN, jamais deleted)
-                      </label>
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={createRunM.isPending}>
-                          Créer
-                        </Button>
-                      </div>
-                    </form>
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-testid="recon-run-open"
+                      onClick={() => setRunFormOpen(true)}
+                    >
+                      Nouveau run
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -598,55 +560,18 @@ function EdgeReconciliationStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {policies.total} policies
                 </p>
-                {canApprove ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => setPolicyFormOpen((o) => !o)}
-                  >
-                    Nouvelle policy
-                  </Button>
-                ) : null}
               </div>
-              {policyFormOpen ? (
+              {canApprove ? (
                 <Card>
                   <CardBody>
-                    <form className="grid gap-3" onSubmit={onCreatePolicy}>
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code"
-                        value={policyForm.code}
-                        onChange={(e) =>
-                          setPolicyForm((f) => ({ ...f, code: e.target.value }))
-                        }
-                        required
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="name"
-                        value={policyForm.name}
-                        onChange={(e) =>
-                          setPolicyForm((f) => ({ ...f, name: e.target.value }))
-                        }
-                        required
-                      />
-                      <label className="flex items-center gap-2 type-sm">
-                        <input
-                          type="checkbox"
-                          checked={policyForm.autoRemediate}
-                          onChange={(e) =>
-                            setPolicyForm((f) => ({
-                              ...f,
-                              autoRemediate: e.target.checked,
-                            }))
-                          }
-                        />
-                        autoRemediate (seulement si finding eligible + reversible)
-                      </label>
-                      <Button type="submit" disabled={createPolicyM.isPending}>
-                        Créer
-                      </Button>
-                    </form>
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-testid="recon-policy-open"
+                      onClick={() => setPolicyFormOpen(true)}
+                    >
+                      Nouvelle policy
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -747,6 +672,92 @@ function EdgeReconciliationStudio() {
           </div>
         </EdgePermissionGate>
       ) : null}
+
+      {/* Modal forms live outside the section conditionals so they survive
+          section changes — same permission gates as the original inline forms. */}
+      <EdgePermissionGate permission="platform:reconciliation:run">
+        <EdgeFormModal
+          open={runFormOpen}
+          onOpenChange={setRunFormOpen}
+          title="Créer un run"
+          onSubmit={onCreateRun}
+          submitting={createRunM.isPending}
+          submitLabel="Créer"
+          testId="recon-run-form"
+        >
+          <ListOrUuidField
+            value={runForm.tenantId}
+            onChange={(v) => setRunForm((f) => ({ ...f, tenantId: v }))}
+            options={tenantPickOptions}
+            placeholder="Select tenant (optional)"
+            fallbackPlaceholder="tenantId (UUID)"
+          />
+          <ListOrUuidField
+            value={runForm.productId}
+            onChange={(v) => setRunForm((f) => ({ ...f, productId: v }))}
+            options={productPickOptions}
+            placeholder="Select product (optional)"
+            fallbackPlaceholder="productId (UUID)"
+          />
+          <label className="flex items-center gap-2 type-sm md:col-span-2">
+            <input
+              type="checkbox"
+              checked={runForm.providerUnreachable}
+              onChange={(e) =>
+                setRunForm((f) => ({
+                  ...f,
+                  providerUnreachable: e.target.checked,
+                }))
+              }
+            />
+            Simuler providerUnreachable (⇒ UNKNOWN, jamais deleted)
+          </label>
+        </EdgeFormModal>
+      </EdgePermissionGate>
+
+      <EdgePermissionGate permission="platform:reconciliation:approve">
+        <EdgeFormModal
+          open={policyFormOpen}
+          onOpenChange={setPolicyFormOpen}
+          title="Nouvelle policy"
+          onSubmit={onCreatePolicy}
+          submitting={createPolicyM.isPending}
+          submitLabel="Créer"
+          testId="recon-policy-form"
+        >
+          <input
+            className={fieldControlClass}
+            placeholder="code"
+            value={policyForm.code}
+            onChange={(e) =>
+              setPolicyForm((f) => ({ ...f, code: e.target.value }))
+            }
+            required
+          />
+          <input
+            className={fieldControlClass}
+            placeholder="name"
+            value={policyForm.name}
+            onChange={(e) =>
+              setPolicyForm((f) => ({ ...f, name: e.target.value }))
+            }
+            required
+          />
+          <label className="flex items-center gap-2 type-sm">
+            <input
+              type="checkbox"
+              checked={policyForm.autoRemediate}
+              onChange={(e) =>
+                setPolicyForm((f) => ({
+                  ...f,
+                  autoRemediate: e.target.checked,
+                }))
+              }
+            />
+            autoRemediate (seulement si finding eligible + reversible)
+          </label>
+        </EdgeFormModal>
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

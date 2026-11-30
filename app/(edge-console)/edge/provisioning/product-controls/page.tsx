@@ -10,7 +10,9 @@ import {
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/form";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
   ProductControlCountCard,
@@ -119,6 +121,7 @@ function ProductControlStudio() {
   const [status, setStatus] = useState("");
   const [offset, setOffset] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
+  const [endpointOpen, setEndpointOpen] = useState(false);
 
   const [endpointForm, setEndpointForm] = useState({
     productRegistryId: "",
@@ -276,6 +279,7 @@ function ProductControlStudio() {
         authProfile: "OAUTH2_CC",
         credentialRef: "",
       });
+      setEndpointOpen(false);
       await invalidate();
     },
     onError: (err) => setFormError(productControlErrMessage(err)),
@@ -495,149 +499,23 @@ function ProductControlStudio() {
           />
 
           <EdgePermissionGate permission="platform:product_control:manage">
-            <form
-              noValidate
-              onSubmit={onCreateEndpoint}
-              className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2"
-            >
-              <p className="type-sm font-semibold md:col-span-2">
-                Register endpoint
-              </p>
-              <p className="type-xs text-[var(--text-muted)] md:col-span-2">
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
+              <p className="type-sm font-semibold">Register endpoint</p>
+              <p className="type-xs text-[var(--text-muted)]">
                 Select product, platform and environment from the registry. Use
                 an opaque credential reference — never paste secrets.
               </p>
-              <select
-                className={fieldControlClass}
-                required
-                value={endpointForm.productRegistryId}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    productRegistryId: e.target.value,
-                  }))
-                }
-                aria-label="Product registry"
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFormError(null);
+                  setEndpointOpen(true);
+                }}
+                data-testid="create-endpoint-open"
               >
-                <option value="">Product registry…</option>
-                {registryProducts.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} — {p.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                className={fieldControlClass}
-                required
-                value={endpointForm.platformId}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    platformId: e.target.value,
-                    environmentId: "",
-                  }))
-                }
-                aria-label="Platform"
-              >
-                <option value="">Platform…</option>
-                {platforms.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} — {p.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                className={fieldControlClass}
-                value={endpointForm.environmentId}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    environmentId: e.target.value,
-                  }))
-                }
-                aria-label="Environment"
-              >
-                <option value="">Environment (optional)…</option>
-                {environments.map((env) => (
-                  <option key={env.id} value={env.id}>
-                    {env.code} — {env.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                className={fieldControlClass}
-                required
-                placeholder="Endpoint code"
-                value={endpointForm.code}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({ ...prev, code: e.target.value }))
-                }
-                aria-label="Endpoint code"
-              />
-              <input
-                className={fieldControlClass}
-                required
-                placeholder="https://product-control.example"
-                value={endpointForm.baseUrl}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    baseUrl: e.target.value,
-                  }))
-                }
-                aria-label="Base URL"
-              />
-              <input
-                className={fieldControlClass}
-                required
-                placeholder="Contract version"
-                value={endpointForm.contractVersion}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    contractVersion: e.target.value,
-                  }))
-                }
-                aria-label="Contract version"
-              />
-              <select
-                className={fieldControlClass}
-                required
-                value={endpointForm.authProfile}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    authProfile: e.target.value,
-                  }))
-                }
-                aria-label="Auth profile"
-              >
-                {PRODUCT_CONTROL_AUTH_PROFILE_OPTIONS.map((profile) => (
-                  <option key={profile} value={profile}>
-                    {profile}
-                  </option>
-                ))}
-              </select>
-              <input
-                className={fieldControlClass}
-                required
-                placeholder="Credential reference (opaque)"
-                value={endpointForm.credentialRef}
-                onChange={(e) =>
-                  setEndpointForm((prev) => ({
-                    ...prev,
-                    credentialRef: e.target.value,
-                  }))
-                }
-                aria-label="Credential reference"
-                autoComplete="off"
-              />
-              <div className="md:col-span-2">
-                <Button type="submit" disabled={createEndpoint.isPending}>
-                  {createEndpoint.isPending ? "Registering…" : "Register"}
-                </Button>
-              </div>
-            </form>
+                Create endpoint
+              </Button>
+            </div>
           </EdgePermissionGate>
 
           {endpointsQuery.isLoading ? (
@@ -880,6 +758,192 @@ function ProductControlStudio() {
       {activeQuery?.isFetching && !activeQuery.isLoading ? (
         <p className="type-xs text-[var(--text-muted)]">Refreshing…</p>
       ) : null}
+      {/* Modal form lives outside the section conditionals so submission
+          states survive section changes (cf. administrators studio). */}
+      <EdgePermissionGate permission="platform:product_control:manage">
+        <EdgeFormModal
+          open={endpointOpen}
+          onOpenChange={setEndpointOpen}
+          title="Register endpoint"
+          onSubmit={onCreateEndpoint}
+          submitting={createEndpoint.isPending}
+          submitLabel="Register"
+          error={formError}
+          size="lg"
+          testId="create-endpoint-form"
+          validateStep={(index) => {
+            if (
+              index === 0 &&
+              (!endpointForm.productRegistryId || !endpointForm.platformId)
+            ) {
+              return "Product and platform are required.";
+            }
+            if (
+              index === 1 &&
+              (!endpointForm.code.trim() ||
+                !endpointForm.baseUrl.trim() ||
+                !endpointForm.contractVersion.trim())
+            ) {
+              return "Code, base URL and contract version are required.";
+            }
+            return true;
+          }}
+          steps={[
+            {
+              id: "registry",
+              label: "Registry",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={endpointForm.productRegistryId}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        productRegistryId: e.target.value,
+                      }))
+                    }
+                    aria-label="Product registry"
+                  >
+                    <option value="">Product registry…</option>
+                    {registryProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={endpointForm.platformId}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        platformId: e.target.value,
+                        environmentId: "",
+                      }))
+                    }
+                    aria-label="Platform"
+                  >
+                    <option value="">Platform…</option>
+                    {platforms.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    className={fieldControlClass}
+                    value={endpointForm.environmentId}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        environmentId: e.target.value,
+                      }))
+                    }
+                    aria-label="Environment"
+                  >
+                    <option value="">Environment (optional)…</option>
+                    {environments.map((env) => (
+                      <option key={env.id} value={env.id}>
+                        {env.code} — {env.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+            {
+              id: "endpoint",
+              label: "Endpoint",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Endpoint code"
+                    value={endpointForm.code}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        code: e.target.value,
+                      }))
+                    }
+                    aria-label="Endpoint code"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="https://product-control.example"
+                    value={endpointForm.baseUrl}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        baseUrl: e.target.value,
+                      }))
+                    }
+                    aria-label="Base URL"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Contract version"
+                    value={endpointForm.contractVersion}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        contractVersion: e.target.value,
+                      }))
+                    }
+                    aria-label="Contract version"
+                  />
+                </div>
+              ),
+            },
+            {
+              id: "security",
+              label: "Security",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <Select
+                    className={fieldControlClass}
+                    required
+                    value={endpointForm.authProfile}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        authProfile: e.target.value,
+                      }))
+                    }
+                    aria-label="Auth profile"
+                  >
+                    {PRODUCT_CONTROL_AUTH_PROFILE_OPTIONS.map((profile) => (
+                      <option key={profile} value={profile}>
+                        {profile}
+                      </option>
+                    ))}
+                  </Select>
+                  <input
+                    className={fieldControlClass}
+                    required
+                    placeholder="Credential reference (opaque)"
+                    value={endpointForm.credentialRef}
+                    onChange={(e) =>
+                      setEndpointForm((prev) => ({
+                        ...prev,
+                        credentialRef: e.target.value,
+                      }))
+                    }
+                    aria-label="Credential reference"
+                    autoComplete="off"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }

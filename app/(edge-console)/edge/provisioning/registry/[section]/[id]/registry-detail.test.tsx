@@ -105,6 +105,8 @@ describe("RegistryDetailPage product flows", () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "CRM" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Load current values" }));
+    // Le formulaire vit désormais dans un modal : l'ouvrir via son trigger.
+    fireEvent.click(screen.getByTestId("update-record-open"));
     const nameInput = screen.getByPlaceholderText("Name");
     fireEvent.change(nameInput, { target: { value: "CRM Updated" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));

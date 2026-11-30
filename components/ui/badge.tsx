@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 const tones = {
   default:
     "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
+  primary: "bg-[var(--primary-soft)] text-[var(--primary)]",
   success: "bg-[var(--success-soft)] text-[var(--success)]",
   warning: "bg-[var(--warning-soft)] text-[var(--warning)]",
   danger: "bg-[var(--danger-soft)] text-[var(--danger)]",

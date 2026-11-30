@@ -181,6 +181,8 @@ export type AcquisitionListFilter = {
   applicationId?: string;
   productId?: string;
   productPresentationId?: string;
+  /** Workspace switch scope — products of this vertical. */
+  verticalId?: string;
   q?: string;
   limit?: number;
   offset?: number;

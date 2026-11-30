@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
 import { EdgeStudioPageHeader } from "@/components/edge/studio/edge-studio-page-header";
 import {
   EdgeStudioSectionNav,
@@ -18,6 +19,9 @@ export function EdgeStudioShell({
   children,
   className,
   testId = "edge-studio-shell",
+  showContextBanner = true,
+  domainLabel,
+  forceMode,
 }: {
   title: string;
   description?: string;
@@ -28,6 +32,10 @@ export function EdgeStudioShell({
   children: ReactNode;
   className?: string;
   testId?: string;
+  /** Dual-mode Global vs Workspace framing (default on). */
+  showContextBanner?: boolean;
+  domainLabel?: string;
+  forceMode?: "global" | "workspace";
 }) {
   return (
     <div
@@ -35,12 +43,18 @@ export function EdgeStudioShell({
       data-testid={testId}
       data-studio-shell=""
     >
+      {showContextBanner ? (
+        <EdgeContextModeBanner
+          domainLabel={domainLabel ?? title}
+          forceMode={forceMode}
+        />
+      ) : null}
       <EdgeStudioPageHeader
         title={title}
         description={description}
         actions={actions}
       />
-      <div className="flex flex-col gap-[var(--space-5)] lg:flex-row lg:items-start">
+      <div className="flex flex-row items-start gap-[var(--space-5)]">
         <EdgeStudioSectionNav
           groups={groups}
           value={section}

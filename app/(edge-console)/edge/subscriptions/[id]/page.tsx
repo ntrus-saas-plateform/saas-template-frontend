@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Field, Input, Select } from "@/components/ui/form";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -78,6 +80,12 @@ export default function SubscriptionWorkspacePage() {
     billingFrequency: "",
     reason: "",
   });
+  const [bindOpen, setBindOpen] = useState(false);
+  const [requestBillingOpen, setRequestBillingOpen] = useState(false);
+  const [confirmBillingOpen, setConfirmBillingOpen] = useState(false);
+  const [requestProvOpen, setRequestProvOpen] = useState(false);
+  const [completeProvOpen, setCompleteProvOpen] = useState(false);
+  const [changeOpen, setChangeOpen] = useState(false);
 
   const workspaceQuery = useQuery({
     queryKey: ["edge", "subscriptions", "workspace", id],
@@ -286,6 +294,7 @@ export default function SubscriptionWorkspacePage() {
       return data;
     },
     onSuccess: () => {
+      setBindOpen(false);
       setBindTenantRef("");
       void associationsQuery.refetch();
       invalidateWorkspace();
@@ -312,6 +321,7 @@ export default function SubscriptionWorkspacePage() {
         billingAccountRef: billingAccountRef || undefined,
       }),
     onSuccess: () => {
+      setRequestBillingOpen(false);
       void billingCoordQuery.refetch();
       invalidateWorkspace();
     },
@@ -321,6 +331,7 @@ export default function SubscriptionWorkspacePage() {
     mutationFn: () =>
       edgeApi.confirmSubscriptionBillingCoordination(id, coordinationId),
     onSuccess: () => {
+      setConfirmBillingOpen(false);
       void billingCoordQuery.refetch();
       invalidateWorkspace();
     },
@@ -329,6 +340,7 @@ export default function SubscriptionWorkspacePage() {
   const requestProvisioningMutation = useMutation({
     mutationFn: () => edgeApi.requestSubscriptionProvisioning(id),
     onSuccess: () => {
+      setRequestProvOpen(false);
       void provisioningListQuery.refetch();
       invalidateWorkspace();
     },
@@ -340,6 +352,7 @@ export default function SubscriptionWorkspacePage() {
         tenantRef: completeTenantRef || undefined,
       }),
     onSuccess: () => {
+      setCompleteProvOpen(false);
       void provisioningListQuery.refetch();
       invalidateWorkspace();
     },
@@ -383,6 +396,7 @@ export default function SubscriptionWorkspacePage() {
       });
     },
     onSuccess: () => {
+      setChangeOpen(false);
       setChangeForm((s) => ({
         ...s,
         reason: "",
@@ -914,16 +928,16 @@ export default function SubscriptionWorkspacePage() {
         {section === "general" ? (
           <div className="space-y-4">
             <dl className="grid gap-3 rounded-xl border border-border/70 p-4 text-sm sm:grid-cols-2">
-              <Field label="Product" value={String(sub.productId)} />
-              <Field label="Plan" value={String(sub.planId ?? "—")} />
-              <Field label="Package" value={String(sub.packageId ?? "—")} />
-              <Field
+              <DetailField label="Product" value={String(sub.productId)} />
+              <DetailField label="Plan" value={String(sub.planId ?? "—")} />
+              <DetailField label="Package" value={String(sub.packageId ?? "—")} />
+              <DetailField
                 label="Billing frequency"
                 value={String(sub.billingFrequency ?? "—")}
               />
-              <Field label="Handoff" value={String(sub.handoffId ?? "—")} />
-              <Field label="Contract" value={String(sub.contractId ?? "—")} />
-              <Field
+              <DetailField label="Handoff" value={String(sub.handoffId ?? "—")} />
+              <DetailField label="Contract" value={String(sub.contractId ?? "—")} />
+              <DetailField
                 label="Correlation"
                 value={String(sub.correlationId ?? "—")}
               />
@@ -961,28 +975,28 @@ export default function SubscriptionWorkspacePage() {
               {!canReadAssociations ? null : null}
               {data.activeAssociation ? (
                 <dl className="grid gap-3 rounded-xl border border-border/70 p-4 text-sm sm:grid-cols-2">
-                  <Field
+                  <DetailField
                     label="Status"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .associationStatus ?? "—",
                     )}
                   />
-                  <Field
+                  <DetailField
                     label="Type"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .associationType ?? "—",
                     )}
                   />
-                  <Field
+                  <DetailField
                     label="Product tenant ref"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .productTenantRef ?? "—",
                     )}
                   />
-                  <Field
+                  <DetailField
                     label="Environment slot"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
@@ -994,32 +1008,18 @@ export default function SubscriptionWorkspacePage() {
                 <EdgeEmptyState title="No ACTIVE association" />
               )}
               {canManageAssociations ? (
-                <form
-                  className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-[1fr_auto]"
-                  onSubmit={(e: FormEvent) => {
-                    e.preventDefault();
-                    if (!bindTenantRef.trim()) return;
-                    bindAssociationMutation.mutate();
-                  }}
-                >
-                  <ListOrUuidField
-                    value={bindTenantRef}
-                    onChange={setBindTenantRef}
-                    options={tenantPickOptions}
-                    placeholder="Select product tenant"
-                    fallbackPlaceholder="Product tenant UUID or edge:UUID"
-                    required
-                  />
+                <div className="rounded-xl border border-border/70 p-4">
                   <Button
                     size="sm"
-                    type="submit"
-                    disabled={
-                      bindAssociationMutation.isPending || !bindTenantRef.trim()
-                    }
+                    onClick={() => {
+                      bindAssociationMutation.reset();
+                      setBindOpen(true);
+                    }}
+                    data-testid="bind-association-open"
                   >
                     Bind / supersede
                   </Button>
-                </form>
+                </div>
               ) : null}
               {associationsQuery.isLoading ? (
                 <EdgeLoadingState label="Loading associations…" />
@@ -1166,48 +1166,32 @@ export default function SubscriptionWorkspacePage() {
                   <RecordSection title="Requests" rows={billingCoordRows} />
                 ) : null}
                 {canIntegrations ? (
-                  <form
-                    className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2"
-                    onSubmit={(e: FormEvent) => {
-                      e.preventDefault();
-                      requestBillingMutation.mutate();
-                    }}
-                  >
-                    <input
-                      className={fieldControlClass}
-                      placeholder="Billing account ref (optional)"
-                      value={billingAccountRef}
-                      onChange={(e) => setBillingAccountRef(e.target.value)}
-                    />
-                    <Button type="submit" disabled={requestBillingMutation.isPending}>
+                  <div className="rounded-xl border border-border/70 p-4">
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        requestBillingMutation.reset();
+                        setRequestBillingOpen(true);
+                      }}
+                      data-testid="request-billing-open"
+                    >
                       Request billing coordination
                     </Button>
-                  </form>
+                  </div>
                 ) : null}
                 {canIntegrations ? (
-                  <form
-                    className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-3"
-                    onSubmit={(e: FormEvent) => {
-                      e.preventDefault();
-                      confirmBillingMutation.mutate();
-                    }}
-                  >
-                    <ListOrUuidField
-                      value={coordinationId}
-                      onChange={setCoordinationId}
-                      options={billingCoordinationIdOptions}
-                      placeholder="Select coordination ID"
-                      fallbackPlaceholder="Coordination ID"
-                      required
-                    />
+                  <div className="rounded-xl border border-border/70 p-4">
                     <Button
-                      type="submit"
-                      className="sm:col-span-2"
-                      disabled={confirmBillingMutation.isPending}
+                      size="sm"
+                      onClick={() => {
+                        confirmBillingMutation.reset();
+                        setConfirmBillingOpen(true);
+                      }}
+                      data-testid="confirm-billing-open"
                     >
                       Confirm billing coordination
                     </Button>
-                  </form>
+                  </div>
                 ) : null}
               </div>
               <div className="space-y-3">
@@ -1216,45 +1200,32 @@ export default function SubscriptionWorkspacePage() {
                   <RecordSection title="Requests" rows={provisioningRows} />
                 ) : null}
                 {canIntegrations ? (
-                  <form
-                    className="flex flex-wrap items-end gap-3 rounded-xl border border-border/70 p-4"
-                    onSubmit={(e: FormEvent) => {
-                      e.preventDefault();
-                      requestProvisioningMutation.mutate();
-                    }}
-                  >
-                    <Button type="submit" disabled={requestProvisioningMutation.isPending}>
+                  <div className="rounded-xl border border-border/70 p-4">
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        requestProvisioningMutation.reset();
+                        setRequestProvOpen(true);
+                      }}
+                      data-testid="request-provisioning-open"
+                    >
                       Request provisioning
                     </Button>
-                  </form>
+                  </div>
                 ) : null}
                 {canIntegrations ? (
-                  <form
-                    className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-3"
-                    onSubmit={(e: FormEvent) => {
-                      e.preventDefault();
-                      completeProvisioningMutation.mutate();
-                    }}
-                  >
-                    <ListOrUuidField
-                      value={provisioningReqId}
-                      onChange={setProvisioningReqId}
-                      options={provisioningIdOptions}
-                      placeholder="Select provisioning request"
-                      fallbackPlaceholder="Provisioning request ID"
-                      required
-                    />
-                    <ListOrUuidField
-                      value={completeTenantRef}
-                      onChange={setCompleteTenantRef}
-                      options={tenantPickOptions}
-                      placeholder="Tenant ref (optional)"
-                      fallbackPlaceholder="Tenant UUID or edge:UUID (optional)"
-                    />
-                    <Button type="submit" disabled={completeProvisioningMutation.isPending}>
+                  <div className="rounded-xl border border-border/70 p-4">
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        completeProvisioningMutation.reset();
+                        setCompleteProvOpen(true);
+                      }}
+                      data-testid="complete-provisioning-open"
+                    >
                       Complete provisioning
                     </Button>
-                  </form>
+                  </div>
                 ) : null}
                 <div className="space-y-2" data-testid="subscription-provisioning-jobs">
                   <h3 className="type-sm font-medium">Durable provisioning jobs</h3>
@@ -1307,89 +1278,21 @@ export default function SubscriptionWorkspacePage() {
         {section === "changes" ? (
           <EdgePermissionGate permission="platform:subscriptions:change_plan">
             <div className="space-y-[var(--space-4)]">
-              <form
-                className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] sm:grid-cols-2"
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  createChangeMutation.mutate();
-                }}
-              >
-                <h2 className="sm:col-span-2 text-sm font-medium">
+              <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
+                <h2 className="text-sm font-medium">
                   Change plan / create change request
                 </h2>
-                <select
-                  className={fieldControlClass}
-                  value={changeForm.changeType}
-                  onChange={(e) =>
-                    setChangeForm((s) => ({ ...s, changeType: e.target.value }))
-                  }
-                  required
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    createChangeMutation.reset();
+                    setChangeOpen(true);
+                  }}
+                  data-testid="create-change-open"
                 >
-                  <option value="PLAN_CHANGE">PLAN_CHANGE</option>
-                  <option value="ADDON_ADD">ADDON_ADD</option>
-                  <option value="ADDON_REMOVE">ADDON_REMOVE</option>
-                  <option value="BILLING_FREQUENCY">BILLING_FREQUENCY</option>
-                </select>
-                {changeForm.changeType === "PLAN_CHANGE" ? (
-                  <input
-                    className={fieldControlClass}
-                    placeholder="Plan code (e.g. SYNTIX_PROFESSIONAL)"
-                    value={changeForm.planCode}
-                    onChange={(e) =>
-                      setChangeForm((s) => ({
-                        ...s,
-                        planCode: e.target.value,
-                      }))
-                    }
-                    required
-                  />
-                ) : null}
-                {changeForm.changeType === "ADDON_ADD" ||
-                changeForm.changeType === "ADDON_REMOVE" ? (
-                  <input
-                    className={fieldControlClass}
-                    placeholder="Add-on offerRef / code"
-                    value={changeForm.offerRef}
-                    onChange={(e) =>
-                      setChangeForm((s) => ({
-                        ...s,
-                        offerRef: e.target.value,
-                      }))
-                    }
-                    required
-                  />
-                ) : null}
-                <input
-                  className={fieldControlClass}
-                  placeholder="Proposed billing frequency"
-                  value={changeForm.billingFrequency}
-                  onChange={(e) =>
-                    setChangeForm((s) => ({
-                      ...s,
-                      billingFrequency: e.target.value,
-                    }))
-                  }
-                />
-                <input
-                  className={`${fieldControlClass} sm:col-span-2`}
-                  placeholder="Reason (optional)"
-                  value={changeForm.reason}
-                  onChange={(e) =>
-                    setChangeForm((s) => ({ ...s, reason: e.target.value }))
-                  }
-                />
-                <Button type="submit" disabled={createChangeMutation.isPending}>
                   Create change request
                 </Button>
-                {createChangeMutation.isError ? (
-                  <div className="sm:col-span-2">
-                    <ActionError
-                      error={createChangeMutation.error}
-                      fallback="Create change failed"
-                    />
-                  </div>
-                ) : null}
-              </form>
+              </div>
               {changesQuery.isLoading ? (
                 <EdgeLoadingState label="Loading change requests…" />
               ) : !changeRows.length ? (
@@ -1581,6 +1484,184 @@ export default function SubscriptionWorkspacePage() {
             </ul>
           )
         ) : null}
+
+        {/* Modal forms live outside the section conditionals so submission
+            states survive section changes (cf. administrators studio). */}
+        <EdgePermissionGate permission="platform:subscriptions:read_associations">
+          {canManageAssociations ? (
+            <EdgeFormModal
+              open={bindOpen}
+              onOpenChange={setBindOpen}
+              title="Bind / supersede"
+              onSubmit={() => {
+                if (!bindTenantRef.trim()) return;
+                bindAssociationMutation.mutate();
+              }}
+              submitting={bindAssociationMutation.isPending}
+              submitLabel="Bind / supersede"
+              testId="bind-association-form"
+            >
+              <ListOrUuidField
+                value={bindTenantRef}
+                onChange={setBindTenantRef}
+                options={tenantPickOptions}
+                placeholder="Select product tenant"
+                fallbackPlaceholder="Product tenant UUID or edge:UUID"
+                required
+              />
+            </EdgeFormModal>
+          ) : null}
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:subscriptions:manage_integrations">
+          <EdgeFormModal
+            open={requestBillingOpen}
+            onOpenChange={setRequestBillingOpen}
+            title="Request billing coordination"
+            onSubmit={() => requestBillingMutation.mutate()}
+            submitting={requestBillingMutation.isPending}
+            submitLabel="Request billing coordination"
+            testId="request-billing-form"
+          >
+            <input
+              className={fieldControlClass}
+              placeholder="Billing account ref (optional)"
+              value={billingAccountRef}
+              onChange={(e) => setBillingAccountRef(e.target.value)}
+            />
+          </EdgeFormModal>
+          <EdgeFormModal
+            open={confirmBillingOpen}
+            onOpenChange={setConfirmBillingOpen}
+            title="Confirm billing coordination"
+            onSubmit={() => confirmBillingMutation.mutate()}
+            submitting={confirmBillingMutation.isPending}
+            submitLabel="Confirm billing coordination"
+            testId="confirm-billing-form"
+          >
+            <ListOrUuidField
+              value={coordinationId}
+              onChange={setCoordinationId}
+              options={billingCoordinationIdOptions}
+              placeholder="Select coordination ID"
+              fallbackPlaceholder="Coordination ID"
+              required
+            />
+          </EdgeFormModal>
+          <EdgeFormModal
+            open={requestProvOpen}
+            onOpenChange={setRequestProvOpen}
+            title="Request provisioning"
+            onSubmit={() => requestProvisioningMutation.mutate()}
+            submitting={requestProvisioningMutation.isPending}
+            submitLabel="Request provisioning"
+            testId="request-provisioning-form"
+          />
+          <EdgeFormModal
+            open={completeProvOpen}
+            onOpenChange={setCompleteProvOpen}
+            title="Complete provisioning"
+            onSubmit={() => completeProvisioningMutation.mutate()}
+            submitting={completeProvisioningMutation.isPending}
+            submitLabel="Complete provisioning"
+            testId="complete-provisioning-form"
+          >
+            <ListOrUuidField
+              value={provisioningReqId}
+              onChange={setProvisioningReqId}
+              options={provisioningIdOptions}
+              placeholder="Select provisioning request"
+              fallbackPlaceholder="Provisioning request ID"
+              required
+            />
+            <ListOrUuidField
+              value={completeTenantRef}
+              onChange={setCompleteTenantRef}
+              options={tenantPickOptions}
+              placeholder="Tenant ref (optional)"
+              fallbackPlaceholder="Tenant UUID or edge:UUID (optional)"
+            />
+          </EdgeFormModal>
+        </EdgePermissionGate>
+
+        <EdgePermissionGate permission="platform:subscriptions:change_plan">
+          <EdgeFormModal
+            open={changeOpen}
+            onOpenChange={setChangeOpen}
+            title="Change plan / create change request"
+            onSubmit={() => createChangeMutation.mutate()}
+            submitting={createChangeMutation.isPending}
+            submitLabel="Create change request"
+            error={
+              createChangeMutation.isError
+                ? (((createChangeMutation.error ?? undefined) as
+                    EdgeApiError | undefined)?.message ??
+                    "Create change failed")
+                : null
+            }
+            testId="create-change-form"
+          >
+            <Field label="Change type" required>
+              <Select
+                value={changeForm.changeType}
+                onChange={(e) =>
+                  setChangeForm((s) => ({ ...s, changeType: e.target.value }))
+                }
+                required
+              >
+                <option value="PLAN_CHANGE">PLAN_CHANGE</option>
+                <option value="ADDON_ADD">ADDON_ADD</option>
+                <option value="ADDON_REMOVE">ADDON_REMOVE</option>
+                <option value="BILLING_FREQUENCY">BILLING_FREQUENCY</option>
+              </Select>
+            </Field>
+            {changeForm.changeType === "PLAN_CHANGE" ? (
+              <Input
+                placeholder="Plan code (e.g. SYNTIX_PROFESSIONAL)"
+                value={changeForm.planCode}
+                onChange={(e) =>
+                  setChangeForm((s) => ({
+                    ...s,
+                    planCode: e.target.value,
+                  }))
+                }
+                required
+              />
+            ) : null}
+            {changeForm.changeType === "ADDON_ADD" ||
+            changeForm.changeType === "ADDON_REMOVE" ? (
+              <Input
+                placeholder="Add-on offerRef / code"
+                value={changeForm.offerRef}
+                onChange={(e) =>
+                  setChangeForm((s) => ({
+                    ...s,
+                    offerRef: e.target.value,
+                  }))
+                }
+                required
+              />
+            ) : null}
+            <Input
+              placeholder="Proposed billing frequency"
+              value={changeForm.billingFrequency}
+              onChange={(e) =>
+                setChangeForm((s) => ({
+                  ...s,
+                  billingFrequency: e.target.value,
+                }))
+              }
+            />
+            <Input
+              className="sm:col-span-2"
+              placeholder="Reason (optional)"
+              value={changeForm.reason}
+              onChange={(e) =>
+                setChangeForm((s) => ({ ...s, reason: e.target.value }))
+              }
+            />
+          </EdgeFormModal>
+        </EdgePermissionGate>
       </div>
     </EdgePermissionGate>
   );
@@ -1610,7 +1691,7 @@ function GateCard({
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-[var(--text-secondary)]">{label}</dt>

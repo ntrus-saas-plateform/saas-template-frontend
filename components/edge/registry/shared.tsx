@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
 import {
   registryStatusTone,
   type RegistryTransitionKind,
@@ -102,7 +103,7 @@ export function RegistryFilters({
         onChange={(e) => onQChange(e.target.value)}
         aria-label="Search registry"
       />
-      <select
+      <Select
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
@@ -114,7 +115,7 @@ export function RegistryFilters({
             {s}
           </option>
         ))}
-      </select>
+      </Select>
       {extra}
     </div>
   );
@@ -196,7 +197,7 @@ export function RegistryTransitionForm({
     <div className="space-y-[var(--space-3)]">
       {managePermissionGate}
       <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:flex-wrap">
-        <select
+        <Select
           className={fieldControlClass}
           value={toStatus}
           onChange={(e) => onToStatusChange(e.target.value)}
@@ -208,7 +209,7 @@ export function RegistryTransitionForm({
               {s}
             </option>
           ))}
-        </select>
+        </Select>
         <input
           className={fieldControlClass}
           placeholder={needsReason ? "Reason (required)" : "Reason (optional)"}

@@ -2,40 +2,30 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { badgeToneFromStatus } from "@/lib/design-system/status";
+import { formatNumber } from "@/lib/design-system/format";
 
+/** @deprecated Prefer badgeToneFromStatus / StatusBadge — kept for module call sites */
 export function statusTone(
   status: string | undefined,
 ): "default" | "success" | "warning" | "danger" | "info" {
-  if (!status) return "default";
-  const s = status.toUpperCase();
-  if (s === "ACTIVE" || s === "APPROVED" || s === "COMPLETED" || s === "FRESH") {
-    return "success";
-  }
-  if (
-    s === "FAILED" ||
-    s === "REJECTED" ||
-    s === "NON_COMPLIANT" ||
-    s === "CRITICAL" ||
-    s === "TERMINATED"
-  ) {
-    return "danger";
-  }
-  if (
-    s === "STALE" ||
-    s === "UNKNOWN" ||
-    s === "WAITING_APPROVAL" ||
-    s === "PENDING" ||
-    s === "DEGRADED" ||
-    s === "SUSPENDED" ||
-    s === "REQUESTED"
-  ) {
-    return "warning";
-  }
-  return "info";
+  return badgeToneFromStatus(status);
+}
+
+export function DomainStatusBadge({
+  status,
+  label,
+}: {
+  status?: string | null;
+  label?: string;
+}) {
+  const badge = badgeToneFromStatus(status);
+  const tone = badge === "default" ? "neutral" : badge;
+  return <StatusBadge tone={tone} label={label ?? status ?? "—"} />;
 }
 
 export function formatWhen(iso: string | null | undefined): string {
@@ -101,7 +91,7 @@ export function GovernanceQueueList({
               <div>
                 <p className="font-medium">
                   {r.title}{" "}
-                  <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                  <DomainStatusBadge status={r.status} />
                 </p>
                 <p className="type-xs text-[var(--text-muted)]">
                   Tenant{" "}
@@ -203,13 +193,17 @@ export function MetricCard({
   testId: string;
 }) {
   const display =
-    value === undefined || value === null ? "—" : String(value);
+    value === undefined || value === null
+      ? "—"
+      : typeof value === "number"
+        ? formatNumber(value)
+        : value;
   return (
     <Card>
       <CardBody className="p-[var(--space-3)]">
-        <p className="type-xs text-[var(--text-muted)]">{label}</p>
+        <p className="type-overline">{label}</p>
         <p
-          className="type-lg font-semibold tabular-nums"
+          className="type-lg font-semibold tabular-nums text-[var(--text-primary)]"
           data-testid={testId}
         >
           {display}
@@ -236,7 +230,7 @@ export function SectionProjection({
       <CardBody className="space-y-[var(--space-2)]">
         <div className="flex items-center justify-between gap-2">
           <p className="font-medium">{title}</p>
-          <Badge tone={statusTone(avail)}>{avail}</Badge>
+          <DomainStatusBadge status={avail} />
         </div>
         {children}
       </CardBody>

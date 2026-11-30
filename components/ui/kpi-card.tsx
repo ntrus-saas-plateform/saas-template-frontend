@@ -24,8 +24,10 @@ export function KpiCard({
     trend === "down" ? "danger" : trend === "up" ? "success" : "info";
   return (
     <section className={cn("elevation-0 rounded-[var(--radius-md)] bg-[var(--surface)] p-[var(--space-4)]", className)}>
-      <p className="type-sm text-[var(--text-secondary)]">{label}</p>
-      <p className="type-2xl mt-[var(--space-1)] text-[var(--text-primary)]">{value}</p>
+      <p className="type-label text-[var(--text-muted)]">{label}</p>
+      <p className="type-2xl mt-[var(--space-1)] tabular-nums text-[var(--text-primary)]">
+        {value}
+      </p>
       {trendLabel || hint ? (
         <p className="mt-[var(--space-2)] inline-flex items-center gap-[var(--space-1)]">
           <span

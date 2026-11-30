@@ -4,8 +4,10 @@ import { Suspense, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/form";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
   InfraCountCard,
@@ -93,6 +95,7 @@ function InfrastructureStudio() {
   const [offset, setOffset] = useState(0);
   const limit = 20;
   const [confirmDeprovisionId, setConfirmDeprovisionId] = useState<string | null>(null);
+  const [planOpen, setPlanOpen] = useState(false);
 
   const canRead = hasEdgePermission(permissions, "platform:infrastructure:read");
   const canManage = hasEdgePermission(permissions, "platform:infrastructure:manage");
@@ -191,6 +194,7 @@ function InfrastructureStudio() {
         backupPolicy: { enabled: true, schedule: "daily" },
       }),
     onSuccess: () => {
+      setPlanOpen(false);
       void qc.invalidateQueries({ queryKey: ["infra", "plans"] });
     },
   });
@@ -330,95 +334,20 @@ function InfrastructureStudio() {
             }}
             searchLabel="Filter plans"
           />
-          {canManage && (
-            <form
-              onSubmit={onCreatePlan}
-              className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] lg:grid-cols-3"
-            >
-              <ListOrUuidField
-                value={planForm.tenantId}
-                onChange={(v) => setPlanForm((s) => ({ ...s, tenantId: v }))}
-                options={tenantPickOptions}
-                placeholder="Select tenant"
-                fallbackPlaceholder="Tenant ID (UUID)"
-                required
-              />
-              <select
-                className={fieldControlClass}
-                value={planForm.productId}
-                onChange={(e) => setPlanForm((s) => ({ ...s, productId: e.target.value }))}
-                required
+          {canManage ? (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
+              <Button
+                size="sm"
+                onClick={() => {
+                  createPlan.reset();
+                  setPlanOpen(true);
+                }}
+                data-testid="create-plan-open"
               >
-                <option value="">Product (registry)</option>
-                {products.items.map((p) => (
-                  <option key={p.id} value={p.productId}>
-                    {p.code} — {p.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                className={fieldControlClass}
-                value={planForm.providerId}
-                onChange={(e) => setPlanForm((s) => ({ ...s, providerId: e.target.value }))}
-                required
-              >
-                <option value="">Provider</option>
-                {providersList.items.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code}
-                  </option>
-                ))}
-              </select>
-              <select
-                className={fieldControlClass}
-                value={planForm.databaseEngine}
-                onChange={(e) =>
-                  setPlanForm((s) => ({ ...s, databaseEngine: e.target.value }))
-                }
-              >
-                {DATABASE_ENGINE_OPTIONS.map((e) => (
-                  <option key={e} value={e}>
-                    {e}
-                  </option>
-                ))}
-              </select>
-              <input
-                className={fieldControlClass}
-                placeholder="Authorization ID"
-                value={planForm.authorizationId}
-                onChange={(e) =>
-                  setPlanForm((s) => ({ ...s, authorizationId: e.target.value }))
-                }
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Placement decision ID"
-                value={planForm.placementDecisionId}
-                onChange={(e) =>
-                  setPlanForm((s) => ({ ...s, placementDecisionId: e.target.value }))
-                }
-                required
-              />
-              <input
-                className={fieldControlClass}
-                placeholder="Reservation ID"
-                value={planForm.reservationId}
-                onChange={(e) =>
-                  setPlanForm((s) => ({ ...s, reservationId: e.target.value }))
-                }
-                required
-              />
-              <Button type="submit" disabled={createPlan.isPending}>
-                Create plan
+                Create resource plan
               </Button>
-              {createPlan.isError && (
-                <p className="type-sm text-[var(--danger)] lg:col-span-3">
-                  {infrastructureErrMessage(createPlan.error)}
-                </p>
-              )}
-            </form>
-          )}
+            </div>
+          ) : null}
           {plansQ.isLoading ? (
             <InfraLoading />
           ) : plansQ.isError ? (
@@ -717,6 +646,154 @@ function InfrastructureStudio() {
           )}
         </EdgePermissionGate>
       )}
+      {/* Modal form lives outside the section conditionals so submission
+          states survive section changes (cf. administrators studio). */}
+      <EdgePermissionGate permission="platform:infrastructure:read">
+        {canManage ? (
+          <EdgeFormModal
+            open={planOpen}
+            onOpenChange={setPlanOpen}
+            title="Create resource plan"
+            onSubmit={onCreatePlan}
+            submitting={createPlan.isPending}
+            submitLabel="Create plan"
+            error={
+              createPlan.isError
+                ? infrastructureErrMessage(createPlan.error)
+                : null
+            }
+            size="lg"
+            testId="create-plan-form"
+            validateStep={(index) => {
+              if (
+                index === 0 &&
+                (!planForm.tenantId.trim() ||
+                  !planForm.productId ||
+                  !planForm.providerId)
+              ) {
+                return "Tenant, product and provider are required.";
+              }
+              return true;
+            }}
+            steps={[
+              {
+                id: "assignment",
+                label: "Assignment",
+                content: (
+                  <div className="grid gap-[var(--space-3)] lg:grid-cols-3">
+                    <ListOrUuidField
+                      value={planForm.tenantId}
+                      onChange={(v) =>
+                        setPlanForm((s) => ({ ...s, tenantId: v }))
+                      }
+                      options={tenantPickOptions}
+                      placeholder="Select tenant"
+                      fallbackPlaceholder="Tenant ID (UUID)"
+                      required
+                    />
+                    <Select
+                      className={fieldControlClass}
+                      value={planForm.productId}
+                      onChange={(e) =>
+                        setPlanForm((s) => ({
+                          ...s,
+                          productId: e.target.value,
+                        }))
+                      }
+                      required
+                    >
+                      <option value="">Product (registry)</option>
+                      {products.items.map((p) => (
+                        <option key={p.id} value={p.productId}>
+                          {p.code} — {p.name}
+                        </option>
+                      ))}
+                    </Select>
+                    <Select
+                      className={fieldControlClass}
+                      value={planForm.providerId}
+                      onChange={(e) =>
+                        setPlanForm((s) => ({
+                          ...s,
+                          providerId: e.target.value,
+                        }))
+                      }
+                      required
+                    >
+                      <option value="">Provider</option>
+                      {providersList.items.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.code}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                ),
+              },
+              {
+                id: "references",
+                label: "References",
+                content: (
+                  <div className="grid gap-[var(--space-3)] lg:grid-cols-3">
+                    <Select
+                      className={fieldControlClass}
+                      value={planForm.databaseEngine}
+                      onChange={(e) =>
+                        setPlanForm((s) => ({
+                          ...s,
+                          databaseEngine: e.target.value,
+                        }))
+                      }
+                    >
+                      {DATABASE_ENGINE_OPTIONS.map((e) => (
+                        <option key={e} value={e}>
+                          {e}
+                        </option>
+                      ))}
+                    </Select>
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Authorization ID"
+                      value={planForm.authorizationId}
+                      onChange={(e) =>
+                        setPlanForm((s) => ({
+                          ...s,
+                          authorizationId: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Placement decision ID"
+                      value={planForm.placementDecisionId}
+                      onChange={(e) =>
+                        setPlanForm((s) => ({
+                          ...s,
+                          placementDecisionId: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <input
+                      className={fieldControlClass}
+                      placeholder="Reservation ID"
+                      value={planForm.reservationId}
+                      onChange={(e) =>
+                        setPlanForm((s) => ({
+                          ...s,
+                          reservationId: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                  </div>
+                ),
+              },
+            ]}
+          />
+        ) : null}
+      </EdgePermissionGate>
     </EdgeStudioShell>
   );
 }
