@@ -13,6 +13,7 @@ import type {
   EdgeBusinessProfile,
   EdgeCapability,
   EdgeCommercialAddon,
+  EdgeCommercialMarket,
   EdgeCommercialMarketsPage,
   EdgeCommercialPlan,
   EdgeCommercialReadinessEvaluation,
@@ -27,6 +28,8 @@ import type {
   EdgeProductCapabilityMapping,
   EdgeProductCompatibility,
   EdgeProductLifecycleStatus,
+  EdgeProductMarketReadinessAssessment,
+  EdgeProductMarketTarget,
   EdgeProductVersion,
   EdgeReadinessEvaluation,
   EdgeSolutionPackage,
@@ -240,6 +243,7 @@ import type {
   UpdatePlatformServiceBody,
   VerifyRecoveryBody,
 } from "@/types/edge-platform-operations";
+import type { RuntimeStatusReport } from "@/types/edge-runtime-status";
 import type {
   AcquisitionCommunication,
   AcquisitionLead,
@@ -268,6 +272,7 @@ import type {
   DecideQualificationBody,
   DocumentReference,
   DocumentRequirement,
+  FormPublication,
   FormSchema,
   FormVersion,
   JourneyInstance,
@@ -459,7 +464,14 @@ async function edgeRequest<T>(
     );
   }
 
-  return { data: json.data as T, pagination: json.pagination };
+  // Many Edge overview/aggregate endpoints return a bare domain payload
+  // (no `{ data }` envelope). Prefer `json.data` when present; otherwise use
+  // the body itself so callers never receive `{ data: undefined }` as T.
+  if (json && typeof json === "object" && "data" in json && json.data !== undefined) {
+    return { data: json.data as T, pagination: json.pagination };
+  }
+
+  return { data: json as T, pagination: json.pagination };
 }
 
 async function edgeRequestText(
@@ -1080,6 +1092,19 @@ export const edgeApi = {
       },
     ),
 
+  transitionProductVersion: (
+    productId: string,
+    versionId: string,
+    toStatus: string,
+  ) =>
+    edgeRequest<EdgeProductVersion>(
+      `/api/edge-backend/products/${productId}/versions/${versionId}/transition`,
+      {
+        method: "POST",
+        body: JSON.stringify({ toStatus }),
+      },
+    ),
+
   publishProductVersion: (productId: string, versionId: string) =>
     edgeRequest<unknown>(
       `/api/edge-backend/products/${productId}/versions/${versionId}/publish`,
@@ -1204,6 +1229,15 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
+  updateBusinessProfile: (id: string, body: Record<string, unknown>) =>
+    edgeRequest<EdgeBusinessProfile>(
+      `/api/edge-backend/business-profiles/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
+
   listOperatingModels: (verticalId?: string) =>
     edgeRequest<EdgeOperatingModel[]>(
       `/api/edge-backend/operating-models${toQuery({ verticalId })}`,
@@ -1327,6 +1361,20 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
+  getCommercialMarket: (id: string) =>
+    edgeRequest<EdgeCommercialMarket>(
+      `/api/edge-backend/commercial/markets/${id}`,
+    ),
+
+  transitionCommercialMarketStatus: (id: string, toStatus: string) =>
+    edgeRequest<EdgeCommercialMarket>(
+      `/api/edge-backend/commercial/markets/${id}/transition`,
+      {
+        method: "POST",
+        body: JSON.stringify({ toStatus }),
+      },
+    ),
+
   listCommercialIcps: (productId?: string) =>
     edgeRequest<EdgeIcpDefinition[]>(
       `/api/edge-backend/commercial/icps${toQuery({ productId })}`,
@@ -1338,6 +1386,8 @@ export const edgeApi = {
     verticalId: string;
     productId: string;
     description?: string | null;
+    attributes?: Record<string, unknown>;
+    scoring?: Record<string, unknown>;
     segmentIds?: string[];
   }) =>
     edgeRequest<EdgeIcpDefinition>("/api/edge-backend/commercial/icps", {
@@ -1361,6 +1411,24 @@ export const edgeApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  updateSolutionPackage: (
+    id: string,
+    body: {
+      name?: string;
+      description?: string | null;
+      packageType?: string | null;
+      metadata?: Record<string, unknown>;
+      replaceMetadata?: boolean;
+    },
+  ) =>
+    edgeRequest<EdgeSolutionPackage>(
+      `/api/edge-backend/commercial/packages/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listCommercialPlans: (productId?: string) =>
     edgeRequest<EdgeCommercialPlan[]>(
@@ -1470,6 +1538,17 @@ export const edgeApi = {
 
   listPricingUnits: () =>
     edgeRequest<EdgePricingUnit[]>("/api/edge-backend/commercial/pricing-units"),
+
+  createPricingUnit: (body: {
+    code: string;
+    name: string;
+    description?: string | null;
+    unitCategory?: string | null;
+  }) =>
+    edgeRequest("/api/edge-backend/commercial/pricing-units", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   previewCommercialPrice: (body: {
     baseAmount: string;
@@ -1636,9 +1715,13 @@ export const edgeApi = {
     productId: string;
     description?: string | null;
     solutionPackageId?: string | null;
+    basePlanId?: string | null;
     deploymentProfile?: Record<string, unknown>;
     supportProfile?: Record<string, unknown>;
     slaProfile?: Record<string, unknown>;
+    negotiableTerms?: unknown[];
+    nonNegotiableTerms?: unknown[];
+    approvalLevelRequired?: string | null;
   }) =>
     edgeRequest("/api/edge-backend/commercial/enterprise-templates", {
       method: "POST",
@@ -1650,6 +1733,21 @@ export const edgeApi = {
       `/api/edge-backend/commercial/personas${toQuery({ productId })}`,
     ),
 
+  createCommercialPersona: (body: {
+    code: string;
+    name: string;
+    roleLabel: string;
+    verticalId?: string | null;
+    productId?: string | null;
+    attributes?: Record<string, unknown>;
+    influenceLevel?: string | null;
+    decisionAuthority?: string | null;
+  }) =>
+    edgeRequest("/api/edge-backend/commercial/personas", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
   listValuePropositions: (productId?: string) =>
     edgeRequest(
       `/api/edge-backend/commercial/value-propositions${toQuery({
@@ -1657,12 +1755,46 @@ export const edgeApi = {
       })}`,
     ),
 
+  createValueProposition: (body: {
+    code: string;
+    name: string;
+    productId: string;
+    verticalId: string;
+    segmentId?: string | null;
+    icpId?: string | null;
+    targetAudience?: string | null;
+    customerProblem?: string | null;
+    proposedSolution?: string | null;
+    expectedOutcome?: string | null;
+    differentiation?: string | null;
+    positioningStatement?: string | null;
+    evidence?: unknown[];
+    limitations?: string | null;
+  }) =>
+    edgeRequest("/api/edge-backend/commercial/value-propositions", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
   listEligibilityPolicies: (productId?: string) =>
     edgeRequest(
       `/api/edge-backend/commercial/eligibility-policies${toQuery({
         productId,
       })}`,
     ),
+
+  createEligibilityPolicy: (body: {
+    code: string;
+    name: string;
+    productId?: string | null;
+    offerType?: string;
+    offerId?: string | null;
+    rules?: Record<string, unknown>;
+  }) =>
+    edgeRequest("/api/edge-backend/commercial/eligibility-policies", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   listCommercialDiscountPolicies: (productId?: string) =>
     edgeRequest(
@@ -1676,6 +1808,7 @@ export const edgeApi = {
     discountType: string;
     maxPercentage?: string | null;
     maxAmount?: string | null;
+    approvalMatrix?: unknown[];
   }) =>
     edgeRequest("/api/edge-backend/commercial/discount-policies", {
       method: "POST",
@@ -1693,6 +1826,7 @@ export const edgeApi = {
     modelType: string;
     productId: string;
     pricingUnitId?: string | null;
+    components?: Record<string, unknown>;
     currency?: string | null;
   }) =>
     edgeRequest("/api/edge-backend/commercial/pricing-models", {
@@ -1752,6 +1886,24 @@ export const edgeApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  updateCommercialAddon: (
+    id: string,
+    body: {
+      name?: string;
+      description?: string | null;
+      addonType?: string;
+      metadata?: Record<string, unknown>;
+      replaceMetadata?: boolean;
+    },
+  ) =>
+    edgeRequest<EdgeCommercialAddon>(
+      `/api/edge-backend/commercial/addons/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
 
   publishSolutionPackage: (packageId: string) =>
     edgeRequest(`/api/edge-backend/commercial/packages/${packageId}/publish`, {
@@ -1855,6 +2007,71 @@ export const edgeApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  listProductMarketTargets: (opts?: {
+    productId?: string;
+    marketId?: string;
+    limit?: number;
+  }) =>
+    edgeRequest<EdgeProductMarketTarget[]>(
+      `/api/edge-backend/product-market/targets${toQuery({
+        productId: opts?.productId,
+        marketId: opts?.marketId,
+        limit: opts?.limit ?? 50,
+      })}`,
+    ),
+
+  upsertProductMarketTarget: (body: {
+    productId: string;
+    marketId: string;
+    status?: string;
+    notes?: string | null;
+  }) =>
+    edgeRequest<EdgeProductMarketTarget>(
+      `/api/edge-backend/product-market/targets`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+
+  listProductMarketReadiness: (opts?: {
+    productId?: string;
+    marketId?: string;
+    limit?: number;
+  }) =>
+    edgeRequest<EdgeProductMarketReadinessAssessment[]>(
+      `/api/edge-backend/product-market/readiness${toQuery({
+        productId: opts?.productId,
+        marketId: opts?.marketId,
+        limit: opts?.limit ?? 50,
+      })}`,
+    ),
+
+  evaluateProductMarketReadiness: (body: {
+    productId: string;
+    marketId: string;
+  }) =>
+    edgeRequest<EdgeProductMarketReadinessAssessment>(
+      `/api/edge-backend/product-market/readiness/evaluate`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
+
+  transitionProductMarketReadiness: (
+    id: string,
+    body: {
+      toStatus: string;
+      decisionRationale?: string | null;
+      expectedRowVersion: number;
+    },
+  ) =>
+    edgeRequest<EdgeProductMarketReadinessAssessment>(
+      `/api/edge-backend/product-market/readiness/${id}/transition`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   addCommercialResearchSource: (
     projectId: string,
@@ -2384,6 +2601,318 @@ export const edgeApi = {
       body: JSON.stringify({ keepLeadId, duplicateLeadId }),
     }),
 
+
+  // --- Site CMS (corporate adge-site) ---
+  site: {
+    getSettings: () => edgeRequest("/api/edge-backend/site/settings"),
+
+    upsertSettings: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/settings", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listNav: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/nav${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    upsertNav: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/nav", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+
+    deleteNav: (id: string) =>
+      edgeRequest(`/api/edge-backend/site/nav/${id}`, { method: "DELETE" }),
+
+    listPages: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/pages${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    getPage: (pageKey: string) =>
+      edgeRequest(
+        `/api/edge-backend/site/pages/${encodeURIComponent(pageKey)}`,
+      ),
+
+    upsertPage: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/pages", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listProducts: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/products${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    getProduct: (slug: string) =>
+      edgeRequest(
+        `/api/edge-backend/site/products/${encodeURIComponent(slug)}`,
+      ),
+
+    upsertProduct: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/products", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listIndustries: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/industries${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    upsertIndustry: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/industries", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listSegments: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/segments${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    upsertSegment: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/segments", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listSolutions: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/solutions${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    upsertSolution: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/solutions", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listCapabilities: (opts?: {
+      publicationStatus?: string;
+      productSlug?: string;
+    }) =>
+      edgeRequest(
+        `/api/edge-backend/site/capabilities${toQuery({
+          publicationStatus: opts?.publicationStatus,
+          productSlug: opts?.productSlug,
+        })}`,
+      ),
+
+    upsertCapability: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/capabilities", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listResourceCategories: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/resource-categories${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    upsertResourceCategory: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/resource-categories", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listResources: (opts?: {
+      publicationStatus?: string;
+      productSlug?: string;
+    }) =>
+      edgeRequest(
+        `/api/edge-backend/site/resources${toQuery({
+          publicationStatus: opts?.publicationStatus,
+          productSlug: opts?.productSlug,
+        })}`,
+      ),
+
+    getResource: (slug: string) =>
+      edgeRequest(
+        `/api/edge-backend/site/resources/${encodeURIComponent(slug)}`,
+      ),
+
+    upsertResource: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/resources", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    listPlanPresentations: (opts?: {
+      publicationStatus?: string;
+      productSlug?: string;
+    }) =>
+      edgeRequest(
+        `/api/edge-backend/site/plan-presentations${toQuery({
+          publicationStatus: opts?.publicationStatus,
+          productSlug: opts?.productSlug,
+        })}`,
+      ),
+
+    upsertPlanPresentation: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/plan-presentations", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    getPricingCopy: (productSlug: string) =>
+      edgeRequest(
+        `/api/edge-backend/site/pricing/${encodeURIComponent(productSlug)}`,
+      ),
+
+    upsertPricingCopy: (
+      productSlug: string,
+      body: Record<string, unknown>,
+    ) =>
+      edgeRequest(
+        `/api/edge-backend/site/pricing/${encodeURIComponent(productSlug)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(body),
+        },
+      ),
+
+    listMedia: (opts?: {
+      publicationStatus?: string;
+      productSlug?: string;
+    }) =>
+      edgeRequest(
+        `/api/edge-backend/site/media${toQuery({
+          publicationStatus: opts?.publicationStatus,
+          productSlug: opts?.productSlug,
+        })}`,
+      ),
+
+    upsertMedia: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/media", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    deleteMedia: (id: string) =>
+      edgeRequest(`/api/edge-backend/site/media/${id}`, { method: "DELETE" }),
+
+    listLeads: (opts?: { status?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/leads${toQuery({ status: opts?.status })}`,
+      ),
+
+    updateLeadStatus: (id: string, status: string) =>
+      edgeRequest(`/api/edge-backend/site/leads/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }),
+
+    listNewsletterSubscribers: (opts?: { status?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/newsletter/subscribers${toQuery({
+          status: opts?.status,
+        })}`,
+      ),
+
+    updateNewsletterSubscriberStatus: (id: string, status: string) =>
+      edgeRequest(`/api/edge-backend/site/newsletter/subscribers/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }),
+
+    listNewsletterCampaigns: () =>
+      edgeRequest("/api/edge-backend/site/newsletter/campaigns"),
+
+    createNewsletterCampaign: (body: {
+      code: string;
+      subject: string;
+      htmlBody?: string;
+      textBody?: string;
+      fromAddress?: string;
+      metadata?: Record<string, unknown>;
+    }) =>
+      edgeRequest("/api/edge-backend/site/newsletter/campaigns", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+
+    sendNewsletterCampaign: (id: string) =>
+      edgeRequest(`/api/edge-backend/site/newsletter/campaigns/${id}/send`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      }),
+
+    listPartners: (opts?: { publicationStatus?: string }) =>
+      edgeRequest(
+        `/api/edge-backend/site/partners${toQuery({
+          publicationStatus: opts?.publicationStatus,
+        })}`,
+      ),
+
+    upsertPartner: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/partners", {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+
+    deletePartner: (id: string) =>
+      edgeRequest(`/api/edge-backend/site/partners/${id}`, {
+        method: "DELETE",
+      }),
+
+    uploadPartnerLogo: (
+      id: string,
+      body: { filename: string; mimeType: string; base64: string },
+    ) =>
+      edgeRequest(`/api/edge-backend/site/partners/${id}/logo`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+
+    uploadMedia: (body: {
+      code: string;
+      filename: string;
+      mimeType: string;
+      base64: string;
+      alt?: Record<string, unknown>;
+      productSlug?: string;
+      slot?: string;
+      folder?: string;
+    }) =>
+      edgeRequest("/api/edge-backend/site/media/upload", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+
+    seed: (body: Record<string, unknown>) =>
+      edgeRequest("/api/edge-backend/site/seed", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+
+    transition: (entityType: string, idOrKey: string, status: string) =>
+      edgeRequest(
+        `/api/edge-backend/site/${encodeURIComponent(entityType)}/${encodeURIComponent(idOrKey)}/transition`,
+        {
+          method: "POST",
+          body: JSON.stringify({ status }),
+        },
+      ),
+  },
+
   // --- P4 Sales ---
   getSalesOverview: (params?: { verticalId?: string }) =>
     edgeRequest(
@@ -2393,6 +2922,9 @@ export const edgeApi = {
   listSalesAccounts: (opts?: {
     status?: string;
     q?: string;
+    ownerAdministratorId?: string;
+    unassignedOnly?: boolean;
+    verticalId?: string;
     limit?: number;
     offset?: number;
   }) =>
@@ -2400,6 +2932,9 @@ export const edgeApi = {
       `/api/edge-backend/sales/accounts${toQuery({
         status: opts?.status,
         q: opts?.q,
+        ownerAdministratorId: opts?.ownerAdministratorId,
+        unassignedOnly: opts?.unassignedOnly ? "true" : undefined,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
       })}`,
@@ -2410,10 +2945,19 @@ export const edgeApi = {
     tradeName?: string | null;
     accountType?: string;
     country?: string | null;
+    region?: string | null;
+    city?: string | null;
+    addressLine1?: string | null;
     industry?: string | null;
+    companySize?: string | null;
     website?: string | null;
     emailDomain?: string | null;
+    phoneNormalized?: string | null;
     legalIdentifier?: string | null;
+    legalIdentifierType?: string | null;
+    ownerAdministratorId?: string | null;
+    primaryProductId?: string | null;
+    verticalId?: string | null;
     forceCreateDespiteDuplicates?: boolean;
   }) =>
     edgeRequest("/api/edge-backend/sales/accounts", {
@@ -2424,14 +2968,50 @@ export const edgeApi = {
   getSalesAccount: (id: string) =>
     edgeRequest(`/api/edge-backend/sales/accounts/${id}`),
 
-  getSalesAccountTimeline: (id: string) =>
-    edgeRequest(`/api/edge-backend/sales/accounts/${id}/timeline`),
+  updateSalesAccount: (
+    id: string,
+    body: {
+      legalName?: string;
+      tradeName?: string | null;
+      accountType?: string;
+      status?: string;
+      country?: string | null;
+      region?: string | null;
+      city?: string | null;
+      addressLine1?: string | null;
+      industry?: string | null;
+      companySize?: string | null;
+      website?: string | null;
+      emailDomain?: string | null;
+      phoneNormalized?: string | null;
+      legalIdentifier?: string | null;
+      legalIdentifierType?: string | null;
+      ownerAdministratorId?: string | null;
+      verticalId?: string | null;
+    },
+  ) =>
+    edgeRequest(`/api/edge-backend/sales/accounts/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
 
-  listSalesContacts: (opts?: { accountId?: string; q?: string }) =>
+  getSalesAccountTimeline: (id: string, opts?: { limit?: number }) =>
+    edgeRequest(
+      `/api/edge-backend/sales/accounts/${id}/timeline${toQuery({
+        limit: opts?.limit,
+      })}`,
+    ),
+
+  listSalesContacts: (opts?: {
+    accountId?: string;
+    q?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/sales/contacts${toQuery({
         accountId: opts?.accountId,
         q: opts?.q,
+        verticalId: opts?.verticalId,
       })}`,
     ),
 
@@ -2448,10 +3028,15 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listSalesLeads: (opts?: { status?: string; limit?: number }) =>
+  listSalesLeads: (opts?: {
+    status?: string;
+    verticalId?: string;
+    limit?: number;
+  }) =>
     edgeRequest(
       `/api/edge-backend/sales/leads${toQuery({
         status: opts?.status,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
       })}`,
     ),
@@ -2589,12 +3174,14 @@ export const edgeApi = {
   listSalesOpportunities: (opts?: {
     status?: string;
     accountId?: string;
+    verticalId?: string;
     limit?: number;
   }) =>
     edgeRequest(
       `/api/edge-backend/sales/opportunities${toQuery({
         status: opts?.status,
         accountId: opts?.accountId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
       })}`,
     ),
@@ -2662,11 +3249,16 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listSalesQuotes: (opts?: { opportunityId?: string; status?: string }) =>
+  listSalesQuotes: (opts?: {
+    opportunityId?: string;
+    status?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/sales/quotes${toQuery({
         opportunityId: opts?.opportunityId,
         status: opts?.status,
+        verticalId: opts?.verticalId,
       })}`,
     ),
 
@@ -2723,11 +3315,16 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listSalesContracts: (opts?: { opportunityId?: string; status?: string }) =>
+  listSalesContracts: (opts?: {
+    opportunityId?: string;
+    status?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/sales/contracts${toQuery({
         opportunityId: opts?.opportunityId,
         status: opts?.status,
+        verticalId: opts?.verticalId,
       })}`,
     ),
 
@@ -2755,9 +3352,12 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listSalesOrders: (opts?: { status?: string }) =>
+  listSalesOrders: (opts?: { status?: string; verticalId?: string }) =>
     edgeRequest(
-      `/api/edge-backend/sales/orders${toQuery({ status: opts?.status })}`,
+      `/api/edge-backend/sales/orders${toQuery({
+        status: opts?.status,
+        verticalId: opts?.verticalId,
+      })}`,
     ),
 
   createSalesOrder: (body: {
@@ -2813,6 +3413,8 @@ export const edgeApi = {
     quoteId?: string | null;
     title: string;
     language?: string;
+    templateCode?: string | null;
+    sections?: unknown[];
   }) =>
     edgeRequest("/api/edge-backend/sales/proposals", {
       method: "POST",
@@ -2833,8 +3435,11 @@ export const edgeApi = {
   createOpportunityAssessment: (
     opportunityId: string,
     body: {
+      templateCode?: string | null;
       currentSituation?: string | null;
       objectives?: string | null;
+      functionalRequirements?: unknown[];
+      technicalRequirements?: unknown[];
     },
   ) =>
     edgeRequest(
@@ -2985,6 +3590,9 @@ export const edgeApi = {
     code: string;
     name: string;
     questions: unknown[];
+    verticalId?: string | null;
+    productId?: string | null;
+    status?: string;
   }) =>
     edgeRequest("/api/edge-backend/sales/questionnaires", {
       method: "POST",
@@ -3000,12 +3608,19 @@ export const edgeApi = {
     name: string;
     scope: string;
     entityType: string;
+    teamId?: string | null;
     filters?: Record<string, unknown>;
+    columns?: unknown[];
+    sortSpec?: unknown[];
+    isDefault?: boolean;
   }) =>
     edgeRequest("/api/edge-backend/sales/views", {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  deleteSalesSavedView: (id: string) =>
+    edgeRequest(`/api/edge-backend/sales/views/${id}`, { method: "DELETE" }),
 
   exportSalesEntities: (body: {
     entityType: string;
@@ -3031,11 +3646,16 @@ export const edgeApi = {
       body: JSON.stringify({}),
     }),
 
-  listSalesApprovals: (opts?: { status?: string; subjectType?: string }) =>
+  listSalesApprovals: (opts?: {
+    status?: string;
+    subjectType?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/sales/approvals${toQuery({
         status: opts?.status,
         subjectType: opts?.subjectType,
+        verticalId: opts?.verticalId,
       })}`,
     ),
 
@@ -3101,6 +3721,7 @@ export const edgeApi = {
     phoneNormalized?: string | null;
     country?: string | null;
     excludeAccountId?: string | null;
+    verticalId?: string | null;
   }) =>
     edgeRequest("/api/edge-backend/sales/accounts/duplicates", {
       method: "POST",
@@ -3338,9 +3959,6 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  deleteSalesSavedView: (id: string) =>
-    edgeRequest(`/api/edge-backend/sales/views/${id}`, { method: "DELETE" }),
-
   // --- P5 Subscriptions ---
   getSubscriptionOverview: (params?: { verticalId?: string }) =>
     edgeRequest(
@@ -3387,10 +4005,13 @@ export const edgeApi = {
     contractId?: string;
     planId?: string;
     packageId?: string;
+    /** Beachhead: SYNTIX_LITE|SYNTIX_PROFESSIONAL|… or OKAPI_REST_STARTER|… */
+    planCode?: string;
     currency?: string;
     billingFrequency?: string;
     correlationId?: string;
     enterpriseProfile?: Record<string, unknown>;
+    metadata?: Record<string, unknown>;
   }) =>
     edgeRequest("/api/edge-backend/subscriptions", {
       method: "POST",
@@ -3542,12 +4163,14 @@ export const edgeApi = {
     accountId?: string;
     subscriptionId?: string;
     status?: string;
+    verticalId?: string;
   }) =>
     edgeRequest(
       `/api/edge-backend/subscriptions/trials${toQuery({
         accountId: opts?.accountId,
         subscriptionId: opts?.subscriptionId,
         status: opts?.status,
+        verticalId: opts?.verticalId,
       })}`,
     ),
 
@@ -3783,9 +4406,15 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listSubscriptionApprovals: (limit?: number) =>
+  listSubscriptionApprovals: (opts?: {
+    limit?: number;
+    verticalId?: string;
+  }) =>
     edgeRequest(
-      `/api/edge-backend/subscriptions/approvals${toQuery({ limit })}`,
+      `/api/edge-backend/subscriptions/approvals${toQuery({
+        limit: typeof opts === "number" ? opts : opts?.limit,
+        verticalId: typeof opts === "number" ? undefined : opts?.verticalId,
+      })}`,
     ),
 
   // --- P6 Billing ---
@@ -3802,8 +4431,12 @@ export const edgeApi = {
       })}`,
     ),
 
-  listBillingAccounts: () =>
-    edgeRequest<unknown[]>("/api/edge-backend/billing/accounts"),
+  listBillingAccounts: (params?: { verticalId?: string }) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/billing/accounts${toQuery({
+        verticalId: params?.verticalId,
+      })}`,
+    ),
 
   getBillingAccount: (id: string) =>
     edgeRequest(`/api/edge-backend/billing/accounts/${id}`),
@@ -3949,12 +4582,14 @@ export const edgeApi = {
   listBillingPayments: (params?: {
     billingAccountId?: string;
     status?: string;
+    verticalId?: string;
     limit?: number;
   }) =>
     edgeRequest<unknown[]>(
       `/api/edge-backend/billing/payments${toQuery({
         billingAccountId: params?.billingAccountId,
         status: params?.status,
+        verticalId: params?.verticalId,
         limit: params?.limit,
       })}`,
     ),
@@ -3962,11 +4597,13 @@ export const edgeApi = {
   listCollectionCases: (params?: {
     billingAccountId?: string;
     status?: string;
+    verticalId?: string;
   }) =>
     edgeRequest<unknown[]>(
       `/api/edge-backend/billing/collections${toQuery({
         billingAccountId: params?.billingAccountId,
         status: params?.status,
+        verticalId: params?.verticalId,
       })}`,
     ),
 
@@ -4089,11 +4726,13 @@ export const edgeApi = {
   listBillingCreditNotes: (params?: {
     billingAccountId?: string;
     invoiceId?: string;
+    verticalId?: string;
   }) =>
     edgeRequest<unknown[]>(
       `/api/edge-backend/billing/credit-notes${toQuery({
         billingAccountId: params?.billingAccountId,
         invoiceId: params?.invoiceId,
+        verticalId: params?.verticalId,
       })}`,
     ),
 
@@ -4168,8 +4807,18 @@ export const edgeApi = {
   listBillingSettlements: () =>
     edgeRequest<unknown[]>("/api/edge-backend/billing/settlements"),
 
-  listBillingDisputes: () =>
-    edgeRequest<unknown[]>("/api/edge-backend/billing/disputes"),
+  listBillingDisputes: (params?: {
+    billingAccountId?: string;
+    status?: string;
+    verticalId?: string;
+  }) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/billing/disputes${toQuery({
+        billingAccountId: params?.billingAccountId,
+        status: params?.status,
+        verticalId: params?.verticalId,
+      })}`,
+    ),
 
   getBillingPortal: (billingAccountId: string) =>
     edgeRequest(`/api/edge-backend/billing/portal/${billingAccountId}`),
@@ -4305,7 +4954,7 @@ export const edgeApi = {
     edgeRequest<unknown[]>("/api/edge-backend/billing/revenue-policies"),
 
   // P7.1 — Provisioning requests (durable authorization foundation; not technical ACTIVE)
-  getProvisioningRequestStats: () =>
+  getProvisioningRequestStats: (params?: { verticalId?: string }) =>
     edgeRequest<{
       total: number;
       requested: number;
@@ -4313,7 +4962,11 @@ export const edgeApi = {
       rejected: number;
       cancelled: number;
       failed: number;
-    }>("/api/edge-backend/provisioning-requests/stats"),
+    }>(
+      `/api/edge-backend/provisioning-requests/stats${toQuery({
+        verticalId: params?.verticalId,
+      })}`,
+    ),
 
   listProvisioningRequests: (opts?: {
     status?: string;
@@ -4899,6 +5552,9 @@ export const edgeApi = {
         offset: opts?.offset,
         status: opts?.status,
         q: opts?.q,
+        verticalId: opts?.verticalId,
+        productId: opts?.productId,
+        createdAfter: opts?.createdAfter,
       })}`,
     ),
 
@@ -4991,6 +5647,11 @@ export const edgeApi = {
         status: opts?.status,
         q: opts?.q,
         workflowId: opts?.workflowId,
+        verticalId: opts?.verticalId,
+        assignee: opts?.assignee,
+        unassignedOnly: opts?.unassignedOnly ? "true" : undefined,
+        createdAfter: opts?.createdAfter,
+        dueBefore: opts?.dueBefore,
       })}`,
     ),
 
@@ -5805,6 +6466,27 @@ export const edgeApi = {
   getExperienceApplication: (id: string) =>
     edgeRequest<ExperienceApplication>(
       `/api/edge-backend/experience/applications/${id}`,
+    ),
+
+  updateExperienceApplication: (
+    id: string,
+    body: {
+      name?: string;
+      description?: string | null;
+      productId?: string | null;
+      applicationKind?: string;
+      experienceProfileId?: string | null;
+      metadata?: Record<string, unknown>;
+      replaceMetadata?: boolean;
+      expectedVersion?: number;
+    },
+  ) =>
+    edgeRequest<ExperienceApplication>(
+      `/api/edge-backend/experience/applications/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
     ),
 
   listTenantExperienceAssignments: (opts?: {
@@ -7082,6 +7764,7 @@ export const edgeApi = {
 
   listTenantExceptions: (opts?: {
     tenantRegistryId?: string;
+    verticalId?: string;
     status?: string;
     limit?: number;
     offset?: number;
@@ -7089,6 +7772,7 @@ export const edgeApi = {
     edgeRequest<TenantManagementListPage<ExceptionRecord>>(
       `/api/edge-backend/tenant-management/exceptions${toQuery({
         tenantRegistryId: opts?.tenantRegistryId,
+        verticalId: opts?.verticalId,
         status: opts?.status,
         limit: opts?.limit,
         offset: opts?.offset,
@@ -7567,6 +8251,12 @@ export const edgeApi = {
       })}`,
     ),
 
+  /** Live status lights: business backend reachability + per-vertical BB runtime. */
+  getRuntimeStatus: () =>
+    edgeRequest<RuntimeStatusReport>(
+      "/api/edge-backend/platform/runtime-status",
+    ),
+
   recordServiceHealthSnapshot: (body: RecordHealthSnapshotBody) =>
     edgeRequest<unknown>(`/api/edge-backend/operations/health/snapshots`, {
       method: "POST",
@@ -7578,6 +8268,7 @@ export const edgeApi = {
       `/api/edge-backend/operations/alerts${toQuery({
         status: opts?.status,
         serviceId: opts?.serviceId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
       })}`,
@@ -7609,6 +8300,7 @@ export const edgeApi = {
       `/api/edge-backend/operations/incidents${toQuery({
         status: opts?.status,
         serviceId: opts?.serviceId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
         isMajor: opts?.isMajor === undefined ? undefined : opts.isMajor ? 1 : 0,
@@ -7620,6 +8312,7 @@ export const edgeApi = {
       `/api/edge-backend/operations/major-incidents${toQuery({
         status: opts?.status,
         serviceId: opts?.serviceId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
       })}`,
@@ -7679,6 +8372,7 @@ export const edgeApi = {
       `/api/edge-backend/operations/changes${toQuery({
         status: opts?.status,
         serviceId: opts?.serviceId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
       })}`,
@@ -7763,13 +8457,15 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listOperationalTasks: (opts?: OperationsListFilter) =>
+  listOperationalTasks: (opts?: OperationsListFilter & { teamOnly?: boolean }) =>
     edgeRequest<OperationsListPage<OperationalTaskRecord>>(
       `/api/edge-backend/operations/tasks${toQuery({
         status: opts?.status,
         serviceId: opts?.serviceId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
+        teamOnly: opts?.teamOnly ? "true" : undefined,
       })}`,
     ),
 
@@ -7839,6 +8535,7 @@ export const edgeApi = {
       `/api/edge-backend/operations/recovery${toQuery({
         status: opts?.status,
         serviceId: opts?.serviceId,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
       })}`,
@@ -7965,6 +8662,7 @@ export const edgeApi = {
     edgeRequest<OperationsListPage<OperationalExceptionRecord>>(
       `/api/edge-backend/operations/exceptions${toQuery({
         status: opts?.status,
+        verticalId: opts?.verticalId,
         limit: opts?.limit,
         offset: opts?.offset,
       })}`,
@@ -8036,6 +8734,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/products${toQuery({
         status: params?.status,
         productId: params?.productId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8071,6 +8770,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/plans${toQuery({
         status: params?.status,
         productPresentationId: params?.productPresentationId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8081,6 +8781,18 @@ export const edgeApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  publishAcquisitionPlan: (
+    planPresentationId: string,
+    body?: { correlationId?: string },
+  ) =>
+    edgeRequest<PlanPresentation>(
+      `/api/edge-backend/acquisition/plans/${planPresentationId}/publish`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
   listAcquisitionSegments: (params?: AcquisitionListFilter) =>
     edgeRequest<AcquisitionListPage<SegmentPresentation>>(
@@ -8103,6 +8815,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/prospects${toQuery({
         status: params?.status,
         productId: params?.productId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8128,6 +8841,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/leads${toQuery({
         status: params?.status,
         prospectId: params?.prospectId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8150,6 +8864,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/forms${toQuery({
         status: params?.status,
         productId: params?.productId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8208,11 +8923,44 @@ export const edgeApi = {
       },
     ),
 
+  listAcquisitionFormPublications: (params?: {
+    formSchemaId?: string;
+    channel?: string;
+    status?: string;
+  }) =>
+    edgeRequest<FormPublication[]>(
+      `/api/edge-backend/acquisition/form-publications${toQuery({
+        formSchemaId: params?.formSchemaId,
+        channel: params?.channel,
+        status: params?.status,
+      })}`,
+    ),
+
+  updateAcquisitionFormPublication: (
+    id: string,
+    body: {
+      publicSlug?: string | null;
+      status?: string;
+      expiresAt?: string | null;
+      metadata?: Record<string, unknown>;
+      replaceMetadata?: boolean;
+      correlationId?: string;
+    },
+  ) =>
+    edgeRequest<FormPublication>(
+      `/api/edge-backend/acquisition/form-publications/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
+
   listAcquisitionCheckouts: (params?: AcquisitionListFilter) =>
     edgeRequest<AcquisitionListPage<CheckoutSession>>(
       `/api/edge-backend/acquisition/checkout${toQuery({
         status: params?.status,
         prospectId: params?.prospectId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8228,6 +8976,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/handoffs${toQuery({
         status: params?.status,
         prospectId: params?.prospectId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8239,6 +8988,7 @@ export const edgeApi = {
         status: params?.status,
         prospectId: params?.prospectId,
         productId: params?.productId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8292,6 +9042,7 @@ export const edgeApi = {
       `/api/edge-backend/acquisition/documents${toQuery({
         status: params?.status,
         applicationId: params?.applicationId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8346,6 +9097,7 @@ export const edgeApi = {
         status: params?.status,
         prospectId: params?.prospectId,
         applicationId: params?.applicationId,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8623,12 +9375,14 @@ export const edgeApi = {
 
   listRevenueMetricDefinitions: (params?: {
     status?: string;
+    verticalId?: string;
     limit?: number;
     offset?: number;
   }) =>
     edgeRequest<RevenueListPage<MetricDefinition>>(
       `/api/edge-backend/revenue/metrics/definitions${toQuery({
         status: params?.status,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8694,10 +9448,16 @@ export const edgeApi = {
       })}`,
     ),
 
-  listBusinessAlerts: (params?: { status?: string; limit?: number; offset?: number }) =>
+  listBusinessAlerts: (params?: {
+    status?: string;
+    verticalId?: string;
+    limit?: number;
+    offset?: number;
+  }) =>
     edgeRequest(
       `/api/edge-backend/business/alerts${toQuery({
         status: params?.status,
+        verticalId: params?.verticalId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,
@@ -8715,6 +9475,7 @@ export const edgeApi = {
     description?: string;
     metricCode: string;
     businessUnitId?: string;
+    verticalId?: string;
     comparator?: string;
     thresholdValue: number;
     severity?: string;
@@ -8729,6 +9490,8 @@ export const edgeApi = {
     policyId: string;
     observedValue?: number | null;
     asOf?: string;
+    title?: string;
+    verticalId?: string;
   }) =>
     edgeRequest("/api/edge-backend/business/alerts/evaluate", {
       method: "POST",
@@ -8768,11 +9531,16 @@ export const edgeApi = {
       })}`,
     ),
 
-  listBusinessReports: (params?: { limit?: number; offset?: number }) =>
+  listBusinessReports: (params?: {
+    limit?: number;
+    offset?: number;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/business/reports${toQuery({
         limit: params?.limit,
         offset: params?.offset,
+        verticalId: params?.verticalId,
       })}`,
     ),
 
@@ -8785,6 +9553,7 @@ export const edgeApi = {
     asOf?: string;
     currency?: string;
     businessUnitId?: string;
+    verticalId?: string;
   }) =>
     edgeRequest(`/api/edge-backend/business/reports/generate`, {
       method: "POST",

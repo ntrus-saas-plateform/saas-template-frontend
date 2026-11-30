@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldControlClass } from "@/components/ui/field-control";
+import { Select } from "@/components/ui/form";
 import { ListOrUuidField } from "@/components/edge/list-or-uuid-field";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import {
@@ -30,15 +31,47 @@ import type {
   Application,
   CheckoutSession,
   DocumentReference,
+  FormPublication,
   FormSchema,
   FormSchemaDefinition,
   PlanPresentation,
+  PriceDisplayMode,
   ProductPresentation,
   AcquisitionLead,
   Prospect,
   QuoteRequest,
   SubscriptionHandoff,
 } from "@/types/edge-acquisition";
+
+const PRICE_DISPLAY_MODES: PriceDisplayMode[] = [
+  "INDICATIVE",
+  "QUOTE_REQUIRED",
+  "AUTHORITATIVE",
+  "ENTERPRISE_CUSTOM",
+];
+
+function parseFeaturesDisplay(raw: string): unknown[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith("[")) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed) as unknown;
+    } catch {
+      throw new Error(
+        'featuresDisplay JSON invalide — utilisez un tableau JSON ou une liste (une ligne par feature).',
+      );
+    }
+    if (!Array.isArray(parsed)) {
+      throw new Error("featuresDisplay JSON doit être un tableau.");
+    }
+    return parsed;
+  }
+  return trimmed
+    .split(/[\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 type TabId =
   | "overview"
@@ -283,16 +316,22 @@ function EdgeAcquisitionStudio() {
     enabled: canRead && activeTab === "overview",
   });
 
+  const workspaceScope = { verticalId: activeVerticalId ?? undefined };
+
   const productsQ = useQuery({
-    queryKey: ["edge", "acquisition", "products"],
-    queryFn: () => edgeApi.listAcquisitionProducts({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "products", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionProducts({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "products",
   });
 
   const catalogProductsQ = useQuery({
-    queryKey: ["edge", "products", "for-acquisition"],
+    queryKey: ["edge", "products", "for-acquisition", activeVerticalId],
     queryFn: async () => {
-      const { data } = await edgeApi.listProducts({ limit: 100 });
+      const { data } = await edgeApi.listProducts({
+        limit: 100,
+        verticalId: activeVerticalId ?? undefined,
+      });
       return data ?? [];
     },
     enabled: canRead && (activeTab === "products" || activeTab === "forms"),
@@ -300,32 +339,46 @@ function EdgeAcquisitionStudio() {
   });
 
   const plansQ = useQuery({
-    queryKey: ["edge", "acquisition", "plans"],
-    queryFn: () => edgeApi.listAcquisitionPlans({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "plans", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionPlans({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "plans",
   });
 
   const formsQ = useQuery({
-    queryKey: ["edge", "acquisition", "forms"],
-    queryFn: () => edgeApi.listAcquisitionForms({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "forms", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionForms({ limit: 100, ...workspaceScope }),
+    enabled: canRead && activeTab === "forms",
+  });
+
+  const formPublicationsQ = useQuery({
+    queryKey: ["edge", "acquisition", "form-publications"],
+    queryFn: async () => {
+      const res = await edgeApi.listAcquisitionFormPublications();
+      return res.data ?? [];
+    },
     enabled: canRead && activeTab === "forms",
   });
 
   const prospectsQ = useQuery({
-    queryKey: ["edge", "acquisition", "prospects"],
-    queryFn: () => edgeApi.listAcquisitionProspects({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "prospects", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionProspects({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "prospects",
   });
 
   const leadsQ = useQuery({
-    queryKey: ["edge", "acquisition", "leads"],
-    queryFn: () => edgeApi.listAcquisitionLeads({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "leads", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionLeads({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "leads",
   });
 
   const applicationsQ = useQuery({
-    queryKey: ["edge", "acquisition", "applications"],
-    queryFn: () => edgeApi.listAcquisitionApplications({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "applications", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionApplications({ limit: 100, ...workspaceScope }),
     enabled:
       canRead &&
       (activeTab === "applications" ||
@@ -335,26 +388,30 @@ function EdgeAcquisitionStudio() {
   });
 
   const documentsQ = useQuery({
-    queryKey: ["edge", "acquisition", "documents"],
-    queryFn: () => edgeApi.listAcquisitionDocuments({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "documents", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionDocuments({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "documents",
   });
 
   const quotationsQ = useQuery({
-    queryKey: ["edge", "acquisition", "quotations"],
-    queryFn: () => edgeApi.listAcquisitionQuotations({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "quotations", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionQuotations({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "quotes",
   });
 
   const checkoutsQ = useQuery({
-    queryKey: ["edge", "acquisition", "checkouts"],
-    queryFn: () => edgeApi.listAcquisitionCheckouts({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "checkouts", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionCheckouts({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "checkout",
   });
 
   const handoffsQ = useQuery({
-    queryKey: ["edge", "acquisition", "handoffs"],
-    queryFn: () => edgeApi.listAcquisitionHandoffs({ limit: 100 }),
+    queryKey: ["edge", "acquisition", "handoffs", activeVerticalId],
+    queryFn: () =>
+      edgeApi.listAcquisitionHandoffs({ limit: 100, ...workspaceScope }),
     enabled: canRead && activeTab === "checkout",
   });
 
@@ -379,10 +436,15 @@ function EdgeAcquisitionStudio() {
     commercialPlanId: "",
     code: "",
     title: "",
-    priceDisplayMode: "INDICATIVE",
+    summary: "",
+    priceDisplayMode: "QUOTE_REQUIRED" as PriceDisplayMode | string,
+    priceDisplayRef: "",
     productPresentationId: "",
-    currencyHint: "EUR",
+    currencyHint: "XOF",
+    featuresDisplay: "",
+    ctaLabel: "Demander un devis",
   });
+  const [planFormError, setPlanFormError] = useState<string | null>(null);
   const [formSchemaForm, setFormSchemaForm] = useState({
     code: "",
     name: "",
@@ -472,25 +534,65 @@ function EdgeAcquisitionStudio() {
   });
 
   const createPlan = useMutation({
-    mutationFn: () =>
-      edgeApi.createAcquisitionPlan({
+    mutationFn: () => {
+      if (
+        planForm.priceDisplayMode === "AUTHORITATIVE" &&
+        planForm.priceDisplayRef.trim().length < 2
+      ) {
+        throw new Error(
+          "AUTHORITATIVE requires priceDisplayRef (never invent amounts).",
+        );
+      }
+      return edgeApi.createAcquisitionPlan({
         commercialPlanId: planForm.commercialPlanId.trim(),
         code: planForm.code.trim(),
         title: planForm.title.trim(),
+        summary: planForm.summary.trim() || null,
         priceDisplayMode: planForm.priceDisplayMode,
+        priceDisplayRef: planForm.priceDisplayRef.trim() || null,
         productPresentationId: planForm.productPresentationId.trim() || null,
         currencyHint: planForm.currencyHint.trim() || null,
-      }),
+        featuresDisplay: parseFeaturesDisplay(planForm.featuresDisplay),
+        ctaLabel: planForm.ctaLabel.trim() || null,
+      });
+    },
     onSuccess: () => {
+      setPlanFormError(null);
       void qc.invalidateQueries({ queryKey: ["edge", "acquisition", "plans"] });
       setPlanForm({
         commercialPlanId: "",
         code: "",
         title: "",
-        priceDisplayMode: "INDICATIVE",
+        summary: "",
+        priceDisplayMode: "QUOTE_REQUIRED",
+        priceDisplayRef: "",
         productPresentationId: "",
-        currencyHint: "EUR",
+        currencyHint: "XOF",
+        featuresDisplay: "",
+        ctaLabel: "Demander un devis",
       });
+    },
+    onError: (err) => {
+      setPlanFormError(
+        err instanceof Error
+          ? err.message
+          : "Failed to create plan presentation",
+      );
+    },
+  });
+
+  const publishPlanPresentation = useMutation({
+    mutationFn: (id: string) => edgeApi.publishAcquisitionPlan(id),
+    onSuccess: () => {
+      setPlanFormError(null);
+      void qc.invalidateQueries({ queryKey: ["edge", "acquisition", "plans"] });
+    },
+    onError: (err) => {
+      setPlanFormError(
+        err instanceof Error
+          ? err.message
+          : "Failed to publish plan presentation",
+      );
     },
   });
 
@@ -578,6 +680,25 @@ function EdgeAcquisitionStudio() {
       setDraftVersionId(null);
       setPublishForm({ publicSlug: "", channel: "PUBLIC_WEB" });
       void qc.invalidateQueries({ queryKey: ["edge", "acquisition", "forms"] });
+      void qc.invalidateQueries({
+        queryKey: ["edge", "acquisition", "form-publications"],
+      });
+    },
+  });
+
+  const updateFormPublication = useMutation({
+    mutationFn: (input: {
+      id: string;
+      publicSlug?: string | null;
+      status?: string;
+    }) => edgeApi.updateAcquisitionFormPublication(input.id, {
+      publicSlug: input.publicSlug,
+      status: input.status,
+    }),
+    onSuccess: () => {
+      void qc.invalidateQueries({
+        queryKey: ["edge", "acquisition", "form-publications"],
+      });
     },
   });
 
@@ -925,6 +1046,7 @@ function EdgeAcquisitionStudio() {
   return (
     <EdgeStudioShell
       title="Acquisition studio"
+      domainLabel="Acquisition"
       description="Customer experience & subscription acquisition. Counts and funnel come from the API only — never fabricated conversion rates."
       groups={studioGroups}
       section={activeTab}
@@ -1141,27 +1263,74 @@ function EdgeAcquisitionStudio() {
             emptyDescription="Plan presentations surface commercial plans for discovery and checkout."
           >
             <DenseTable
-              headers={["Title", "Code", "Price mode", "Currency", "Status"]}
+              headers={[
+                "Title",
+                "Code",
+                "Price mode",
+                "Currency",
+                "Features",
+                "Status",
+                "Actions",
+              ]}
               testId="acq-plans-table"
             >
-              {plans.items.map((p) => (
-                <tr key={p.id}>
-                  <td className="px-3 py-2 font-medium">{p.title}</td>
-                  <td className="px-3 py-2 text-[var(--text-muted)]">{p.code}</td>
-                  <td className="px-3 py-2">{p.priceDisplayMode}</td>
-                  <td className="px-3 py-2 text-[var(--text-muted)]">
-                    {p.currencyHint ?? "—"}
-                  </td>
-                  <td className="px-3 py-2">
-                    <Badge tone={statusTone(p.status)}>{p.status}</Badge>
-                  </td>
-                </tr>
-              ))}
+              {plans.items.map((p) => {
+                const canPublishRow =
+                  p.status === "DRAFT" || p.status === "REVIEW";
+                const featureCount = Array.isArray(p.featuresDisplay)
+                  ? p.featuresDisplay.length
+                  : 0;
+                return (
+                  <tr key={p.id}>
+                    <td className="px-3 py-2 font-medium">{p.title}</td>
+                    <td className="px-3 py-2 text-[var(--text-muted)]">{p.code}</td>
+                    <td className="px-3 py-2">{p.priceDisplayMode}</td>
+                    <td className="px-3 py-2 text-[var(--text-muted)]">
+                      {p.currencyHint ?? "—"}
+                    </td>
+                    <td className="px-3 py-2 text-[var(--text-muted)]">
+                      {featureCount > 0 ? featureCount : "—"}
+                    </td>
+                    <td className="px-3 py-2">
+                      <Badge tone={statusTone(p.status)}>{p.status}</Badge>
+                    </td>
+                    <td className="px-3 py-2">
+                      {canPublishRow ? (
+                        <EdgePermissionGate permission="platform:acquisition:manage">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={publishPlanPresentation.isPending}
+                            onClick={() => {
+                              setPlanFormError(null);
+                              publishPlanPresentation.mutate(p.id);
+                            }}
+                          >
+                            Publish
+                          </Button>
+                        </EdgePermissionGate>
+                      ) : (
+                        <span className="type-xs text-[var(--text-muted)]">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </DenseTable>
           </QueryShell>
           <EdgePermissionGate permission="platform:acquisition:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
               <h3 className="type-sm font-medium">Create plan presentation</h3>
+              <p className="type-xs text-[var(--text-muted)]">
+                Public compare uses featuresDisplay. AUTHORITATIVE requires
+                priceDisplayRef. Publish needs commercial plan PUBLISHED.
+              </p>
+              {planFormError ? (
+                <p className="type-sm text-[var(--danger)]" role="alert">
+                  {planFormError}
+                </p>
+              ) : null}
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
@@ -1186,13 +1355,32 @@ function EdgeAcquisitionStudio() {
                   value={planForm.title}
                   onChange={(e) => setPlanForm((f) => ({ ...f, title: e.target.value }))}
                 />
-                <input
-                  className={fieldControlClass}
-                  placeholder="priceDisplayMode"
+                <Select
                   aria-label="priceDisplayMode"
                   value={planForm.priceDisplayMode}
                   onChange={(e) =>
-                    setPlanForm((f) => ({ ...f, priceDisplayMode: e.target.value }))
+                    setPlanForm((f) => ({
+                      ...f,
+                      priceDisplayMode: e.target.value,
+                    }))
+                  }
+                >
+                  {PRICE_DISPLAY_MODES.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {mode}
+                    </option>
+                  ))}
+                </Select>
+                <input
+                  className={fieldControlClass}
+                  placeholder="priceDisplayRef (required if AUTHORITATIVE)"
+                  aria-label="priceDisplayRef"
+                  value={planForm.priceDisplayRef}
+                  onChange={(e) =>
+                    setPlanForm((f) => ({
+                      ...f,
+                      priceDisplayRef: e.target.value,
+                    }))
                   }
                 />
                 <input
@@ -1216,7 +1404,37 @@ function EdgeAcquisitionStudio() {
                     setPlanForm((f) => ({ ...f, currencyHint: e.target.value }))
                   }
                 />
+                <input
+                  className={fieldControlClass}
+                  placeholder="ctaLabel"
+                  aria-label="ctaLabel"
+                  value={planForm.ctaLabel}
+                  onChange={(e) =>
+                    setPlanForm((f) => ({ ...f, ctaLabel: e.target.value }))
+                  }
+                />
               </div>
+              <textarea
+                className={`${fieldControlClass} min-h-[72px]`}
+                placeholder="summary"
+                aria-label="summary"
+                value={planForm.summary}
+                onChange={(e) =>
+                  setPlanForm((f) => ({ ...f, summary: e.target.value }))
+                }
+              />
+              <textarea
+                className={`${fieldControlClass} min-h-[96px] font-mono type-xs`}
+                placeholder='featuresDisplay — one per line, or JSON array e.g. ["identity","pharmacy","pos"]'
+                aria-label="featuresDisplay"
+                value={planForm.featuresDisplay}
+                onChange={(e) =>
+                  setPlanForm((f) => ({
+                    ...f,
+                    featuresDisplay: e.target.value,
+                  }))
+                }
+              />
               <Button
                 type="button"
                 disabled={
@@ -1225,9 +1443,12 @@ function EdgeAcquisitionStudio() {
                   planForm.code.trim().length < 1 ||
                   planForm.title.trim().length < 1
                 }
-                onClick={() => createPlan.mutate()}
+                onClick={() => {
+                  setPlanFormError(null);
+                  createPlan.mutate();
+                }}
               >
-                Create plan
+                Create plan presentation
               </Button>
             </div>
           </EdgePermissionGate>
@@ -1272,6 +1493,81 @@ function EdgeAcquisitionStudio() {
               ))}
             </DenseTable>
           </QueryShell>
+
+          <div
+            className="space-y-3 border-t border-[var(--border)] pt-4"
+            data-testid="acq-form-publications"
+          >
+            <h3 className="type-sm font-medium">Public form publications (get-started)</h3>
+            <p className="type-xs text-[var(--text-muted)]">
+              Slugs PreferApi du site marketing — ACTIVE / SUSPENDED / RETIRED.
+            </p>
+            {formPublicationsQ.isLoading ? <EdgeLoadingState /> : null}
+            {formPublicationsQ.isError ? (
+              <EdgeErrorState description="Unable to load form publications." />
+            ) : null}
+            <DenseTable
+              headers={["Slug", "Channel", "Status", "Schema", "Actions"]}
+              testId="acq-form-publications-table"
+            >
+              {(formPublicationsQ.data ?? []).map((pub: FormPublication) => (
+                <tr key={pub.id}>
+                  <td className="px-3 py-2 font-medium">
+                    {pub.publicSlug ?? "—"}
+                  </td>
+                  <td className="px-3 py-2 text-[var(--text-muted)]">
+                    {pub.channel}
+                  </td>
+                  <td className="px-3 py-2">
+                    <Badge tone={statusTone(String(pub.status))}>
+                      {pub.status}
+                    </Badge>
+                  </td>
+                  <td className="px-3 py-2 text-[var(--text-muted)] type-xs">
+                    {pub.formSchemaId.slice(0, 8)}…
+                  </td>
+                  <td className="px-3 py-2">
+                    <EdgePermissionGate permission="platform:acquisition:forms:manage">
+                      <div className="flex flex-wrap gap-1">
+                        {pub.status !== "ACTIVE" ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={updateFormPublication.isPending}
+                            onClick={() =>
+                              updateFormPublication.mutate({
+                                id: pub.id,
+                                status: "ACTIVE",
+                              })
+                            }
+                          >
+                            Activate
+                          </Button>
+                        ) : null}
+                        {pub.status === "ACTIVE" ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={updateFormPublication.isPending}
+                            onClick={() =>
+                              updateFormPublication.mutate({
+                                id: pub.id,
+                                status: "SUSPENDED",
+                              })
+                            }
+                          >
+                            Suspend
+                          </Button>
+                        ) : null}
+                      </div>
+                    </EdgePermissionGate>
+                  </td>
+                </tr>
+              ))}
+            </DenseTable>
+          </div>
 
           <div className="space-y-4 border-t border-[var(--border)] pt-4">
             <h3 className="type-sm font-medium">Form builder</h3>
@@ -1524,7 +1820,7 @@ function EdgeAcquisitionStudio() {
               </p>
               <div className="grid gap-3 md:grid-cols-3">
                 {prospects.items.length ? (
-                  <select
+                  <Select
                     className={fieldControlClass}
                     aria-label="transition prospectId"
                     value={prospectTransition.id}
@@ -1539,7 +1835,7 @@ function EdgeAcquisitionStudio() {
                         {p.displayName ? ` · ${p.displayName}` : ""} · {p.status}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 ) : (
                   <input
                     className={fieldControlClass}

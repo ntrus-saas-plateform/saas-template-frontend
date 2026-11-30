@@ -15,6 +15,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { Select } from "@/components/ui/select";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
+import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -199,6 +200,7 @@ function EdgeExperienceStudio() {
       '{\n  "applications": [],\n  "clients": [],\n  "domains": []\n}',
   });
 
+  const [domainFormOpen, setDomainFormOpen] = useState(false);
   const [domainForm, setDomainForm] = useState({
     hostname: "",
     domainKind: "CUSTOM" as "SUBDOMAIN" | "CUSTOM",
@@ -375,6 +377,7 @@ function EdgeExperienceStudio() {
         domainKind: domainForm.domainKind,
       }),
     onSuccess: () => {
+      setDomainFormOpen(false);
       setDomainForm({ hostname: "", domainKind: "CUSTOM" });
       void qc.invalidateQueries({
         queryKey: ["exp", "domains", domainsAssignmentId],
@@ -460,6 +463,7 @@ function EdgeExperienceStudio() {
   return (
     <EdgeStudioShell
       title="Experience studio"
+      domainLabel="Experience"
       description="Profiles, applications, assignments and domains via P7.4 — secrets never rendered."
       groups={studioGroups}
       section={tab}
@@ -485,51 +489,22 @@ function EdgeExperienceStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {profiles.total} profil(s) d&apos;expérience
                 </p>
-                {canManage ? (
-                  <Button
-                    type="button"
-                    onClick={() => setProfileFormOpen((o) => !o)}
-                    data-testid="exp-profile-toggle"
-                  >
-                    {profileFormOpen ? "Annuler" : "Créer un profil"}
-                  </Button>
-                ) : null}
               </div>
 
-              {profileFormOpen && canManage ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Nouveau profil d'expérience" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateProfile}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        createProfile.reset();
+                        setProfileFormOpen(true);
+                      }}
+                      data-testid="exp-profile-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code (ex. retail-pos)"
-                        required
-                        value={profileForm.code}
-                        onChange={(e) =>
-                          setProfileForm((f) => ({ ...f, code: e.target.value }))
-                        }
-                        aria-label="Code profil"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Nom"
-                        required
-                        value={profileForm.name}
-                        onChange={(e) =>
-                          setProfileForm((f) => ({ ...f, name: e.target.value }))
-                        }
-                        aria-label="Nom profil"
-                      />
-                      <div className="md:col-span-2">
-                        <Button type="submit" disabled={createProfile.isPending}>
-                          {createProfile.isPending ? "Création..." : "Créer"}
-                        </Button>
-                      </div>
-                    </form>
+                      Créer un profil
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -606,99 +581,22 @@ function EdgeExperienceStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {applications.total} application(s)
                 </p>
-                {canManage ? (
-                  <Button
-                    type="button"
-                    onClick={() => setAppFormOpen((o) => !o)}
-                    data-testid="exp-app-toggle"
-                  >
-                    {appFormOpen ? "Annuler" : "Créer une application"}
-                  </Button>
-                ) : null}
               </div>
 
-              {appFormOpen && canManage ? (
+              {canManage ? (
                 <Card>
                   <CardHeader title="Nouvelle application" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateApplication}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        createApplication.reset();
+                        setAppFormOpen(true);
+                      }}
+                      data-testid="exp-app-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="code"
-                        required
-                        value={appForm.code}
-                        onChange={(e) =>
-                          setAppForm((f) => ({ ...f, code: e.target.value }))
-                        }
-                        aria-label="Code application"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="Nom"
-                        required
-                        value={appForm.name}
-                        onChange={(e) =>
-                          setAppForm((f) => ({ ...f, name: e.target.value }))
-                        }
-                        aria-label="Nom application"
-                      />
-                      <Select
-                        value={appForm.applicationKind}
-                        onChange={(e) =>
-                          setAppForm((f) => ({
-                            ...f,
-                            applicationKind: e.target.value,
-                          }))
-                        }
-                        aria-label="Type d'application"
-                        required
-                      >
-                        {APPLICATION_KINDS.map((k) => (
-                          <option key={k} value={k}>
-                            {k}
-                          </option>
-                        ))}
-                      </Select>
-                      <Select
-                        value={appForm.experienceProfileId}
-                        onChange={(e) =>
-                          setAppForm((f) => ({
-                            ...f,
-                            experienceProfileId: e.target.value,
-                          }))
-                        }
-                        aria-label="Profil d'expérience"
-                      >
-                        <option value="">Profil (optionnel)</option>
-                        {profiles.items.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.code}
-                          </option>
-                        ))}
-                      </Select>
-                      <textarea
-                        className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
-                        value={appForm.draftManifest}
-                        onChange={(e) =>
-                          setAppForm((f) => ({
-                            ...f,
-                            draftManifest: e.target.value,
-                          }))
-                        }
-                        aria-label="Manifest JSON"
-                      />
-                      <div className="md:col-span-2">
-                        <Button
-                          type="submit"
-                          disabled={createApplication.isPending}
-                        >
-                          Créer
-                        </Button>
-                      </div>
-                    </form>
+                      Créer une application
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -727,6 +625,29 @@ function EdgeExperienceStudio() {
                       <span className="text-[var(--text-muted)]">
                         v{a.latestVersion}
                       </span>
+                      {canManage ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-testid={`exp-app-edit-${a.code}`}
+                          onClick={() => {
+                            setAppEditId(a.id);
+                            setAppEditName(a.name);
+                            setAppEditDescription(a.description ?? "");
+                            setAppEditVersion(a.version);
+                            setAppEditMetadata(
+                              a.metadata && Object.keys(a.metadata).length
+                                ? JSON.stringify(a.metadata, null, 2)
+                                : '{\n  "slug": "",\n  "family": ""\n}',
+                            );
+                            updateApplication.reset();
+                            setAppEditOpen(true);
+                          }}
+                        >
+                          Get-started meta
+                        </Button>
+                      ) : null}
                       {canManage && a.applicationStatus === "DRAFT" ? (
                         <Button
                           type="button"
@@ -761,101 +682,22 @@ function EdgeExperienceStudio() {
                 <p className="type-sm text-[var(--text-muted)]">
                   {assignments.total} assignment(s) tenant
                 </p>
-                {canDeploy ? (
-                  <Button
-                    type="button"
-                    onClick={() => setAssignFormOpen((o) => !o)}
-                    data-testid="exp-assign-toggle"
-                  >
-                    {assignFormOpen ? "Annuler" : "Assigner un tenant"}
-                  </Button>
-                ) : null}
               </div>
 
-              {assignFormOpen && canDeploy ? (
+              {canDeploy ? (
                 <Card>
                   <CardHeader title="Nouvelle assignation d'expérience" />
                   <CardBody>
-                    <form
-                      onSubmit={onAssign}
-                      className="grid gap-[var(--space-3)] md:grid-cols-2"
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        assignExperience.reset();
+                        setAssignFormOpen(true);
+                      }}
+                      data-testid="exp-assign-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="tenantId"
-                        required
-                        value={assignForm.tenantId}
-                        onChange={(e) =>
-                          setAssignForm((f) => ({
-                            ...f,
-                            tenantId: e.target.value,
-                          }))
-                        }
-                        aria-label="Tenant ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="productId"
-                        required
-                        value={assignForm.productId}
-                        onChange={(e) =>
-                          setAssignForm((f) => ({
-                            ...f,
-                            productId: e.target.value,
-                          }))
-                        }
-                        aria-label="Product ID"
-                      />
-                      <input
-                        className={fieldControlClass}
-                        placeholder="provisioningRequestId (P7.1)"
-                        required
-                        value={assignForm.provisioningRequestId}
-                        onChange={(e) =>
-                          setAssignForm((f) => ({
-                            ...f,
-                            provisioningRequestId: e.target.value,
-                          }))
-                        }
-                        aria-label="Provisioning request ID"
-                      />
-                      <Select
-                        value={assignForm.profileId}
-                        onChange={(e) =>
-                          setAssignForm((f) => ({
-                            ...f,
-                            profileId: e.target.value,
-                          }))
-                        }
-                        aria-label="Profil d'expérience"
-                      >
-                        <option value="">Profil (optionnel)</option>
-                        {profiles.items.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.code} — {p.profileStatus}
-                          </option>
-                        ))}
-                      </Select>
-                      <textarea
-                        className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
-                        value={assignForm.desiredManifest}
-                        onChange={(e) =>
-                          setAssignForm((f) => ({
-                            ...f,
-                            desiredManifest: e.target.value,
-                          }))
-                        }
-                        aria-label="Desired manifest JSON"
-                      />
-                      <div className="md:col-span-2">
-                        <Button
-                          type="submit"
-                          disabled={assignExperience.isPending}
-                        >
-                          Assigner
-                        </Button>
-                      </div>
-                    </form>
+                      Assigner un tenant
+                    </Button>
                   </CardBody>
                 </Card>
               ) : null}
@@ -1038,42 +880,16 @@ function EdgeExperienceStudio() {
                 <Card>
                   <CardHeader title="Lier un domaine" />
                   <CardBody>
-                    <form
-                      onSubmit={onCreateDomain}
-                      className="grid gap-[var(--space-3)] md:grid-cols-3"
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        createDomain.reset();
+                        setDomainFormOpen(true);
+                      }}
+                      data-testid="exp-domain-open"
                     >
-                      <input
-                        className={fieldControlClass}
-                        placeholder="hostname (ex. app.tenant.example.com)"
-                        required
-                        value={domainForm.hostname}
-                        onChange={(e) =>
-                          setDomainForm((f) => ({
-                            ...f,
-                            hostname: e.target.value,
-                          }))
-                        }
-                        aria-label="Hostname"
-                      />
-                      <Select
-                        value={domainForm.domainKind}
-                        onChange={(e) =>
-                          setDomainForm((f) => ({
-                            ...f,
-                            domainKind: e.target.value as
-                              | "SUBDOMAIN"
-                              | "CUSTOM",
-                          }))
-                        }
-                        aria-label="Type de domaine"
-                      >
-                        <option value="CUSTOM">CUSTOM</option>
-                        <option value="SUBDOMAIN">SUBDOMAIN</option>
-                      </Select>
-                      <Button type="submit" disabled={createDomain.isPending}>
-                        {createDomain.isPending ? "Liaison..." : "Lier"}
-                      </Button>
-                    </form>
+                      Lier un domaine
+                    </Button>
                   </CardBody>
                 </Card>
 
@@ -1223,6 +1039,359 @@ function EdgeExperienceStudio() {
           </div>
         </EdgePermissionGate>
       )}
+      {/* Modal forms live outside the section conditionals so their open
+          state survives tab changes — same permission gates as the inline
+          forms they replaced. */}
+      {canManage ? (
+        <EdgeFormModal
+          open={profileFormOpen}
+          onOpenChange={setProfileFormOpen}
+          title="Nouveau profil d'expérience"
+          onSubmit={onCreateProfile}
+          submitting={createProfile.isPending}
+          submitLabel="Créer"
+          error={
+            createProfile.error ? (createProfile.error as Error).message : null
+          }
+          testId="exp-profile-form"
+        >
+          <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+            <input
+              className={fieldControlClass}
+              placeholder="code (ex. retail-pos)"
+              required
+              value={profileForm.code}
+              onChange={(e) =>
+                setProfileForm((f) => ({ ...f, code: e.target.value }))
+              }
+              aria-label="Code profil"
+            />
+            <input
+              className={fieldControlClass}
+              placeholder="Nom"
+              required
+              value={profileForm.name}
+              onChange={(e) =>
+                setProfileForm((f) => ({ ...f, name: e.target.value }))
+              }
+              aria-label="Nom profil"
+            />
+          </div>
+        </EdgeFormModal>
+      ) : null}
+
+      {canManage ? (
+        <EdgeFormModal
+          open={appEditOpen}
+          onOpenChange={(open) => {
+            setAppEditOpen(open);
+            if (!open) setAppEditId(null);
+          }}
+          title="Edit application (get-started)"
+          onSubmit={(e) => {
+            e.preventDefault();
+            try {
+              const raw = appEditMetadata.trim();
+              if (raw) JSON.parse(raw);
+            } catch {
+              return;
+            }
+            updateApplication.mutate();
+          }}
+          submitting={updateApplication.isPending}
+          submitLabel="Enregistrer"
+          error={
+            updateApplication.error
+              ? (updateApplication.error as Error).message
+              : null
+          }
+          size="md"
+          testId="exp-app-edit-form"
+        >
+          <div className="grid gap-[var(--space-3)]">
+            <label className="block space-y-1">
+              <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                Name
+              </span>
+              <input
+                className={fieldControlClass}
+                value={appEditName}
+                onChange={(e) => setAppEditName(e.target.value)}
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                Description
+              </span>
+              <textarea
+                className={fieldControlClass}
+                value={appEditDescription}
+                onChange={(e) => setAppEditDescription(e.target.value)}
+                rows={3}
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                Metadata JSON (slug, family)
+              </span>
+              <textarea
+                className={fieldControlClass}
+                value={appEditMetadata}
+                onChange={(e) => setAppEditMetadata(e.target.value)}
+                rows={6}
+              />
+            </label>
+          </div>
+        </EdgeFormModal>
+      ) : null}
+
+      {canManage ? (
+        <EdgeFormModal
+          open={appFormOpen}
+          onOpenChange={setAppFormOpen}
+          title="Nouvelle application"
+          onSubmit={onCreateApplication}
+          submitting={createApplication.isPending}
+          submitLabel="Créer"
+          error={
+            createApplication.error
+              ? (createApplication.error as Error).message
+              : null
+          }
+          testId="exp-app-form"
+          steps={[
+            {
+              id: "identification",
+              label: "Identification",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="code"
+                    required
+                    value={appForm.code}
+                    onChange={(e) =>
+                      setAppForm((f) => ({ ...f, code: e.target.value }))
+                    }
+                    aria-label="Code application"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="Nom"
+                    required
+                    value={appForm.name}
+                    onChange={(e) =>
+                      setAppForm((f) => ({ ...f, name: e.target.value }))
+                    }
+                    aria-label="Nom application"
+                  />
+                  <Select
+                    value={appForm.applicationKind}
+                    onChange={(e) =>
+                      setAppForm((f) => ({
+                        ...f,
+                        applicationKind: e.target.value,
+                      }))
+                    }
+                    aria-label="Type d'application"
+                    required
+                  >
+                    {APPLICATION_KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    value={appForm.experienceProfileId}
+                    onChange={(e) =>
+                      setAppForm((f) => ({
+                        ...f,
+                        experienceProfileId: e.target.value,
+                      }))
+                    }
+                    aria-label="Profil d'expérience"
+                  >
+                    <option value="">Profil (optionnel)</option>
+                    {profiles.items.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+            {
+              id: "manifest",
+              label: "Manifest",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <textarea
+                    className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
+                    value={appForm.draftManifest}
+                    onChange={(e) =>
+                      setAppForm((f) => ({
+                        ...f,
+                        draftManifest: e.target.value,
+                      }))
+                    }
+                    aria-label="Manifest JSON"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
+
+      {canDeploy ? (
+        <EdgeFormModal
+          open={assignFormOpen}
+          onOpenChange={setAssignFormOpen}
+          title="Nouvelle assignation d'expérience"
+          onSubmit={onAssign}
+          submitting={assignExperience.isPending}
+          submitLabel="Assigner"
+          error={
+            assignExperience.error
+              ? (assignExperience.error as Error).message
+              : null
+          }
+          testId="exp-assign-form"
+          steps={[
+            {
+              id: "assignment",
+              label: "Assignation",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <input
+                    className={fieldControlClass}
+                    placeholder="tenantId"
+                    required
+                    value={assignForm.tenantId}
+                    onChange={(e) =>
+                      setAssignForm((f) => ({
+                        ...f,
+                        tenantId: e.target.value,
+                      }))
+                    }
+                    aria-label="Tenant ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="productId"
+                    required
+                    value={assignForm.productId}
+                    onChange={(e) =>
+                      setAssignForm((f) => ({
+                        ...f,
+                        productId: e.target.value,
+                      }))
+                    }
+                    aria-label="Product ID"
+                  />
+                  <input
+                    className={fieldControlClass}
+                    placeholder="provisioningRequestId (P7.1)"
+                    required
+                    value={assignForm.provisioningRequestId}
+                    onChange={(e) =>
+                      setAssignForm((f) => ({
+                        ...f,
+                        provisioningRequestId: e.target.value,
+                      }))
+                    }
+                    aria-label="Provisioning request ID"
+                  />
+                  <Select
+                    value={assignForm.profileId}
+                    onChange={(e) =>
+                      setAssignForm((f) => ({
+                        ...f,
+                        profileId: e.target.value,
+                      }))
+                    }
+                    aria-label="Profil d'expérience"
+                  >
+                    <option value="">Profil (optionnel)</option>
+                    {profiles.items.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.profileStatus}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ),
+            },
+            {
+              id: "manifest",
+              label: "Manifest",
+              content: (
+                <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+                  <textarea
+                    className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
+                    value={assignForm.desiredManifest}
+                    onChange={(e) =>
+                      setAssignForm((f) => ({
+                        ...f,
+                        desiredManifest: e.target.value,
+                      }))
+                    }
+                    aria-label="Desired manifest JSON"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
+
+      {canDomains ? (
+        <EdgeFormModal
+          open={domainFormOpen}
+          onOpenChange={setDomainFormOpen}
+          title="Lier un domaine"
+          onSubmit={onCreateDomain}
+          submitting={createDomain.isPending}
+          submitLabel="Lier"
+          error={
+            createDomain.error ? (createDomain.error as Error).message : null
+          }
+          testId="exp-domain-form"
+        >
+          <div className="grid gap-[var(--space-3)] md:grid-cols-3">
+            <input
+              className={fieldControlClass}
+              placeholder="hostname (ex. app.tenant.example.com)"
+              required
+              value={domainForm.hostname}
+              onChange={(e) =>
+                setDomainForm((f) => ({
+                  ...f,
+                  hostname: e.target.value,
+                }))
+              }
+              aria-label="Hostname"
+            />
+            <Select
+              value={domainForm.domainKind}
+              onChange={(e) =>
+                setDomainForm((f) => ({
+                  ...f,
+                  domainKind: e.target.value as
+                    | "SUBDOMAIN"
+                    | "CUSTOM",
+                }))
+              }
+              aria-label="Type de domaine"
+            >
+              <option value="CUSTOM">CUSTOM</option>
+              <option value="SUBDOMAIN">SUBDOMAIN</option>
+            </Select>
+          </div>
+        </EdgeFormModal>
+      ) : null}
     </EdgeStudioShell>
   );
 }

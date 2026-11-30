@@ -373,6 +373,44 @@ export type EdgeCommercialMarket = {
   updatedAt?: string;
 };
 
+export type EdgeProductMarketTarget = {
+  id: string;
+  productId: string;
+  marketId: string;
+  status: string;
+  notes: string | null;
+  metadata?: Record<string, unknown>;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type EdgeProductMarketReadinessCheck = {
+  code: string;
+  passed: boolean;
+  message: string;
+  mandatory?: boolean;
+};
+
+export type EdgeProductMarketReadinessAssessment = {
+  id: string;
+  productId: string;
+  marketId: string;
+  targetId: string | null;
+  assessmentVersion: number;
+  status: string;
+  result: string | null;
+  checks: EdgeProductMarketReadinessCheck[];
+  blockers: string[];
+  warnings: string[];
+  decisionRationale: string | null;
+  reviewerId: string | null;
+  assessedAt: string | null;
+  expiresAt: string | null;
+  rowVersion: number;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 export type EdgeIcpDefinition = {
   id: string;
   code: string;
@@ -393,8 +431,10 @@ export type EdgeSolutionPackage = {
   description: string | null;
   productId: string;
   verticalId: string;
+  packageType?: string | null;
   status: string;
   version: number;
+  metadata?: Record<string, unknown>;
 };
 
 export type EdgeCommercialPlan = {
@@ -419,6 +459,7 @@ export type EdgeCommercialAddon = {
   addonType: string;
   status: string;
   version: number;
+  metadata?: Record<string, unknown>;
 };
 
 export type EdgePriceBook = {
