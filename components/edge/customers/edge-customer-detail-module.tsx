@@ -706,7 +706,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
       {panel === "tenants" ? (
         <PanelShell
           title="Tenants"
-          description="Provisioned product environments referencing this account. Tenant Management remains SoT."
+          description="Provisioned vertical environments referencing this account. Tenant Management remains SoT."
         >
           {!hasEdgePermission(
             permissions,

@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EdgeOperationsModule } from "./edge-operations-module";
 
@@ -56,10 +56,12 @@ const edgeApiMocks = vi.hoisted(() => ({
   createAutomation: vi.fn(),
 }));
 
+const routeState = vi.hoisted(() => ({ search: "" }));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge",
+  useSearchParams: () => new URLSearchParams(routeState.search),
+  usePathname: () => "/edge/operations",
 }));
 vi.mock("@/providers/edge-platform-provider", () => ({
   useEdgePlatform: () => ({
@@ -107,20 +109,32 @@ vi.mock("@/lib/api/edge", () => ({
   edgeApi: edgeApiMocks,
 }));
 
+let rerenderModule: (() => void) | null = null;
+
 function renderModule() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <EdgeOperationsModule />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const result = render(tree());
+  rerenderModule = () => result.rerender(tree());
+  return result;
+}
+
+function navigateToSection(id: string) {
+  routeState.search = `section=${id}`;
+  act(() => rerenderModule?.());
 }
 
 describe("EdgeOperationsModule", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    routeState.search = "";
+    rerenderModule = null;
     edgeApiMocks.getOperationsOverview.mockResolvedValue({
       data: {
         availability: "PARTIAL",
@@ -196,21 +210,16 @@ describe("EdgeOperationsModule", () => {
     expect(within(overview).getByText(/P9_INCIDENT: UNAVAILABLE/i)).toBeInTheDocument();
   });
 
-  it("renders operation center tabs", async () => {
+  it("does not render a duplicate section menu in the operations content", async () => {
     renderModule();
-    const module = await screen.findByTestId("edge-operations-module");
-    const nav = within(module).getByTestId("edge-studio-section-nav");
-    expect(within(nav).getByRole("button", { name: "Overview" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Services" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Alerts" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Incidents" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Automation" })).toBeInTheDocument();
+    const moduleElement = await screen.findByTestId("edge-operations-module");
+    expect(within(moduleElement).queryByTestId("edge-studio-section-nav")).toBeNull();
   });
 
   it("switches to Services tab and shows empty catalog", async () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
-    fireEvent.click(screen.getByRole("button", { name: "Services" }));
+    navigateToSection("services");
     expect(
       await screen.findByText(/No platform services registered/i),
     ).toBeInTheDocument();
@@ -220,7 +229,7 @@ describe("EdgeOperationsModule", () => {
   it("switches to Alerts tab and shows empty state", async () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
-    fireEvent.click(screen.getByRole("button", { name: "Alerts" }));
+    navigateToSection("alerts");
     expect(await screen.findByText(/No alerts/i)).toBeInTheDocument();
     expect(edgeApiMocks.listOperationalAlerts).toHaveBeenCalled();
   });
@@ -228,7 +237,7 @@ describe("EdgeOperationsModule", () => {
   it("switches to Automation tab and loads automations", async () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
-    fireEvent.click(screen.getByRole("button", { name: "Automation" }));
+    navigateToSection("automation");
     expect(await screen.findByText(/No automations/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAutomations).toHaveBeenCalled();
   });
@@ -236,7 +245,7 @@ describe("EdgeOperationsModule", () => {
   it("switches to Releases tab and loads real release registry", async () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
-    fireEvent.click(screen.getByRole("button", { name: "Releases" }));
+    navigateToSection("releases");
     expect(await screen.findByText(/No releases/i)).toBeInTheDocument();
     expect(edgeApiMocks.listReleases).toHaveBeenCalled();
     expect(edgeApiMocks.listChanges).not.toHaveBeenCalled();
@@ -245,7 +254,7 @@ describe("EdgeOperationsModule", () => {
   it("switches to Notifications tab and loads deliveries", async () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
-    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+    navigateToSection("notifications");
     expect(await screen.findByText(/No notification deliveries/i)).toBeInTheDocument();
     expect(edgeApiMocks.listNotificationDeliveries).toHaveBeenCalled();
   });
@@ -253,7 +262,7 @@ describe("EdgeOperationsModule", () => {
   it("loads monitoring probes under Alerts without inventing CONNECTED status", async () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
-    fireEvent.click(screen.getByRole("button", { name: "Alerts" }));
+    navigateToSection("alerts");
     expect(await screen.findByText(/No probe results/i)).toBeInTheDocument();
     expect(edgeApiMocks.listMonitoringProbes).toHaveBeenCalled();
     expect(screen.queryByTestId("ops-probes-table")).not.toBeInTheDocument();

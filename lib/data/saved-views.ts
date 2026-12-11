@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { usePlatform } from "@/providers/platform-provider";
+import { useOptionalPlatform } from "@/providers/platform-provider";
 
 export type SavedViewState = {
   columns?: string[];
@@ -26,8 +26,8 @@ function readView(key: string): SavedViewState {
 }
 
 export function useSavedViews(resource: string) {
-  const { context } = usePlatform();
-  const userId = context?.userId ?? undefined;
+  const platform = useOptionalPlatform();
+  const userId = platform?.context?.userId ?? undefined;
   const key = storageKey(userId, resource);
   const [version, setVersion] = useState(0);
 

@@ -1,12 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useContext, useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { EdgeContextModeBanner } from "@/components/edge/edge-context-mode-banner";
 import { EdgeStudioPageHeader } from "@/components/edge/studio/edge-studio-page-header";
-import {
-  EdgeStudioSectionNav,
-  type StudioSectionGroup,
-} from "@/components/edge/studio/edge-studio-section-nav";
+import type { StudioSectionGroup } from "@/components/edge/studio/edge-studio-section-nav";
+import { EdgeStudioNavigationContext } from "@/components/edge/studio/edge-studio-navigation-context";
 import { cn } from "@/lib/utils";
 
 export function EdgeStudioShell({
@@ -15,7 +14,6 @@ export function EdgeStudioShell({
   actions,
   groups,
   section,
-  onSectionChange,
   children,
   className,
   testId = "edge-studio-shell",
@@ -28,7 +26,7 @@ export function EdgeStudioShell({
   actions?: ReactNode;
   groups: StudioSectionGroup[];
   section: string;
-  onSectionChange: (id: string) => void;
+  onSectionChange?: (id: string) => void;
   children: ReactNode;
   className?: string;
   testId?: string;
@@ -37,9 +35,17 @@ export function EdgeStudioShell({
   domainLabel?: string;
   forceMode?: "global" | "workspace";
 }) {
+  const pathname = usePathname();
+  const navigationContext = useContext(EdgeStudioNavigationContext);
+  const setStudioNavigation = navigationContext?.setStudioNavigation;
+
+  useEffect(() => {
+    setStudioNavigation?.({ pathname, groups, section });
+  }, [groups, pathname, section, setStudioNavigation]);
+
   return (
     <div
-      className={cn("space-y-[var(--space-5)]", className)}
+      className={cn("space-y-[var(--space-3)]", className)}
       data-testid={testId}
       data-studio-shell=""
     >
@@ -54,16 +60,9 @@ export function EdgeStudioShell({
         description={description}
         actions={actions}
       />
-      <div className="flex flex-row items-start gap-[var(--space-5)]">
-        <EdgeStudioSectionNav
-          groups={groups}
-          value={section}
-          onChange={onSectionChange}
-        />
-        <main className="min-w-0 flex-1 space-y-[var(--space-4)]" data-testid="edge-studio-main">
-          {children}
-        </main>
-      </div>
+      <main className="min-w-0 space-y-[var(--space-4)]" data-testid="edge-studio-main">
+        {children}
+      </main>
     </div>
   );
 }

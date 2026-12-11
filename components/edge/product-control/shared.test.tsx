@@ -56,7 +56,7 @@ describe("product control shared UI", () => {
         onStatusChange={onStatusChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Search product control"), {
+    fireEvent.change(screen.getByLabelText("Search vertical control"), {
       target: { value: "pc" },
     });
     expect(onQChange).toHaveBeenCalledWith("pc");
@@ -80,14 +80,14 @@ describe("product control shared UI", () => {
 
   it("renders loading and forbidden states", () => {
     const { rerender } = render(
-      <ProductControlLoading label="Loading product control…" />,
+      <ProductControlLoading label="Loading vertical control…" />,
     );
-    expect(screen.getByLabelText("Loading product control…")).toBeTruthy();
+    expect(screen.getByLabelText("Loading vertical control…")).toBeTruthy();
     rerender(
-      <ProductControlForbidden description="Missing platform:product_control:read" />,
+      <ProductControlForbidden description="You do not have permission to access vertical control." />,
     );
     expect(
-      screen.getByText(/Missing platform:product_control:read/),
+      screen.getByText(/do not have permission to access vertical control/i),
     ).toBeTruthy();
   });
 

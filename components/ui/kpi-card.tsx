@@ -11,6 +11,7 @@ export function KpiCard({
   trendLabel,
   icon,
   className,
+  compact = false,
 }: {
   label: string;
   value: ReactNode;
@@ -19,17 +20,42 @@ export function KpiCard({
   trendLabel?: ReactNode;
   icon?: ReactNode;
   className?: string;
+  compact?: boolean;
 }) {
   const tone =
     trend === "down" ? "danger" : trend === "up" ? "success" : "info";
   return (
-    <section className={cn("elevation-0 rounded-[var(--radius-md)] bg-[var(--surface)] p-[var(--space-4)]", className)}>
-      <p className="type-label text-[var(--text-muted)]">{label}</p>
-      <p className="type-2xl mt-[var(--space-1)] tabular-nums text-[var(--text-primary)]">
+    <section
+      className={cn(
+        "relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--elevation-1-shadow)] transition-shadow hover:shadow-[var(--elevation-2-shadow)]",
+        compact && "p-[var(--space-3)]",
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
+      />
+      <div className={cn("flex items-start justify-between gap-3 pt-1", compact && "pt-0")}>
+        <p className="type-label text-[var(--text-muted)]">{label}</p>
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary)] [&_svg]:size-5"
+          >
+            {icon}
+          </span>
+        ) : null}
+      </div>
+      <p className={cn(
+        compact
+          ? "type-xl mt-[var(--space-1)] tabular-nums text-[var(--text-primary)]"
+          : "type-2xl mt-[var(--space-2)] tabular-nums text-[var(--text-primary)]",
+      )}>
         {value}
       </p>
-      {trendLabel || hint ? (
-        <p className="mt-[var(--space-2)] inline-flex items-center gap-[var(--space-1)]">
+      {trendLabel ? (
+        <p className="mt-[var(--space-3)] inline-flex items-center gap-[var(--space-1)]">
           <span
             className={cn(
               "inline-flex items-center rounded-[var(--radius-full)] px-[var(--space-2)] py-[var(--space-1)] type-xs",
@@ -38,11 +64,15 @@ export function KpiCard({
               tone === "info" && "bg-[var(--primary-soft)] text-[var(--primary)]",
             )}
           >
-            {trend === "down" ? "↓" : trend === "up" ? "↑" : null} {trendLabel ?? hint}
+            {trend === "down" ? "↓" : trend === "up" ? "↑" : null} {trendLabel}
           </span>
         </p>
       ) : null}
-      {icon ? <span className="sr-only">{icon}</span> : null}
+      {hint ? (
+        <div className="mt-[var(--space-3)] border-t border-[var(--border-subtle)] pt-[var(--space-2)] type-xs text-[var(--text-muted)]">
+          {hint}
+        </div>
+      ) : null}
     </section>
   );
 }

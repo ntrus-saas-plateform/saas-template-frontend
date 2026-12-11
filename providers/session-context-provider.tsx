@@ -47,7 +47,7 @@ function readStored(): Record<string, unknown> {
 }
 
 function asLocale(v: unknown): Locale | null {
-  return v === "en" || v === "fr" ? v : null;
+  return v === "en" || v === "fr" || v === "sw" ? v : null;
 }
 
 function asTheme(v: unknown): Theme | null {

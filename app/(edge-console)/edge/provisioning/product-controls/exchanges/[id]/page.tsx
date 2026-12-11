@@ -96,7 +96,7 @@ function ProductControlExchangeDetailStudio() {
   if (platformLoading) return <ProductControlLoading />;
   if (!canRead) {
     return (
-      <ProductControlForbidden description="Exchange detail requires platform:product_control:read." />
+      <ProductControlForbidden description="You do not have permission to access this vertical control exchange." />
     );
   }
   if (exchangeQuery.isLoading) {
@@ -137,7 +137,7 @@ function ProductControlExchangeDetailStudio() {
           href="/edge/provisioning/product-controls"
           className="text-[var(--primary)] underline"
         >
-          Product Control
+          Vertical Control
         </Link>
       </p>
 
@@ -187,7 +187,7 @@ function ProductControlExchangeDetailStudio() {
             }
           />
           <ProductControlRow
-            label="Product"
+            label="Vertical"
             value={shortId(exchange.productId)}
             mono
           />

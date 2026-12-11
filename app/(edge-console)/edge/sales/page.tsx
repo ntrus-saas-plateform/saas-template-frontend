@@ -3458,7 +3458,7 @@ function EdgeSalesStudio() {
             open={qualifyLeadOpen}
             onOpenChange={setQualifyLeadOpen}
             title="Qualify sales lead"
-            description="Confirm need, product fit, and decision capacity before qualifying."
+            description="Confirm need, vertical fit, and decision capacity before qualifying."
             onSubmit={() => qualifyLead.mutate()}
             submitting={qualifyLead.isPending}
             submitLabel="Qualify lead"
@@ -3490,7 +3490,7 @@ function EdgeSalesStudio() {
                 }))
               }
             >
-              Product fit
+              Vertical fit
             </Checkbox>
             <Checkbox
               checked={qualifyForm.decisionCapacity}
@@ -3593,15 +3593,15 @@ function EdgeSalesStudio() {
                         fallbackPlaceholder="Sales lead ID"
                       />
                     </Field>
-                    <Field label="Product">
+                    <Field label="Vertical">
                       <ListOrUuidField
                         value={oppForm.productId}
                         onChange={(productId) =>
                           setOppForm((s) => ({ ...s, productId }))
                         }
                         options={productPickOptions}
-                        placeholder="Select product (optional)"
-                        fallbackPlaceholder="Product ID"
+                        placeholder="Select vertical (optional)"
+                        fallbackPlaceholder="Vertical ID"
                       />
                     </Field>
                   </>
@@ -4227,15 +4227,15 @@ function EdgeSalesStudio() {
               <option value="INACTIVE">INACTIVE</option>
             </Select>
           </Field>
-          <Field label="Product">
+          <Field label="Vertical">
             <ListOrUuidField
               value={questionnaireForm.productId}
               onChange={(productId) =>
                 setQuestionnaireForm((f) => ({ ...f, productId }))
               }
               options={productPickOptions}
-              placeholder="Select product (optional)"
-              fallbackPlaceholder="Product ID"
+              placeholder="Select vertical (optional)"
+              fallbackPlaceholder="Vertical ID"
             />
           </Field>
           <Field label="Questions (JSON array)" required>

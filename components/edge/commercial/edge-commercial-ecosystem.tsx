@@ -217,18 +217,18 @@ export function EdgeCommercialEcosystem() {
     return [
       {
         key: "products",
-        label: "Catalog products",
+        label: "Vertical catalog",
         value: productsQ.data?.total ?? null,
         href: "/edge/catalog",
         availability: productAvail,
-        hint: "Product = vertical (commercial vs technical name)",
+        hint: "Vertical registry",
       },
       {
         key: "workspaces",
         label: "Accessible workspaces",
         value: workspaces.length,
         availability: "available",
-        hint: "One workspace per product / vertical",
+        hint: "One workspace per vertical",
       },
       {
         key: "markets",
@@ -373,7 +373,7 @@ export function EdgeCommercialEcosystem() {
 
       <Section
         title="Commercial portfolio"
-        description="Product identity from Product & Market; offers from Commercial catalog projection."
+        description="Vertical identity from the vertical registry; offers from the Commercial catalog."
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {portfolioMetrics.map((m) => (

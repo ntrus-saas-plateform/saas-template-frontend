@@ -108,7 +108,7 @@ function SecurityPanel() {
         toast.push({
           title: `${label} unavailable`,
           description:
-            "URL missing. Check that Keycloak is running and the platform-web redirect URI is allowed.",
+            "URL missing. Check that Edge Keycloak is running and the edge-admin-web redirect URI is allowed.",
           tone: "warning",
         });
         return;
@@ -136,7 +136,7 @@ function SecurityPanel() {
     [toast],
   );
 
-  /** platform-web requires S256 PKCE — build auth URLs in-browser, never use bare kc_action links. */
+  /** edge-admin-web requires S256 PKCE — build auth URLs in-browser, never use bare kc_action links. */
   const startKeycloakAction = useCallback(
     async (action: KeycloakAction, label: string) => {
       const redirect =

@@ -52,7 +52,7 @@ function MembershipsPanel() {
   const [roles, setRoles] = useState<string[]>(["viewer"]);
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     setPage(1);

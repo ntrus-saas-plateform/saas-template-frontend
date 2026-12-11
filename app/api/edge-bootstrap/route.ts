@@ -61,34 +61,30 @@ export async function GET(req: Request) {
       : Promise.resolve(null),
   ]);
 
-  if ([meRes, workspacesRes].some((r) => r.status === 401)) {
+  const failedResponse = [meRes, workspacesRes].find((response) => !response.ok);
+  if (failedResponse) {
+    const body = (await failedResponse.json().catch(() => null)) as {
+      error?: { code?: unknown; message?: unknown };
+    } | null;
+    const upstreamMessage =
+      typeof body?.error?.message === "string" ? body.error.message : null;
+    const upstreamCode =
+      typeof body?.error?.code === "string" ? body.error.code : null;
     return NextResponse.json(
       {
         error: {
-          code: "UNAUTHORIZED",
-          message: "Session expired",
-          details: [],
-          requestId: crypto.randomUUID(),
-          correlationId: crypto.randomUUID(),
-        },
-      },
-      { status: 401 },
-    );
-  }
-
-  if (!meRes.ok) {
-    const body = await meRes.json().catch(() => null);
-    return NextResponse.json(
-      {
-        error: {
-          code: "BOOTSTRAP_FAILED",
-          message: body?.error?.message ?? "Failed to load Edge administrator",
+          code: upstreamCode ?? "BOOTSTRAP_FAILED",
+          message:
+            upstreamMessage ??
+            (failedResponse === meRes
+              ? "Failed to load Edge administrator"
+              : "Failed to load Edge workspaces"),
           details: [{ me: meRes.status, workspaces: workspacesRes.status }],
           requestId: crypto.randomUUID(),
           correlationId: crypto.randomUUID(),
         },
       },
-      { status: meRes.status >= 400 ? meRes.status : 502 },
+      { status: failedResponse.status },
     );
   }
 

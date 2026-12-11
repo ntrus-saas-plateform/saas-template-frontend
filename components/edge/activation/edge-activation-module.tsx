@@ -463,7 +463,7 @@ function EdgeActivationStudio() {
                           <dd>{selectedEvaluation.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Product</dt>
+                          <dt className="text-[var(--text-muted)]">Vertical</dt>
                           <dd>{selectedEvaluation.productId}</dd>
                         </div>
                         <div>
@@ -650,7 +650,7 @@ function EdgeActivationStudio() {
                           <dd>{selectedRecord.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Product</dt>
+                          <dt className="text-[var(--text-muted)]">Vertical</dt>
                           <dd>{selectedRecord.productId}</dd>
                         </div>
                         <div>
@@ -860,7 +860,7 @@ function EdgeActivationStudio() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="productId"
+                    placeholder="Vertical ID"
                     required
                     value={evalForm.productId}
                     onChange={(e) =>
@@ -869,7 +869,7 @@ function EdgeActivationStudio() {
                         productId: e.target.value,
                       }))
                     }
-                    aria-label="Product ID"
+                    aria-label="Vertical ID"
                   />
                   <input
                     className={fieldControlClass}
@@ -956,7 +956,7 @@ function EdgeActivationStudio() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="productId"
+                    placeholder="Vertical ID"
                     required
                     value={recordForm.productId}
                     onChange={(e) =>
@@ -965,7 +965,7 @@ function EdgeActivationStudio() {
                         productId: e.target.value,
                       }))
                     }
-                    aria-label="Product ID"
+                    aria-label="Vertical ID"
                   />
                   <input
                     className={fieldControlClass}

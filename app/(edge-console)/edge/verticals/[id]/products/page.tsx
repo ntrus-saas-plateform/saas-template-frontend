@@ -50,7 +50,7 @@ export default function EdgeVerticalProductsPage() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:products:read." />
+      <EdgeForbiddenState description="You do not have permission to view this vertical." />
     );
   }
 
@@ -58,7 +58,7 @@ export default function EdgeVerticalProductsPage() {
     verticalQuery.data?.displayName ??
     verticalQuery.data?.name ??
     verticalQuery.data?.code ??
-    "Vertical products";
+    "Technical profile";
 
   return (
     <div className="space-y-[var(--space-5)]">
@@ -69,8 +69,7 @@ export default function EdgeVerticalProductsPage() {
             {title}
           </h1>
           <p className="type-sm text-[var(--text-secondary)]">
-            Products filtered to this vertical. Bindings BB and Product Control
-            complete the delivery path.
+            Vertical profile and technical configuration.
           </p>
         </div>
         <div className="flex flex-wrap gap-[var(--space-2)]">
@@ -79,8 +78,8 @@ export default function EdgeVerticalProductsPage() {
           </Button>
           <EdgePermissionGate permission="platform:products:create">
             <Button asChild>
-              <Link href={`/edge/catalog/new?verticalId=${verticalId}`}>
-                New product
+              <Link href={`/edge/verticals/${verticalId}`}>
+                Vertical
               </Link>
             </Button>
           </EdgePermissionGate>
@@ -93,15 +92,15 @@ export default function EdgeVerticalProductsPage() {
           description={
             productsQuery.error instanceof Error
               ? productsQuery.error.message
-              : "Failed to load products"
+              : "Failed to load vertical profile"
           }
           onRetry={() => void productsQuery.refetch()}
         />
       ) : null}
       {productsQuery.isSuccess && !productsQuery.data.length ? (
         <EdgeEmptyState
-          title="No products in this vertical"
-          description="Create a product and assign it to this vertical."
+          title="No vertical profile found"
+          description="This vertical's profile is not available."
         />
       ) : null}
       {productsQuery.isSuccess && productsQuery.data.length ? (
@@ -109,7 +108,7 @@ export default function EdgeVerticalProductsPage() {
           {productsQuery.data.map((product) => (
             <li key={product.id}>
               <Link
-                href={`/edge/catalog/${product.id}`}
+              href={`/edge/verticals/${product.id}`}
                 className="flex items-center justify-between gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-3)] hover:bg-[var(--surface-muted)]"
               >
                 <span>

@@ -35,11 +35,20 @@ export async function GET(req: Request) {
     const verifier = edgeRandomString(32);
     const challenge = await edgePkceChallenge(verifier);
     const state = edgeRandomString(16);
+    const nonce = edgeRandomString(16);
     const redirectUri = `${edgeAppOrigin()}/api/edge-auth/callback`;
 
     const session = await getEdgeSession();
     session.pkceVerifier = verifier;
     session.oauthState = state;
+    session.oidcNonce = nonce;
+    const requestedNext = new URL(req.url).searchParams.get("next");
+    session.postAuthRedirect =
+      requestedNext?.startsWith("/edge/") &&
+      !requestedNext.startsWith("//") &&
+      !requestedNext.includes("\\")
+        ? requestedNext
+        : "/edge";
     await session.save();
 
     const url = new URL(edgeAuthEndpoint());
@@ -48,6 +57,7 @@ export async function GET(req: Request) {
     url.searchParams.set("response_type", "code");
     url.searchParams.set("scope", "openid profile email");
     url.searchParams.set("state", state);
+    url.searchParams.set("nonce", nonce);
     url.searchParams.set("code_challenge", challenge);
     url.searchParams.set("code_challenge_method", "S256");
 

@@ -68,7 +68,7 @@ const TABS: { id: TabId; label: string }[] = [
 const PRODUCT_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const PRODUCT_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Product", itemIds: ["overview", "edit"] },
+  { title: "Vertical", itemIds: ["overview", "edit"] },
   { title: "Lifecycle", itemIds: ["lifecycle", "versions", "readiness"] },
   {
     title: "Composition",
@@ -87,7 +87,7 @@ const COMMERCIAL_OPTIONS: EdgeCommercialAvailability[] = [
 
 export default function EdgeProductDetailPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading product studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Loading vertical studio…" />}>
       <EdgeProductDetailStudio />
     </Suspense>
   );
@@ -148,14 +148,14 @@ function EdgeProductDetailStudio() {
 
   const publishMutation = useMutation({
     mutationFn: async () => {
-      if (!versionId) throw new Error("Select a product version to publish.");
+      if (!versionId) throw new Error("Select a vertical version to publish.");
       // Version-scoped publish (Nest products/:id/versions/:versionId/publish)
       await edgeApi.publishProductVersion(productId, versionId);
       // Product commercial publish (Nest products/:id/publish)
       return edgeApi.publishProduct(productId, { productVersionId: versionId });
     },
     onSuccess: async () => {
-      setActionOk("Version + product publish requested.");
+      setActionOk("Version and vertical publication requested.");
       setActionError(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "products", productId],
@@ -172,7 +172,7 @@ function EdgeProductDetailStudio() {
 
   const evaluateMutation = useMutation({
     mutationFn: async () => {
-      if (!versionId) throw new Error("Select a product version to evaluate.");
+      if (!versionId) throw new Error("Select a vertical version to evaluate.");
       return edgeApi.evaluateReadiness(productId, {
         productVersionId: versionId,
       });
@@ -192,20 +192,20 @@ function EdgeProductDetailStudio() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:products:read." />
+      <EdgeForbiddenState description="You do not have permission to view this vertical." />
     );
   }
 
   return (
     <div className="space-y-[var(--space-5)]">
-      <BackLink href="/edge/catalog" />
+      <BackLink href="/edge/verticals" />
       {productQuery.isLoading ? <EdgeLoadingState /> : null}
       {productQuery.isError ? (
         <EdgeErrorState
           description={
             productQuery.error instanceof Error
               ? productQuery.error.message
-              : "Failed to load product"
+              : "Failed to load vertical"
           }
           onRetry={() => void productQuery.refetch()}
         />
@@ -233,7 +233,7 @@ function EdgeProductDetailStudio() {
               </Button>
               <Button asChild variant="outline" size="sm">
                 <Link href="/edge/provisioning/product-controls">
-                  Product Control
+                  Vertical Control
                 </Link>
               </Button>
               <EdgePermissionGate permission="platform:publication:approve">
@@ -291,7 +291,7 @@ function EdgeProductDetailStudio() {
                   href={`/edge/verticals/${productQuery.data.verticalId}/products`}
                   className="font-semibold text-[var(--primary)]"
                 >
-                  View vertical products
+                  View technical profile
                 </Link>
               </p>
             </section>
@@ -319,7 +319,7 @@ function EdgeProductDetailStudio() {
                 hasEdgePermission(permissions, "platform:products:update")
               }
               onSaved={() => {
-                setActionOk("Product updated.");
+                setActionOk("Vertical updated.");
                 setActionError(null);
                 void queryClient.invalidateQueries({
                   queryKey: ["edge", "products", productId],
@@ -511,7 +511,7 @@ function VersionsPanel({
     mutationFn: async (versionId: string) =>
       edgeApi.publishProductVersion(productId, versionId),
     onSuccess: async () => {
-      setPublishMsg("Version published (products/:id/versions/:versionId/publish).");
+      setPublishMsg("Vertical version published.");
       setBusyVersionId(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "products", productId, "versions"],
@@ -797,14 +797,14 @@ function ProductEditPanel({
 
   if (!canUpdate) {
     return (
-      <EdgeForbiddenState description="Requires platform:products:update." />
+      <EdgeForbiddenState description="You do not have permission to update this vertical." />
     );
   }
 
   return (
     <>
       <div className="max-w-2xl space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Edit product</h2>
+        <h2 className="type-md font-semibold">Edit vertical</h2>
         <Button
           size="sm"
           data-testid="edit-product-open"
@@ -813,26 +813,26 @@ function ProductEditPanel({
             setEditProductOpen(true);
           }}
         >
-          Edit product
+          Edit vertical
         </Button>
       </div>
       <EdgeFormModal
         open={editProductOpen}
         onOpenChange={setEditProductOpen}
-        title="Edit product"
+        title="Edit vertical"
         onSubmit={(e) => {
           e.preventDefault();
           mutation.mutate();
         }}
         submitting={mutation.isPending}
-        submitLabel="Save product"
+        submitLabel="Save vertical"
         error={mutation.isError ? errMessage(mutation.error) : null}
         testId="edit-product-form"
         size="lg"
         steps={[
           {
             id: "details",
-            label: "Product details",
+            label: "Vertical details",
             content: (
               <>
                 {(
@@ -843,7 +843,7 @@ function ProductEditPanel({
                       shortDescription,
                       setShortDescription,
                     ],
-                    ["Product type", productType, setProductType],
+                    ["Vertical type", productType, setProductType],
                     [
                       "Technical status",
                       technicalStatus,
@@ -988,7 +988,7 @@ function ProductLifecyclePanel({
           </div>
         )
       ) : (
-        <EdgeForbiddenState description="Requires platform:products:lifecycle." />
+        <EdgeForbiddenState description="You do not have permission to change this vertical's lifecycle." />
       )}
     </section>
   );
@@ -1646,7 +1646,7 @@ function CompatibilitiesPanel({
           />
         </>
       ) : (
-        <EdgeForbiddenState description="Requires platform:products:update to upsert." />
+        <EdgeForbiddenState description="You do not have permission to update this vertical." />
       )}
     </div>
   );

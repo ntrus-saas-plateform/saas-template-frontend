@@ -543,7 +543,7 @@ function EdgeOnboardingStudio() {
                           <dd>{selectedJourney.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Product</dt>
+                          <dt className="text-[var(--text-muted)]">Vertical</dt>
                           <dd>{selectedJourney.productId}</dd>
                         </div>
                         <div>

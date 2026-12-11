@@ -156,6 +156,7 @@ export function ShellTopBar({
                 [
                   { id: "en", label: "English" },
                   { id: "fr", label: "Français" },
+                  { id: "sw", label: "Kiswahili" },
                 ] as { id: Locale; label: string }[]
               ).map((opt) => (
                 <DropdownMenuItem
@@ -194,6 +195,7 @@ export function ShellTopBar({
               [
                 { id: "en", label: "English" },
                 { id: "fr", label: "Français" },
+                { id: "sw", label: "Kiswahili" },
               ] as { id: Locale; label: string }[]
             ).map((opt) => (
               <DropdownMenuItem

@@ -200,7 +200,7 @@ export default function ProvisioningRequestsPage() {
               ? [
                   {
                     id: "product",
-                    label: `Product: ${productId}`,
+                    label: `Vertical: ${productId}`,
                     onRemove: () => {
                       setOffset(0);
                       setProductId("");
@@ -265,7 +265,7 @@ export default function ProvisioningRequestsPage() {
               </Select>
               <input
                 className={fieldControlClass}
-                placeholder="Product ID"
+                placeholder="Vertical ID"
                 value={productId}
                 onChange={(e) => {
                   setOffset(0);
@@ -319,7 +319,7 @@ export default function ProvisioningRequestsPage() {
                 <tr>
                   <th className="px-3 py-2 font-medium">Request</th>
                   <th className="px-3 py-2 font-medium">Account</th>
-                  <th className="px-3 py-2 font-medium">Product</th>
+                  <th className="px-3 py-2 font-medium">Vertical</th>
                   <th className="px-3 py-2 font-medium">Subscription</th>
                   <th className="px-3 py-2 font-medium">Operation</th>
                   <th className="px-3 py-2 font-medium">Slot</th>

@@ -15,6 +15,7 @@ import { DataTable, type DataTableColumn } from "@/components/data/data-table";
 import { RowActions } from "@/components/data/row-actions";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { KpiCard } from "@/components/ui/kpi-card";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { identityApi, type ApplicationUser } from "@/lib/api/identity";
@@ -75,7 +76,7 @@ function UsersDirectory() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(10);
   const [pending, setPending] = useState<{
     action: "disable" | "suspend" | "reactivate";
     user: ApplicationUser;
@@ -246,6 +247,15 @@ function UsersDirectory() {
         fill
         columns={columns}
         rows={rows}
+        directoryTitle="User directory"
+        directoryDescription="Search, filter and manage workspace members."
+        summary={
+          <KpiCard
+            label="Total users"
+            value={total}
+            hint="Members currently registered in this workspace."
+          />
+        }
         search={{
           value: searchInput,
           onChange: setSearchInput,

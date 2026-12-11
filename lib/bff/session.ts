@@ -15,6 +15,7 @@ export type BffSessionData = {
   };
   pkceVerifier?: string;
   oauthState?: string;
+  oidcNonce?: string;
 };
 
 const DEV_SESSION_FALLBACK =

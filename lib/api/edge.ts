@@ -8,18 +8,31 @@ import type {
   CreateEdgeProductVersionInput,
   EdgeActiveWorkspace,
   EdgeAdministrator,
+  EdgeAdministratorGroup,
+  EdgeAdministratorInvitation,
+  EdgeAuditEvent,
   EdgeBackend,
   EdgeBootstrapPayload,
   EdgeBusinessProfile,
+  EdgeBusinessProfileCatalogEntry,
   EdgeCapability,
+  EdgeClassificationStatus,
+  EdgeClassifiedVertical,
   EdgeCommercialAddon,
+  UpdateEdgeProfileArchitectureInput,
   EdgeCommercialMarket,
   EdgeCommercialMarketsPage,
   EdgeCommercialPlan,
   EdgeCommercialReadinessEvaluation,
   EdgeIcpDefinition,
   EdgeMarketSegment,
+  EdgeIndustrySector,
   EdgeMembership,
+  EdgeEffectivePermissions,
+  EdgePermission,
+  EdgeRole,
+  EdgeRoleAssignment,
+  EdgeRoleScope,
   EdgeOperatingModel,
   EdgePriceBook,
   EdgePricingUnit,
@@ -34,7 +47,10 @@ import type {
   EdgeReadinessEvaluation,
   EdgeSolutionPackage,
   EdgeVertical,
+  EdgeVerticalClassification,
+  EdgeVerticalClassificationGroup,
   EdgeWorkspaceOption,
+  EdgeWorkspaceSession,
   EvaluateEdgeReadinessInput,
   PublishEdgeProductInput,
   UpdateEdgeProductInput,
@@ -397,7 +413,9 @@ import type {
   ResourcePlanRecord,
 } from "@/types/edge-infrastructure";
 
-function toQuery(params: Record<string, string | number | undefined | null>): string {
+function toQuery(
+  params: Record<string, string | number | undefined | null>,
+): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === "") continue;
@@ -467,7 +485,12 @@ async function edgeRequest<T>(
   // Many Edge overview/aggregate endpoints return a bare domain payload
   // (no `{ data }` envelope). Prefer `json.data` when present; otherwise use
   // the body itself so callers never receive `{ data: undefined }` as T.
-  if (json && typeof json === "object" && "data" in json && json.data !== undefined) {
+  if (
+    json &&
+    typeof json === "object" &&
+    "data" in json &&
+    json.data !== undefined
+  ) {
     return { data: json.data as T, pagination: json.pagination };
   }
 
@@ -477,7 +500,13 @@ async function edgeRequest<T>(
 async function edgeRequestText(
   path: string,
   init?: RequestInit,
-): Promise<{ data: string; contentType: string | null }> {
+): Promise<{
+  data: string;
+  contentType: string | null;
+  exportCount: number;
+  matchingCount: number;
+  truncated: boolean;
+}> {
   const headers = new Headers(init?.headers);
   headers.set("X-Correlation-Id", crypto.randomUUID());
 
@@ -506,12 +535,17 @@ async function edgeRequestText(
   }
 
   const data = await res.text();
-  return { data, contentType: res.headers.get("content-type") };
+  return {
+    data,
+    contentType: res.headers.get("content-type"),
+    exportCount: Number(res.headers.get("X-Edge-Export-Count") ?? 0),
+    matchingCount: Number(res.headers.get("X-Edge-Export-Matching-Count") ?? 0),
+    truncated: res.headers.get("X-Edge-Export-Truncated") === "true",
+  };
 }
 
 export const edgeApi = {
-  bootstrap: () =>
-    edgeRequest<EdgeBootstrapPayload>("/api/edge-bootstrap"),
+  bootstrap: () => edgeRequest<EdgeBootstrapPayload>("/api/edge-bootstrap"),
 
   session: () =>
     edgeRequest<{
@@ -600,6 +634,190 @@ export const edgeApi = {
       `/api/edge-backend/verticals${query ? "?" + query : ""}`,
     ),
 
+  listIndustrySectors: () =>
+    edgeRequest<EdgeIndustrySector[]>(
+      "/api/edge-backend/industry-classification/sectors",
+    ),
+
+  createIndustrySector: (body: {
+    code: string;
+    name: string;
+    description?: string | null;
+    iconRef?: string | null;
+    imageRef?: string | null;
+    translations?: EdgeIndustrySector["translations"];
+    parentSectorId?: string | null;
+    status?: EdgeClassificationStatus;
+    externalTaxonomy?: string | null;
+    externalCode?: string | null;
+  }) =>
+    edgeRequest<EdgeIndustrySector>(
+      "/api/edge-backend/industry-classification/sectors",
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+
+  updateIndustrySector: (
+    id: string,
+    body: {
+      name?: string;
+      description?: string | null;
+      iconRef?: string | null;
+      imageRef?: string | null;
+      translations?: EdgeIndustrySector["translations"];
+      parentSectorId?: string | null;
+      status?: EdgeClassificationStatus;
+      expectedVersion?: number;
+      externalTaxonomy?: string | null;
+      externalCode?: string | null;
+    },
+  ) =>
+    edgeRequest<EdgeIndustrySector>(
+      `/api/edge-backend/industry-classification/sectors/${id}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+
+  setIndustrySectorStatus: (
+    id: string,
+    status: EdgeClassificationStatus,
+    expectedVersion?: number,
+  ) =>
+    edgeRequest<EdgeIndustrySector>(
+      `/api/edge-backend/industry-classification/sectors/${id}/status`,
+      { method: "PATCH", body: JSON.stringify({ status, expectedVersion }) },
+    ),
+
+  deleteIndustrySector: (id: string) =>
+    edgeRequest<{ deleted: boolean }>(
+      `/api/edge-backend/industry-classification/sectors/${id}`,
+      { method: "DELETE" },
+    ),
+
+  listProfileCatalog: (query?: {
+    status?: EdgeClassificationStatus;
+    search?: string;
+    sectorId?: string;
+  }) =>
+    edgeRequest<EdgeBusinessProfileCatalogEntry[]>(
+      `/api/edge-backend/industry-classification/profiles${toQuery(query ?? {})}`,
+    ),
+
+  createCatalogProfile: (body: {
+    code: string;
+    name: string;
+    description?: string | null;
+    status?: EdgeClassificationStatus;
+    sectorIds?: string[];
+    iconRef?: string | null;
+    imageRef?: string | null;
+    translations?: EdgeBusinessProfileCatalogEntry["translations"];
+  }) =>
+    edgeRequest<EdgeBusinessProfileCatalogEntry>(
+      "/api/edge-backend/industry-classification/profiles",
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+
+  updateCatalogProfile: (
+    id: string,
+    body: {
+      name?: string;
+      description?: string | null;
+      status?: EdgeClassificationStatus;
+      expectedVersion?: number;
+      sectorIds?: string[];
+      iconRef?: string | null;
+      imageRef?: string | null;
+      translations?: EdgeBusinessProfileCatalogEntry["translations"];
+    },
+  ) =>
+    edgeRequest<EdgeBusinessProfileCatalogEntry>(
+      `/api/edge-backend/industry-classification/profiles/${id}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+
+  setBusinessProfileStatus: (
+    id: string,
+    status: EdgeClassificationStatus,
+    expectedVersion?: number,
+  ) =>
+    edgeRequest<EdgeBusinessProfileCatalogEntry>(
+      `/api/edge-backend/industry-classification/profiles/${id}/status`,
+      { method: "PATCH", body: JSON.stringify({ status, expectedVersion }) },
+    ),
+
+  deleteCatalogProfile: (id: string) =>
+    edgeRequest<{ deleted: boolean }>(
+      `/api/edge-backend/industry-classification/profiles/${id}`,
+      { method: "DELETE" },
+    ),
+
+  getVerticalClassification: (verticalId: string) =>
+    edgeRequest<EdgeVerticalClassification>(
+      `/api/edge-backend/industry-classification/verticals/${verticalId}`,
+    ),
+
+  setVerticalClassification: (
+    verticalId: string,
+    body: {
+      sectors: Array<{ sectorId: string; isPrimary: boolean }>;
+      profiles: Array<{
+        profileId: string;
+        profileTemplateId?: string | null;
+        isPrimary: boolean;
+      }>;
+    },
+  ) =>
+    edgeRequest<EdgeVerticalClassification>(
+      `/api/edge-backend/industry-classification/verticals/${verticalId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+    ),
+
+  listVerticalClassificationGroups: (by: "sector" | "profile") =>
+    edgeRequest<EdgeVerticalClassificationGroup[]>(
+      `/api/edge-backend/industry-classification/groups${toQuery({ by })}`,
+    ),
+
+  listClassifiedVerticals: (
+    by: "sector" | "profile",
+    groupId: string,
+    page = 1,
+    limit = 25,
+  ) =>
+    edgeRequest<{ items: EdgeClassifiedVertical[]; total: number }>(
+      `/api/edge-backend/industry-classification/groups/${groupId}/verticals${toQuery({ by, page, limit })}`,
+    ),
+
+  listAllClassifiedVerticals: (query: {
+    page?: number;
+    limit?: number;
+    verticalId?: string;
+    sectorId?: string;
+    profileId?: string;
+    groupBy?: "sector" | "profile";
+    groupId?: string;
+    status?: string;
+    search?: string;
+    applicationSlug?: string;
+    applicationFamily?: string;
+    applicationFitment?: string;
+    mobileAssessment?: string;
+    mobilePlatform?: string;
+    mobileCapability?: string;
+    orientation?: string;
+  }) =>
+    edgeRequest<{ items: EdgeClassifiedVertical[]; total: number }>(
+      `/api/edge-backend/industry-classification/verticals${toQuery(query)}`,
+    ),
+
+  listVerticalsByProfile: (profileId: string, page = 1, limit = 25) =>
+    edgeRequest<{ items: EdgeClassifiedVertical[]; total: number }>(
+      `/api/edge-backend/industry-classification/profiles/${profileId}/verticals${toQuery({ page, limit })}`,
+    ),
+
+  listVerticalsBySector: (sectorId: string, page = 1, limit = 25) =>
+    edgeRequest<{ items: EdgeClassifiedVertical[]; total: number }>(
+      `/api/edge-backend/industry-classification/sectors/${sectorId}/verticals${toQuery({ page, limit })}`,
+    ),
+
   getVertical: (id: string) =>
     edgeRequest<EdgeVertical>(`/api/edge-backend/verticals/${id}`),
 
@@ -610,6 +828,9 @@ export const edgeApi = {
     description?: string | null;
     iconRef?: string | null;
     visualIdentityRef?: string | null;
+    imageRef?: string | null;
+    themeColors?: EdgeVertical["themeColors"];
+    translations?: EdgeVertical["translations"];
     keycloakOrganizationId?: string | null;
   }) =>
     edgeRequest<EdgeVertical>("/api/edge-backend/verticals", {
@@ -624,6 +845,9 @@ export const edgeApi = {
       description?: string | null;
       iconRef?: string | null;
       visualIdentityRef?: string | null;
+      imageRef?: string | null;
+      themeColors?: EdgeVertical["themeColors"];
+      translations?: EdgeVertical["translations"];
       keycloakOrganizationId?: string | null;
     },
   ) =>
@@ -689,9 +913,89 @@ export const edgeApi = {
       `/api/edge-backend/verticals/${id}/history?${query}`,
     ),
 
-  listAdministrators: (query = "page=1&limit=50") =>
-    edgeRequest<EdgeAdministrator[]>(
-      `/api/edge-backend/administrators?${query}`,
+  listAdministrators: (
+    query:
+      | string
+      | {
+          page?: number;
+          limit?: number;
+          status?: string;
+          search?: string;
+          scope?: EdgeRoleScope;
+          verticalId?: string;
+          roleCode?: string;
+          createdFrom?: string;
+          createdTo?: string;
+          lastAccessFrom?: string;
+          lastAccessTo?: string;
+          activityFrom?: string;
+          activityTo?: string;
+          sortBy?:
+            | "createdAt"
+            | "displayName"
+            | "email"
+            | "status"
+            | "lastSuccessfulAccessAt"
+            | "lastActivityAt";
+          sortDirection?: "ASC" | "DESC";
+        } = "page=1&limit=50",
+  ) => {
+    const queryString =
+      typeof query === "string"
+        ? query
+        : toQuery({
+            page: query.page ?? 1,
+            limit: query.limit ?? 20,
+            status: query.status,
+            search: query.search,
+            scope: query.scope,
+            verticalId: query.verticalId,
+            roleCode: query.roleCode,
+            createdFrom: query.createdFrom,
+            createdTo: query.createdTo,
+            lastAccessFrom: query.lastAccessFrom,
+            lastAccessTo: query.lastAccessTo,
+            activityFrom: query.activityFrom,
+            activityTo: query.activityTo,
+            sortBy: query.sortBy,
+            sortDirection: query.sortDirection,
+          });
+    return edgeRequest<EdgeAdministrator[]>(
+      `/api/edge-backend/administrators?${queryString}`,
+    );
+  },
+
+  exportAdministratorDirectory: (query: {
+    status?: string;
+    search?: string;
+    scope?: EdgeRoleScope;
+    verticalId?: string;
+    roleCode?: string;
+    createdFrom?: string;
+    createdTo?: string;
+    lastAccessFrom?: string;
+    lastAccessTo?: string;
+    activityFrom?: string;
+    activityTo?: string;
+    sortBy?: string;
+    sortDirection?: "ASC" | "DESC";
+  }) =>
+    edgeRequestText(
+      `/api/edge-backend/administrators/export${toQuery({
+        status: query.status,
+        search: query.search,
+        scope: query.scope,
+        verticalId: query.verticalId,
+        roleCode: query.roleCode,
+        createdFrom: query.createdFrom,
+        createdTo: query.createdTo,
+        lastAccessFrom: query.lastAccessFrom,
+        lastAccessTo: query.lastAccessTo,
+        activityFrom: query.activityFrom,
+        activityTo: query.activityTo,
+        sortBy: query.sortBy,
+        sortDirection: query.sortDirection,
+      })}`,
     ),
 
   getAdministrator: (id: string) =>
@@ -702,15 +1006,40 @@ export const edgeApi = {
     displayName: string;
     verticalIds?: string[];
     roleCodes?: string[];
+    expiresAt?: string;
   }) =>
     edgeRequest<{
       administrator?: EdgeAdministrator;
       invitationId?: string;
-      token?: string;
     }>("/api/edge-backend/administrators/invite", {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  listAdministratorInvitations: (query?: {
+    page?: number;
+    limit?: number;
+    status?: string;
+  }) =>
+    edgeRequest<EdgeAdministratorInvitation[]>(
+      `/api/edge-backend/administrators/invitations?${toQuery({
+        page: query?.page ?? 1,
+        limit: query?.limit ?? 20,
+        status: query?.status,
+      })}`,
+    ),
+
+  resendAdministratorInvitation: (id: string) =>
+    edgeRequest<EdgeAdministratorInvitation>(
+      `/api/edge-backend/administrators/invitations/${id}/resend`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+
+  revokeAdministratorInvitation: (id: string) =>
+    edgeRequest<EdgeAdministratorInvitation>(
+      `/api/edge-backend/administrators/invitations/${id}/revoke`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
 
   updateAdministrator: (
     id: string,
@@ -719,6 +1048,13 @@ export const edgeApi = {
       preferredLanguage?: string;
       timezone?: string;
       profilePictureRef?: string | null;
+      identityType?: "HUMAN" | "EXTERNAL" | "SERVICE";
+      department?: string | null;
+      jobTitle?: string | null;
+      phone?: string | null;
+      managerAdministratorId?: string | null;
+      accountExpiresAt?: string | null;
+      administrativeNotes?: string | null;
     },
   ) =>
     edgeRequest<EdgeAdministrator>(`/api/edge-backend/administrators/${id}`, {
@@ -758,39 +1094,71 @@ export const edgeApi = {
       `/api/edge-backend/administrators/${id}/memberships`,
     ),
 
-  getAdministratorEffectivePermissions: (
-    id: string,
-    verticalId?: string,
+  inviteAdministratorToVertical: (
+    verticalId: string,
+    administratorId: string,
   ) =>
-    edgeRequest<unknown>(
+    edgeRequest<EdgeMembership>(
+      `/api/edge-backend/verticals/${verticalId}/memberships/invite`,
+      {
+        method: "POST",
+        body: JSON.stringify({ administratorId }),
+      },
+    ),
+
+  activateAdministratorMembership: (membershipId: string) =>
+    edgeRequest<EdgeMembership>(
+      `/api/edge-backend/memberships/${membershipId}/activate`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+
+  suspendAdministratorMembership: (membershipId: string, reason?: string) =>
+    edgeRequest<EdgeMembership>(
+      `/api/edge-backend/memberships/${membershipId}/suspend`,
+      { method: "POST", body: JSON.stringify({ reason }) },
+    ),
+
+  reinstateAdministratorMembership: (membershipId: string) =>
+    edgeRequest<EdgeMembership>(
+      `/api/edge-backend/memberships/${membershipId}/reinstate`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+
+  revokeAdministratorMembership: (membershipId: string, reason?: string) =>
+    edgeRequest<EdgeMembership>(
+      `/api/edge-backend/memberships/${membershipId}/revoke`,
+      { method: "POST", body: JSON.stringify({ reason }) },
+    ),
+
+  listAdministratorRoleAssignments: (id: string) =>
+    edgeRequest<EdgeRoleAssignment[]>(
+      `/api/edge-backend/administrators/${id}/role-assignments`,
+    ),
+
+  getAdministratorEffectivePermissions: (id: string, verticalId?: string) =>
+    edgeRequest<EdgeEffectivePermissions>(
       `/api/edge-backend/administrators/${id}/effective-permissions${toQuery({
         verticalId,
       })}`,
     ),
 
-  acceptInvitation: (body: {
-    token: string;
-    externalIdentityId: string;
-    displayName?: string;
-  }) =>
-    edgeRequest<unknown>("/api/edge-backend/invitations/accept", {
+  acceptInvitation: (body: { token: string; displayName?: string }) =>
+    edgeRequest<EdgeAdministrator>("/api/edge-backend/invitations/accept", {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
-  listEdgeRoles: (scope?: string) =>
-    edgeRequest<unknown[]>(
-      `/api/edge-backend/roles${toQuery({ scope })}`,
-    ),
+  listEdgeRoles: (scope?: EdgeRoleScope) =>
+    edgeRequest<EdgeRole[]>(`/api/edge-backend/roles${toQuery({ scope })}`),
 
   createEdgeRole: (body: {
     code: string;
     name: string;
     description?: string | null;
-    scope: string;
+    scope: EdgeRoleScope;
     permissionCodes: string[];
   }) =>
-    edgeRequest<unknown>("/api/edge-backend/roles", {
+    edgeRequest<EdgeRole>("/api/edge-backend/roles", {
       method: "POST",
       body: JSON.stringify(body),
     }),
@@ -799,18 +1167,25 @@ export const edgeApi = {
     id: string,
     body: {
       name?: string;
+      expectedVersion: number;
       description?: string | null;
       isActive?: boolean;
       permissionCodes?: string[];
     },
   ) =>
-    edgeRequest<unknown>(`/api/edge-backend/roles/${id}`, {
+    edgeRequest<EdgeRole>(`/api/edge-backend/roles/${id}`, {
       method: "PATCH",
       body: JSON.stringify(body),
     }),
 
+  deleteEdgeRole: (id: string) =>
+    edgeRequest<{ deleted: boolean; roleId: string }>(
+      `/api/edge-backend/roles/${id}`,
+      { method: "DELETE" },
+    ),
+
   listEdgePermissionsCatalog: () =>
-    edgeRequest<unknown[]>("/api/edge-backend/permissions"),
+    edgeRequest<EdgePermission[]>("/api/edge-backend/permissions"),
 
   assignEdgeRole: (body: {
     administratorId: string;
@@ -819,23 +1194,69 @@ export const edgeApi = {
     scopeVerticalId?: string | null;
     expiresAt?: string | null;
   }) =>
-    edgeRequest<unknown>("/api/edge-backend/role-assignments", {
+    edgeRequest<EdgeRoleAssignment>("/api/edge-backend/role-assignments", {
       method: "POST",
       body: JSON.stringify(body),
     }),
 
   revokeEdgeRoleAssignment: (id: string) =>
-    edgeRequest<unknown>(`/api/edge-backend/role-assignments/${id}`, {
-      method: "DELETE",
+    edgeRequest<EdgeRoleAssignment>(
+      `/api/edge-backend/role-assignments/${id}`,
+      {
+        method: "DELETE",
+      },
+    ),
+
+  listAdministratorGroups: () =>
+    edgeRequest<EdgeAdministratorGroup[]>(
+      "/api/edge-backend/administrator-groups",
+    ),
+  createAdministratorGroup: (body: {
+    code: string;
+    name: string;
+    description?: string | null;
+    roleIds: string[];
+  }) =>
+    edgeRequest<EdgeAdministratorGroup>("/api/edge-backend/administrator-groups", {
+      method: "POST",
+      body: JSON.stringify(body),
     }),
+  updateAdministratorGroup: (
+    groupId: string,
+    body: { roleIds?: string[]; isActive?: boolean },
+  ) =>
+    edgeRequest<EdgeAdministratorGroup>(
+      `/api/edge-backend/administrator-groups/${groupId}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+  addAdministratorGroupMember: (
+    groupId: string,
+    administratorId: string,
+    expiresAt?: string | null,
+  ) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/administrator-groups/${groupId}/members`,
+      {
+        method: "POST",
+        body: JSON.stringify({ administratorId, expiresAt }),
+      },
+    ),
+  revokeAdministratorGroupMember: (
+    groupId: string,
+    administratorId: string,
+  ) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/administrator-groups/${groupId}/members/${administratorId}`,
+      { method: "DELETE" },
+    ),
 
   listSecuritySessions: (administratorId?: string) =>
-    edgeRequest<unknown[]>(
+    edgeRequest<EdgeWorkspaceSession[]>(
       `/api/edge-backend/security/sessions${toQuery({ administratorId })}`,
     ),
 
   revokeSecuritySession: (sessionId: string, reason?: string) =>
-    edgeRequest<unknown>(
+    edgeRequest<EdgeWorkspaceSession>(
       `/api/edge-backend/security/sessions/${sessionId}/revoke`,
       {
         method: "POST",
@@ -847,7 +1268,7 @@ export const edgeApi = {
     administratorId?: string;
     reason?: string;
   }) =>
-    edgeRequest<{ revoked?: number }>(
+    edgeRequest<{ revoked: number }>(
       "/api/edge-backend/security/sessions/revoke-all",
       {
         method: "POST",
@@ -909,13 +1330,151 @@ export const edgeApi = {
       },
     ),
 
-  listAuditEvents: (opts?: { query?: string; verticalId?: string }) => {
+  getIamDashboard: () =>
+    edgeRequest<Record<string, unknown>>("/api/edge-backend/iam/dashboard"),
+  listIamPrivilegedRequests: (status?: string) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/iam/privileged-access${toQuery({ status })}`,
+    ),
+  createIamPrivilegedRequest: (body: {
+    permissionCode: string;
+    justification: string;
+  }) =>
+    edgeRequest<unknown>("/api/edge-backend/iam/privileged-access", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  approveIamPrivilegedRequest: (id: string, ttlMinutes = 60) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/privileged-access/${id}/approve`,
+      { method: "POST", body: JSON.stringify({ ttlMinutes }) },
+    ),
+  denyIamPrivilegedRequest: (id: string, reason: string) =>
+    edgeRequest<unknown>(`/api/edge-backend/iam/privileged-access/${id}/deny`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+  listIamAccessReviews: (status?: string) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/iam/access-reviews${toQuery({ status })}`,
+    ),
+  createIamAccessReview: (body: {
+    name: string;
+    description?: string | null;
+    scope?: Record<string, unknown>;
+    reviewerId?: string | null;
+    dueAt?: string | null;
+  }) =>
+    edgeRequest<unknown>("/api/edge-backend/iam/access-reviews", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  listIamAccessReviewItems: (campaignId: string) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/iam/access-reviews/${campaignId}/items`,
+    ),
+  decideIamAccessReviewItem: (
+    itemId: string,
+    decision: "KEEP" | "REDUCE" | "REMOVE",
+    justification?: string,
+    retainedAssignmentIds?: string[],
+  ) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/access-reviews/items/${itemId}/decide`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          decision,
+          justification,
+          retainedAssignmentIds,
+        }),
+      },
+    ),
+  completeIamAccessReview: (campaignId: string) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/access-reviews/${campaignId}/complete`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+  listIamServiceIdentities: (status?: string) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/iam/service-identities${toQuery({ status })}`,
+    ),
+  createIamServiceIdentity: (body: {
+    code: string;
+    name: string;
+    description?: string | null;
+    ownerAdministratorId?: string | null;
+    oauthScopes?: string[];
+    permissionCodes?: string[];
+    resourceScopes?: string[];
+    expiresAt?: string | null;
+  }) =>
+    edgeRequest<unknown>("/api/edge-backend/iam/service-identities", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  suspendIamServiceIdentity: (id: string) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/service-identities/${id}/suspend`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+  activateIamServiceIdentity: (id: string) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/service-identities/${id}/activate`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+  revokeIamServiceIdentity: (id: string) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/service-identities/${id}/revoke`,
+      { method: "POST", body: JSON.stringify({}) },
+    ),
+  rotateIamServiceCredential: (
+    id: string,
+    body: { expiresAt?: string | null },
+  ) =>
+    edgeRequest<unknown>(
+      `/api/edge-backend/iam/service-identities/${id}/credentials`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+  listIamPolicies: (status?: string) =>
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/iam/policies${toQuery({ status })}`,
+    ),
+  upsertIamPolicy: (body: {
+    code: string;
+    name: string;
+    description?: string | null;
+    policyData: Record<string, unknown>;
+    effectiveAt?: string | null;
+  }) =>
+    edgeRequest<unknown>("/api/edge-backend/iam/policies", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  activateIamPolicy: (id: string) =>
+    edgeRequest<unknown>(`/api/edge-backend/iam/policies/${id}/activate`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+
+  listAuditEvents: (opts?: {
+    query?: string;
+    verticalId?: string;
+    subjectId?: string;
+    from?: string;
+    to?: string;
+  }) => {
     const query = opts?.query ?? "page=1&limit=50";
     const vertical = opts?.verticalId
       ? `&verticalId=${encodeURIComponent(opts.verticalId)}`
       : "";
-    return edgeRequest<unknown[]>(
-      `/api/edge-backend/security/events?${query}${vertical}`,
+    const subject = opts?.subjectId
+      ? `&subjectId=${encodeURIComponent(opts.subjectId)}`
+      : "";
+    const from = opts?.from ? `&from=${encodeURIComponent(opts.from)}` : "";
+    const to = opts?.to ? `&to=${encodeURIComponent(opts.to)}` : "";
+    return edgeRequest<EdgeAuditEvent[]>(
+      `/api/edge-backend/security/events?${query}${vertical}${subject}${from}${to}`,
     );
   },
 
@@ -1200,18 +1759,13 @@ export const edgeApi = {
     }),
 
   getMarketSegment: (id: string) =>
-    edgeRequest<EdgeMarketSegment>(
-      `/api/edge-backend/market-segments/${id}`,
-    ),
+    edgeRequest<EdgeMarketSegment>(`/api/edge-backend/market-segments/${id}`),
 
   updateMarketSegment: (id: string, body: Record<string, unknown>) =>
-    edgeRequest<EdgeMarketSegment>(
-      `/api/edge-backend/market-segments/${id}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(body),
-      },
-    ),
+    edgeRequest<EdgeMarketSegment>(`/api/edge-backend/market-segments/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
 
   listBusinessProfiles: (verticalId?: string) =>
     edgeRequest<EdgeBusinessProfile[]>(
@@ -1238,15 +1792,25 @@ export const edgeApi = {
       },
     ),
 
+  updateBusinessProfileArchitecture: (
+    id: string,
+    body: UpdateEdgeProfileArchitectureInput,
+  ) =>
+    edgeRequest<EdgeBusinessProfile>(
+      `/api/edge-backend/business-profiles/${id}/architecture`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
+
   listOperatingModels: (verticalId?: string) =>
     edgeRequest<EdgeOperatingModel[]>(
       `/api/edge-backend/operating-models${toQuery({ verticalId })}`,
     ),
 
   getOperatingModel: (id: string) =>
-    edgeRequest<EdgeOperatingModel>(
-      `/api/edge-backend/operating-models/${id}`,
-    ),
+    edgeRequest<EdgeOperatingModel>(`/api/edge-backend/operating-models/${id}`),
 
   createOperatingModel: (body: Record<string, unknown>) =>
     edgeRequest<EdgeOperatingModel>("/api/edge-backend/operating-models", {
@@ -1270,13 +1834,10 @@ export const edgeApi = {
     id: string,
     body: { dependsOnCapabilityId: string; dependencyType?: string },
   ) =>
-    edgeRequest<unknown>(
-      `/api/edge-backend/capabilities/${id}/dependencies`,
-      {
-        method: "POST",
-        body: JSON.stringify(body),
-      },
-    ),
+    edgeRequest<unknown>(`/api/edge-backend/capabilities/${id}/dependencies`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   listIntegrationContracts: () =>
     edgeRequest<unknown[]>("/api/edge-backend/integration-contracts"),
@@ -1290,8 +1851,7 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listBackends: () =>
-    edgeRequest<EdgeBackend[]>("/api/edge-backend/backends"),
+  listBackends: () => edgeRequest<EdgeBackend[]>("/api/edge-backend/backends"),
 
   getBackend: (id: string) =>
     edgeRequest<EdgeBackend>(`/api/edge-backend/backends/${id}`),
@@ -1537,7 +2097,9 @@ export const edgeApi = {
     ),
 
   listPricingUnits: () =>
-    edgeRequest<EdgePricingUnit[]>("/api/edge-backend/commercial/pricing-units"),
+    edgeRequest<EdgePricingUnit[]>(
+      "/api/edge-backend/commercial/pricing-units",
+    ),
 
   createPricingUnit: (body: {
     code: string;
@@ -1945,10 +2507,13 @@ export const edgeApi = {
       restrictions?: Record<string, unknown>;
     },
   ) =>
-    edgeRequest(`/api/edge-backend/commercial/packages/${packageId}/capabilities`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest(
+      `/api/edge-backend/commercial/packages/${packageId}/capabilities`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   addCommercialPlanCapability: (
     planId: string,
@@ -1988,9 +2553,7 @@ export const edgeApi = {
     }),
 
   listCommercialMarketAssessments: (marketId: string) =>
-    edgeRequest(
-      `/api/edge-backend/commercial/markets/${marketId}/assessments`,
-    ),
+    edgeRequest(`/api/edge-backend/commercial/markets/${marketId}/assessments`),
 
   createCommercialMarketAssessment: (
     marketId: string,
@@ -2003,10 +2566,13 @@ export const edgeApi = {
       confidence?: string | null;
     },
   ) =>
-    edgeRequest(`/api/edge-backend/commercial/markets/${marketId}/assessments`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest(
+      `/api/edge-backend/commercial/markets/${marketId}/assessments`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listProductMarketTargets: (opts?: {
     productId?: string;
@@ -2159,7 +2725,10 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listMarketingAudiences: (opts?: { productId?: string; verticalId?: string }) =>
+  listMarketingAudiences: (opts?: {
+    productId?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/marketing/audiences${toQuery({
         productId: opts?.productId,
@@ -2283,13 +2852,16 @@ export const edgeApi = {
     },
     idempotencyKey?: string,
   ) =>
-    edgeRequest(`/api/edge-backend/marketing/forms/public/${slug}/submissions`, {
-      method: "POST",
-      body: JSON.stringify(body),
-      headers: idempotencyKey
-        ? { "Idempotency-Key": idempotencyKey }
-        : undefined,
-    }),
+    edgeRequest(
+      `/api/edge-backend/marketing/forms/public/${slug}/submissions`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: idempotencyKey
+          ? { "Idempotency-Key": idempotencyKey }
+          : undefined,
+      },
+    ),
 
   listMarketingLeads: (opts?: {
     status?: string;
@@ -2316,10 +2888,10 @@ export const edgeApi = {
       locale?: string;
     },
   ) =>
-    edgeRequest(
-      `/api/edge-backend/marketing/leads/${id}/consents/withdraw`,
-      { method: "PATCH", body: JSON.stringify(body) },
-    ),
+    edgeRequest(`/api/edge-backend/marketing/leads/${id}/consents/withdraw`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
 
   scoreMarketingLead: (
     id: string,
@@ -2350,7 +2922,9 @@ export const edgeApi = {
     }),
 
   listMarketingContents: (productId?: string) =>
-    edgeRequest(`/api/edge-backend/marketing/contents${toQuery({ productId })}`),
+    edgeRequest(
+      `/api/edge-backend/marketing/contents${toQuery({ productId })}`,
+    ),
 
   createMarketingContent: (body: {
     code: string;
@@ -2501,7 +3075,12 @@ export const edgeApi = {
     productId?: string | null;
     definition: {
       entryStepKey: string;
-      steps: { key: string; type: string; next?: string | null; toStatus?: string }[];
+      steps: {
+        key: string;
+        type: string;
+        next?: string | null;
+        toStatus?: string;
+      }[];
     };
   }) =>
     edgeRequest("/api/edge-backend/marketing/journeys", {
@@ -2541,12 +3120,7 @@ export const edgeApi = {
     deliveryAttemptId: string;
     providerEventId: string;
     receiptStatus:
-      | "DELIVERED"
-      | "FAILED"
-      | "BOUNCED"
-      | "OPENED"
-      | "CLICKED"
-      | "UNKNOWN";
+      "DELIVERED" | "FAILED" | "BOUNCED" | "OPENED" | "CLICKED" | "UNKNOWN";
     rawPayload?: Record<string, unknown>;
   }) =>
     edgeRequest("/api/edge-backend/marketing/deliveries/receipts", {
@@ -2554,7 +3128,10 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listMarketingAnalyticsSnapshots: (params?: { scopeType?: string; verticalId?: string }) =>
+  listMarketingAnalyticsSnapshots: (params?: {
+    scopeType?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/marketing/analytics/snapshots${toQuery({
         scopeType: params?.scopeType,
@@ -2562,7 +3139,10 @@ export const edgeApi = {
       })}`,
     ),
 
-  getMarketingAnalyticsSummary: (params?: { scopeType?: string; verticalId?: string }) =>
+  getMarketingAnalyticsSummary: (params?: {
+    scopeType?: string;
+    verticalId?: string;
+  }) =>
     edgeRequest(
       `/api/edge-backend/marketing/analytics/summary${toQuery({
         scopeType: params?.scopeType,
@@ -2600,7 +3180,6 @@ export const edgeApi = {
       method: "POST",
       body: JSON.stringify({ keepLeadId, duplicateLeadId }),
     }),
-
 
   // --- Site CMS (corporate adge-site) ---
   site: {
@@ -2777,10 +3356,7 @@ export const edgeApi = {
         `/api/edge-backend/site/pricing/${encodeURIComponent(productSlug)}`,
       ),
 
-    upsertPricingCopy: (
-      productSlug: string,
-      body: Record<string, unknown>,
-    ) =>
+    upsertPricingCopy: (productSlug: string, body: Record<string, unknown>) =>
       edgeRequest(
         `/api/edge-backend/site/pricing/${encodeURIComponent(productSlug)}`,
         {
@@ -2789,10 +3365,7 @@ export const edgeApi = {
         },
       ),
 
-    listMedia: (opts?: {
-      publicationStatus?: string;
-      productSlug?: string;
-    }) =>
+    listMedia: (opts?: { publicationStatus?: string; productSlug?: string }) =>
       edgeRequest(
         `/api/edge-backend/site/media${toQuery({
           publicationStatus: opts?.publicationStatus,
@@ -3482,13 +4055,10 @@ export const edgeApi = {
     ),
 
   executeSalesAmendment: (amendmentId: string) =>
-    edgeRequest(
-      `/api/edge-backend/sales/amendments/${amendmentId}/execute`,
-      {
-        method: "POST",
-        body: JSON.stringify({}),
-      },
-    ),
+    edgeRequest(`/api/edge-backend/sales/amendments/${amendmentId}/execute`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
 
   grantSalesVisibility: (body: {
     subjectType: string;
@@ -3553,13 +4123,10 @@ export const edgeApi = {
       externalRef?: string | null;
     },
   ) =>
-    edgeRequest(
-      `/api/edge-backend/sales/handoffs/${id}/provisioning-status`,
-      {
-        method: "POST",
-        body: JSON.stringify(body),
-      },
-    ),
+    edgeRequest(`/api/edge-backend/sales/handoffs/${id}/provisioning-status`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   searchSales: (opts: {
     q: string;
@@ -3600,9 +4167,7 @@ export const edgeApi = {
     }),
 
   listSalesSavedViews: (entityType?: string) =>
-    edgeRequest(
-      `/api/edge-backend/sales/views${toQuery({ entityType })}`,
-    ),
+    edgeRequest(`/api/edge-backend/sales/views${toQuery({ entityType })}`),
 
   createSalesSavedView: (body: {
     name: string;
@@ -3774,9 +4339,7 @@ export const edgeApi = {
     }),
 
   listSalesContractAmendments: (contractId: string) =>
-    edgeRequest(
-      `/api/edge-backend/sales/contracts/${contractId}/amendments`,
-    ),
+    edgeRequest(`/api/edge-backend/sales/contracts/${contractId}/amendments`),
 
   createSalesContractAmendment: (
     contractId: string,
@@ -4101,16 +4664,19 @@ export const edgeApi = {
   listSubscriptionEntitlements: (id: string) =>
     edgeRequest(`/api/edge-backend/subscriptions/${id}/entitlements`),
 
-  calculateSubscriptionEntitlements: (
-    id: string,
-    body?: { reason?: string },
-  ) =>
-    edgeRequest(`/api/edge-backend/subscriptions/${id}/entitlements/calculate`, {
-      method: "POST",
-      body: JSON.stringify(body ?? {}),
-    }),
+  calculateSubscriptionEntitlements: (id: string, body?: { reason?: string }) =>
+    edgeRequest(
+      `/api/edge-backend/subscriptions/${id}/entitlements/calculate`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
-  publishSubscriptionEntitlements: (id: string, body?: { snapshotId?: string }) =>
+  publishSubscriptionEntitlements: (
+    id: string,
+    body?: { snapshotId?: string },
+  ) =>
     edgeRequest(`/api/edge-backend/subscriptions/${id}/entitlements/publish`, {
       method: "POST",
       body: JSON.stringify(body ?? {}),
@@ -4150,10 +4716,7 @@ export const edgeApi = {
       body: JSON.stringify(body ?? {}),
     }),
 
-  confirmSubscriptionRenewal: (
-    id: string,
-    body?: { renewalId?: string },
-  ) =>
+  confirmSubscriptionRenewal: (id: string, body?: { renewalId?: string }) =>
     edgeRequest(`/api/edge-backend/subscriptions/${id}/renewals/confirm`, {
       method: "POST",
       body: JSON.stringify(body ?? {}),
@@ -4186,7 +4749,10 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  convertSubscriptionTrial: (trialId: string, body: { subscriptionId: string }) =>
+  convertSubscriptionTrial: (
+    trialId: string,
+    body: { subscriptionId: string },
+  ) =>
     edgeRequest(`/api/edge-backend/subscriptions/trials/${trialId}/convert`, {
       method: "POST",
       body: JSON.stringify(body),
@@ -4267,9 +4833,7 @@ export const edgeApi = {
     ),
 
   listSubscriptionSuspensions: (id: string) =>
-    edgeRequest<unknown[]>(
-      `/api/edge-backend/subscriptions/${id}/suspensions`,
-    ),
+    edgeRequest<unknown[]>(`/api/edge-backend/subscriptions/${id}/suspensions`),
 
   listSubscriptionCancellations: (id: string) =>
     edgeRequest<unknown[]>(
@@ -4316,10 +4880,13 @@ export const edgeApi = {
     ),
 
   processDueScheduledSubscriptionChanges: () =>
-    edgeRequest("/api/edge-backend/subscriptions/scheduled-changes/process-due", {
-      method: "POST",
-      body: JSON.stringify({}),
-    }),
+    edgeRequest(
+      "/api/edge-backend/subscriptions/scheduled-changes/process-due",
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    ),
 
   listSubscriptionPublications: (id: string) =>
     edgeRequest<unknown[]>(
@@ -4330,10 +4897,13 @@ export const edgeApi = {
     id: string,
     body?: { reason?: string; force?: boolean; remediateBb?: boolean },
   ) =>
-    edgeRequest(`/api/edge-backend/subscriptions/${id}/entitlements/reconcile`, {
-      method: "POST",
-      body: JSON.stringify(body ?? {}),
-    }),
+    edgeRequest(
+      `/api/edge-backend/subscriptions/${id}/entitlements/reconcile`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
   scanSubscriptionEntitlementDrift: (body?: {
     remediateBb?: boolean;
@@ -4406,10 +4976,7 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listSubscriptionApprovals: (opts?: {
-    limit?: number;
-    verticalId?: string;
-  }) =>
+  listSubscriptionApprovals: (opts?: { limit?: number; verticalId?: string }) =>
     edgeRequest(
       `/api/edge-backend/subscriptions/approvals${toQuery({
         limit: typeof opts === "number" ? opts : opts?.limit,
@@ -4607,10 +5174,7 @@ export const edgeApi = {
       })}`,
     ),
 
-  openCollectionCase: (body: {
-    billingAccountId: string;
-    invoiceId: string;
-  }) =>
+  openCollectionCase: (body: { billingAccountId: string; invoiceId: string }) =>
     edgeRequest("/api/edge-backend/billing/collections", {
       method: "POST",
       body: JSON.stringify(body),
@@ -4642,7 +5206,11 @@ export const edgeApi = {
 
   dispatchDunningNotification: (
     id: string,
-    body?: { channel?: string; templateRef?: string | null; toEmail?: string | null },
+    body?: {
+      channel?: string;
+      templateRef?: string | null;
+      toEmail?: string | null;
+    },
   ) =>
     edgeRequest<{ data: unknown }>(
       `/api/edge-backend/billing/collections/${id}/notify`,
@@ -4718,10 +5286,13 @@ export const edgeApi = {
     invoiceId: string,
     body: { amount: string; reason: string },
   ) =>
-    edgeRequest(`/api/edge-backend/billing/invoices/${invoiceId}/credit-notes`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest(
+      `/api/edge-backend/billing/invoices/${invoiceId}/credit-notes`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listBillingCreditNotes: (params?: {
     billingAccountId?: string;
@@ -4878,10 +5449,13 @@ export const edgeApi = {
     accountId: string,
     body: { subscriptionId: string },
   ) =>
-    edgeRequest(`/api/edge-backend/billing/accounts/${accountId}/subscriptions`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest(
+      `/api/edge-backend/billing/accounts/${accountId}/subscriptions`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   getBillingCollectionCase: (id: string) =>
     edgeRequest<unknown>(`/api/edge-backend/billing/collections/${id}`),
@@ -5000,7 +5574,9 @@ export const edgeApi = {
     edgeRequest(`/api/edge-backend/provisioning-requests/${id}`),
 
   getProvisioningRequestHistory: (id: string) =>
-    edgeRequest<unknown[]>(`/api/edge-backend/provisioning-requests/${id}/history`),
+    edgeRequest<unknown[]>(
+      `/api/edge-backend/provisioning-requests/${id}/history`,
+    ),
 
   getProvisioningRequestAuthorization: (id: string) =>
     edgeRequest(`/api/edge-backend/provisioning-requests/${id}/authorization`),
@@ -5115,13 +5691,10 @@ export const edgeApi = {
     }),
 
   updateRegistryPlatform: (id: string, body: UpdatePlatformInput) =>
-    edgeRequest<ProductPlatform>(
-      `/api/edge-backend/registry/platforms/${id}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(body),
-      },
-    ),
+    edgeRequest<ProductPlatform>(`/api/edge-backend/registry/platforms/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
 
   transitionRegistryPlatform: (id: string, body: RegistryTransitionInput) =>
     edgeRequest<ProductPlatform>(
@@ -5151,13 +5724,10 @@ export const edgeApi = {
     ),
 
   createRegistryEnvironment: (body: CreateEnvironmentInput) =>
-    edgeRequest<RuntimeEnvironment>(
-      "/api/edge-backend/registry/environments",
-      {
-        method: "POST",
-        body: JSON.stringify(body),
-      },
-    ),
+    edgeRequest<RuntimeEnvironment>("/api/edge-backend/registry/environments", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   updateRegistryEnvironment: (id: string, body: UpdateEnvironmentInput) =>
     edgeRequest<RuntimeEnvironment>(
@@ -5168,10 +5738,7 @@ export const edgeApi = {
       },
     ),
 
-  transitionRegistryEnvironment: (
-    id: string,
-    body: RegistryTransitionInput,
-  ) =>
+  transitionRegistryEnvironment: (id: string, body: RegistryTransitionInput) =>
     edgeRequest<RuntimeEnvironment>(
       `/api/edge-backend/registry/environments/${id}/transition`,
       {
@@ -5456,10 +6023,7 @@ export const edgeApi = {
       },
     ),
 
-  expireCapacityReservation: (
-    id: string,
-    body: { expectedVersion: number },
-  ) =>
+  expireCapacityReservation: (id: string, body: { expectedVersion: number }) =>
     edgeRequest<CapacityReservationRecord>(
       `/api/edge-backend/capacity/reservations/${id}/expire`,
       {
@@ -5479,13 +6043,10 @@ export const edgeApi = {
     ),
 
   createPlacementPolicy: (body: CreatePlacementPolicyInput) =>
-    edgeRequest<PlacementPolicyRecord>(
-      "/api/edge-backend/placement/policies",
-      {
-        method: "POST",
-        body: JSON.stringify(body),
-      },
-    ),
+    edgeRequest<PlacementPolicyRecord>("/api/edge-backend/placement/policies", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   patchPlacementPolicy: (id: string, body: PatchPlacementPolicyInput) =>
     edgeRequest<PlacementPolicyRecord>(
@@ -5559,9 +6120,7 @@ export const edgeApi = {
     ),
 
   getWorkflowInstance: (id: string) =>
-    edgeRequest<WorkflowInstanceRecord>(
-      `/api/edge-backend/workflows/${id}`,
-    ),
+    edgeRequest<WorkflowInstanceRecord>(`/api/edge-backend/workflows/${id}`),
 
   createWorkflowInstance: (body: CreateWorkflowInstanceInput) =>
     edgeRequest<WorkflowInstanceRecord>("/api/edge-backend/workflows", {
@@ -5685,10 +6244,13 @@ export const edgeApi = {
     ),
 
   startWorkflowCompensation: (workflowId: string) =>
-    edgeRequest(`/api/edge-backend/workflows/${workflowId}/compensation/start`, {
-      method: "POST",
-      body: JSON.stringify({}),
-    }),
+    edgeRequest(
+      `/api/edge-backend/workflows/${workflowId}/compensation/start`,
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    ),
 
   completeWorkflowCompensation: (workflowId: string) =>
     edgeRequest(
@@ -5918,7 +6480,10 @@ export const edgeApi = {
       `/api/edge-backend/infrastructure/resources/${id}`,
     ),
 
-  reconcileInfrastructureResource: (id: string, body?: Record<string, unknown>) =>
+  reconcileInfrastructureResource: (
+    id: string,
+    body?: Record<string, unknown>,
+  ) =>
     edgeRequest<InfrastructureResourceRecord>(
       `/api/edge-backend/infrastructure/resources/${id}/reconcile`,
       { method: "POST", body: JSON.stringify(body ?? {}) },
@@ -6052,7 +6617,10 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  discoverKeycloakCapabilities: (serverId: string, body?: Record<string, unknown>) =>
+  discoverKeycloakCapabilities: (
+    serverId: string,
+    body?: Record<string, unknown>,
+  ) =>
     edgeRequest<KeycloakCapabilitiesRecord>(
       `/api/edge-backend/keycloak/servers/${serverId}/capabilities`,
       { method: "POST", body: JSON.stringify(body ?? {}) },
@@ -6085,7 +6653,9 @@ export const edgeApi = {
     ),
 
   getKeycloakTopology: (id: string) =>
-    edgeRequest<KeycloakTopologyDetail>(`/api/edge-backend/keycloak/topologies/${id}`),
+    edgeRequest<KeycloakTopologyDetail>(
+      `/api/edge-backend/keycloak/topologies/${id}`,
+    ),
 
   createKeycloakTopology: (body: {
     tenantId: string;
@@ -6100,22 +6670,31 @@ export const edgeApi = {
     profileOptions?: Record<string, unknown>;
     provisioningRequestId?: string;
   }) =>
-    edgeRequest<KeycloakTopologyRecord>(`/api/edge-backend/keycloak/topologies`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<KeycloakTopologyRecord>(
+      `/api/edge-backend/keycloak/topologies`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   reconcileKeycloakTopology: (id: string, body?: Record<string, unknown>) =>
-    edgeRequest<unknown>(`/api/edge-backend/keycloak/topologies/${id}/reconcile`, {
-      method: "POST",
-      body: JSON.stringify(body ?? {}),
-    }),
+    edgeRequest<unknown>(
+      `/api/edge-backend/keycloak/topologies/${id}/reconcile`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
   deprovisionKeycloakTopology: (id: string, body: Record<string, unknown>) =>
-    edgeRequest<unknown>(`/api/edge-backend/keycloak/topologies/${id}/deprovision`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<unknown>(
+      `/api/edge-backend/keycloak/topologies/${id}/deprovision`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   declareKeycloakClient: (body: Record<string, unknown>) =>
     edgeRequest<unknown>(`/api/edge-backend/keycloak/clients`, {
@@ -6137,11 +6716,16 @@ export const edgeApi = {
       })}`,
     ),
 
-  listKeycloakReconciliations: (topologyId: string, opts?: { limit?: number }) =>
+  listKeycloakReconciliations: (
+    topologyId: string,
+    opts?: { limit?: number },
+  ) =>
     edgeRequest<{ items: KeycloakReconciliationRunRecord[]; total: number }>(
-      `/api/edge-backend/keycloak/topologies/${topologyId}/reconciliations${toQuery({
-        limit: opts?.limit,
-      })}`,
+      `/api/edge-backend/keycloak/topologies/${topologyId}/reconciliations${toQuery(
+        {
+          limit: opts?.limit,
+        },
+      )}`,
     ),
 
   // --- P7.8 Configuration & Entitlement Deployment ---
@@ -6395,15 +6979,12 @@ export const edgeApi = {
     compatibleDeploymentProfileCodes?: string[];
     metadata?: Record<string, unknown>;
   }) =>
-    edgeRequest<ExperienceProfile>(
-      `/api/edge-backend/experience/profiles`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<ExperienceProfile>(`/api/edge-backend/experience/profiles`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
-  publishExperienceProfile: (
-    id: string,
-    body: { expectedVersion: number },
-  ) =>
+  publishExperienceProfile: (id: string, body: { expectedVersion: number }) =>
     edgeRequest<ExperienceProfile>(
       `/api/edge-backend/experience/profiles/${id}/publish`,
       { method: "POST", body: JSON.stringify(body) },
@@ -6660,10 +7241,10 @@ export const edgeApi = {
     accountId?: string;
     metadata?: Record<string, unknown>;
   }) =>
-    edgeRequest<ActivationRecord>(
-      `/api/edge-backend/activation/records`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<ActivationRecord>(`/api/edge-backend/activation/records`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   evaluateActivationRecord: (
     id: string,
@@ -6734,10 +7315,10 @@ export const edgeApi = {
     exportEvidenceRef?: string;
     metadata?: Record<string, unknown>;
   }) =>
-    edgeRequest<TenantLifecycleRecord>(
-      `/api/edge-backend/lifecycle/records`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<TenantLifecycleRecord>(`/api/edge-backend/lifecycle/records`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   suspendLifecycleRecord: (
     id: string,
@@ -6748,10 +7329,10 @@ export const edgeApi = {
       reason?: string;
     },
   ) =>
-    edgeRequest<unknown>(
-      `/api/edge-backend/lifecycle/records/${id}/suspend`,
-      { method: "POST", body: JSON.stringify(body ?? {}) },
-    ),
+    edgeRequest<unknown>(`/api/edge-backend/lifecycle/records/${id}/suspend`, {
+      method: "POST",
+      body: JSON.stringify(body ?? {}),
+    }),
 
   resumeLifecycleRecord: (
     id: string,
@@ -6762,10 +7343,10 @@ export const edgeApi = {
       reason?: string;
     },
   ) =>
-    edgeRequest<unknown>(
-      `/api/edge-backend/lifecycle/records/${id}/resume`,
-      { method: "POST", body: JSON.stringify(body ?? {}) },
-    ),
+    edgeRequest<unknown>(`/api/edge-backend/lifecycle/records/${id}/resume`, {
+      method: "POST",
+      body: JSON.stringify(body ?? {}),
+    }),
 
   deprovisionLifecycleRecord: (
     id: string,
@@ -6823,10 +7404,7 @@ export const edgeApi = {
       })}`,
     ),
 
-  transitionPartnerOpportunity: (
-    id: string,
-    body: { status: string },
-  ) =>
+  transitionPartnerOpportunity: (id: string, body: { status: string }) =>
     edgeRequest<{ data: Record<string, unknown> }>(
       `/api/edge-backend/partners/opportunities/${encodeURIComponent(id)}/transition`,
       { method: "POST", body: JSON.stringify(body) },
@@ -6948,15 +7526,12 @@ export const edgeApi = {
     slaPolicy?: Record<string, unknown>;
     metadata?: Record<string, unknown>;
   }) =>
-    edgeRequest<OnboardingTemplate>(
-      `/api/edge-backend/onboarding/templates`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<OnboardingTemplate>(`/api/edge-backend/onboarding/templates`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
-  publishOnboardingTemplate: (
-    id: string,
-    body: { expectedVersion: number },
-  ) =>
+  publishOnboardingTemplate: (id: string, body: { expectedVersion: number }) =>
     edgeRequest<OnboardingTemplate>(
       `/api/edge-backend/onboarding/templates/${id}/publish`,
       { method: "POST", body: JSON.stringify(body) },
@@ -6995,10 +7570,10 @@ export const edgeApi = {
     templateId?: string;
     metadata?: Record<string, unknown>;
   }) =>
-    edgeRequest<OnboardingJourney>(
-      `/api/edge-backend/onboarding/journeys`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<OnboardingJourney>(`/api/edge-backend/onboarding/journeys`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   startOnboardingJourney: (
     id: string,
@@ -7009,10 +7584,10 @@ export const edgeApi = {
       reason?: string;
     },
   ) =>
-    edgeRequest<unknown>(
-      `/api/edge-backend/onboarding/journeys/${id}/start`,
-      { method: "POST", body: JSON.stringify(body ?? {}) },
-    ),
+    edgeRequest<unknown>(`/api/edge-backend/onboarding/journeys/${id}/start`, {
+      method: "POST",
+      body: JSON.stringify(body ?? {}),
+    }),
 
   advanceOnboardingJourney: (
     id: string,
@@ -7038,10 +7613,10 @@ export const edgeApi = {
       reason?: string;
     },
   ) =>
-    edgeRequest<unknown>(
-      `/api/edge-backend/onboarding/journeys/${id}/close`,
-      { method: "POST", body: JSON.stringify(body ?? {}) },
-    ),
+    edgeRequest<unknown>(`/api/edge-backend/onboarding/journeys/${id}/close`, {
+      method: "POST",
+      body: JSON.stringify(body ?? {}),
+    }),
 
   decideOnboardingTask: (
     journeyId: string,
@@ -7149,10 +7724,10 @@ export const edgeApi = {
     metadata?: Record<string, unknown>;
     correlationId?: string;
   }) =>
-    edgeRequest<ReconciliationRun>(
-      `/api/edge-backend/reconciliation/runs`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<ReconciliationRun>(`/api/edge-backend/reconciliation/runs`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   observeReconciliationRun: (
     id: string,
@@ -7274,7 +7849,9 @@ export const edgeApi = {
     limit?: number;
     offset?: number;
   }) =>
-    edgeRequest<ReconciliationEvidence[] | { items?: ReconciliationEvidence[] }>(
+    edgeRequest<
+      ReconciliationEvidence[] | { items?: ReconciliationEvidence[] }
+    >(
       `/api/edge-backend/reconciliation/history${toQuery({
         runId: opts?.runId,
         findingId: opts?.findingId,
@@ -7519,7 +8096,12 @@ export const edgeApi = {
 
   listCertificationRuns: (
     id: string,
-    opts?: { operation?: string; outcome?: string; limit?: number; offset?: number },
+    opts?: {
+      operation?: string;
+      outcome?: string;
+      limit?: number;
+      offset?: number;
+    },
   ) =>
     edgeRequest<CertificationListPage<CertificationRun>>(
       `/api/edge-backend/certification/packages/${id}/runs${toQuery({
@@ -7597,9 +8179,7 @@ export const edgeApi = {
     ),
 
   getTenant: (id: string) =>
-    edgeRequest<TenantRegistryRecord | null>(
-      `/api/edge-backend/tenants/${id}`,
-    ),
+    edgeRequest<TenantRegistryRecord | null>(`/api/edge-backend/tenants/${id}`),
 
   getTenant360: (id: string) =>
     edgeRequest<Tenant360Overview | null>(
@@ -7677,15 +8257,12 @@ export const edgeApi = {
       correlationId?: string;
     },
   ) =>
-    edgeRequest<TenantRegistryRecord>(
-      `/api/edge-backend/tenants/${id}/owner`,
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    edgeRequest<TenantRegistryRecord>(`/api/edge-backend/tenants/${id}/owner`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
-  addTenantTag: (
-    id: string,
-    body: { tagKey: string; tagValue: string },
-  ) =>
+  addTenantTag: (id: string, body: { tagKey: string; tagValue: string }) =>
     edgeRequest<unknown>(`/api/edge-backend/tenants/${id}/tags`, {
       method: "POST",
       body: JSON.stringify(body),
@@ -7697,10 +8274,7 @@ export const edgeApi = {
       { method: "DELETE" },
     ),
 
-  addTenantNote: (
-    id: string,
-    body: { body: string; noteType?: string },
-  ) =>
+  addTenantNote: (id: string, body: { body: string; noteType?: string }) =>
     edgeRequest<unknown>(`/api/edge-backend/tenants/${id}/notes`, {
       method: "POST",
       body: JSON.stringify(body),
@@ -7747,7 +8321,10 @@ export const edgeApi = {
       })}`,
     ),
 
-  approveTenantLifecycleRequest: (id: string, body?: { correlationId?: string }) =>
+  approveTenantLifecycleRequest: (
+    id: string,
+    body?: { correlationId?: string },
+  ) =>
     edgeRequest<LifecycleRequestRecord>(
       `/api/edge-backend/tenant-management/lifecycle-requests/${id}/approve`,
       { method: "POST", body: JSON.stringify(body ?? {}) },
@@ -7844,10 +8421,7 @@ export const edgeApi = {
       })}`,
     ),
 
-  listTenantReconciliationRuns: (opts?: {
-    limit?: number;
-    offset?: number;
-  }) =>
+  listTenantReconciliationRuns: (opts?: { limit?: number; offset?: number }) =>
     edgeRequest<TenantManagementListPage<ReconciliationRunRecord>>(
       `/api/edge-backend/tenant-management/reconciliation/runs${toQuery({
         limit: opts?.limit,
@@ -8138,13 +8712,19 @@ export const edgeApi = {
       { method: "POST", body: JSON.stringify(body) },
     ),
 
-  authorizeTenantDeprovision: (tenantId: string, body: AuthorizeTenantDeprovisionBody) =>
+  authorizeTenantDeprovision: (
+    tenantId: string,
+    body: AuthorizeTenantDeprovisionBody,
+  ) =>
     edgeRequest<TenantRegistryRecord>(
       `/api/edge-backend/tenants/${tenantId}/deprovision-authorization`,
       { method: "POST", body: JSON.stringify(body) },
     ),
 
-  requestTenantLegalHoldChange: (tenantId: string, body: RequestLegalHoldChangeBody) =>
+  requestTenantLegalHoldChange: (
+    tenantId: string,
+    body: RequestLegalHoldChangeBody,
+  ) =>
     edgeRequest<LegalHoldChangeRequestRecord>(
       `/api/edge-backend/tenants/${tenantId}/legal-hold-requests`,
       { method: "POST", body: JSON.stringify(body) },
@@ -8166,7 +8746,10 @@ export const edgeApi = {
     ),
 
   approveTenantLegalHoldChangeRequest: (requestId: string) =>
-    edgeRequest<{ request: LegalHoldChangeRequestRecord; tenant: TenantRegistryRecord }>(
+    edgeRequest<{
+      request: LegalHoldChangeRequestRecord;
+      tenant: TenantRegistryRecord;
+    }>(
       `/api/edge-backend/tenant-management/legal-hold-requests/${requestId}/approve`,
       { method: "POST", body: JSON.stringify({}) },
     ),
@@ -8204,19 +8787,27 @@ export const edgeApi = {
     ),
 
   getPlatformService: (id: string) =>
-    edgeRequest<PlatformServiceDetail>(`/api/edge-backend/operations/services/${id}`),
+    edgeRequest<PlatformServiceDetail>(
+      `/api/edge-backend/operations/services/${id}`,
+    ),
 
   registerPlatformService: (body: RegisterPlatformServiceBody) =>
-    edgeRequest<PlatformServiceRecord>(`/api/edge-backend/operations/services`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<PlatformServiceRecord>(
+      `/api/edge-backend/operations/services`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   updatePlatformService: (id: string, body: UpdatePlatformServiceBody) =>
-    edgeRequest<PlatformServiceRecord>(`/api/edge-backend/operations/services/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<PlatformServiceRecord>(
+      `/api/edge-backend/operations/services/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
 
   addPlatformServiceDependency: (id: string, body: AddServiceDependencyBody) =>
     edgeRequest<ServiceDependencyRecord>(
@@ -8328,16 +8919,22 @@ export const edgeApi = {
     }),
 
   transitionIncident: (id: string, body: TransitionIncidentBody) =>
-    edgeRequest<IncidentRecord>(`/api/edge-backend/operations/incidents/${id}/transition`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<IncidentRecord>(
+      `/api/edge-backend/operations/incidents/${id}/transition`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   declareMajorIncident: (id: string, body?: DeclareMajorIncidentBody) =>
-    edgeRequest<IncidentRecord>(`/api/edge-backend/operations/incidents/${id}/major`, {
-      method: "POST",
-      body: JSON.stringify(body ?? {}),
-    }),
+    edgeRequest<IncidentRecord>(
+      `/api/edge-backend/operations/incidents/${id}/major`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
   listProblems: (opts?: OperationsListFilter) =>
     edgeRequest<OperationsListPage<ProblemRecord>>(
@@ -8396,10 +8993,13 @@ export const edgeApi = {
     }),
 
   transitionRelease: (id: string, body: TransitionReleaseBody) =>
-    edgeRequest<ReleaseRecord>(`/api/edge-backend/operations/releases/${id}/transition`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<ReleaseRecord>(
+      `/api/edge-backend/operations/releases/${id}/transition`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   createChange: (body: CreateChangeBody) =>
     edgeRequest<ChangeRequestRecord>(`/api/edge-backend/operations/changes`, {
@@ -8408,22 +9008,31 @@ export const edgeApi = {
     }),
 
   submitChange: (id: string, body?: SubmitChangeBody) =>
-    edgeRequest<ChangeRequestRecord>(`/api/edge-backend/operations/changes/${id}/submit`, {
-      method: "POST",
-      body: JSON.stringify(body ?? {}),
-    }),
+    edgeRequest<ChangeRequestRecord>(
+      `/api/edge-backend/operations/changes/${id}/submit`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
   approveChange: (id: string, body?: ApproveChangeBody) =>
-    edgeRequest<ChangeRequestRecord>(`/api/edge-backend/operations/changes/${id}/approve`, {
-      method: "POST",
-      body: JSON.stringify(body ?? {}),
-    }),
+    edgeRequest<ChangeRequestRecord>(
+      `/api/edge-backend/operations/changes/${id}/approve`,
+      {
+        method: "POST",
+        body: JSON.stringify(body ?? {}),
+      },
+    ),
 
   rejectChange: (id: string, body: RejectChangeBody) =>
-    edgeRequest<ChangeRequestRecord>(`/api/edge-backend/operations/changes/${id}/reject`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<ChangeRequestRecord>(
+      `/api/edge-backend/operations/changes/${id}/reject`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listMaintenanceWindows: (opts?: OperationsListFilter) =>
     edgeRequest<OperationsListPage<MaintenanceWindowRecord>>(
@@ -8436,10 +9045,13 @@ export const edgeApi = {
     ),
 
   createMaintenanceWindow: (body: CreateMaintenanceBody) =>
-    edgeRequest<MaintenanceWindowRecord>(`/api/edge-backend/operations/maintenance`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<MaintenanceWindowRecord>(
+      `/api/edge-backend/operations/maintenance`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listServiceRequests: (opts?: OperationsListFilter) =>
     edgeRequest<OperationsListPage<ServiceRequestRecord>>(
@@ -8457,7 +9069,9 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listOperationalTasks: (opts?: OperationsListFilter & { teamOnly?: boolean }) =>
+  listOperationalTasks: (
+    opts?: OperationsListFilter & { teamOnly?: boolean },
+  ) =>
     edgeRequest<OperationsListPage<OperationalTaskRecord>>(
       `/api/edge-backend/operations/tasks${toQuery({
         status: opts?.status,
@@ -8475,7 +9089,11 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  listOnCallRotations: (opts?: { teamId?: string; limit?: number; offset?: number }) =>
+  listOnCallRotations: (opts?: {
+    teamId?: string;
+    limit?: number;
+    offset?: number;
+  }) =>
     edgeRequest<OperationsListPage<OnCallRotationRecord>>(
       `/api/edge-backend/operations/on-call/rotations${toQuery({
         teamId: opts?.teamId,
@@ -8485,12 +9103,19 @@ export const edgeApi = {
     ),
 
   createOnCallRotation: (body: CreateOnCallRotationBody) =>
-    edgeRequest<OnCallRotationRecord>(`/api/edge-backend/operations/on-call/rotations`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<OnCallRotationRecord>(
+      `/api/edge-backend/operations/on-call/rotations`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
-  listSloDefinitions: (opts?: { serviceId?: string; limit?: number; offset?: number }) =>
+  listSloDefinitions: (opts?: {
+    serviceId?: string;
+    limit?: number;
+    offset?: number;
+  }) =>
     edgeRequest<OperationsListPage<SloDefinitionRecord>>(
       `/api/edge-backend/operations/slo${toQuery({
         serviceId: opts?.serviceId,
@@ -8506,10 +9131,13 @@ export const edgeApi = {
     }),
 
   recordSloMeasurement: (id: string, body: RecordSloMeasurementBody) =>
-    edgeRequest<SloMeasurementRecord>(`/api/edge-backend/operations/slo/measurements`, {
-      method: "POST",
-      body: JSON.stringify({ ...body, sloId: id }),
-    }),
+    edgeRequest<SloMeasurementRecord>(
+      `/api/edge-backend/operations/slo/measurements`,
+      {
+        method: "POST",
+        body: JSON.stringify({ ...body, sloId: id }),
+      },
+    ),
 
   listCapacityMeasurements: (opts?: {
     serviceId?: string;
@@ -8525,10 +9153,13 @@ export const edgeApi = {
     ),
 
   recordCapacityMeasurement: (body: RecordCapacityBody) =>
-    edgeRequest<CapacityMeasurementRecord>(`/api/edge-backend/operations/capacity`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<CapacityMeasurementRecord>(
+      `/api/edge-backend/operations/capacity`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listRecoveryOperations: (opts?: OperationsListFilter) =>
     edgeRequest<OperationsListPage<RecoveryOperationRecord>>(
@@ -8542,10 +9173,13 @@ export const edgeApi = {
     ),
 
   requestRecoveryOperation: (body: RequestRecoveryBody) =>
-    edgeRequest<RecoveryOperationRecord>(`/api/edge-backend/operations/recovery`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<RecoveryOperationRecord>(
+      `/api/edge-backend/operations/recovery`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   verifyRecoveryOperation: (id: string, body: VerifyRecoveryBody) =>
     edgeRequest<RecoveryOperationRecord>(
@@ -8564,10 +9198,13 @@ export const edgeApi = {
     ),
 
   recordNotificationDelivery: (body: RecordNotificationDeliveryBody) =>
-    edgeRequest<NotificationDeliveryRecord>(`/api/edge-backend/operations/notifications`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<NotificationDeliveryRecord>(
+      `/api/edge-backend/operations/notifications`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   updateNotificationDeliveryStatus: (
     id: string,
@@ -8579,26 +9216,38 @@ export const edgeApi = {
     ),
 
   connectMonitoringSource: (body: ConnectMonitoringSourceBody) =>
-    edgeRequest<MonitoringSourceRecord>(`/api/edge-backend/operations/monitoring/sources`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<MonitoringSourceRecord>(
+      `/api/edge-backend/operations/monitoring/sources`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   recordMonitoringProbe: (body: RecordMonitoringProbeBody) =>
-    edgeRequest<MonitoringProbeRecord>(`/api/edge-backend/operations/monitoring/probes`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<MonitoringProbeRecord>(
+      `/api/edge-backend/operations/monitoring/probes`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listMonitoringProbes: (opts?: { sourceId?: string; limit?: number }) =>
-    edgeRequest<OperationsListPage<MonitoringProbeRecord> | MonitoringProbeRecord[]>(
+    edgeRequest<
+      OperationsListPage<MonitoringProbeRecord> | MonitoringProbeRecord[]
+    >(
       `/api/edge-backend/operations/monitoring/probes${toQuery({
         sourceId: opts?.sourceId,
         limit: opts?.limit,
       })}`,
     ),
 
-  listRunbooks: (opts?: { serviceId?: string; limit?: number; offset?: number }) =>
+  listRunbooks: (opts?: {
+    serviceId?: string;
+    limit?: number;
+    offset?: number;
+  }) =>
     edgeRequest<OperationsListPage<RunbookRecord>>(
       `/api/edge-backend/operations/runbooks${toQuery({
         serviceId: opts?.serviceId,
@@ -8669,10 +9318,13 @@ export const edgeApi = {
     ),
 
   createOperationalException: (body: CreateOperationalExceptionBody) =>
-    edgeRequest<OperationalExceptionRecord>(`/api/edge-backend/operations/exceptions`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<OperationalExceptionRecord>(
+      `/api/edge-backend/operations/exceptions`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   flagExpiredOperationalExceptions: () =>
     edgeRequest<{ flagged: number } | { count: number } | unknown>(
@@ -8690,10 +9342,13 @@ export const edgeApi = {
     ),
 
   createAutomation: (body: CreateAutomationBody) =>
-    edgeRequest<AutomationDefinitionRecord>(`/api/edge-backend/operations/automation`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<AutomationDefinitionRecord>(
+      `/api/edge-backend/operations/automation`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   requestAutomationExecution: (body: RequestAutomationExecutionBody) =>
     edgeRequest<AutomationExecutionRecord>(
@@ -8701,7 +9356,10 @@ export const edgeApi = {
       { method: "POST", body: JSON.stringify(body) },
     ),
 
-  approveAutomationExecution: (id: string, body?: ApproveAutomationExecutionBody) =>
+  approveAutomationExecution: (
+    id: string,
+    body?: ApproveAutomationExecutionBody,
+  ) =>
     edgeRequest<AutomationExecutionRecord>(
       `/api/edge-backend/operations/automation/executions/${id}/approve`,
       { method: "POST", body: JSON.stringify(body ?? {}) },
@@ -8827,10 +9485,7 @@ export const edgeApi = {
       body: JSON.stringify(body),
     }),
 
-  transitionAcquisitionProspect: (
-    id: string,
-    body: TransitionProspectBody,
-  ) =>
+  transitionAcquisitionProspect: (id: string, body: TransitionProspectBody) =>
     edgeRequest<Prospect>(
       `/api/edge-backend/acquisition/prospects/${id}/transition`,
       { method: "POST", body: JSON.stringify(body) },
@@ -8889,10 +9544,13 @@ export const edgeApi = {
     name: string;
     correlationId?: string;
   }) =>
-    edgeRequest<FormSchema>(`/api/edge-backend/acquisition/forms/from-contract`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<FormSchema>(
+      `/api/edge-backend/acquisition/forms/from-contract`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   createAcquisitionFormVersion: (
     formSchemaId: string,
@@ -8918,7 +9576,10 @@ export const edgeApi = {
       {
         method: "POST",
         body: JSON.stringify(
-          body ?? { channel: "PUBLIC_WEB", publicSlug: `form-${versionId.slice(0, 8)}` },
+          body ?? {
+            channel: "PUBLIC_WEB",
+            publicSlug: `form-${versionId.slice(0, 8)}`,
+          },
         ),
       },
     ),
@@ -9003,7 +9664,8 @@ export const edgeApi = {
   saveAcquisitionApplicationAnswers: (
     id: string,
     body: {
-      answers: Record<string, unknown> | Array<{ fieldKey: string; value: unknown }>;
+      answers:
+        Record<string, unknown> | Array<{ fieldKey: string; value: unknown }>;
       expectedVersion?: number;
       correlationId?: string;
     },
@@ -9086,10 +9748,13 @@ export const edgeApi = {
     applicationId: string,
     body: DecideQualificationBody,
   ) =>
-    edgeRequest(`/api/edge-backend/acquisition/qualification/${applicationId}/decide`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest(
+      `/api/edge-backend/acquisition/qualification/${applicationId}/decide`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   listAcquisitionQuotations: (params?: AcquisitionListFilter) =>
     edgeRequest<AcquisitionListPage<QuoteRequest>>(
@@ -9389,13 +10054,19 @@ export const edgeApi = {
     ),
 
   registerRevenueMetricDefinition: (body: RegisterMetricDefinitionBody) =>
-    edgeRequest<MetricDefinition>(`/api/edge-backend/revenue/metrics/definitions`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<MetricDefinition>(
+      `/api/edge-backend/revenue/metrics/definitions`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   publishRevenueMetricDefinition: (definitionId: string) =>
-    edgeRequest<{ definition: MetricDefinition; version: MetricDefinitionVersion }>(
+    edgeRequest<{
+      definition: MetricDefinition;
+      version: MetricDefinitionVersion;
+    }>(
       `/api/edge-backend/revenue/metrics/definitions/${encodeURIComponent(definitionId)}/publish`,
       { method: "POST", body: JSON.stringify({}) },
     ),
@@ -9407,17 +10078,23 @@ export const edgeApi = {
     }),
 
   computeRevenueMrrMovement: (body: ComputeMrrMovementBody) =>
-    edgeRequest<ComputeMrrMovementResponse>(`/api/edge-backend/revenue/mrr/compute`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<ComputeMrrMovementResponse>(
+      `/api/edge-backend/revenue/mrr/compute`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   /** INVOICED/COLLECTED/RECEIVABLES from P6 — unpaid never counts as collected. */
   computeRevenueCash: (body: ComputeCashRevenueBody) =>
-    edgeRequest<ComputeCashRevenueResponse>(`/api/edge-backend/revenue/cash/compute`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    }),
+    edgeRequest<ComputeCashRevenueResponse>(
+      `/api/edge-backend/revenue/cash/compute`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    ),
 
   /** Retention overview — GRR excludes expansion; missing snapshots → UNAVAILABLE. */
   getRevenueRetentionOverview: (params?: {
@@ -9464,10 +10141,13 @@ export const edgeApi = {
     ),
 
   acknowledgeBusinessAlert: (alertId: string) =>
-    edgeRequest(`/api/edge-backend/business/alerts/${encodeURIComponent(alertId)}/acknowledge`, {
-      method: "POST",
-      body: JSON.stringify({}),
-    }),
+    edgeRequest(
+      `/api/edge-backend/business/alerts/${encodeURIComponent(alertId)}/acknowledge`,
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    ),
 
   createBusinessAlertPolicy: (body: {
     code: string;

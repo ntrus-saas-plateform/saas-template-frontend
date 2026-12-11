@@ -409,7 +409,7 @@ describe("PlacementCapacityPage", () => {
       target: { value: "idem-test-1" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.change(screen.getByLabelText("Product registry"), {
+    fireEvent.change(screen.getByLabelText("Vertical registry"), {
       target: { value: "pr-1" },
     });
     await waitFor(() => expect(listRegistryProductVersions).toHaveBeenCalled());

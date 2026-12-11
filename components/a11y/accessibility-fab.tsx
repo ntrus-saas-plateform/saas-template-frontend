@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Accessibility, Moon, Sun, X } from "lucide-react";
+import { Moon, SlidersHorizontal, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
 import {
   DEFAULT_FAB_POSITION,
-  useA11y,
+  useOptionalA11y,
   type FabPosition,
   type TextScale,
 } from "@/providers/a11y-provider";
@@ -76,18 +76,22 @@ function clampPosition(pos: FabPosition, vw: number, vh: number): FabPosition {
   return { edge: pos.edge, y };
 }
 
-export function AccessibilityFab() {
-  const a11y = useA11y();
-  const { locale } = usePreferences();
+export function AccessibilityFab({
+  appearanceOnly = false,
+}: {
+  appearanceOnly?: boolean;
+} = {}) {
+  const a11y = useOptionalA11y();
+  const { locale, density, setDensity } = usePreferences();
   const fr = locale === "fr";
-  const { activeTheme, isDarkMode } = useModuleTheme();
+  const { activeTheme, isDarkMode, setActiveTheme } = useModuleTheme();
+  const fabPosition = a11y?.fabPosition ?? DEFAULT_FAB_POSITION;
   const menuId = useId();
   const titleId = useId();
   const familyId = useId();
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{
@@ -104,11 +108,11 @@ export function AccessibilityFab() {
   } => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const pos = clampPosition(a11y.fabPosition, vw, vh);
+    const pos = clampPosition(fabPosition, vw, vh);
     const left = pos.edge === "left" ? MARGIN : vw - SIZE - MARGIN;
     const top = pos.y < 0 ? vh - SIZE - MARGIN : pos.y;
     return { left, top, edge: pos.edge };
-  }, [a11y.fabPosition]);
+  }, [fabPosition]);
 
   const [coords, setCoords] = useState<{
     left: number;
@@ -117,16 +121,11 @@ export function AccessibilityFab() {
   }>({ left: 0, top: 0, edge: "right" });
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
     const apply = () => setCoords(resolved());
     apply();
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
-  }, [mounted, resolved]);
+  }, [resolved]);
 
   const snapAndSave = (left: number, top: number) => {
     const vw = window.innerWidth;
@@ -134,7 +133,7 @@ export function AccessibilityFab() {
     const edge: FabPosition["edge"] =
       left + SIZE / 2 < vw / 2 ? "left" : "right";
     const next = clampPosition({ edge, y: top }, vw, vh);
-    a11y.setFabPosition(next);
+    a11y?.setFabPosition(next);
     setCoords({
       left: next.edge === "left" ? MARGIN : vw - SIZE - MARGIN,
       top: next.y,
@@ -281,7 +280,8 @@ export function AccessibilityFab() {
   const theme = getTheme(activeTheme);
 
   const onPickTheme = (id: AtlasThemeId) => {
-    a11y.applyAtlasTheme(id);
+    if (a11y) a11y.applyAtlasTheme(id);
+    else setActiveTheme(id);
   };
 
   const onFamilyChange = (family: string) => {
@@ -293,10 +293,8 @@ export function AccessibilityFab() {
 
   const onToggleMode = (mode: "light" | "dark") => {
     if (theme.mode === mode) return;
-    a11y.applyAtlasTheme(siblingTheme(activeTheme));
+    onPickTheme(siblingTheme(activeTheme));
   };
-
-  if (!mounted) return null;
 
   const sizePx = `${SIZE}px`;
   const placed = coords.left > 0 || coords.top > 0 || dragging;
@@ -308,7 +306,16 @@ export function AccessibilityFab() {
       <button
         ref={btnRef}
         type="button"
-        aria-label={fr ? "Options d'accessibilité" : "Accessibility options"}
+        aria-label={
+          appearanceOnly || !a11y
+            ? fr
+              ? "Personnaliser l’apparence"
+              : "Customize appearance"
+            : fr
+              ? "Personnaliser l’apparence et l’accessibilité"
+              : "Customize appearance and accessibility"
+        }
+        title={fr ? "Personnaliser l’apparence" : "Customize appearance"}
         aria-haspopup="dialog"
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? menuId : undefined}
@@ -322,10 +329,8 @@ export function AccessibilityFab() {
             ? { left: `${coords.left}px`, top: `${coords.top}px` }
             : {
                 bottom: "var(--space-6)",
-                right:
-                  a11y.fabPosition.edge === "left" ? "auto" : "var(--space-6)",
-                left:
-                  a11y.fabPosition.edge === "left" ? "var(--space-6)" : "auto",
+                right: fabPosition.edge === "left" ? "auto" : "var(--space-6)",
+                left: fabPosition.edge === "left" ? "var(--space-6)" : "auto",
               }),
         }}
         onPointerDown={onPointerDown}
@@ -333,7 +338,7 @@ export function AccessibilityFab() {
         onPointerUp={onPointerUp}
         onKeyDown={onKeyDown}
       >
-        <Accessibility className="size-7" aria-hidden />
+        <SlidersHorizontal className="size-5" aria-hidden />
       </button>
 
       {menuOpen ? (
@@ -342,7 +347,15 @@ export function AccessibilityFab() {
             type="button"
             className="fixed inset-0 bg-[var(--overlay)]"
             style={{ zIndex: "var(--z-a11y)" }}
-            aria-label={fr ? "Fermer les options d'accessibilité" : "Close accessibility options"}
+            aria-label={
+              appearanceOnly || !a11y
+                ? fr
+                  ? "Fermer les options de personnalisation"
+                  : "Close customization options"
+                : fr
+                  ? "Fermer les options d'accessibilité"
+                  : "Close accessibility options"
+            }
             onClick={closeMenu}
           />
           <div
@@ -363,9 +376,21 @@ export function AccessibilityFab() {
             }}
           >
             <div className="flex items-center justify-between gap-[var(--space-2)] border-b border-[var(--border)] px-[var(--space-3)] py-[var(--space-2)]">
-              <h2 id={titleId} className="type-md text-[var(--text-primary)]">
-                {fr ? "Accessibilité" : "Accessibility"}
-              </h2>
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary)]">
+                  <SlidersHorizontal className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h2 id={titleId} className="type-sm font-semibold text-[var(--text-primary)]">
+                    {fr ? "Personnaliser" : "Customize"}
+                  </h2>
+                  <p className="truncate type-xs text-[var(--text-muted)]">
+                    {fr
+                      ? "Les changements sont appliqués immédiatement"
+                      : "Changes apply immediately"}
+                  </p>
+                </div>
+              </div>
               <Button
                 ref={closeRef}
                 type="button"
@@ -381,81 +406,13 @@ export function AccessibilityFab() {
             <div className="overflow-y-auto p-[var(--space-3)]">
               <section className="mb-[var(--space-3)]">
                 <h3 className="mb-[var(--space-2)] type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  {fr ? "Affichage" : "Display"}
-                </h3>
-                <p className="mb-[var(--space-1)] type-sm text-[var(--text-secondary)]">
-                  {fr ? "Taille du texte" : "Text size"}
-                </p>
-                <div role="group" aria-label={fr ? "Taille du texte" : "Text size"} className="mb-[var(--space-2)] flex gap-[var(--space-1)]">
-                  {scales.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      className={cn(
-                        "min-h-[var(--touch-min)] flex-1 rounded-[var(--radius-sm)] px-[var(--space-2)] type-xs",
-                        a11y.textScale === s.id
-                          ? "bg-[var(--primary)] font-semibold text-[var(--on-primary)]"
-                          : "bg-[var(--surface-muted)] text-[var(--text-primary)] hover:bg-[var(--border)]",
-                      )}
-                      aria-pressed={a11y.textScale === s.id}
-                      onClick={() => a11y.setTextScale(s.id)}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-                <SwitchRow
-                  label={fr ? "Contraste élevé" : "High contrast"}
-                  checked={a11y.highContrast}
-                  onChange={a11y.setHighContrast}
-                  onLabel={onLabel}
-                  offLabel={offLabel}
-                />
-                <SwitchRow
-                  label={fr ? "Curseur agrandi" : "Large cursor"}
-                  checked={a11y.largeCursor}
-                  onChange={a11y.setLargeCursor}
-                  onLabel={onLabel}
-                  offLabel={offLabel}
-                />
-                <SwitchRow
-                  label={fr ? "Souligner les liens" : "Underline links"}
-                  checked={a11y.underlineLinks}
-                  onChange={a11y.setUnderlineLinks}
-                  onLabel={onLabel}
-                  offLabel={offLabel}
-                />
-              </section>
-
-              <section className="mb-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-3)]">
-                <h3 className="mb-[var(--space-2)] type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  {fr ? "Lecture et mouvement" : "Reading & motion"}
-                </h3>
-                <SwitchRow
-                  label={fr ? "Réduire les animations" : "Reduce motion"}
-                  checked={a11y.reducedMotion}
-                  onChange={a11y.setReducedMotion}
-                  onLabel={onLabel}
-                  offLabel={offLabel}
-                />
-                <SwitchRow
-                  label={fr ? "Police dyslexie" : "Dyslexia-friendly font"}
-                  checked={a11y.dyslexiaMode}
-                  onChange={a11y.setDyslexiaMode}
-                  onLabel={onLabel}
-                  offLabel={offLabel}
-                />
-              </section>
-
-              <section className="border-t border-[var(--border)] pt-[var(--space-3)]">
-                <h3 className="mb-[var(--space-2)] type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
                   {fr ? "Apparence" : "Appearance"}
                 </h3>
                 <label
                   htmlFor={familyId}
                   className="mb-[var(--space-1)] block type-sm text-[var(--text-secondary)]"
                 >
-                  {fr ? "Palette" : "Theme family"}
+                  {fr ? "Palette" : "Color palette"}
                 </label>
                 <Select
                   id={familyId}
@@ -468,6 +425,28 @@ export function AccessibilityFab() {
                     </option>
                   ))}
                 </Select>
+                <div
+                  role="img"
+                  aria-label={
+                    fr
+                      ? `Couleurs actuelles : ${theme.family}`
+                      : `Current colors: ${theme.family}`
+                  }
+                  className="mt-[var(--space-2)] flex items-center gap-1.5"
+                >
+                  {[theme.colors.primary, theme.colors.secondary, theme.colors.accent].map(
+                    (color) => (
+                      <span
+                        key={color}
+                        className="size-5 rounded-full border border-[var(--border-strong)]"
+                        style={{ backgroundColor: color }}
+                      />
+                    ),
+                  )}
+                  <span className="ml-1 type-xs text-[var(--text-muted)]">
+                    {theme.name} · {theme.modeLabel}
+                  </span>
+                </div>
                 <div
                   role="group"
                   aria-label={fr ? "Mode clair ou sombre" : "Light or dark mode"}
@@ -502,21 +481,141 @@ export function AccessibilityFab() {
                     {fr ? "Sombre" : "Dark"}
                   </button>
                 </div>
-                <p className="mt-[var(--space-2)] type-xs text-[var(--text-muted)]">
-                  {theme.name}
+                <p className="mb-[var(--space-1)] mt-[var(--space-3)] type-sm text-[var(--text-secondary)]">
+                  {fr ? "Densité de l’interface" : "Interface density"}
                 </p>
+                <div
+                  role="group"
+                  aria-label={fr ? "Densité de l’interface" : "Interface density"}
+                  className="flex gap-[var(--space-1)]"
+                >
+                  {(
+                    [
+                      {
+                        id: "comfortable",
+                        label: fr ? "Confortable" : "Comfortable",
+                      },
+                      { id: "compact", label: fr ? "Compacte" : "Compact" },
+                    ] as const
+                  ).map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={density === option.id}
+                      onClick={() => setDensity(option.id)}
+                      className={cn(
+                        "min-h-[var(--touch-min)] flex-1 rounded-[var(--radius-sm)] px-2 type-xs",
+                        density === option.id
+                          ? "bg-[var(--primary-soft)] font-semibold text-[var(--primary)]"
+                          : "bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
               </section>
 
-              <button
-                type="button"
-                className="mt-[var(--space-3)] flex min-h-[var(--touch-min)] w-full items-center justify-center rounded-[var(--radius-sm)] type-sm text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
-                onClick={() => {
-                  a11y.reset();
-                  a11y.setFabPosition(DEFAULT_FAB_POSITION);
-                }}
-              >
-                {fr ? "Réinitialiser" : "Reset preferences"}
-              </button>
+              {!appearanceOnly && a11y ? (
+                <>
+                  <section className="mb-[var(--space-3)]">
+                    <h3 className="mb-[var(--space-2)] type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                      {fr ? "Affichage" : "Display"}
+                    </h3>
+                    <p className="mb-[var(--space-1)] type-sm text-[var(--text-secondary)]">
+                      {fr ? "Taille du texte" : "Text size"}
+                    </p>
+                    <div
+                      role="group"
+                      aria-label={fr ? "Taille du texte" : "Text size"}
+                      className="mb-[var(--space-2)] flex gap-[var(--space-1)]"
+                    >
+                      {scales.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          className={cn(
+                            "min-h-[var(--touch-min)] flex-1 rounded-[var(--radius-sm)] px-[var(--space-2)] type-xs",
+                            a11y.textScale === s.id
+                              ? "bg-[var(--primary)] font-semibold text-[var(--on-primary)]"
+                              : "bg-[var(--surface-muted)] text-[var(--text-primary)] hover:bg-[var(--border)]",
+                          )}
+                          aria-pressed={a11y.textScale === s.id}
+                          onClick={() => a11y.setTextScale(s.id)}
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                    <SwitchRow
+                      label={fr ? "Contraste élevé" : "High contrast"}
+                      checked={a11y.highContrast}
+                      onChange={a11y.setHighContrast}
+                      onLabel={onLabel}
+                      offLabel={offLabel}
+                    />
+                    <SwitchRow
+                      label={fr ? "Curseur agrandi" : "Large cursor"}
+                      checked={a11y.largeCursor}
+                      onChange={a11y.setLargeCursor}
+                      onLabel={onLabel}
+                      offLabel={offLabel}
+                    />
+                    <SwitchRow
+                      label={fr ? "Souligner les liens" : "Underline links"}
+                      checked={a11y.underlineLinks}
+                      onChange={a11y.setUnderlineLinks}
+                      onLabel={onLabel}
+                      offLabel={offLabel}
+                    />
+                  </section>
+
+                  <section className="mb-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-3)]">
+                    <h3 className="mb-[var(--space-2)] type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                      {fr ? "Lecture et mouvement" : "Reading & motion"}
+                    </h3>
+                    <SwitchRow
+                      label={fr ? "Réduire les animations" : "Reduce motion"}
+                      checked={a11y.reducedMotion}
+                      onChange={a11y.setReducedMotion}
+                      onLabel={onLabel}
+                      offLabel={offLabel}
+                    />
+                    <SwitchRow
+                      label={fr ? "Police dyslexie" : "Dyslexia-friendly font"}
+                      checked={a11y.dyslexiaMode}
+                      onChange={a11y.setDyslexiaMode}
+                      onLabel={onLabel}
+                      offLabel={offLabel}
+                    />
+                  </section>
+                </>
+              ) : null}
+
+              <div className="border-t border-[var(--border)] pt-[var(--space-3)]">
+                <button
+                  type="button"
+                  className="flex min-h-[var(--touch-min)] w-full items-center justify-center rounded-[var(--radius-sm)] type-sm text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+                  onClick={() => {
+                    onPickTheme("berry-dark");
+                    setDensity("comfortable");
+                  }}
+                >
+                  {fr ? "Rétablir l’apparence Berry" : "Reset to Berry appearance"}
+                </button>
+              </div>
+              {!appearanceOnly && a11y ? (
+                <button
+                  type="button"
+                  className="mt-[var(--space-3)] flex min-h-[var(--touch-min)] w-full items-center justify-center rounded-[var(--radius-sm)] type-sm text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+                  onClick={() => {
+                    a11y.reset();
+                    a11y.setFabPosition(DEFAULT_FAB_POSITION);
+                  }}
+                >
+                  {fr ? "Réinitialiser l’accessibilité" : "Reset accessibility"}
+                </button>
+              ) : null}
             </div>
           </div>
         </>

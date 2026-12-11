@@ -44,9 +44,6 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
       createApiClient({
         baseUrl: bff ? "" : undefined,
         getAccessToken: () => auth.getAccessToken(),
-        onUnauthorized: () => {
-          void auth.login();
-        },
       }),
     [auth, bff],
   );
@@ -191,11 +188,15 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
 }
 
 export function usePlatform(): PlatformState {
-  const ctx = useContext(PlatformCtx);
+  const ctx = useOptionalPlatform();
   if (!ctx) {
     throw new Error("usePlatform must be used within PlatformProvider");
   }
   return ctx;
+}
+
+export function useOptionalPlatform() {
+  return useContext(PlatformCtx);
 }
 
 export function useApiClient() {
@@ -206,9 +207,6 @@ export function useApiClient() {
       createApiClient({
         baseUrl: bff ? "" : undefined,
         getAccessToken: () => auth.getAccessToken(),
-        onUnauthorized: () => {
-          void auth.login();
-        },
       }),
     [auth, bff],
   );

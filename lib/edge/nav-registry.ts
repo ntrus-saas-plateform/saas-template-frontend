@@ -56,18 +56,19 @@ export type EdgeNavItemDef = {
 
 export type EdgeNavGroupDef = {
   title: string;
+  icon?: EdgeNavIcon;
   items: EdgeNavItemDef[];
 };
 
 /** Global Console navigation — enterprise IA (verified routes only). */
 export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
   {
-    title: "Ecosystem",
+    title: "Overview",
     items: [
       {
         id: "portfolio",
         href: "/edge",
-        label: "Ecosystem",
+        label: "Overview",
         icon: LayoutDashboard,
         group: "Ecosystem",
         scope: "global",
@@ -78,17 +79,17 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Product & Market",
+    title: "Verticals & Markets",
     items: [
       {
         id: "catalog",
         href: "/edge/catalog",
-        label: "Catalog",
+        label: "Vertical catalog",
         icon: Package,
-        group: "Product & Market",
+        group: "Verticals & Markets",
         scope: "global",
         command: true,
-        description: "Product catalog governance",
+        description: "Vertical catalog and lifecycle governance",
         requiredAnyPermissions: [
           "platform:products:read",
           "platform:products:create",
@@ -99,11 +100,11 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/verticals",
         label: "Verticals studio",
         icon: Building2,
-        group: "Product & Market",
+        group: "Verticals & Markets",
         scope: "global",
         command: true,
-        keywords: "industry workspace product",
-        description: "Vertical / product studio",
+        keywords: "industry workspace vertical",
+        description: "Vertical lifecycle studio",
         requiredAnyPermissions: [
           "platform:verticals:read",
           "platform:verticals:create",
@@ -114,7 +115,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/markets",
         label: "Markets",
         icon: Store,
-        group: "Product & Market",
+        group: "Verticals & Markets",
         scope: "global",
         command: true,
         keywords: "commercial market geography taxonomy segment",
@@ -126,16 +127,32 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         ],
       },
       {
+        id: "industry-classification",
+        href: "/edge/classification",
+        label: "Sectors & profiles",
+        icon: Tags,
+        group: "Verticals & Markets",
+        scope: "global",
+        command: true,
+        keywords: "industry sector business profile classification grouping",
+        description: "Manage global industry sectors and reusable business profiles",
+        requiredAnyPermissions: [
+          "platform:taxonomy:read",
+          "platform:profiles:manage",
+          "platform:verticals:read",
+        ],
+      },
+      {
         id: "market-readiness",
         href: "/edge/readiness",
         label: "Readiness",
         icon: CheckCircle2,
-        group: "Product & Market",
+        group: "Verticals & Markets",
         scope: "global",
         command: true,
-        keywords: "publication readiness evaluation blockers product market",
+        keywords: "publication readiness evaluation blockers vertical market",
         description:
-          "Publication readiness and Product × Market assessments",
+          "Publication readiness and Vertical × Market assessments",
         requiredAnyPermissions: [
           "platform:readiness:evaluate",
           "platform:product_market:read",
@@ -147,7 +164,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/backends",
         label: "Business Backends",
         icon: ServerCog,
-        group: "Product & Market",
+        group: "Verticals & Markets",
         scope: "global",
         command: true,
         keywords: "bb registry",
@@ -160,7 +177,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Commercial Ecosystem",
+    title: "Commercial",
     items: [
       {
         id: "commercial",
@@ -281,7 +298,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Tenant Ecosystem",
+    title: "Tenants",
     items: [
       {
         id: "tenants",
@@ -301,7 +318,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Platform Operations",
+    title: "Operations",
     items: [
       {
         id: "work-hub",
@@ -361,7 +378,8 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Provisioning · Control",
+    title: "Provisioning",
+    icon: Boxes,
     items: [
       {
         id: "prov-registry",
@@ -391,7 +409,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "prov-bb",
         href: "/edge/provisioning/product-controls",
-        label: "BB · Product Control",
+        label: "BB · Vertical Control",
         icon: Cable,
         group: "Provisioning · Control",
         scope: "global",
@@ -401,7 +419,8 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Provisioning · Infra",
+    title: "Infrastructure",
+    icon: ServerCog,
     items: [
       {
         id: "prov-infra",
@@ -442,7 +461,8 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Provisioning · Activation",
+    title: "Activation",
+    icon: Rocket,
     items: [
       {
         id: "prov-readiness",
@@ -503,7 +523,8 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Platform Governance",
+    title: "Governance",
+    icon: Shield,
     items: [
       {
         id: "administrators",
@@ -571,7 +592,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-products",
         href: "/edge/workspace",
-        label: "Products",
+        label: "Vertical",
         icon: Package,
         group: "Workspace",
         scope: "workspace",
@@ -580,7 +601,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "WS · Customers & growth",
+    title: "Customers & growth",
     items: [
       {
         id: "ws-customers",
@@ -627,7 +648,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "WS · Commercial",
+    title: "Commercial",
     items: [
       {
         id: "ws-commercial",
@@ -684,7 +705,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "WS · Tenants & delivery",
+    title: "Tenants & delivery",
     items: [
       {
         id: "ws-tenants",
@@ -753,7 +774,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "WS · Admin",
+    title: "Administration",
     items: [
       {
         id: "ws-config",
@@ -843,16 +864,16 @@ export type EdgeCreateAction = {
 
 export const EDGE_CREATE_ACTIONS: EdgeCreateAction[] = [
   {
-    id: "create-vertical",
+    id: "create-product",
     label: "Vertical",
     href: "/edge/verticals?create=1",
     requiredAnyPermissions: ["platform:verticals:create"],
     scope: "global",
-    description: "Create a vertical / product",
+    description: "Create a vertical",
   },
   {
-    id: "create-product",
-    label: "Product",
+    id: "create-vertical",
+    label: "Vertical",
     href: (vid) =>
       vid ? `/edge/catalog/new?verticalId=${vid}` : "/edge/catalog/new",
     requiredAnyPermissions: ["platform:products:create"],

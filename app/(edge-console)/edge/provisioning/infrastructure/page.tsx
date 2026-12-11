@@ -671,7 +671,7 @@ function InfrastructureStudio() {
                   !planForm.productId ||
                   !planForm.providerId)
               ) {
-                return "Tenant, product and provider are required.";
+                return "Tenant, vertical and provider are required.";
               }
               return true;
             }}
@@ -702,7 +702,7 @@ function InfrastructureStudio() {
                       }
                       required
                     >
-                      <option value="">Product (registry)</option>
+                      <option value="">Vertical (registry)</option>
                       {products.items.map((p) => (
                         <option key={p.id} value={p.productId}>
                           {p.code} — {p.name}

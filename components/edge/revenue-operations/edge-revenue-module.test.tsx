@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EdgeRevenueModule } from "./edge-revenue-module";
 
@@ -38,9 +38,11 @@ vi.mock("@/providers/edge-platform-provider", () => ({
   }),
 }));
 
+const routeState = vi.hoisted(() => ({ search: "" }));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(routeState.search),
   usePathname: () => "/edge/revenue",
 }));
 
@@ -48,24 +50,32 @@ vi.mock("@/lib/api/edge", () => ({
   edgeApi: edgeApiMocks,
 }));
 
+let rerenderModule: (() => void) | null = null;
+
 function renderModule() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <EdgeRevenueModule />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const result = render(tree());
+  rerenderModule = () => result.rerender(tree());
+  return result;
 }
 
-function clickSection(name: string) {
-  fireEvent.click(screen.getByRole("button", { name }));
+function navigateToSection(id: string) {
+  routeState.search = `section=${id}`;
+  act(() => rerenderModule?.());
 }
 
 describe("EdgeRevenueModule", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    routeState.search = "";
+    rerenderModule = null;
     edgeApiMocks.getRevenueOverview.mockResolvedValue({
       data: {
         availability: "UNAVAILABLE",
@@ -166,21 +176,10 @@ describe("EdgeRevenueModule", () => {
     });
   });
 
-  it("renders revenue studio sections", async () => {
+  it("does not render a duplicate section menu in revenue content", async () => {
     renderModule();
-    const module = await screen.findByTestId("edge-revenue-module");
-    const nav = within(module).getByTestId("edge-studio-section-nav");
-    expect(within(nav).getByRole("button", { name: "Overview" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Metrics" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "MRR" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Cash" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Retention" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Renewals" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Forecasts" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Assurance" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Commissions" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Alerts" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Reports" })).toBeInTheDocument();
+    const moduleElement = await screen.findByTestId("edge-revenue-module");
+    expect(within(moduleElement).queryByTestId("edge-studio-section-nav")).toBeNull();
   });
 
   it("F-P11-010: business:read alone does not unlock Overview (needs revenue:read)", async () => {
@@ -247,7 +246,7 @@ describe("EdgeRevenueModule", () => {
   it("lists metric definitions and publish affordance", async () => {
     renderModule();
     await screen.findByTestId("edge-revenue-module");
-    clickSection("Metrics");
+    navigateToSection("metrics");
     expect(await screen.findByTestId("rev-metrics-table")).toBeInTheDocument();
     expect(screen.getByText("MRR_ENDING")).toBeInTheDocument();
     expect(screen.getByTestId("publish-metric-MRR_ENDING")).toBeInTheDocument();
@@ -262,7 +261,7 @@ describe("EdgeRevenueModule", () => {
   it("retention tab surfaces UNAVAILABLE without inventing GRR", async () => {
     renderModule();
     await screen.findByTestId("edge-revenue-module");
-    clickSection("Retention");
+    navigateToSection("retention");
     expect(await screen.findByText(/Retention unavailable/i)).toBeInTheDocument();
     expect(screen.getByText(/not invented/i)).toBeInTheDocument();
   });

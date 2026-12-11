@@ -4,7 +4,7 @@ import { EdgeAcquisitionModule } from "@/components/edge/acquisition/edge-acquis
 export const metadata: Metadata = {
   title: "Acquisition | Edge Console",
   description:
-    "Subscription acquisition CX — products, forms, applications and funnel (P10)",
+    "Subscription acquisition CX — verticals, forms, applications and funnel (P10)",
 };
 
 /**

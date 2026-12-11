@@ -54,11 +54,16 @@ function MetricLink({ metric }: { metric: DashboardMetric }) {
   const body = (
     <div
       className={cn(
-        "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] transition-colors",
-        metric.href && "hover:bg-[var(--surface-muted)]",
+        "relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] shadow-[var(--elevation-1-shadow)] transition-[border-color,box-shadow,transform] duration-[var(--transition-fast)]",
+        metric.href &&
+          "hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--elevation-2-shadow)]",
       )}
     >
-      <p className="type-overline">{metric.label}</p>
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
+      />
+      <p className="pt-1 type-overline">{metric.label}</p>
       <p
         className={cn(
           "mt-1 type-lg font-semibold text-[var(--text-primary)]",
@@ -310,7 +315,7 @@ export function EdgeWorkspaceDashboard({
       <div className="ds-page">
         <EdgeEmptyState
           title="Workspace session required"
-          description="Confirm a vertical workspace before viewing product-scoped metrics."
+          description="Confirm a vertical workspace before viewing its scoped metrics."
         />
       </div>
     );
@@ -415,11 +420,11 @@ export function EdgeWorkspaceDashboard({
 
   return (
     <div className="ds-page" data-testid="edge-workspace-dashboard">
-      <EdgeContextModeBanner domainLabel="Product workspace" />
+      <EdgeContextModeBanner domainLabel="Vertical workspace" />
 
       <PageHeader
         title={displayName}
-        description="Vertical/Product Workspace — manage this product’s customers, commercial lifecycle, tenants, billing and operations. Not a tenant switcher."
+        description="Vertical workspace — manage this vertical’s customers, commercial lifecycle, tenants, billing and operations. Not a tenant switcher."
         status={
           vertical.status ? (
             <StatusBadge status={vertical.status} label={vertical.status} />
@@ -442,9 +447,9 @@ export function EdgeWorkspaceDashboard({
               Refresh
             </Button>
             <Button asChild variant="outline">
-              <Link href={`/edge/verticals/${verticalId}/products`}>
+              <Link href={`/edge/verticals/${verticalId}`}>
                 <Package className="size-4" />
-                Products
+                Vertical profile
               </Link>
             </Button>
             <Button

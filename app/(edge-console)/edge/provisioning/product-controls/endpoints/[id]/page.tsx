@@ -239,7 +239,7 @@ function ProductControlEndpointDetailStudio() {
   if (platformLoading) return <ProductControlLoading />;
   if (!canRead) {
     return (
-      <ProductControlForbidden description="Endpoint detail requires platform:product_control:read." />
+      <ProductControlForbidden description="You do not have permission to access this vertical control endpoint." />
     );
   }
   if (endpointQuery.isLoading) {
@@ -257,7 +257,7 @@ function ProductControlEndpointDetailStudio() {
     return (
       <ProductControlEmpty
         title="Endpoint not found"
-        description="This Product Control endpoint id returned no record."
+        description="This Vertical Control endpoint ID returned no record."
       />
     );
   }
@@ -273,7 +273,7 @@ function ProductControlEndpointDetailStudio() {
           href="/edge/provisioning/product-controls"
           className="text-[var(--primary)] underline"
         >
-          Product Control
+          Vertical Control
         </Link>
       </p>
 
@@ -377,12 +377,12 @@ function ProductControlEndpointDetailStudio() {
         <ProductControlInfoCard title="Identity">
           <ProductControlRow label="Code" value={endpoint.code} />
           <ProductControlRow
-            label="Product registry"
+            label="Vertical registry"
             value={shortId(endpoint.productRegistryId)}
             mono
           />
           <ProductControlRow
-            label="Product"
+            label="Vertical"
             value={shortId(endpoint.productId)}
             mono
           />
@@ -503,7 +503,7 @@ function ProductControlEndpointDetailStudio() {
         {capabilities.length === 0 ? (
           <ProductControlEmpty
             title="No capabilities"
-            description="Run Discover capabilities to list declared product capabilities."
+            description="Run Discover capabilities to list the vertical's declared capabilities."
           />
         ) : (
           <ProductControlTableShell headers={["Capability", "Declared"]}>

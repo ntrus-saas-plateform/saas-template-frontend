@@ -86,7 +86,8 @@ export function DataTable<T>({
       <table className="w-full min-w-[36rem] border-collapse text-left type-sm">
         <thead
           className={cn(
-            stickyHeader && "sticky top-0 z-10 bg-[var(--bg-surface)]",
+            "bg-[var(--surface-muted)]",
+            stickyHeader && "sticky top-0 z-10 backdrop-blur",
           )}
         >
           <tr className="border-b border-[var(--border)]">
@@ -101,7 +102,7 @@ export function DataTable<T>({
                 scope="col"
                 className={cn(
                   pad,
-                  "type-label text-[var(--text-muted)]",
+                  "type-label uppercase tracking-wide text-[var(--text-secondary)]",
                   col.align === "right" && "text-right",
                   col.align === "center" && "text-center",
                   col.numeric && "tabular-nums",
@@ -122,7 +123,7 @@ export function DataTable<T>({
                 key={key}
                 className={cn(
                   "border-b border-[var(--border-subtle)] last:border-b-0 transition-colors",
-                  "hover:bg-[var(--surface-muted)]",
+                  "hover:bg-[var(--primary-soft)]",
                   selected && "bg-[var(--primary-soft)]",
                 )}
                 data-selected={selected || undefined}

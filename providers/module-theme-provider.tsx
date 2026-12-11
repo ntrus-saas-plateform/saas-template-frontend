@@ -68,6 +68,7 @@ export function applyTheme(themeId: AtlasThemeId) {
   const c = theme.colors;
   const d = derivePalette(theme);
   const dark = theme.mode === "dark";
+  const berry = theme.family === "Berry";
   const elevated = dark
     ? mix(c.bgSurface, c.textPrimary, 0.08)
     : c.bgSurface;
@@ -128,10 +129,10 @@ export function applyTheme(themeId: AtlasThemeId) {
     "--status-unknown-soft": hexSoft(c.textMuted, 0.18),
     "--status-pending-soft": d.infoSoft,
     "--status-in-progress-soft": d.primarySoft,
-    "--radius": "10px",
-    "--radius-sm": "6px",
-    "--radius-md": "10px",
-    "--radius-lg": "14px",
+    "--radius": berry ? "12px" : "10px",
+    "--radius-sm": berry ? "8px" : "6px",
+    "--radius-md": berry ? "12px" : "10px",
+    "--radius-lg": berry ? "16px" : "14px",
     "--elevation-1-shadow": elev1,
     "--elevation-2-shadow": elev2,
     "--shadow-sm": elev1,

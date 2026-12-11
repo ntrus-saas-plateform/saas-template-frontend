@@ -26,6 +26,12 @@ export function readKeycloakConfig(): KeycloakPublicConfig | null {
   const url = process.env.NEXT_PUBLIC_KEYCLOAK_URL?.trim();
   const realm = process.env.NEXT_PUBLIC_KEYCLOAK_REALM?.trim();
   const clientId = process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID?.trim();
-  if (!url || !realm || !clientId) return null;
+  if (
+    !url ||
+    realm !== "edge-admin" ||
+    clientId !== "edge-admin-web"
+  ) {
+    return null;
+  }
   return { url, realm, clientId };
 }

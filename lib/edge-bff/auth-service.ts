@@ -28,6 +28,7 @@ export async function applyEdgeTokenResponse(
   };
   session.pkceVerifier = undefined;
   session.oauthState = undefined;
+  session.oidcNonce = undefined;
   await session.save();
 }
 
@@ -58,10 +59,19 @@ export async function completeEdgeLogin(params: {
   code: string;
   codeVerifier: string;
   redirectUri: string;
-}) {
+  nonce: string;
+}): Promise<string> {
   const session = await getEdgeSession();
+  const returnTo = session.postAuthRedirect ?? "/edge";
   const tokens = await edgeExchangeCode(params);
+  const claims = parseEdgeIdTokenClaims(tokens.id_token);
+  if (!tokens.id_token || claims.nonce !== params.nonce) {
+    throw new Error("Edge ID token nonce mismatch");
+  }
   await applyEdgeTokenResponse(session, tokens);
+  session.postAuthRedirect = undefined;
+  await session.save();
+  return returnTo;
 }
 
 export function publicEdgeSessionView(session: EdgeBffSessionData) {

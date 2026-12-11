@@ -10,7 +10,7 @@ export function Card({
   return (
     <section
       className={cn(
-        "elevation-0 rounded-[var(--radius-md)] bg-[var(--bg-surface)] p-[var(--space-4)]",
+        "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)] shadow-[var(--elevation-1-shadow)]",
         className,
       )}
     >

@@ -399,7 +399,7 @@ function EdgeLifecycleStudio() {
                           <dd>{selectedRecord.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Product</dt>
+                          <dt className="text-[var(--text-muted)]">Vertical</dt>
                           <dd>{selectedRecord.productId}</dd>
                         </div>
                         <div>

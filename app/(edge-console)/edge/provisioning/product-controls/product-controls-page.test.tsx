@@ -334,7 +334,7 @@ describe("ProductControlPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      await screen.findByText(/platform:product_control:read/),
+      await screen.findByText(/do not have permission to access vertical control/i),
     ).toBeTruthy();
   });
 
@@ -355,7 +355,7 @@ describe("ProductControlPage", () => {
     expect(screen.queryByText("vault://edge/pc/prod")).toBeNull();
 
     fireEvent.click(screen.getByTestId("create-endpoint-open"));
-    fireEvent.change(screen.getByLabelText("Product registry"), {
+    fireEvent.change(screen.getByLabelText("Vertical registry"), {
       target: { value: "rrrrrrrr-rrrr-4rrr-8rrr-rrrrrrrrrrrr" },
     });
     fireEvent.change(screen.getByLabelText("Platform"), {

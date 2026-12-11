@@ -800,7 +800,7 @@ export function SiteMediaUploadPanel({
           className={fieldControlClass}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="hero-product"
+          placeholder="hero vertical image key"
         />
       </label>
       <label className="block space-y-1">

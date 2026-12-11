@@ -767,7 +767,7 @@ function EdgeExperienceStudio() {
                           <dd>{selectedAssignment.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Product</dt>
+                          <dt className="text-[var(--text-muted)]">Vertical</dt>
                           <dd>{selectedAssignment.productId}</dd>
                         </div>
                         <div>
@@ -1280,7 +1280,7 @@ function EdgeExperienceStudio() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="productId"
+                    placeholder="Vertical ID"
                     required
                     value={assignForm.productId}
                     onChange={(e) =>
@@ -1289,7 +1289,7 @@ function EdgeExperienceStudio() {
                         productId: e.target.value,
                       }))
                     }
-                    aria-label="Product ID"
+                    aria-label="Vertical ID"
                   />
                   <input
                     className={fieldControlClass}

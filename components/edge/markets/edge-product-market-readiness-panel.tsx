@@ -146,7 +146,7 @@ export function EdgeProductMarketReadinessPanel() {
   if (!canRead) {
     return (
       <p className="type-sm text-[var(--text-muted)]">
-        Requires product-market or commercial markets read permission.
+        You do not have permission to view vertical-market readiness.
       </p>
     );
   }
@@ -155,14 +155,14 @@ export function EdgeProductMarketReadinessPanel() {
     <div className="space-y-[var(--space-4)]">
       <div>
         <h2 className="type-md font-semibold text-[var(--text-primary)]">
-          Product × Market readiness
+          Vertical × Market readiness
         </h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          Explicit product-market targeting with backend-evaluated assessments.
+          Explicit vertical-market targeting with backend-evaluated assessments.
           Mandatory blockers cannot be approved from the UI. Publication readiness
           remains under{" "}
           <Link href="/edge/readiness" className="text-[var(--primary)] underline">
-            Product readiness
+            Vertical readiness
           </Link>
           .
         </p>
@@ -170,7 +170,7 @@ export function EdgeProductMarketReadinessPanel() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1" data-testid="pm-readiness-product">
-          <span className="type-xs uppercase text-[var(--text-muted)]">Product</span>
+          <span className="type-xs uppercase text-[var(--text-muted)]">Vertical</span>
           <Select
             className={fieldControlClass}
             value={productId}
@@ -220,7 +220,7 @@ export function EdgeProductMarketReadinessPanel() {
       ) : null}
 
       {assessmentsQ.isLoading ? (
-        <EdgeLoadingState label="Loading product-market assessments…" />
+        <EdgeLoadingState label="Loading vertical-market assessments…" />
       ) : null}
       {assessmentsQ.isError ? (
         <EdgeErrorState
@@ -231,8 +231,8 @@ export function EdgeProductMarketReadinessPanel() {
 
       {assessmentsQ.isSuccess && rows.length === 0 ? (
         <EdgeEmptyState
-          title="No product-market assessments"
-          description="Select a product and market, then evaluate. Mandatory market dimensions (regulatory, localization, currency) require assessments with sourceRef."
+          title="No vertical-market assessments"
+          description="Select a vertical and market, then evaluate. Mandatory market dimensions (regulatory, localization, currency) require assessments with sourceRef."
         />
       ) : null}
 

@@ -89,7 +89,7 @@ type TabId =
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
   { id: "overview", label: "Overview", permission: "platform:acquisition:read" },
-  { id: "products", label: "Products", permission: "platform:acquisition:read" },
+  { id: "products", label: "Verticals", permission: "platform:acquisition:read" },
   { id: "plans", label: "Plans", permission: "platform:acquisition:read" },
   { id: "forms", label: "Forms", permission: "platform:acquisition:read" },
   { id: "prospects", label: "Prospects", permission: "platform:acquisition:read" },
@@ -1092,8 +1092,8 @@ function EdgeAcquisitionStudio() {
             loading={productsQ.isLoading}
             error={productsQ.isError ? productsQ.error : null}
             empty={!productsQ.isLoading && products.items.length === 0}
-            emptyTitle="No product presentations"
-            emptyDescription="Create a presentation linked to a commercial product before publishing discovery content."
+            emptyTitle="No vertical presentations"
+            emptyDescription="Create a presentation linked to a vertical before publishing discovery content."
           >
             <DenseTable
               headers={[
@@ -1203,17 +1203,17 @@ function EdgeAcquisitionStudio() {
           ) : null}
           <EdgePermissionGate permission="platform:acquisition:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create product presentation</h3>
+              <h3 className="type-sm font-medium">Create vertical presentation</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <ListOrUuidField
-                  aria-label="productId"
+                  aria-label="Vertical ID"
                   value={productForm.productId}
                   onChange={(v) =>
                     setProductForm((f) => ({ ...f, productId: v }))
                   }
                   options={catalogProductOptions}
-                  placeholder="Select product"
-                  fallbackPlaceholder="productId (UUID)"
+                  placeholder="Select vertical"
+                  fallbackPlaceholder="Vertical ID (UUID)"
                 />
                 {(
                   [
@@ -1385,8 +1385,8 @@ function EdgeAcquisitionStudio() {
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="productPresentationId (optional)"
-                  aria-label="productPresentationId"
+                  placeholder="Vertical presentation ID (optional)"
+                  aria-label="Vertical presentation ID"
                   value={planForm.productPresentationId}
                   onChange={(e) =>
                     setPlanForm((f) => ({
@@ -1627,20 +1627,20 @@ function EdgeAcquisitionStudio() {
                 className="space-y-3 border-t border-[var(--border)] pt-4"
                 data-testid="acq-form-from-contract"
               >
-                <h4 className="type-sm font-medium">From product contract template</h4>
+                <h4 className="type-sm font-medium">From vertical contract template</h4>
                 <p className="type-xs text-[var(--text-muted)]">
                   Brouillon via POST /forms/from-contract — non publié automatiquement.
                 </p>
                 <div className="grid gap-3 md:grid-cols-2">
                   <ListOrUuidField
-                    aria-label="contract form productId"
+                    aria-label="Contract form vertical ID"
                     value={fromContractForm.productId}
                     onChange={(v) =>
                       setFromContractForm((f) => ({ ...f, productId: v }))
                     }
                     options={catalogProductOptions}
-                    placeholder="Select product"
-                    fallbackPlaceholder="productId (UUID)"
+                    placeholder="Select vertical"
+                    fallbackPlaceholder="Vertical ID (UUID)"
                   />
                   <input
                     className={fieldControlClass}

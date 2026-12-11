@@ -22,6 +22,9 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
+import type { EdgeAdministrator } from "@/types/edge";
+import { AdministratorSessionsPanel } from "@/components/edge/security/administrator-sessions-panel";
+import { AdministratorActivityPanel } from "@/components/edge/security/administrator-activity-panel";
 
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
@@ -29,7 +32,14 @@ function errMessage(err: unknown): string {
   return "Request failed";
 }
 
-type TabId = "profile" | "lifecycle" | "memberships" | "permissions" | "roles";
+type TabId =
+  | "profile"
+  | "lifecycle"
+  | "memberships"
+  | "permissions"
+  | "roles"
+  | "sessions"
+  | "activity";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "profile", label: "Profile" },
@@ -37,6 +47,8 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "memberships", label: "Memberships" },
   { id: "permissions", label: "Permissions" },
   { id: "roles", label: "Roles" },
+  { id: "sessions", label: "Sessions" },
+  { id: "activity", label: "Activity" },
 ];
 
 const ADMIN_DETAIL_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
@@ -45,7 +57,10 @@ const ADMIN_DETAIL_GROUPS: { title: string; itemIds: TabId[] }[] = [
   { title: "Identity", itemIds: ["profile"] },
   { title: "Governance", itemIds: ["lifecycle", "memberships"] },
   { title: "Authorization", itemIds: ["permissions", "roles"] },
+  { title: "Security & audit", itemIds: ["sessions", "activity"] },
 ];
+
+const ROLE_ASSIGNMENTS_PAGE_SIZE = 10;
 
 export default function EdgeAdministratorDetailPage() {
   return (
@@ -71,9 +86,16 @@ function EdgeAdministratorDetailStudio() {
     ADMIN_DETAIL_SECTION_IDS,
   );
   const [reason, setReason] = useState("");
+  const [membershipReason, setMembershipReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [roleId, setRoleId] = useState("");
+  const [roleExpiresOn, setRoleExpiresOn] = useState("");
+  const [roleExpiresTime, setRoleExpiresTime] = useState("");
+  const [assignmentPage, setAssignmentPage] = useState(0);
+  const [membershipId, setMembershipId] = useState("");
+  const [membershipVerticalId, setMembershipVerticalId] = useState("");
+  const [permissionVerticalId, setPermissionVerticalId] = useState("");
 
   const query = useQuery({
     queryKey: ["edge", "administrators", id],
@@ -86,7 +108,10 @@ function EdgeAdministratorDetailStudio() {
 
   const membershipsQ = useQuery({
     queryKey: ["edge", "administrators", id, "memberships"],
-    enabled: allowed && Boolean(id),
+    enabled:
+      allowed &&
+      Boolean(id) &&
+      hasEdgePermission(permissions, "membership:read"),
     queryFn: async () => {
       const { data } = await edgeApi.listAdministratorMemberships(id);
       return data ?? [];
@@ -94,10 +119,22 @@ function EdgeAdministratorDetailStudio() {
   });
 
   const permsQ = useQuery({
-    queryKey: ["edge", "administrators", id, "effective-permissions"],
-    enabled: allowed && Boolean(id),
+    queryKey: [
+      "edge",
+      "administrators",
+      id,
+      "effective-permissions",
+      permissionVerticalId,
+    ],
+    enabled:
+      allowed &&
+      Boolean(id) &&
+      hasEdgePermission(permissions, "authorization:roles:read"),
     queryFn: async () => {
-      const { data } = await edgeApi.getAdministratorEffectivePermissions(id);
+      const { data } = await edgeApi.getAdministratorEffectivePermissions(
+        id,
+        permissionVerticalId || undefined,
+      );
       return data;
     },
   });
@@ -107,20 +144,66 @@ function EdgeAdministratorDetailStudio() {
     enabled: hasEdgePermission(permissions, "authorization:roles:read"),
     queryFn: async () => {
       const { data } = await edgeApi.listEdgeRoles();
-      return Array.isArray(data) ? data : [];
+      return data ?? [];
     },
   });
+
+  const assignmentsQ = useQuery({
+    queryKey: ["edge", "administrators", id, "role-assignments"],
+    enabled:
+      allowed &&
+      Boolean(id) &&
+      hasEdgePermission(permissions, "authorization:roles:read"),
+    queryFn: async () => {
+      const { data } = await edgeApi.listAdministratorRoleAssignments(id);
+      return data ?? [];
+    },
+  });
+
+  const verticalsQ = useQuery({
+    queryKey: ["edge", "verticals", "administrator-detail"],
+    enabled: allowed && Boolean(id),
+    queryFn: async () => {
+      const { data } = await edgeApi.listVerticals("limit=100");
+      return data ?? [];
+    },
+  });
+
+  const roleAssignments = assignmentsQ.data ?? [];
+  const assignmentCount = roleAssignments.length;
+  const assignmentPageCount = Math.ceil(
+    assignmentCount / ROLE_ASSIGNMENTS_PAGE_SIZE,
+  );
+  const currentAssignmentPage = Math.min(
+    assignmentPage,
+    Math.max(assignmentPageCount - 1, 0),
+  );
+  const visibleRoleAssignments = roleAssignments.slice(
+    currentAssignmentPage * ROLE_ASSIGNMENTS_PAGE_SIZE,
+    (currentAssignmentPage + 1) * ROLE_ASSIGNMENTS_PAGE_SIZE,
+  );
 
   const studioGroups: StudioSectionGroup[] = useMemo(
     () =>
       ADMIN_DETAIL_GROUPS.map((g) => ({
         title: g.title,
-        items: g.itemIds.map((sid) => {
-          const t = TABS.find((x) => x.id === sid)!;
-          return { id: t.id, label: t.label };
-        }),
-      })),
-    [],
+        items: g.itemIds
+          .filter(
+            (sid) =>
+              sid !== "sessions" ||
+              hasEdgePermission(permissions, "security:sessions:read"),
+          )
+          .filter(
+            (sid) =>
+              sid !== "activity" ||
+              hasEdgePermission(permissions, "audit:read"),
+          )
+          .map((sid) => {
+            const t = TABS.find((x) => x.id === sid)!;
+            return { id: t.id, label: t.label };
+          }),
+      })).filter((group) => group.items.length > 0),
+    [permissions],
   );
 
   const invalidate = async () => {
@@ -131,6 +214,10 @@ function EdgeAdministratorDetailStudio() {
     await qc.invalidateQueries({
       queryKey: ["edge", "administrators", id, "effective-permissions"],
     });
+    await qc.invalidateQueries({
+      queryKey: ["edge", "administrators", id, "role-assignments"],
+    });
+    await qc.invalidateQueries({ queryKey: ["edge", "administrators"] });
   };
 
   const lifecycle = useMutation({
@@ -153,15 +240,109 @@ function EdgeAdministratorDetailStudio() {
   });
 
   const assignRole = useMutation({
-    mutationFn: async () =>
-      edgeApi.assignEdgeRole({
+    mutationFn: async () => {
+      const selectedRole = rolesQ.data?.find((role) => role.id === roleId);
+      if (!selectedRole) throw new Error("Select an active role.");
+      if (roleExpiresOn && !roleExpiresTime) {
+        throw new Error("Select an expiry time.");
+      }
+      const expiresAt = roleExpiresOn
+        ? new Date(`${roleExpiresOn}T${roleExpiresTime}`).toISOString()
+        : null;
+      if (selectedRole.scope === "VERTICAL") {
+        const membership = membershipsQ.data?.find(
+          (item) =>
+            item.id === membershipId && item.status?.toUpperCase() === "ACTIVE",
+        );
+        if (!membership)
+          throw new Error("Select an active vertical membership.");
+        return edgeApi.assignEdgeRole({
+          administratorId: id,
+          roleId,
+          membershipId: membership.id,
+          scopeVerticalId: membership.verticalId,
+          expiresAt,
+        });
+      }
+      return edgeApi.assignEdgeRole({
         administratorId: id,
         roleId,
-      }),
+        expiresAt,
+      });
+    },
     onSuccess: async () => {
       setErr(null);
       setMsg("Role assigned.");
       setRoleId("");
+      setRoleExpiresOn("");
+      setRoleExpiresTime("");
+      setMembershipId("");
+      setAssignmentPage(0);
+      await invalidate();
+    },
+    onError: (e) => {
+      setMsg(null);
+      setErr(errMessage(e));
+    },
+  });
+
+  const revokeRole = useMutation({
+    mutationFn: (assignmentId: string) =>
+      edgeApi.revokeEdgeRoleAssignment(assignmentId),
+    onSuccess: async () => {
+      setErr(null);
+      setMsg("Role assignment revoked.");
+      await invalidate();
+    },
+    onError: (e) => {
+      setMsg(null);
+      setErr(errMessage(e));
+    },
+  });
+
+  const inviteMembership = useMutation({
+    mutationFn: () => {
+      if (!membershipVerticalId) throw new Error("Select a vertical.");
+      return edgeApi.inviteAdministratorToVertical(membershipVerticalId, id);
+    },
+    onSuccess: async () => {
+      setErr(null);
+      setMsg("Vertical membership invited.");
+      setMembershipVerticalId("");
+      await invalidate();
+    },
+    onError: (e) => {
+      setMsg(null);
+      setErr(errMessage(e));
+    },
+  });
+
+  const membershipAction = useMutation({
+    mutationFn: ({
+      membershipId: selectedId,
+      action,
+    }: {
+      membershipId: string;
+      action: "activate" | "suspend" | "reinstate" | "revoke";
+    }) => {
+      if (action === "activate")
+        return edgeApi.activateAdministratorMembership(selectedId);
+      if (action === "suspend")
+        return edgeApi.suspendAdministratorMembership(
+          selectedId,
+          membershipReason || undefined,
+        );
+      if (action === "reinstate")
+        return edgeApi.reinstateAdministratorMembership(selectedId);
+      return edgeApi.revokeAdministratorMembership(
+        selectedId,
+        membershipReason || undefined,
+      );
+    },
+    onSuccess: async (_result, variables) => {
+      setErr(null);
+      setMsg(`Membership ${variables.action} succeeded.`);
+      setMembershipReason("");
       await invalidate();
     },
     onError: (e) => {
@@ -181,7 +362,7 @@ function EdgeAdministratorDetailStudio() {
   return (
     <div className="space-y-[var(--space-5)]">
       <BackLink href="/edge/administrators" />
-      {query.isLoading ? <EdgeLoadingState /> : null}
+      {query.isPending ? <EdgeLoadingState /> : null}
       {query.isError ? (
         <EdgeErrorState
           description={
@@ -194,9 +375,7 @@ function EdgeAdministratorDetailStudio() {
       ) : null}
       {query.data ? (
         <EdgeStudioShell
-          title={
-            query.data.displayName ?? query.data.email ?? query.data.id
-          }
+          title={query.data.displayName ?? query.data.email ?? query.data.id}
           description={query.data.email ?? undefined}
           groups={studioGroups}
           section={tab}
@@ -204,9 +383,7 @@ function EdgeAdministratorDetailStudio() {
           testId="edge-administrator-detail-studio"
           actions={<Badge>{query.data.status ?? "—"}</Badge>}
         >
-          {msg ? (
-            <p className="type-sm text-[var(--success)]">{msg}</p>
-          ) : null}
+          {msg ? <p className="type-sm text-[var(--success)]">{msg}</p> : null}
           {err ? (
             <p role="alert" className="type-sm text-[var(--danger)]">
               {err}
@@ -214,7 +391,7 @@ function EdgeAdministratorDetailStudio() {
           ) : null}
 
           {tab === "profile" ? (
-            <section className="space-y-[var(--space-3)]">
+            <section className="max-w-3xl space-y-[var(--space-4)]">
               <dl className="grid gap-[var(--space-3)] sm:grid-cols-2">
                 <div>
                   <dt className="type-xs text-[var(--text-muted)]">ID</dt>
@@ -232,7 +409,59 @@ function EdgeAdministratorDetailStudio() {
                     </dd>
                   </div>
                 ) : null}
+                <div>
+                  <dt className="type-xs text-[var(--text-muted)]">Email</dt>
+                  <dd className="type-sm text-[var(--text-primary)]">
+                    {query.data.email ?? "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="type-xs text-[var(--text-muted)]">
+                    Email verification
+                  </dt>
+                  <dd className="type-sm text-[var(--text-primary)]">
+                    {query.data.emailVerified ? "Verified" : "Unverified"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="type-xs text-[var(--text-muted)]">MFA</dt>
+                  <dd className="type-sm text-[var(--text-primary)]">
+                    {query.data.mfaEnrolled ? "Enabled" : "Not enrolled"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="type-xs text-[var(--text-muted)]">
+                    Last access
+                  </dt>
+                  <dd className="type-sm text-[var(--text-primary)]">
+                    {query.data.lastSuccessfulAccessAt
+                      ? new Date(
+                          query.data.lastSuccessfulAccessAt,
+                        ).toLocaleString()
+                      : "Never"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="type-xs text-[var(--text-muted)]">Created</dt>
+                  <dd className="type-sm text-[var(--text-primary)]">
+                    {query.data.createdAt
+                      ? new Date(query.data.createdAt).toLocaleString()
+                      : "—"}
+                  </dd>
+                </div>
               </dl>
+              <AdministratorProfileEditor
+                administrator={query.data}
+                onSaved={() => {
+                  setErr(null);
+                  setMsg("Profile updated.");
+                }}
+                onError={(message) => {
+                  setMsg(null);
+                  setErr(message);
+                }}
+                refresh={invalidate}
+              />
             </section>
           ) : null}
 
@@ -260,13 +489,22 @@ function EdgeAdministratorDetailStudio() {
                 ) : null}
                 {status === "SUSPENDED" ? (
                   <EdgePermissionGate permission="platform:administrators:suspend">
-                    <Button
-                      variant="outline"
-                      disabled={lifecycle.isPending}
-                      onClick={() => lifecycle.mutate("reinstate")}
-                    >
-                      Reinstate
-                    </Button>
+                    <>
+                      <Button
+                        variant="outline"
+                        disabled={lifecycle.isPending}
+                        onClick={() => lifecycle.mutate("suspend")}
+                      >
+                        Reapply suspension
+                      </Button>
+                      <Button
+                        variant="outline"
+                        disabled={lifecycle.isPending}
+                        onClick={() => lifecycle.mutate("reinstate")}
+                      >
+                        Reinstate
+                      </Button>
+                    </>
                   </EdgePermissionGate>
                 ) : null}
                 {status !== "DEACTIVATED" ? (
@@ -285,81 +523,655 @@ function EdgeAdministratorDetailStudio() {
           ) : null}
 
           {tab === "memberships" ? (
-            <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-              <h2 className="type-md font-semibold">Memberships</h2>
-              {membershipsQ.isLoading ? <EdgeLoadingState /> : null}
-              {membershipsQ.isError ? (
-                <EdgeErrorState description={errMessage(membershipsQ.error)} />
-              ) : null}
-              {membershipsQ.isSuccess && !(membershipsQ.data ?? []).length ? (
-                <EdgeEmptyState
-                  title="No memberships"
-                  description="Vertical memberships for this administrator."
-                />
-              ) : null}
-              <ul className="divide-y divide-[var(--border)]">
-                {(membershipsQ.data ?? []).map((m) => (
-                  <li
-                    key={m.id}
-                    className="flex justify-between gap-3 py-2 type-sm"
-                  >
-                    <span className="font-mono type-xs">{m.verticalId}</span>
-                    <Badge>{m.status ?? "—"}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <EdgePermissionGate
+              permission="membership:read"
+              fallback={
+                <EdgeForbiddenState description="Requires membership:read." />
+              }
+            >
+              <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <h2 className="type-md font-semibold">
+                    Vertical memberships
+                  </h2>
+                  <EdgePermissionGate permission="membership:invite">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <Field label="Add vertical">
+                        <Select
+                          value={membershipVerticalId}
+                          onChange={(event) =>
+                            setMembershipVerticalId(event.target.value)
+                          }
+                        >
+                          <option value="">Select vertical…</option>
+                          {(verticalsQ.data ?? [])
+                            .filter(
+                              (vertical) =>
+                                ["ACTIVE", "READY_FOR_ACTIVATION"].includes(
+                                  (vertical.status ?? "").toUpperCase(),
+                                ) &&
+                                !(membershipsQ.data ?? []).some(
+                                  (membership) =>
+                                    membership.verticalId === vertical.id &&
+                                    (membership.status ?? "").toUpperCase() !==
+                                      "REVOKED",
+                                ),
+                            )
+                            .map((vertical) => (
+                              <option key={vertical.id} value={vertical.id}>
+                                {vertical.displayName ??
+                                  vertical.name ??
+                                  vertical.id}
+                              </option>
+                            ))}
+                        </Select>
+                      </Field>
+                      <Button
+                        disabled={
+                          !membershipVerticalId || inviteMembership.isPending
+                        }
+                        onClick={() => inviteMembership.mutate()}
+                      >
+                        Invite to vertical
+                      </Button>
+                    </div>
+                  </EdgePermissionGate>
+                </div>
+                {membershipsQ.isLoading ? <EdgeLoadingState /> : null}
+                {membershipsQ.isError ? (
+                  <EdgeErrorState
+                    description={errMessage(membershipsQ.error)}
+                  />
+                ) : null}
+                {membershipsQ.isSuccess && !(membershipsQ.data ?? []).length ? (
+                  <EdgeEmptyState
+                    title="No memberships"
+                    description="Vertical memberships for this administrator."
+                  />
+                ) : null}
+                <Field label="Reason for suspend/revoke">
+                  <Input
+                    value={membershipReason}
+                    onChange={(event) =>
+                      setMembershipReason(event.target.value)
+                    }
+                    placeholder="Optional"
+                  />
+                </Field>
+                <ul className="divide-y divide-[var(--border)]">
+                  {(membershipsQ.data ?? []).map((m) => (
+                    <li
+                      key={m.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 type-sm"
+                    >
+                      <span className="min-w-0">
+                        <span className="block font-medium">
+                          {verticalsQ.data?.find(
+                            (vertical) => vertical.id === m.verticalId,
+                          )?.displayName ??
+                            verticalsQ.data?.find(
+                              (vertical) => vertical.id === m.verticalId,
+                            )?.name ??
+                            m.verticalId}
+                        </span>
+                        <span className="font-mono type-xs text-[var(--text-muted)]">
+                          {m.verticalId}
+                        </span>
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge>{m.status ?? "—"}</Badge>
+                        {(m.status ?? "").toUpperCase() === "INVITED" ? (
+                          <EdgePermissionGate permission="membership:activate">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={membershipAction.isPending}
+                              onClick={() =>
+                                membershipAction.mutate({
+                                  membershipId: m.id,
+                                  action: "activate",
+                                })
+                              }
+                            >
+                              Activate
+                            </Button>
+                          </EdgePermissionGate>
+                        ) : null}
+                        {(m.status ?? "").toUpperCase() === "ACTIVE" ? (
+                          <EdgePermissionGate permission="membership:suspend">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={membershipAction.isPending}
+                              onClick={() =>
+                                membershipAction.mutate({
+                                  membershipId: m.id,
+                                  action: "suspend",
+                                })
+                              }
+                            >
+                              Suspend
+                            </Button>
+                          </EdgePermissionGate>
+                        ) : null}
+                        {(m.status ?? "").toUpperCase() === "SUSPENDED" ? (
+                          <EdgePermissionGate permission="membership:reinstate">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={membershipAction.isPending}
+                              onClick={() =>
+                                membershipAction.mutate({
+                                  membershipId: m.id,
+                                  action: "reinstate",
+                                })
+                              }
+                            >
+                              Reinstate
+                            </Button>
+                          </EdgePermissionGate>
+                        ) : null}
+                        {["INVITED", "ACTIVE", "SUSPENDED"].includes(
+                          (m.status ?? "").toUpperCase(),
+                        ) ? (
+                          <EdgePermissionGate permission="membership:revoke">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={membershipAction.isPending}
+                              onClick={() =>
+                                membershipAction.mutate({
+                                  membershipId: m.id,
+                                  action: "revoke",
+                                })
+                              }
+                            >
+                              Revoke
+                            </Button>
+                          </EdgePermissionGate>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </EdgePermissionGate>
           ) : null}
 
           {tab === "permissions" ? (
-            <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-              <h2 className="type-md font-semibold">Effective permissions</h2>
-              {permsQ.isLoading ? <EdgeLoadingState /> : null}
-              {permsQ.isError ? (
-                <EdgeErrorState description={errMessage(permsQ.error)} />
-              ) : null}
-              {permsQ.isSuccess ? (
-                <pre className="max-h-48 overflow-auto rounded bg-[var(--surface-muted)] p-3 type-xs">
-                  {JSON.stringify(permsQ.data ?? {}, null, 2)}
-                </pre>
-              ) : null}
-            </section>
+            <EdgePermissionGate
+              permission="authorization:roles:read"
+              fallback={
+                <EdgeForbiddenState description="Requires authorization:roles:read." />
+              }
+            >
+              <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
+                <h2 className="type-md font-semibold">Effective permissions</h2>
+                <Field label="Permission context">
+                  <Select
+                    value={permissionVerticalId}
+                    onChange={(event) =>
+                      setPermissionVerticalId(event.target.value)
+                    }
+                  >
+                    <option value="">Global permissions only</option>
+                    {(membershipsQ.data ?? [])
+                      .filter(
+                        (membership) =>
+                          (membership.status ?? "").toUpperCase() === "ACTIVE",
+                      )
+                      .map((membership) => {
+                        const vertical = verticalsQ.data?.find(
+                          (item) => item.id === membership.verticalId,
+                        );
+                        return (
+                          <option
+                            key={membership.id}
+                            value={membership.verticalId}
+                          >
+                            {vertical?.displayName ??
+                              vertical?.name ??
+                              membership.verticalId}
+                          </option>
+                        );
+                      })}
+                  </Select>
+                </Field>
+                {permsQ.isLoading ? <EdgeLoadingState /> : null}
+                {permsQ.isError ? (
+                  <EdgeErrorState description={errMessage(permsQ.error)} />
+                ) : null}
+                {permsQ.isSuccess ? (
+                  <div className="space-y-3">
+                    <p className="type-xs text-[var(--text-muted)]">
+                      {permissionVerticalId
+                        ? "Global permissions plus this vertical only."
+                        : "Global permissions only; vertical permissions are never merged across workspaces."}
+                    </p>
+                    {permsQ.data.permissions.length ? (
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {permsQ.data.permissions.map((permission) => (
+                          <li
+                            key={permission}
+                            className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 font-mono type-xs"
+                          >
+                            {permission}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EdgeEmptyState
+                        title="No effective permissions"
+                        description="No active role grants permissions in this context."
+                      />
+                    )}
+                  </div>
+                ) : null}
+              </section>
+            </EdgePermissionGate>
           ) : null}
 
           {tab === "roles" ? (
-            <EdgePermissionGate permission="authorization:roles:assign">
-              <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-                <h2 className="type-md font-semibold">Assign role</h2>
-                <Field label="Role" required>
-                  <Select
-                    value={roleId}
-                    onChange={(e) => setRoleId(e.target.value)}
-                    aria-label="Select role"
-                  >
-                    <option value="">Select role…</option>
-                    {(rolesQ.data ?? []).map((r) => {
-                      const row = r as Record<string, unknown>;
-                      const rid = String(row.id ?? "");
-                      const label = String(row.name ?? row.code ?? rid);
-                      return (
-                        <option key={rid} value={rid}>
-                          {label}
-                        </option>
-                      );
-                    })}
-                  </Select>
-                </Field>
-                <Button
-                  disabled={!roleId || assignRole.isPending}
-                  onClick={() => assignRole.mutate()}
-                >
-                  Assign
-                </Button>
+            <EdgePermissionGate permission="authorization:roles:read">
+              <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
+                <h2 className="type-md font-semibold">Role assignments</h2>
+                <EdgePermissionGate permission="authorization:roles:assign">
+                  <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-[var(--space-3)]">
+                    <h3 className="type-sm font-semibold">Assign role</h3>
+                    <p className="type-xs text-[var(--text-secondary)]">
+                      Assign global access or choose an active membership for a
+                      vertical-scoped role.
+                    </p>
+                    <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
+                      <Field label="Role" required>
+                        <Select
+                          value={roleId}
+                          onChange={(event) => {
+                            setRoleId(event.target.value);
+                            setMembershipId("");
+                          }}
+                          aria-label="Select role"
+                        >
+                          <option value="">Select role…</option>
+                          {(rolesQ.data ?? [])
+                            .filter((role) => role.isActive)
+                            .map((role) => (
+                              <option key={role.id} value={role.id}>
+                                {role.name} ({role.scope.toLowerCase()})
+                              </option>
+                            ))}
+                        </Select>
+                      </Field>
+                      {rolesQ.data?.find((role) => role.id === roleId)
+                        ?.scope === "VERTICAL" ? (
+                        <Field label="Active vertical membership" required>
+                          <Select
+                            value={membershipId}
+                            onChange={(event) =>
+                              setMembershipId(event.target.value)
+                            }
+                            aria-label="Select active vertical membership"
+                          >
+                            <option value="">Select membership…</option>
+                            {(membershipsQ.data ?? [])
+                              .filter(
+                                (membership) =>
+                                  (membership.status ?? "").toUpperCase() ===
+                                  "ACTIVE",
+                              )
+                              .map((membership) => {
+                                const vertical = verticalsQ.data?.find(
+                                  (item) => item.id === membership.verticalId,
+                                );
+                                return (
+                                  <option
+                                    key={membership.id}
+                                    value={membership.id}
+                                  >
+                                    {vertical?.displayName ??
+                                      vertical?.name ??
+                                      membership.verticalId}
+                                  </option>
+                                );
+                              })}
+                          </Select>
+                        </Field>
+                      ) : null}
+                      <Field label="Expiry date (optional)">
+                        <Input
+                          type="date"
+                          value={roleExpiresOn}
+                          onChange={(event) => {
+                            setRoleExpiresOn(event.target.value);
+                            if (!event.target.value) setRoleExpiresTime("");
+                          }}
+                        />
+                      </Field>
+                      <Field
+                        label="Expiry time"
+                        required={Boolean(roleExpiresOn)}
+                      >
+                        <Input
+                          type="time"
+                          value={roleExpiresTime}
+                          onChange={(event) =>
+                            setRoleExpiresTime(event.target.value)
+                          }
+                          disabled={!roleExpiresOn}
+                        />
+                      </Field>
+                    </div>
+                    <Button
+                      disabled={
+                        !roleId ||
+                        assignRole.isPending ||
+                        Boolean(roleExpiresOn && !roleExpiresTime) ||
+                        (rolesQ.data?.find((role) => role.id === roleId)
+                          ?.scope === "VERTICAL" &&
+                          !membershipId)
+                      }
+                      onClick={() => assignRole.mutate()}
+                    >
+                      {assignRole.isPending ? "Assigning…" : "Assign role"}
+                    </Button>
+                  </div>
+                </EdgePermissionGate>
+                {assignmentsQ.isPending ? <EdgeLoadingState /> : null}
+                {assignmentsQ.isError ? (
+                  <EdgeErrorState
+                    description={errMessage(assignmentsQ.error)}
+                  />
+                ) : null}
+                {assignmentsQ.isSuccess && assignmentCount === 0 ? (
+                  <EdgeEmptyState
+                    title="No role assignments"
+                    description="Assign global or vertical roles to grant Edge permissions."
+                  />
+                ) : null}
+                {assignmentsQ.isSuccess && assignmentCount > 0 ? (
+                  <div className="space-y-[var(--space-3)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="type-sm font-semibold">
+                        Current assignments
+                      </h3>
+                      <span className="type-xs text-[var(--text-muted)]">
+                        {assignmentCount} total
+                      </span>
+                    </div>
+                    <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-sm)] border border-[var(--border)] px-[var(--space-3)]">
+                      {visibleRoleAssignments.map((assignment) => {
+                        const role = rolesQ.data?.find(
+                          (item) => item.id === assignment.roleId,
+                        );
+                        const revoked = Boolean(assignment.revokedAt);
+                        return (
+                          <li
+                            key={assignment.id}
+                            className="flex flex-wrap items-center justify-between gap-3 py-[var(--space-3)]"
+                          >
+                            <span className="min-w-0">
+                              <span className="block font-medium">
+                                {role?.name ?? assignment.roleId}
+                              </span>
+                              <span className="type-xs text-[var(--text-muted)]">
+                                {assignment.scopeVerticalId
+                                  ? (verticalsQ.data?.find(
+                                      (vertical) =>
+                                        vertical.id ===
+                                        assignment.scopeVerticalId,
+                                    )?.displayName ??
+                                    assignment.scopeVerticalId)
+                                  : "Global"}
+                                {assignment.expiresAt
+                                  ? ` · Expires ${new Date(
+                                      assignment.expiresAt,
+                                    ).toLocaleDateString()}`
+                                  : ""}
+                              </span>
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <Badge>{revoked ? "REVOKED" : "ASSIGNED"}</Badge>
+                              {!revoked ? (
+                                <EdgePermissionGate permission="authorization:roles:revoke">
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    disabled={revokeRole.isPending}
+                                    onClick={() =>
+                                      revokeRole.mutate(assignment.id)
+                                    }
+                                  >
+                                    Revoke
+                                  </Button>
+                                </EdgePermissionGate>
+                              ) : null}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {assignmentCount > ROLE_ASSIGNMENTS_PAGE_SIZE ? (
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="type-xs text-[var(--text-muted)]">
+                          Showing{" "}
+                          {currentAssignmentPage * ROLE_ASSIGNMENTS_PAGE_SIZE +
+                            1}
+                          –
+                          {Math.min(
+                            (currentAssignmentPage + 1) *
+                              ROLE_ASSIGNMENTS_PAGE_SIZE,
+                            assignmentCount,
+                          )}{" "}
+                          of {assignmentCount}
+                        </span>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={currentAssignmentPage === 0}
+                            onClick={() =>
+                              setAssignmentPage(currentAssignmentPage - 1)
+                            }
+                          >
+                            Previous
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={
+                              currentAssignmentPage >= assignmentPageCount - 1
+                            }
+                            onClick={() =>
+                              setAssignmentPage(currentAssignmentPage + 1)
+                            }
+                          >
+                            Next
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
               </section>
             </EdgePermissionGate>
+          ) : null}
+
+          {tab === "sessions" ? (
+            <AdministratorSessionsPanel
+              administratorId={id}
+              verticals={verticalsQ.data ?? []}
+            />
+          ) : null}
+          {tab === "activity" ? (
+            <AdministratorActivityPanel key={id} administratorId={id} />
           ) : null}
         </EdgeStudioShell>
       ) : null}
     </div>
+  );
+}
+
+function AdministratorProfileEditor({
+  administrator,
+  onSaved,
+  onError,
+  refresh,
+}: {
+  administrator: EdgeAdministrator;
+  onSaved: () => void;
+  onError: (message: string) => void;
+  refresh: () => Promise<void>;
+}) {
+  const [profileName, setProfileName] = useState(
+    administrator.displayName ?? "",
+  );
+  const [profileLanguage, setProfileLanguage] = useState(
+    administrator.preferredLanguage ?? "",
+  );
+  const [profileTimezone, setProfileTimezone] = useState(
+    administrator.timezone ?? "",
+  );
+  const [profilePictureRef, setProfilePictureRef] = useState(
+    administrator.profilePictureRef ?? "",
+  );
+  const [identityType, setIdentityType] = useState<
+    "HUMAN" | "EXTERNAL" | "SERVICE"
+  >(administrator.identityType ?? "HUMAN");
+  const [department, setDepartment] = useState(administrator.department ?? "");
+  const [jobTitle, setJobTitle] = useState(administrator.jobTitle ?? "");
+  const [phone, setPhone] = useState(administrator.phone ?? "");
+  const [managerAdministratorId, setManagerAdministratorId] = useState(
+    administrator.managerAdministratorId ?? "",
+  );
+  const [accountExpiresAt, setAccountExpiresAt] = useState(
+    administrator.accountExpiresAt
+      ? administrator.accountExpiresAt.slice(0, 10)
+      : "",
+  );
+  const [administrativeNotes, setAdministrativeNotes] = useState(
+    administrator.administrativeNotes ?? "",
+  );
+
+  const updateProfile = useMutation({
+    mutationFn: () =>
+      edgeApi.updateAdministrator(administrator.id, {
+        displayName: profileName.trim(),
+        preferredLanguage: profileLanguage.trim() || undefined,
+        timezone: profileTimezone.trim() || undefined,
+        profilePictureRef: profilePictureRef.trim() || null,
+        identityType,
+        department: department.trim() || null,
+        jobTitle: jobTitle.trim() || null,
+        phone: phone.trim() || null,
+        managerAdministratorId: managerAdministratorId.trim() || null,
+        accountExpiresAt: accountExpiresAt
+          ? new Date(`${accountExpiresAt}T23:59:59.000Z`).toISOString()
+          : null,
+        administrativeNotes: administrativeNotes.trim() || null,
+      }),
+    onSuccess: async () => {
+      onSaved();
+      await refresh();
+    },
+    onError: (error) => onError(errMessage(error)),
+  });
+
+  return (
+    <EdgePermissionGate permission="platform:administrators:update">
+      <div className="grid max-w-3xl gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)] sm:grid-cols-2">
+        <Field label="Display name" required>
+          <Input
+            value={profileName}
+            onChange={(event) => setProfileName(event.target.value)}
+          />
+        </Field>
+        <Field label="Preferred language">
+          <Select
+            value={profileLanguage}
+            onChange={(event) => setProfileLanguage(event.target.value)}
+          >
+            <option value="">Not set</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="sw">Kiswahili</option>
+          </Select>
+        </Field>
+        <Field label="Timezone">
+          <Input
+            value={profileTimezone}
+            onChange={(event) => setProfileTimezone(event.target.value)}
+            placeholder="Africa/Nairobi"
+          />
+        </Field>
+        <Field label="Profile picture reference">
+          <Input
+            value={profilePictureRef}
+            onChange={(event) => setProfilePictureRef(event.target.value)}
+          />
+        </Field>
+        <Field label="Identity type">
+          <Select
+            value={identityType}
+            onChange={(event) =>
+              setIdentityType(
+                event.target.value as "HUMAN" | "EXTERNAL" | "SERVICE",
+              )
+            }
+          >
+            <option value="HUMAN">Human administrator</option>
+            <option value="EXTERNAL">External administrator</option>
+            <option value="SERVICE">Service identity</option>
+          </Select>
+        </Field>
+        <Field label="Department">
+          <Input
+            value={department}
+            onChange={(event) => setDepartment(event.target.value)}
+          />
+        </Field>
+        <Field label="Job title">
+          <Input
+            value={jobTitle}
+            onChange={(event) => setJobTitle(event.target.value)}
+          />
+        </Field>
+        <Field label="Phone">
+          <Input
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+          />
+        </Field>
+        <Field label="Manager administrator ID">
+          <Input
+            value={managerAdministratorId}
+            onChange={(event) => setManagerAdministratorId(event.target.value)}
+            placeholder="Administrator UUID"
+          />
+        </Field>
+        <Field label="Account expires">
+          <Input
+            type="date"
+            value={accountExpiresAt}
+            onChange={(event) => setAccountExpiresAt(event.target.value)}
+          />
+        </Field>
+        <Field label="Administrative notes">
+          <Input
+            value={administrativeNotes}
+            onChange={(event) => setAdministrativeNotes(event.target.value)}
+          />
+        </Field>
+        <div className="sm:col-span-2">
+          <Button
+            disabled={!profileName.trim() || updateProfile.isPending}
+            onClick={() => updateProfile.mutate()}
+          >
+            {updateProfile.isPending ? "Saving…" : "Save profile"}
+          </Button>
+        </div>
+      </div>
+    </EdgePermissionGate>
   );
 }

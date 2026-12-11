@@ -129,8 +129,7 @@ export function EdgeContextModeBanner({
             {domainLabel ? ` · ${domainLabel}` : ""}
           </p>
           <p className="type-xs text-[var(--text-secondary)]">
-            No active workspace — cross-vertical view where permitted. Activate a
-            vertical to manage a single product perimeter.
+            Cross-vertical view. Choose a vertical for product-level management.
           </p>
         </div>
       </div>

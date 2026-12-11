@@ -221,7 +221,7 @@ export default function ProvisioningRequestDetailPage() {
 
             <InfoCard title="References">
               <Row label="Account" value={request.accountId} mono />
-              <Row label="Product" value={request.productId} mono />
+              <Row label="Vertical" value={request.productId} mono />
               <Row
                 label="Subscription"
                 value={request.subscriptionId}
@@ -233,7 +233,7 @@ export default function ProvisioningRequestDetailPage() {
                 }
               />
               <Row
-                label="Product tenant"
+                label="Vertical tenant"
                 value={request.productTenantId ?? "— (not provisioned)"}
                 mono={Boolean(request.productTenantId)}
                 href={

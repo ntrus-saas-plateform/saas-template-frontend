@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { edgeApi } from "@/lib/api/edge";
-import { isEdgeBffConfigured } from "@/lib/edge-bff/keycloak";
 
 export type EdgeAuthStatus =
   | "loading"
@@ -31,7 +30,7 @@ type EdgeSessionState = {
   user: EdgeSessionUser | null;
   hasWorkspaceSession: boolean;
   activeVerticalId: string | null;
-  login: () => void;
+  login: (returnTo?: string) => void;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -39,14 +38,14 @@ type EdgeSessionState = {
 const EdgeSessionContext = createContext<EdgeSessionState | null>(null);
 
 function edgeConfiguredOnClient(): boolean {
-  const url =
-    process.env.NEXT_PUBLIC_EDGE_KEYCLOAK_URL ||
-    process.env.NEXT_PUBLIC_KEYCLOAK_URL;
+  const url = process.env.NEXT_PUBLIC_EDGE_KEYCLOAK_URL;
   const realm =
     process.env.NEXT_PUBLIC_EDGE_KEYCLOAK_REALM || "edge-admin";
   const clientId =
     process.env.NEXT_PUBLIC_EDGE_KEYCLOAK_CLIENT_ID || "edge-admin-web";
-  return Boolean(url && realm && clientId);
+  return Boolean(
+    url && realm === "edge-admin" && clientId === "edge-admin-web",
+  );
 }
 
 export function EdgeSessionProvider({ children }: { children: ReactNode }) {
@@ -118,10 +117,12 @@ export function EdgeSessionProvider({ children }: { children: ReactNode }) {
     };
   }, [applySession]);
 
-  const login = useCallback(() => {
+  const login = useCallback((returnTo = "/edge") => {
     // OAuth must leave the SPA document; router.push is insufficient for BFF login.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full navigation to Route Handler
-    window.location.assign("/api/edge-auth/login");
+    window.location.assign(
+      `/api/edge-auth/login?next=${encodeURIComponent(returnTo)}`,
+    );
   }, []);
 
   const logout = useCallback(async () => {
@@ -170,6 +171,3 @@ export function useEdgeSession(): EdgeSessionState {
   }
   return ctx;
 }
-
-/** Server-safe helper re-export for tests / diagnostics. */
-export { isEdgeBffConfigured };

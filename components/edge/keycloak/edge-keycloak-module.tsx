@@ -78,7 +78,7 @@ export function KeycloakTopologyDetailPanel({
           <dd data-testid="kc-detail-tenant">{topology.tenantId}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Product</dt>
+          <dt className="text-[var(--text-muted)]">Vertical</dt>
           <dd>{topology.productId}</dd>
         </div>
         <div>

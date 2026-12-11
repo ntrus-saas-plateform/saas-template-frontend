@@ -78,16 +78,16 @@ export default function EdgeCatalogPage() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:products:read." />
+      <EdgeForbiddenState description="You do not have permission to view the vertical catalog." />
     );
   }
 
   return (
     <div className="ds-page">
-      <EdgeContextModeBanner domainLabel="Product catalog" />
+      <EdgeContextModeBanner domainLabel="Vertical catalog" />
       <PageHeader
-        title="Product catalog"
-        description="Governed catalog products. Each product belongs to a Vertical/Product Workspace (same business identity perimeter). Studio configuration, markets, readiness and backends are linked domains — not duplicates."
+        title="Vertical catalog"
+        description="Govern and review verticals. Each vertical is the business identity perimeter; its lifecycle, technical configuration, markets, readiness and backends are managed here."
         status={<StatusBadge tone="neutral" label="Global catalog" />}
         actions={
           <>
@@ -102,7 +102,7 @@ export default function EdgeCatalogPage() {
             </Button>
             <EdgePermissionGate permission="platform:products:create">
               <Button asChild>
-                <Link href="/edge/catalog/new">New product</Link>
+                <Link href="/edge/verticals?create=1">New vertical</Link>
               </Button>
             </EdgePermissionGate>
           </>
@@ -156,7 +156,7 @@ export default function EdgeCatalogPage() {
               onChange={(e) =>
                 setStatus(e.target.value as EdgeProductLifecycleStatus | "")
               }
-              aria-label="Filter by product status"
+              aria-label="Filter by vertical status"
             >
               <option value="">All statuses</option>
               {STATUS_OPTIONS.filter(Boolean).map((s) => (
@@ -195,18 +195,18 @@ export default function EdgeCatalogPage() {
           description={
             query.error instanceof Error
               ? query.error.message
-              : "Failed to load products"
+              : "Failed to load verticals"
           }
           onRetry={() => void query.refetch()}
         />
       ) : null}
       {query.isSuccess && !rows.length ? (
         <EdgeEmptyState
-          title="No products"
-          description="Create a product or adjust the status filter."
-          actionLabel={canCreate ? "New product" : undefined}
+          title="No verticals"
+          description="Create a vertical or adjust the status filter."
+          actionLabel={canCreate ? "New vertical" : undefined}
           onAction={
-            canCreate ? () => router.push("/edge/catalog/new") : undefined
+            canCreate ? () => router.push("/edge/verticals?create=1") : undefined
           }
         />
       ) : null}
@@ -236,28 +236,28 @@ export default function EdgeCatalogPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
-              {rows.map((product) => (
-                <tr key={product.id} className="hover:bg-[var(--surface-muted)]">
+              {rows.map((vertical) => (
+                <tr key={vertical.id} className="hover:bg-[var(--surface-muted)]">
                   <td className="px-[var(--space-4)] py-[var(--space-3)] font-medium text-[var(--text-primary)]">
-                    {product.name}
+                    {vertical.name}
                   </td>
                   <td className="px-[var(--space-4)] py-[var(--space-3)] text-[var(--text-secondary)]">
-                    {product.code}
+                    {vertical.code}
                   </td>
                   <td className="px-[var(--space-4)] py-[var(--space-3)]">
-                    <Badge tone={statusTone(product.lifecycleStatus)}>
-                      {product.lifecycleStatus}
+                    <Badge tone={statusTone(vertical.lifecycleStatus)}>
+                      {vertical.lifecycleStatus}
                     </Badge>
                   </td>
                   <td className="px-[var(--space-4)] py-[var(--space-3)]">
-                    <G11ProductBadge product={product} compact />
+                    <G11ProductBadge product={vertical} compact />
                   </td>
                   <td className="px-[var(--space-4)] py-[var(--space-3)] type-xs text-[var(--text-muted)]">
-                    {product.verticalId}
+                    {vertical.verticalId}
                   </td>
                   <td className="px-[var(--space-4)] py-[var(--space-3)] text-right">
                     <Link
-                      href={`/edge/catalog/${product.id}`}
+                      href={`/edge/verticals/${vertical.id}`}
                       className="type-xs font-semibold text-[var(--primary)]"
                     >
                       Open

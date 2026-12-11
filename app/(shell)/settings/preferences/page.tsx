@@ -95,7 +95,9 @@ function PreferencesForm() {
       // Persist USER base from API; SessionContextProvider merge keeps SESSION on top (§55).
       const next = res.data?.settings ?? {};
       const locale = next["localization.locale"];
-      if (locale === "en" || locale === "fr") prefs.setLocale(locale);
+      if (locale === "en" || locale === "fr" || locale === "sw") {
+        prefs.setLocale(locale);
+      }
       if (typeof next["ui.sidebarCollapsed"] === "boolean") {
         prefs.setSidebarCollapsed(next["ui.sidebarCollapsed"]);
       }
@@ -177,6 +179,7 @@ function PreferencesForm() {
               options: [
                 { value: "en", label: "English" },
                 { value: "fr", label: "Français" },
+                { value: "sw", label: "Kiswahili" },
               ],
             }}
             value={String(get("localization.locale", "en"))}

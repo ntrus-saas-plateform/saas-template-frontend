@@ -181,7 +181,7 @@ function EdgeBackendsStudio() {
   return (
     <EdgeStudioShell
       title="Business Backends"
-      description="Registry of BB systems that Edge products can bind to. Registration ≠ connectivity ≠ compatibility evaluation. Live handshake/exchanges: Product Control."
+      description="Registry of BB systems that Edge verticals can bind to. Registration ≠ connectivity ≠ compatibility evaluation. Live handshake/exchanges: Vertical Control."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}

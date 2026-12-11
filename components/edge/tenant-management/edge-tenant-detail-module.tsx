@@ -854,7 +854,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
               Availability:{" "}
               <DomainStatusBadge status={overview.commercial.availability} />
             </p>
-            <p>Product: {overview.commercial.productId}</p>
+            <p>Vertical: {overview.commercial.productId}</p>
             <p>Account: {overview.commercial.accountId ?? "—"}</p>
             <p>
               Subscription:{" "}

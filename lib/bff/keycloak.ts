@@ -11,14 +11,21 @@ export function keycloakConfig() {
     ""
   ).replace(/\/$/, "");
   const realm =
-    process.env.KEYCLOAK_REALM || process.env.NEXT_PUBLIC_KEYCLOAK_REALM || "";
+    process.env.KEYCLOAK_REALM ||
+    process.env.NEXT_PUBLIC_KEYCLOAK_REALM ||
+    "edge-admin";
   const clientId =
     process.env.KEYCLOAK_CLIENT_ID ||
     process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID ||
-    "";
+    "edge-admin-web";
   const clientSecret = process.env.KEYCLOAK_CLIENT_SECRET?.trim();
   if (!url || !realm || !clientId) {
     throw new Error("Keycloak BFF env incomplete");
+  }
+  if (realm !== "edge-admin" || clientId !== "edge-admin-web") {
+    throw new Error(
+      "This frontend only supports the edge-admin realm and edge-admin-web client",
+    );
   }
   return { url, realm, clientId, clientSecret };
 }
@@ -132,6 +139,7 @@ export function parseIdTokenClaims(idToken?: string) {
   try {
     return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       sub?: string;
+      nonce?: string;
       preferred_username?: string;
       email?: string;
       name?: string;

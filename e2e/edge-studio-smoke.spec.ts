@@ -5,11 +5,11 @@ import {
 } from "./fixtures/edge-auth";
 
 /**
- * Phase 7 — Edge studio smoke (section rails).
+ * Phase 7 — Edge studio smoke (sidebar section navigation).
  *
  * Anonymous: deep-link `?section=` URLs still hit EdgeAuthGate (sign-in).
- * Authenticated (EDGE_E2E_AUTH=1 + chromium-edge-auth): shell + section rail
- * + settled work zone (loading cleared → empty/error/forbidden/content).
+ * Authenticated (EDGE_E2E_AUTH=1 + chromium-edge-auth): shell + nested sidebar
+ * section links + settled work zone (loading cleared → empty/error/forbidden/content).
  */
 
 const STUDIO_SECTION_PATHS = [
@@ -57,7 +57,7 @@ async function expectAnonymousSignInGate(page: Page, path: string) {
   await expect(page.getByText(/current organization/i)).toHaveCount(0);
 }
 
-async function expectStudioSectionRail(
+async function expectStudioSectionNavigation(
   page: Page,
   path: string,
   sectionLabel: RegExp,
@@ -69,10 +69,24 @@ async function expectStudioSectionRail(
   await expect(page.getByTestId("edge-studio-section-nav")).toBeVisible();
   await expect(page.getByTestId("edge-studio-main")).toBeVisible();
 
-  const sectionBtn = page
-    .getByRole("navigation", { name: /studio sections/i })
-    .getByRole("button", { name: sectionLabel });
-  await expect(sectionBtn).toHaveAttribute("aria-current", "page");
+  const sectionLink = page
+    .getByTestId("edge-studio-section-nav")
+    .getByRole("link", { name: sectionLabel });
+  await expect(sectionLink).toHaveAttribute("aria-current", "page");
+  if (path.startsWith("/edge/operations")) {
+    const sidebar = page.getByRole("complementary");
+    await expect(
+      sidebar.getByRole("link", { name: "Operations", exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      sidebar.getByRole("button", {
+        name: "Collapse Operations navigation",
+      }),
+    ).toBeVisible();
+  }
+  await expect(
+    page.getByTestId("edge-studio-main").getByTestId("edge-studio-section-nav"),
+  ).toHaveCount(0);
 
   // Work zone settles out of EdgeLoadingState (aria-busy) into empty/error/forbidden/content.
   await expect(
@@ -95,20 +109,37 @@ test.describe("Okapi Edge studio smoke (anonymous section deep-links)", () => {
   }
 });
 
-test.describe("Okapi Edge studio smoke (authenticated section rails)", () => {
+test.describe("Okapi Edge studio smoke (authenticated sidebar sections)", () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(!edgeAuthEnabled, edgeAuthSkipReason());
     test.skip(
       testInfo.project.name !== "chromium-edge-auth",
-      "Authenticated studio rails run only on chromium-edge-auth project",
+      "Authenticated studio navigation runs only on chromium-edge-auth project",
     );
   });
 
   for (const row of STUDIO_SECTION_PATHS) {
-    test(`auth ${row.name} renders studio shell + active section`, async ({
+    test(`auth ${row.name} renders studio shell + active sidebar section`, async ({
       page,
     }) => {
-      await expectStudioSectionRail(page, row.path, row.sectionLabel);
+      await expectStudioSectionNavigation(page, row.path, row.sectionLabel);
     });
   }
+
+  test("auth tenants navigation combines the route and its section toggle", async ({
+    page,
+  }) => {
+    await page.goto("/edge/tenants");
+
+    const sidebar = page.getByRole("complementary");
+    await expect(
+      sidebar.getByRole("link", { name: "Tenant Management", exact: true }),
+    ).toHaveAttribute("href", "/edge/tenants");
+    await expect(
+      sidebar.getByRole("button", { name: "Collapse Tenants navigation" }),
+    ).toBeVisible();
+    await expect(
+      sidebar.getByRole("button", { name: "Tenants", exact: true }),
+    ).toHaveCount(0);
+  });
 });

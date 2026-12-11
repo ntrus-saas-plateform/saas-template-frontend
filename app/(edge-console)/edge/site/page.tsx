@@ -49,7 +49,7 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: "settings", label: "Settings" },
   { id: "navigation", label: "Navigation" },
   { id: "pages", label: "Pages" },
-  { id: "products", label: "Products" },
+  { id: "products", label: "Verticals" },
   { id: "industries", label: "Industries" },
   { id: "segments", label: "Segments" },
   { id: "solutions", label: "Solutions" },
@@ -113,7 +113,7 @@ const ENTITY_BY_SECTION: Partial<Record<Section, EntityCfg>> = {
     entityType: "product",
     list: () => edgeApi.site.listProducts(),
     upsert: (b) => edgeApi.site.upsertProduct(b),
-    labelOf: (r) => slugLabel(r, "product"),
+    labelOf: (r) => slugLabel(r, "vertical"),
     keyOf: (r) => String(r.slug ?? r.id ?? ""),
   },
   industries: {
@@ -587,7 +587,7 @@ function EdgeSiteStudio() {
               {(
                 [
                   ["Pages", overviewCounts.data?.pages],
-                  ["Products", overviewCounts.data?.products],
+                  ["Verticals", overviewCounts.data?.products],
                   ["Nav", overviewCounts.data?.nav],
                   ["Media", overviewCounts.data?.media],
                   ["Leads", overviewCounts.data?.leads],
@@ -765,7 +765,7 @@ function EdgeSiteStudio() {
                   <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
                     <th className="py-2 pr-3 font-medium">Email</th>
                     <th className="py-2 pr-3 font-medium">Intent</th>
-                    <th className="py-2 pr-3 font-medium">Product</th>
+                    <th className="py-2 pr-3 font-medium">Vertical</th>
                     <th className="py-2 pr-3 font-medium">Status</th>
                   </tr>
                 </thead>
@@ -815,13 +815,13 @@ function EdgeSiteStudio() {
             <div className="flex flex-wrap items-end gap-[var(--space-2)]">
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Pricing product slug
+                  Pricing vertical slug
                 </span>
                 <Input
                   className={fieldControlClass}
                   value={pricingSlug}
                   onChange={(e) => setPricingSlug(e.target.value)}
-                  placeholder="product-slug"
+                  placeholder="vertical-slug"
                 />
               </label>
               <Button
@@ -876,7 +876,7 @@ function EdgeSiteStudio() {
               </label>
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Product slug
+                  Vertical slug
                 </span>
                 <Input
                   className={fieldControlClass}

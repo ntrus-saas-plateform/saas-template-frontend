@@ -101,6 +101,7 @@ export function EdgeLoadingState({
     return (
       <div
         className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--bg-canvas)] px-[var(--space-4)]"
+        translate="no"
         aria-busy="true"
         aria-live="polite"
         aria-label={label}
@@ -128,6 +129,7 @@ export function EdgeLoadingState({
 
   return (
     <div
+      translate="no"
       aria-busy="true"
       aria-live="polite"
       aria-label={label}

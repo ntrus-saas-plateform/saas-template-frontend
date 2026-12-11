@@ -1,4 +1,4 @@
-/** Browser-side PKCE + Keycloak kc_action helpers (public client platform-web). */
+/** Browser-side PKCE + Keycloak kc_action helpers (public Edge Admin client). */
 
 function base64Url(bytes: ArrayBuffer | Uint8Array): string {
   const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -43,12 +43,14 @@ export async function buildKeycloakActionUrl(
   action: KeycloakAction,
   redirectUri: string,
 ): Promise<string> {
-  const base = (process.env.NEXT_PUBLIC_KEYCLOAK_URL ?? "").replace(/\/$/, "");
-  const realm = process.env.NEXT_PUBLIC_KEYCLOAK_REALM ?? "platform";
-  const clientId =
-    process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID ?? "platform-web";
+  const base = (process.env.NEXT_PUBLIC_EDGE_KEYCLOAK_URL ?? "").replace(
+    /\/$/,
+    "",
+  );
+  const realm = "edge-admin";
+  const clientId = "edge-admin-web";
   if (!base) {
-    throw new Error("NEXT_PUBLIC_KEYCLOAK_URL is not configured");
+    throw new Error("NEXT_PUBLIC_EDGE_KEYCLOAK_URL is not configured");
   }
   const { verifier, challenge } = await createPkcePair();
   storePkceVerifier(verifier);

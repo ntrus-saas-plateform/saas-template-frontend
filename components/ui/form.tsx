@@ -118,7 +118,8 @@ export function Checkbox({
         compact
           ? "min-h-0 min-w-0"
           : "min-h-[var(--touch-min)] min-w-[var(--touch-min)]",
-        props.disabled && "cursor-not-allowed opacity-60",
+        props.disabled && "cursor-not-allowed",
+        props.disabled && !compact && "opacity-60",
       )}
     >
       <input

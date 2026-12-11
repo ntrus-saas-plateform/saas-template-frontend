@@ -103,7 +103,7 @@ export function ThemeSwitcher() {
               Atlas ERP — theme library
             </h3>
             <p className="text-xs text-[var(--text-muted)]">
-              36 complete themes · live preview
+              38 complete themes · instant preview
             </p>
           </div>
         </div>

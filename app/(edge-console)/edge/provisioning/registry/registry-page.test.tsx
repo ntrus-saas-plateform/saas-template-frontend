@@ -205,14 +205,14 @@ describe("RegistryManagementPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      screen.getByText(/requires at least one platform:product_registry/i),
+      screen.getByText(/requires access to at least one registry area/i),
     ).toBeTruthy();
   });
 
   it("loads registry tabs and product list", async () => {
     renderPage();
     expect(screen.getByRole("heading", { name: "Registry studio" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Products" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Verticals" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Platforms" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Profiles" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Compatibility" })).toBeTruthy();
@@ -227,7 +227,7 @@ describe("RegistryManagementPage", () => {
     platformState.permissions = ["platform:product_registry:read"];
     renderPage();
     await waitFor(() => expect(listRegistryProducts).toHaveBeenCalled());
-    expect(screen.queryByText("Create product registry entry")).toBeNull();
+    expect(screen.queryByText("Create vertical registry entry")).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Platforms" }),
     ).toBeNull();

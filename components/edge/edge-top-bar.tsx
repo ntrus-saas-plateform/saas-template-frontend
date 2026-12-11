@@ -327,7 +327,7 @@ export function EdgeTopBar({
         <header className="sticky top-0 z-[var(--z-header)] flex h-14 shrink-0 items-center gap-2 overflow-visible border-b border-[var(--border)] bg-[var(--bg-surface)]/90 px-3 backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-surface)]/80 sm:gap-3 sm:px-4 lg:px-5">
           {/* —— Context zone —— */}
           <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
-            <div className="lg:hidden">
+            <div className="md:hidden">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -347,7 +347,7 @@ export function EdgeTopBar({
 
             <Link
               href="/edge"
-              className="hidden items-center gap-2 rounded-[var(--radius-sm)] px-1 py-0.5 sm:flex lg:hidden"
+              className="hidden items-center gap-2 rounded-[var(--radius-sm)] px-1 py-0.5 sm:flex md:hidden"
               aria-label="Okapi Edge home"
             >
               <span className="flex size-7 items-center justify-center rounded-md bg-[var(--primary)] text-[10px] font-bold tracking-tight text-[var(--on-primary)]">
@@ -368,7 +368,7 @@ export function EdgeTopBar({
               )}
               title={
                 chromeMode === "workspace"
-                  ? "Active vertical / product workspace"
+                  ? "Active vertical workspace"
                   : "Global ecosystem console"
               }
             >
@@ -673,7 +673,7 @@ export function EdgeTopBar({
                 <DropdownMenuItem asChild>
                   <Link href="/edge/provisioning/product-controls">
                     <Cable className="size-4" />
-                    BB Product Control
+                    BB Vertical Control
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

@@ -16,7 +16,6 @@ export class ApiError extends Error {
 export type ApiClientOptions = {
   getAccessToken: () => string | undefined | Promise<string | undefined>;
   baseUrl?: string;
-  onUnauthorized?: () => void;
 };
 
 function apiBase(): string {
@@ -74,10 +73,6 @@ export function createApiClient(options: ApiClientOptions) {
       stats?: Record<string, number>;
       error?: ApiErrorBody;
     };
-
-    if (res.status === 401) {
-      options.onUnauthorized?.();
-    }
 
     if (!res.ok) {
       throw new ApiError(

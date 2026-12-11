@@ -80,6 +80,14 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isLoginRoute = pathname === "/edge/login";
+  const requestedNext = searchParams.get("next");
+  const currentQuery = searchParams.toString();
+  const currentPath = `${pathname}${currentQuery ? `?${currentQuery}` : ""}`;
+  const returnTo = isLoginRoute
+    ? requestedNext?.startsWith("/edge/") && !requestedNext.startsWith("//")
+      ? requestedNext
+      : "/edge"
+    : currentPath;
   const alert = authErrorMessage(searchParams.get("authError"));
 
   useEffect(() => {
@@ -92,9 +100,9 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (auth.status === "authenticated" && isLoginRoute) {
-      router.replace("/edge");
+      router.replace(returnTo);
     }
-  }, [auth.status, isLoginRoute, router]);
+  }, [auth.status, isLoginRoute, returnTo, router]);
 
   if (auth.status === "loading") {
     return (
@@ -110,13 +118,13 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
     return (
       <EdgeSignInCard
         alert="Edge Keycloak is not configured (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*)."
-        onLogin={() => auth.login()}
+        onLogin={() => auth.login(returnTo)}
       />
     );
   }
 
   if (auth.status === "anonymous") {
-    return <EdgeSignInCard alert={alert} onLogin={() => auth.login()} />;
+    return <EdgeSignInCard alert={alert} onLogin={() => auth.login(returnTo)} />;
   }
 
   if (isLoginRoute) {
@@ -147,7 +155,7 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
       return (
         <EdgeSignInCard
           alert="Your Edge session expired. Sign in again."
-          onLogin={() => auth.login()}
+          onLogin={() => auth.login(returnTo)}
         />
       );
     }
@@ -163,7 +171,7 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
             onRetry={() => void platform.refetch()}
           />
           <div className="mt-[var(--space-4)] text-center">
-            <Button variant="ghost" onClick={() => auth.login()}>
+            <Button variant="ghost" onClick={() => auth.login(returnTo)}>
               Sign in again
             </Button>
           </div>

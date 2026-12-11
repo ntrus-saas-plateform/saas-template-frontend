@@ -60,9 +60,9 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
 
 function navItemClass(active: boolean, collapsed: boolean) {
   return cn(
-    "flex min-h-[var(--touch-min)] items-center gap-[var(--space-2)] rounded-[var(--radius-sm)] px-[var(--space-3)] type-sm transition-colors",
+    "relative flex min-h-[var(--touch-min)] items-center gap-[var(--space-2)] rounded-[var(--radius-sm)] px-[var(--space-3)] type-sm transition-colors",
     active
-      ? "bg-[var(--primary)] font-semibold text-[var(--on-primary)]"
+      ? "bg-[var(--primary-soft)] font-semibold text-[var(--primary)] before:absolute before:left-0 before:h-5 before:w-1 before:rounded-r-full before:bg-[var(--primary)]"
       : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]",
     collapsed && "justify-center px-[var(--space-2)]",
   );

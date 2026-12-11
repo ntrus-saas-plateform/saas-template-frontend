@@ -182,7 +182,7 @@ function OrganizationsList() {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(10);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");

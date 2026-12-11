@@ -253,7 +253,7 @@ function ProductControlStudio() {
         registryProductsQuery.data,
       ).items.find((p) => p.id === endpointForm.productRegistryId);
       if (!product) {
-        throw new Error("Select a product from the registry");
+        throw new Error("Select a vertical from the registry");
       }
       return productControlApi.createEndpoint({
         productRegistryId: product.id,
@@ -343,7 +343,7 @@ function ProductControlStudio() {
   if (platformLoading) return <ProductControlLoading />;
   if (!canReadAny) {
     return (
-      <ProductControlForbidden description="Product Control requires platform:product_control:read." />
+      <ProductControlForbidden description="You do not have permission to access vertical control." />
     );
   }
 
@@ -358,7 +358,7 @@ function ProductControlStudio() {
 
   return (
     <EdgeStudioShell
-      title="BB · Product Control studio"
+      title="BB · Vertical Control studio"
       description="Hub Edge pour piloter le Business Backend via /control/v1 — endpoints, handshake, exchanges et credentials. Secrets never displayed."
       groups={studioGroups}
       section={tab}
@@ -432,7 +432,7 @@ function ProductControlStudio() {
                 {endpoints.items.length === 0 ? (
                   <ProductControlEmpty
                     title="No endpoints"
-                    description="Register a Product Control endpoint to begin integration."
+                    description="Register a Vertical Control endpoint to begin integration."
                   />
                 ) : (
                   <ProductControlTableShell
@@ -528,7 +528,7 @@ function ProductControlStudio() {
           ) : endpoints.items.length === 0 ? (
             <ProductControlEmpty
               title="No endpoints"
-              description="No Product Control endpoints match the current filters."
+              description="No Vertical Control endpoints match the current filters."
             />
           ) : (
             <>
@@ -536,7 +536,7 @@ function ProductControlStudio() {
                 headers={[
                   "Code",
                   "Status",
-                  "Product",
+                  "Vertical",
                   "Platform",
                   "Contract",
                   "Updated",
@@ -776,7 +776,7 @@ function ProductControlStudio() {
               index === 0 &&
               (!endpointForm.productRegistryId || !endpointForm.platformId)
             ) {
-              return "Product and platform are required.";
+              return "Vertical and platform are required.";
             }
             if (
               index === 1 &&
@@ -804,9 +804,9 @@ function ProductControlStudio() {
                         productRegistryId: e.target.value,
                       }))
                     }
-                    aria-label="Product registry"
+                    aria-label="Vertical registry"
                   >
-                    <option value="">Product registry…</option>
+                    <option value="">Vertical registry…</option>
                     {registryProducts.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -875,7 +875,7 @@ function ProductControlStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="https://product-control.example"
+                    placeholder="https://example.com"
                     value={endpointForm.baseUrl}
                     onChange={(e) =>
                       setEndpointForm((prev) => ({

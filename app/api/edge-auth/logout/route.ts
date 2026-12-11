@@ -47,25 +47,3 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET logout skips CSRF (used as redirect fallback); prefer POST from SPA. */
-export async function GET() {
-  const session = await getEdgeSession();
-  const idToken = session.idToken;
-  session.destroy();
-  try {
-    const { clientId } = edgeKeycloakConfig();
-    if (idToken) {
-      const url = new URL(edgeLogoutEndpoint());
-      url.searchParams.set("id_token_hint", idToken);
-      url.searchParams.set("client_id", clientId);
-      url.searchParams.set(
-        "post_logout_redirect_uri",
-        `${edgeAppOrigin()}/edge/login`,
-      );
-      return NextResponse.redirect(url.toString());
-    }
-  } catch {
-    /* ignore */
-  }
-  return NextResponse.redirect(`${edgeAppOrigin()}/edge/login`);
-}

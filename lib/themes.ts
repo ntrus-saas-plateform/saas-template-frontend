@@ -1,11 +1,13 @@
 /**
- * Atlas ERP — Bibliothèque de thèmes (36 thèmes complets, 18 familles × clair/sombre).
+ * Atlas ERP — Bibliothèque de thèmes (38 thèmes complets, 19 familles × clair/sombre).
  * Tokens extraits de `erp-design-system.html` (référence de design).
  */
 
 export type AtlasThemeId =
   | "corp-light"
   | "corp-dark"
+  | "berry-light"
+  | "berry-dark"
   | "fin-light"
   | "fin-dark"
   | "health-light"
@@ -81,6 +83,22 @@ function t(
 }
 
 export const THEMES: AtlasTheme[] = [
+  // ---- Berry-inspired product theme ----
+  t("berry-light", "Berry", "Berry", "light", {
+    primary: "#673AB7", secondary: "#1565C0", accent: "#0288D1",
+    success: "#2E7D32", warning: "#A84300", danger: "#C62828", info: "#0277BD",
+    bgApp: "#F4F6FA", bgSurface: "#FFFFFF", textPrimary: "#1F2937",
+    textSecondary: "#52607A", textMuted: "#68758A", border: "#E4E7EF",
+    borderStrong: "#C7CCDA", onPrimary: "#FFFFFF",
+  }),
+  t("berry-dark", "Berry", "Berry", "dark", {
+    primary: "#7E57C2", secondary: "#1565C0", accent: "#29B6F6",
+    success: "#66BB6A", warning: "#FFB74D", danger: "#EF5350", info: "#42A5F5",
+    bgApp: "#151B33", bgSurface: "#202943", textPrimary: "#EEF2FF",
+    textSecondary: "#B8C2DC", textMuted: "#8994B1", border: "#2D3856",
+    borderStrong: "#3D4A6B", onPrimary: "#FFFFFF",
+  }),
+
   // ---- Corporate & Professionnel ----
   t("corp-light", "Corporate Slate", "Corporate & Professionnel", "light", {
     primary: "#2563EB", secondary: "#475569", accent: "#0EA5E9",

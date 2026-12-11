@@ -127,7 +127,7 @@ export default function EdgeReadinessPage() {
   function onEvaluate(e: FormEvent) {
     e.preventDefault();
     if (!productId || !versionId) {
-      setEvalError("Product and version are required.");
+      setEvalError("Vertical and version are required.");
       return;
     }
     evaluateMutation.mutate();
@@ -135,15 +135,15 @@ export default function EdgeReadinessPage() {
 
   return (
     <div className="ds-page space-y-[var(--space-5)]">
-      <EdgeContextModeBanner domainLabel="Product readiness" />
+      <EdgeContextModeBanner domainLabel="Vertical readiness" />
       <header className="space-y-[var(--space-1)]">
         <h1 className="type-xl font-semibold text-[var(--text-primary)]">
           Readiness
         </h1>
         <p className="type-sm text-[var(--text-secondary)]">
-          Two distinct assessments: (1) product version{" "}
+          Two distinct assessments: (1) vertical version{" "}
           <strong>publication readiness</strong> and (2){" "}
-          <strong>Product × Market readiness</strong> with mandatory blockers.
+          <strong>Vertical × Market readiness</strong> with mandatory blockers.
           Market dimension provenance is managed under{" "}
           <Link href="/edge/markets" className="text-[var(--primary)] underline">
             Markets
@@ -155,7 +155,7 @@ export default function EdgeReadinessPage() {
       <EdgePermissionGate permission="platform:readiness:evaluate">
         <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
           <h2 className="type-sm font-semibold text-[var(--text-primary)]">
-            Evaluate product
+            Evaluate vertical
           </h2>
           <Button
             size="sm"
@@ -175,7 +175,7 @@ export default function EdgeReadinessPage() {
         <EdgeFormModal
           open={evaluateOpen}
           onOpenChange={setEvaluateOpen}
-          title="Evaluate product"
+          title="Evaluate vertical"
           onSubmit={onEvaluate}
           submitting={evaluateMutation.isPending}
           submitLabel="Evaluate"
@@ -183,7 +183,7 @@ export default function EdgeReadinessPage() {
           testId="evaluate-product-form"
         >
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
-            <Field label="Product" required>
+            <Field label="Vertical" required>
               <Select
                 value={productId}
                 onChange={(e) => {
@@ -191,7 +191,7 @@ export default function EdgeReadinessPage() {
                   setVersionId("");
                 }}
               >
-                <option value="">Select product…</option>
+                <option value="">Select vertical…</option>
                 {(productsQuery.data ?? []).map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} ({p.code})
@@ -215,12 +215,12 @@ export default function EdgeReadinessPage() {
             </Field>
             <Field
               label="Profile code"
-              hint="Optional. Defaults to DEFAULT_PRODUCT_PUBLICATION when empty."
+              hint="Optional. Defaults to the standard vertical publication policy when empty."
             >
               <Input
                 value={profileCode}
                 onChange={(e) => setProfileCode(e.target.value)}
-                placeholder="DEFAULT_PRODUCT_PUBLICATION"
+                placeholder="Standard vertical publication policy"
               />
             </Field>
             <Field
@@ -292,7 +292,7 @@ export default function EdgeReadinessPage() {
           {!evaluations.length ? (
             <EdgeEmptyState
               title="No evaluations yet"
-              description="Run an evaluation against a product version to see results here."
+              description="Run an evaluation against a vertical version to see results here."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">

@@ -300,7 +300,7 @@ export function EdgeCommercialMarketsPanel() {
                       </Link>
                     </Button>
                     <Button asChild variant="outline" size="sm">
-                      <Link href="/edge/readiness">Product readiness</Link>
+                      <Link href="/edge/readiness">Vertical readiness</Link>
                     </Button>
                   </div>
                 </div>

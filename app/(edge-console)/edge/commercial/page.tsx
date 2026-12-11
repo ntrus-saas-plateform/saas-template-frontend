@@ -436,8 +436,7 @@ function EdgeCommercialStudio() {
   });
 
   /**
-   * Canonical UX: one vertical = one product = one workspace.
-   * "Vertical" is the technical name; "Product" is the commercial name for the same scope.
+   * One vertical is the canonical identity and workspace scope.
    * Never ask operators to pick both as independent dimensions.
    */
   const selectedProduct = useMemo(
@@ -918,7 +917,7 @@ function EdgeCommercialStudio() {
       const verticalId = scopeVerticalId;
       if (!verticalId) {
         throw new Error(
-          "Select a product (vertical) or enter a workspace for the market.",
+          "Select a vertical or enter a workspace for the market.",
         );
       }
       return edgeApi.createCommercialMarket({
@@ -981,7 +980,7 @@ function EdgeCommercialStudio() {
         selectedProduct?.verticalId?.trim() || scopeVerticalId;
       if (!productId.trim() || !verticalId) {
         throw new Error(
-          "Select a product (commercial name for the vertical) for the ICP.",
+          "Select a vertical for the ICP.",
         );
       }
       const segmentIds = icpSegmentIds
@@ -1402,7 +1401,7 @@ function EdgeCommercialStudio() {
 
   const createPricingModel = useMutation({
     mutationFn: async () => {
-      if (!productId) throw new Error("Select a product first.");
+      if (!productId) throw new Error("Select a vertical first.");
       return edgeApi.createCommercialPricingModel({
         code: pricingModelCode.trim(),
         name: pricingModelName.trim(),
@@ -1600,7 +1599,7 @@ function EdgeCommercialStudio() {
         selectedProduct?.verticalId?.trim() || scopeVerticalId;
       if (!productId.trim() || !verticalId) {
         throw new Error(
-          "Select a product (commercial name for the vertical) for the value proposition.",
+          "Select a vertical for the value proposition.",
         );
       }
       return edgeApi.createValueProposition({
@@ -1812,7 +1811,7 @@ function EdgeCommercialStudio() {
     <EdgeStudioShell
       title="Commercial Ecosystem"
       domainLabel="Commercial Ecosystem"
-      description="Supervision aggregates Product & Market, Sales, Subscriptions and Billing. Product = vertical (commercial vs technical name for the same workspace). Pipeline ≠ revenue."
+      description="Supervision aggregates Verticals & Markets, Sales, Subscriptions and Billing. A vertical is the commercial and technical identity of its workspace. Pipeline ≠ revenue."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => {
@@ -1841,18 +1840,18 @@ function EdgeCommercialStudio() {
         tab === "configurator") && (
         <div className="max-w-md space-y-[var(--space-1)]">
           <Field
-            label="Product"
-            hint="Commercial name for the vertical workspace (same scope — not a second entity)."
+            label="Vertical"
+            hint="Commercial and technical identity for this workspace."
           >
             <Select
               value={productId}
               onChange={(e) => setProductId(e.target.value)}
-              aria-label="Product (vertical)"
+              aria-label="Vertical"
             >
               <option value="">
                 {activeVerticalId
-                  ? "Active workspace vertical (no catalog product selected)"
-                  : "All products / verticals"}
+                  ? "Active vertical workspace"
+                  : "All verticals"}
               </option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -1976,13 +1975,13 @@ function EdgeCommercialStudio() {
           <div className="grid max-w-xl gap-[var(--space-3)]">
             <h2 className="type-md font-semibold">Beachhead taxonomy</h2>
             <p className="type-sm text-[var(--text-secondary)]">
-              Scoped to the active product / vertical
+              Scoped to the active vertical
               {scopeVerticalLabel ? (
                 <>
                   : <span className="font-medium text-[var(--text-primary)]">{scopeVerticalLabel}</span>
                 </>
               ) : (
-                " — select a product above (or enter a workspace)."
+                " — select a vertical above (or enter a workspace)."
               )}
             </p>
             <p className="type-xs text-[var(--text-muted)]">
@@ -1992,8 +1991,8 @@ function EdgeCommercialStudio() {
           </div>
           {!segmentsVerticalId ? (
             <EdgeEmptyState
-              title="Product / vertical required"
-              description="Enter a workspace or select a product — they are the same commercial scope."
+              title="Vertical required"
+              description="Enter a workspace or select a vertical."
             />
           ) : segmentsQuery.isLoading ||
             profilesQuery.isLoading ||
@@ -2282,7 +2281,7 @@ function EdgeCommercialStudio() {
           ) : (icpsQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No ICPs"
-              description="Ideal customer profiles are product-scoped and versioned."
+              description="Ideal customer profiles are vertical-scoped and versioned."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2329,7 +2328,7 @@ function EdgeCommercialStudio() {
           ) : (packagesQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No solution packages"
-              description="Packages compose P1 capabilities for a single product."
+              description="Packages compose P1 capabilities for a single vertical."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2539,7 +2538,7 @@ function EdgeCommercialStudio() {
           ) : (plansQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No commercial plans"
-              description="Plans are per product. Publication requires commercial readiness."
+              description="Plans are per vertical. Publication requires commercial readiness."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2661,7 +2660,7 @@ function EdgeCommercialStudio() {
           ) : (addonsQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No add-ons"
-              description="Add-ons belong to one product and cannot cross product boundaries."
+              description="Add-ons belong to one vertical and cannot cross vertical boundaries."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -3134,7 +3133,7 @@ function EdgeCommercialStudio() {
 
             <h2 className="type-md font-semibold">Value propositions</h2>
             <p className="type-xs text-[var(--text-muted)]">
-              Positioning statements tied to product + vertical. Quantitative
+              Positioning statements tied to the vertical. Quantitative
               claims require evidence.
             </p>
             <EdgePermissionGate permission="platform:commercial:value_props:manage">
@@ -3154,7 +3153,7 @@ function EdgeCommercialStudio() {
             ) : (valuePropsQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
                 title="No value propositions"
-                description="Value props stay empty until product marketing records them."
+                description="Value props stay empty until vertical marketing records them."
               />
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -3200,7 +3199,7 @@ function EdgeCommercialStudio() {
             (decisionJourneysQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
                 title="No committees or journeys"
-                description="Commercial buying maps stay empty until product marketing defines them."
+                description="Commercial buying maps stay empty until vertical marketing defines them."
               />
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -3284,7 +3283,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!scopeVerticalId) {
               setFormError(
-                "Select a product (vertical) or enter a workspace before registering a market.",
+                "Select a vertical or enter a workspace before registering a market.",
               );
               return;
             }
@@ -3323,9 +3322,9 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <p className="type-sm text-[var(--text-secondary)]">
-            Product / vertical scope:{" "}
+            Vertical scope:{" "}
             <span className="font-medium text-[var(--text-primary)]">
-              {scopeVerticalLabel ?? "not set — select a product above"}
+              {scopeVerticalLabel ?? "not set — select a vertical above"}
             </span>
           </p>
         </EdgeFormModal>
@@ -3446,7 +3445,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!productId || !scopeVerticalId) {
               setFormError(
-                "Select a product above — it is the commercial name for the vertical.",
+                "Select a vertical above.",
               );
               return;
             }
@@ -3479,11 +3478,11 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <p className="type-sm text-[var(--text-secondary)]">
-            Product / vertical scope:{" "}
+            Vertical scope:{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {selectedProduct
                 ? `${selectedProduct.code} — ${selectedProduct.name}`
-                : scopeVerticalLabel ?? "select a product above"}
+                : scopeVerticalLabel ?? "select a vertical above"}
             </span>
           </p>
           <Field label="Segment IDs" hint="Comma-separated segment UUIDs">
@@ -3614,7 +3613,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a product above (commercial name for the vertical).",
+                "Select a vertical above.",
               );
               return;
             }
@@ -3832,7 +3831,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a product above (commercial name for the vertical).",
+                "Select a vertical above.",
               );
               return;
             }
@@ -3901,7 +3900,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a product above (commercial name for the vertical).",
+                "Select a vertical above.",
               );
               return;
             }
@@ -4030,7 +4029,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a product above (commercial name for the vertical).",
+                "Select a vertical above.",
               );
               return;
             }
@@ -4536,7 +4535,7 @@ function EdgeCommercialStudio() {
             e.preventDefault();
             if (!productId.trim() || !scopeVerticalId) {
               setFormError(
-                "Select a product above — it is the commercial name for the vertical.",
+                "Select a vertical above.",
               );
               return;
             }
@@ -4562,11 +4561,11 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <p className="type-sm text-[var(--text-secondary)]">
-            Product / vertical scope:{" "}
+            Vertical scope:{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {selectedProduct
                 ? `${selectedProduct.code} — ${selectedProduct.name}`
-                : scopeVerticalLabel ?? "select a product above"}
+                : scopeVerticalLabel ?? "select a vertical above"}
             </span>
           </p>
           <Field label="Target audience">
@@ -4691,9 +4690,7 @@ function EdgeCommercialStudio() {
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId) {
-              setFormError(
-                "Select a product above (commercial name for the vertical).",
-              );
+              setFormError("Select a vertical above.");
               return;
             }
             createEnterprise.mutate();
@@ -4979,7 +4976,7 @@ function EdgeCommercialStudio() {
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           if (!productId || !configPlanId) {
-            setFormError("Select a product and plan.");
+            setFormError("Select a vertical and plan.");
             return;
           }
           configureOffer.mutate();
@@ -5036,7 +5033,7 @@ function EdgeCommercialStudio() {
           <div className="flex max-h-40 flex-col gap-[var(--space-2)] overflow-y-auto rounded-lg border border-[var(--border)] p-[var(--space-3)]">
             {(addonsQuery.data ?? []).length === 0 ? (
               <p className="type-xs text-[var(--text-muted)]">
-                No add-ons for this product.
+                No add-ons for this vertical.
               </p>
             ) : (
               (addonsQuery.data ?? []).map((addon) => (
@@ -5101,7 +5098,7 @@ function EdgeCommercialStudio() {
             label: "Scope",
             content: (
               <>
-                <Field label="Product code" required>
+                <Field label="Vertical code" required>
                   <Select
                     value={wizardProductCode}
                     onChange={(e) =>

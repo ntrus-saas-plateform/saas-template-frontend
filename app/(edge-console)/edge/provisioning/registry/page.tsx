@@ -63,7 +63,7 @@ type TabId =
 const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   {
     id: "products",
-    label: "Products",
+    label: "Verticals",
     permissions: ["platform:product_registry:read"],
   },
   {
@@ -109,7 +109,7 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
 const REGISTRY_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const REGISTRY_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Products", itemIds: ["products", "versions"] },
+  { title: "Verticals", itemIds: ["products", "versions"] },
   { title: "Runtime", itemIds: ["platforms", "environments", "profiles"] },
   {
     title: "Governance",
@@ -538,7 +538,7 @@ function RegistryManagementStudio() {
   if (platformLoading) return <EdgeLoadingState />;
   if (!canReadAny) {
     return (
-      <EdgeForbiddenState description="Registry Management requires at least one platform:product_registry / platforms / environments / profiles / contracts / compatibility / history read permission." />
+      <EdgeForbiddenState description="Registry Management requires access to at least one registry area." />
     );
   }
 
@@ -579,7 +579,7 @@ function RegistryManagementStudio() {
   return (
     <EdgeStudioShell
       title="Registry studio"
-      description="Product, platform, runtime environment, deployment profile, and control-contract registries. Compatibility evaluation is deterministic — no mock success paths."
+      description="Vertical, platform, runtime environment, deployment profile, and control-contract registries. Compatibility evaluation is deterministic — no mock success paths."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => switchTab(id as TabId)}
@@ -612,9 +612,9 @@ function RegistryManagementStudio() {
                   setOffset(0);
                   setVersionProductId(e.target.value);
                 }}
-                aria-label="Product registry"
+                aria-label="Vertical registry"
               >
-                <option value="">Select product registry…</option>
+                <option value="">Select vertical…</option>
                 {registryProducts.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.code} — {p.name}
@@ -756,7 +756,7 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={productOpen}
           onOpenChange={setProductOpen}
-          title="Create product registry entry"
+          title="Create vertical registry entry"
           onSubmit={() => createProduct.mutate()}
           submitting={createProduct.isPending}
           submitLabel="Create"
@@ -773,7 +773,7 @@ function RegistryManagementStudio() {
                 setProductForm({ ...productForm, productId: e.target.value })
               }
             >
-              <option value="">Catalog product…</option>
+              <option value="">Select vertical…</option>
               {catalogProducts.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code} — {p.name}
@@ -1073,7 +1073,7 @@ function RegistryManagementStudio() {
           validateStep={(index) => {
             if (index !== 0) return true;
             if (!contractForm.productId || !contractForm.platformId) {
-              return "Catalog product and platform are required.";
+              return "Vertical and platform are required.";
             }
             return true;
           }}
@@ -1094,7 +1094,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Catalog product…</option>
+                    <option value="">Select vertical…</option>
                     {catalogProducts.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -1199,7 +1199,7 @@ function RegistryManagementStudio() {
               !compatForm.productRegistryId ||
               !compatForm.technicalVersionId
             ) {
-              return "Select a product registry and technical version.";
+              return "Select a vertical registry and technical version.";
             }
             return true;
           }}
@@ -1221,7 +1221,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Product registry…</option>
+                    <option value="">Vertical registry…</option>
                     {registryProducts.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -1363,7 +1363,7 @@ function ProductsTab({
       {canManage ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
-            Create product registry entry
+            Create vertical registry entry
           </p>
           <div className="md:col-span-2">
             <Button
@@ -1371,14 +1371,14 @@ function ProductsTab({
               onClick={onCreateOpen}
               data-testid="create-product-registry-entry-open"
             >
-              Create product registry entry
+              Create vertical registry entry
             </Button>
           </div>
         </div>
       ) : null}
 
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading products…" />
+        <EdgeLoadingState label="Loading verticals…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1386,8 +1386,8 @@ function ProductsTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No product registry entries"
-          description="Create a registry entry linked to a catalog product."
+          title="No vertical registry entries"
+          description="Create a registry entry linked to a vertical."
         />
       ) : (
         <>
@@ -1395,7 +1395,7 @@ function ProductsTab({
             headers={[
               "Code",
               "Name",
-              "Product",
+              "Vertical",
               "Status",
               "Certification",
               "Provisionable",
@@ -1464,8 +1464,8 @@ function VersionsTab({
   if (!productId) {
     return (
       <EdgeEmptyState
-        title="Select a product registry"
-        description="Technical versions are scoped to a product registry entry."
+        title="Select a vertical"
+        description="Technical versions are scoped to a vertical registry entry."
       />
     );
   }
@@ -1498,7 +1498,7 @@ function VersionsTab({
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
           title="No technical versions"
-          description="Publish a technical version for this product registry."
+          description="Publish a technical version for this vertical registry."
         />
       ) : (
         <>
@@ -1583,7 +1583,7 @@ function PlatformsTab({
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
           title="No platforms"
-          description="Register a product platform before binding environments."
+          description="Register a platform before binding environments."
         />
       ) : (
         <>
@@ -1849,7 +1849,7 @@ function ContractsTab({
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
           title="No control contracts"
-          description="Create a product control contract between a catalog product and platform."
+          description="Create a vertical control contract between a vertical and platform."
         />
       ) : (
         <>
@@ -1857,7 +1857,7 @@ function ContractsTab({
             headers={[
               "Code",
               "Version",
-              "Product",
+              "Vertical",
               "Platform",
               "Status",
               "Immutable",
@@ -1956,7 +1956,7 @@ function CompatibilityTab({
       ) : (
         <>
           <RegistryTableShell
-            headers={["Result", "Product", "Platform", "Reasons", "Evaluated"]}
+            headers={["Result", "Vertical", "Platform", "Reasons", "Evaluated"]}
           >
             {list.items.map((row) => (
               <tr

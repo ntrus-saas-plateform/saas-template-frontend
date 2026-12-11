@@ -31,9 +31,9 @@ export function createBffAuthSessionHandlers(): Omit<AuthSession, "status"> {
     user: null,
     getAccessToken: async () => undefined,
     login: async () => {
-      // OAuth must leave the SPA document; router.push is insufficient for BFF login.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full navigation to Route Handler
-      window.location.assign("/api/auth/login");
+      // Start Edge's BFF flow directly; /edge/login is an optional UI entry point.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full navigation to OAuth Route Handler
+      window.location.assign("/api/edge-auth/login?next=%2Fedge");
     },
     logout: async () => {
       const headers = new Headers();

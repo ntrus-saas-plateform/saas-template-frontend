@@ -1,4 +1,4 @@
-export type Locale = "en" | "fr";
+export type Locale = "en" | "fr" | "sw";
 
 const messages = {
   en: {
@@ -126,10 +126,14 @@ const messages = {
 export type MessageKey = keyof (typeof messages)["en"];
 
 export function t(locale: Locale, key: MessageKey): string {
-  return messages[locale][key] ?? messages.en[key] ?? key;
+  const localized = locale === "fr" ? messages.fr : messages.en;
+  return localized[key] ?? messages.en[key] ?? key;
 }
 
 export function detectLocale(): Locale {
   if (typeof navigator === "undefined") return "en";
-  return navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
+  const language = navigator.language.toLowerCase();
+  if (language.startsWith("fr")) return "fr";
+  if (language.startsWith("sw")) return "sw";
+  return "en";
 }

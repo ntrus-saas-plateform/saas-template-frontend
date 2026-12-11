@@ -696,8 +696,8 @@ function EdgeReconciliationStudio() {
             value={runForm.productId}
             onChange={(v) => setRunForm((f) => ({ ...f, productId: v }))}
             options={productPickOptions}
-            placeholder="Select product (optional)"
-            fallbackPlaceholder="productId (UUID)"
+            placeholder="Select vertical (optional)"
+            fallbackPlaceholder="Vertical ID (UUID)"
           />
           <label className="flex items-center gap-2 type-sm md:col-span-2">
             <input

@@ -53,7 +53,7 @@ const SECTION_META: Record<
   }
 > = {
   products: {
-    title: "Product registry",
+    title: "Vertical registry",
     read: "platform:product_registry:read",
     manage: "platform:product_registry:manage",
     certify: "platform:product_registry:certify",
@@ -461,7 +461,7 @@ function DetailFields({
         <RegistryInfoCard title="Identity">
           <RegistryRow label="Code" value={r.code} />
           <RegistryRow label="Name" value={r.name} />
-          <RegistryRow label="Product ID" value={r.productId} mono />
+          <RegistryRow label="Vertical ID" value={r.productId} mono />
           <RegistryRow
             label="Vertical category"
             value={r.verticalCategory ?? "—"}
@@ -499,7 +499,7 @@ function DetailFields({
           <RegistryRow label="Technical version" value={r.technicalVersion} />
           <RegistryRow label="Release channel" value={r.releaseChannel} />
           <RegistryRow
-            label="Product registry"
+            label="Vertical registry"
             value={r.productRegistryId}
             mono
           />
@@ -637,7 +637,7 @@ function DetailFields({
           <RegistryRow label="Code" value={r.contractCode} />
           <RegistryRow label="Version" value={r.contractVersion} />
           <RegistryRow label="Schema version" value={r.schemaVersion} />
-          <RegistryRow label="Product" value={r.productId} mono />
+          <RegistryRow label="Vertical" value={r.productId} mono />
           <RegistryRow label="Platform" value={r.platformId} mono />
           <RegistryRow label="Connectivity" value={r.connectivityModel} />
         </RegistryInfoCard>
@@ -677,7 +677,7 @@ function DetailFields({
       </RegistryInfoCard>
       <RegistryInfoCard title="Refs & reasons">
         <RegistryRow
-          label="Product registry"
+          label="Vertical registry"
           value={r.productRegistryId ?? "—"}
           mono
         />

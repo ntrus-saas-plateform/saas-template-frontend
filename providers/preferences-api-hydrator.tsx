@@ -26,7 +26,7 @@ export function PreferencesApiHydrator() {
 
         const locale = settings["localization.locale"];
         if (
-          (locale === "en" || locale === "fr") &&
+          (locale === "en" || locale === "fr" || locale === "sw") &&
           sessionOverrides["localization.locale"] === undefined
         ) {
           prefs.setLocale(locale);

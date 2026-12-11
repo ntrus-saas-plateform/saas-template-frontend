@@ -78,7 +78,7 @@ function InvitationsPanel() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     const t = window.setTimeout(() => setSearch(searchInput.trim()), 250);

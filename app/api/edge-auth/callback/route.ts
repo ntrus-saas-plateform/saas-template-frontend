@@ -25,19 +25,21 @@ export async function GET(req: NextRequest) {
     !code ||
     !state ||
     state !== session.oauthState ||
-    !session.pkceVerifier
+    !session.pkceVerifier ||
+    !session.oidcNonce
   ) {
     return redirectAuthError("invalid_state");
   }
 
   try {
-    await completeEdgeLogin({
+    const returnTo = await completeEdgeLogin({
       code,
       codeVerifier: session.pkceVerifier,
       redirectUri: `${edgeAppOrigin()}/api/edge-auth/callback`,
+      nonce: session.oidcNonce,
     });
     await ensureEdgeCsrfCookie();
-    return NextResponse.redirect(`${edgeAppOrigin()}/edge`);
+    return NextResponse.redirect(new URL(returnTo, edgeAppOrigin()));
   } catch (e) {
     if (process.env.NODE_ENV === "development") {
       console.error("[edge-auth/callback]", e);

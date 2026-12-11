@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShellChrome } from "@/components/shell/shell-chrome";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
@@ -73,12 +74,6 @@ function AuthGateInner({ children }: { children: ReactNode }) {
     /session expired|not authenticated/i.test(platform.error?.message ?? "");
 
   useEffect(() => {
-    if (!sessionExpired) return;
-    // BFF still has a cookie, but the API rejected the access token — re-auth.
-    void auth.login();
-  }, [sessionExpired, auth]);
-
-  useEffect(() => {
     if (!platform.isError || sessionExpired) return;
     if (process.env.NODE_ENV !== "development") return;
     reportClientError(platform.error ?? new Error("Platform boot failed"), {
@@ -100,7 +95,21 @@ function AuthGateInner({ children }: { children: ReactNode }) {
     );
   }
 
-  if (auth.status === "anonymous" || sessionExpired) {
+  if (sessionExpired) {
+    return (
+      <SignInScreen
+        title="This session cannot access the ERP API"
+        description="This frontend is configured for the Edge Admin realm. Open the Edge Admin Console to continue."
+        action={
+          <Button asChild className="signin-dark__login w-full" size="lg">
+            <Link href="/edge/login">Open Edge Admin Console</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (auth.status === "anonymous") {
     return (
       <SignInScreen
         alert={authAlert}

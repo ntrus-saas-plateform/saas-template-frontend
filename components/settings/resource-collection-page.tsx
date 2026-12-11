@@ -17,6 +17,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
+import { KpiCard } from "@/components/ui/kpi-card";
 import { hasPermission } from "@/lib/access/permissions";
 import type { FieldControl } from "@/lib/settings/field-catalog";
 import type { SelectOption } from "@/lib/settings/options";
@@ -189,6 +190,8 @@ export function ResourceCollectionPage({
       })),
     [query.data?.data],
   );
+  const activeCount = rows.filter((row) => catalogActive(row) === true).length;
+  const hasStatusMetric = rows.some((row) => catalogActive(row) !== null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -375,6 +378,16 @@ export function ResourceCollectionPage({
       <DataTable
         columns={columns}
         rows={filtered}
+        directoryTitle={title}
+        directoryDescription={description}
+        summary={
+          <>
+            <KpiCard label="Total records" value={rows.length} />
+            {hasStatusMetric ? (
+              <KpiCard label="Active records" value={activeCount} />
+            ) : null}
+          </>
+        }
         search={{
           value: search,
           onChange: setSearch,

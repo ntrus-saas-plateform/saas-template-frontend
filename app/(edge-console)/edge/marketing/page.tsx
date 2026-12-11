@@ -1143,9 +1143,9 @@ function EdgeMarketingStudio() {
             className={fieldControlClass}
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
-            aria-label="Filter by product"
+            aria-label="Filter by vertical"
           >
-            <option value="">All products</option>
+            <option value="">All verticals</option>
             {(productsQuery.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({p.code})
@@ -1217,7 +1217,7 @@ function EdgeMarketingStudio() {
           ) : (strategiesQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No strategies"
-              description="Define product, vertical or global marketing strategies first."
+              description="Define vertical or global marketing strategies first."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -1309,7 +1309,7 @@ function EdgeMarketingStudio() {
           ) : (campaignsQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No campaigns"
-              description="Publication requires FINAL approval and a commercially available product."
+              description="Publication requires FINAL approval and a commercially available vertical."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2327,7 +2327,7 @@ function EdgeMarketingStudio() {
           title="Create campaign"
           onSubmit={() => {
             if (!productId) {
-              setFormError("Select a product before creating a campaign.");
+              setFormError("Select a vertical before creating a campaign.");
               return;
             }
             createCampaign.mutate();
@@ -2361,7 +2361,7 @@ function EdgeMarketingStudio() {
             >
               <option value="LEAD_GENERATION">Lead generation</option>
               <option value="DEMO_REQUEST">Demo request</option>
-              <option value="PRODUCT_LAUNCH">Product launch</option>
+              <option value="PRODUCT_LAUNCH">Vertical launch</option>
               <option value="VERTICAL_ACQUISITION">Vertical acquisition</option>
               <option value="FREE_TRIAL_ACQUISITION">Free trial</option>
             </Select>
@@ -2595,7 +2595,7 @@ function EdgeMarketingStudio() {
               onChange={(e) => setConsentPurpose(e.target.value)}
             >
               <option value="MARKETING">Marketing</option>
-              <option value="PRODUCT_UPDATES">Product updates</option>
+              <option value="PRODUCT_UPDATES">Vertical updates</option>
               <option value="SALES_OUTREACH">Sales outreach</option>
             </Select>
           </Field>

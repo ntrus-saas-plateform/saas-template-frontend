@@ -21,7 +21,13 @@ export async function GET(req: NextRequest) {
   }
 
   const session = await getSession();
-  if (!code || !state || state !== session.oauthState || !session.pkceVerifier) {
+  if (
+    !code ||
+    !state ||
+    state !== session.oauthState ||
+    !session.pkceVerifier ||
+    !session.oidcNonce
+  ) {
     return redirectAuthError("invalid_state");
   }
 
@@ -30,6 +36,7 @@ export async function GET(req: NextRequest) {
       code,
       codeVerifier: session.pkceVerifier,
       redirectUri: `${appOrigin()}/api/auth/callback`,
+      nonce: session.oidcNonce,
     });
     await ensureCsrfCookie();
     return NextResponse.redirect(`${appOrigin()}/`);

@@ -328,3 +328,7 @@ export function useA11y() {
   if (!ctx) throw new Error("useA11y must be used within A11yProvider");
   return ctx;
 }
+
+export function useOptionalA11y() {
+  return useContext(A11yContext);
+}

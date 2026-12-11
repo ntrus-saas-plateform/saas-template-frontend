@@ -28,6 +28,7 @@ export async function applyTokenResponse(
   };
   session.pkceVerifier = undefined;
   session.oauthState = undefined;
+  session.oidcNonce = undefined;
   await session.save();
 }
 
@@ -58,9 +59,14 @@ export async function completeLogin(params: {
   code: string;
   codeVerifier: string;
   redirectUri: string;
+  nonce: string;
 }) {
   const session = await getSession();
   const tokens = await exchangeCode(params);
+  const claims = parseIdTokenClaims(tokens.id_token);
+  if (!tokens.id_token || claims.nonce !== params.nonce) {
+    throw new Error("ID token nonce mismatch");
+  }
   await applyTokenResponse(session, tokens);
 }
 

@@ -829,7 +829,7 @@ function EdgeSubscriptionsStudio() {
                         {String(s.subscriptionNumber ?? s.id)}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        Account {String(s.accountId).slice(0, 8)}… · Product{" "}
+                        Account {String(s.accountId).slice(0, 8)}… · Vertical{" "}
                         {String(s.productId).slice(0, 8)}…
                       </p>
                     </div>
@@ -1231,7 +1231,7 @@ function EdgeSubscriptionsStudio() {
               required
             />
           </Field>
-          <Field label="Product" required>
+          <Field label="Vertical" required>
             <ListOrUuidField
               value={draftForm.productId}
               onChange={(v) =>
@@ -1243,8 +1243,8 @@ function EdgeSubscriptionsStudio() {
                 }))
               }
               options={productPickOptions}
-              placeholder="Select product"
-              fallbackPlaceholder="Product ID"
+              placeholder="Select vertical"
+              fallbackPlaceholder="Vertical ID"
               required
             />
           </Field>
@@ -1439,8 +1439,8 @@ function EdgeSubscriptionsStudio() {
               setTrialForm((s) => ({ ...s, productId: v }))
             }
             options={productPickOptions}
-            placeholder="Select product"
-            fallbackPlaceholder="Product ID"
+            placeholder="Select vertical"
+            fallbackPlaceholder="Vertical ID"
             required
           />
           <input

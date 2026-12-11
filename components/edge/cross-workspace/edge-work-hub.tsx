@@ -1104,7 +1104,7 @@ export function EdgeWorkHub() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="type-sm text-[var(--text-secondary)]">
                     Authoritative P7 workflow engine
-                    {scope ? " · scoped by vertical→product" : " · platform-wide"}{" "}
+                    {scope ? " · scoped by vertical" : " · platform-wide"}{" "}
                     ·{" "}
                     <Link
                       className="underline"
@@ -2345,15 +2345,9 @@ export function EdgeWorkHub() {
           >
             <p className="type-sm text-[var(--text-secondary)]">
               Edge Notification Center uses operational alerts + delivery log
-              (P9). Acknowledge updates the ops alert lifecycle. Identity inbox
-              mark-as-read stays on{" "}
-              <Link
-                href="/identity/users"
-                className="underline underline-offset-2"
-              >
-                Identity
-              </Link>{" "}
-              — intentional SoT split (not merged here).
+              (P9). Acknowledge updates the ops alert lifecycle. Customer
+              accounts and identity inbox actions remain managed by the
+              applicable Business Backend, outside Edge administrator management.
             </p>
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">

@@ -17,7 +17,7 @@ export function EdgeStudioPageHeader({
   return (
     <header
       className={cn(
-        "flex flex-wrap items-start justify-between gap-[var(--space-4)] border-b border-[var(--border)] pb-[var(--space-4)]",
+        "flex flex-wrap items-start justify-between gap-[var(--space-3)] border-b border-[var(--border)] pb-[var(--space-3)]",
         className,
       )}
       data-testid="edge-studio-page-header"

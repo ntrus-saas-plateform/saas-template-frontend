@@ -48,8 +48,11 @@ const HOUR12_KEY = "edge.hour12";
 function readLocale(): Locale {
   if (typeof window === "undefined") return "en";
   const stored = localStorage.getItem(LOCALE_KEY);
-  if (stored === "en" || stored === "fr") return stored;
-  return navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
+  if (stored === "en" || stored === "fr" || stored === "sw") return stored;
+  const language = navigator.language.toLowerCase();
+  if (language.startsWith("fr")) return "fr";
+  if (language.startsWith("sw")) return "sw";
+  return "en";
 }
 
 function readSidebar(): boolean {
@@ -77,9 +80,9 @@ function readMotion(): boolean {
 }
 
 function readAtlasTheme(): AtlasThemeId {
-  if (typeof window === "undefined") return "corp-light";
+  if (typeof window === "undefined") return "berry-dark";
   const v = localStorage.getItem(ATLAS_THEME_KEY);
-  return v && isThemeKnown(v) ? v : "corp-light";
+  return v && isThemeKnown(v) ? v : "berry-dark";
 }
 
 function readTimezone(): string {

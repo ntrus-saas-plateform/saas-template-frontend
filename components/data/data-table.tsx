@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -63,8 +64,12 @@ export function DataTable<T extends { id: string }>({
   columns,
   rows,
   empty,
+  directoryTitle,
+  directoryDescription,
+  summary,
   search,
   toolbar,
+  toolbarPanel,
   footer,
   pagination,
   onRefresh,
@@ -72,13 +77,15 @@ export function DataTable<T extends { id: string }>({
   addAction,
   onRowClick,
   resourceKey,
-  selectable = true,
+  selectable,
   bulkActions,
   onSelectionChange,
   sort: controlledSort,
   onSortChange,
   rowNumber = true,
   rowNumberStart,
+  isRowSelectable,
+  selectionResetKey = 0,
   columnPicker = false,
   csvExport = false,
   localSearch = true,
@@ -87,8 +94,12 @@ export function DataTable<T extends { id: string }>({
   columns: DataTableColumn<T>[];
   rows: T[];
   empty?: ReactNode;
+  directoryTitle?: string;
+  directoryDescription?: string;
+  summary?: ReactNode;
   search?: DataTableSearch;
   toolbar?: ReactNode;
+  toolbarPanel?: ReactNode;
   footer?: ReactNode;
   pagination?: DataTablePagination;
   onRefresh?: () => void;
@@ -103,6 +114,8 @@ export function DataTable<T extends { id: string }>({
   onSortChange?: (sort: SortState) => void;
   rowNumber?: boolean;
   rowNumberStart?: number;
+  isRowSelectable?: (row: T) => boolean;
+  selectionResetKey?: number;
   densityToggle?: boolean;
   columnPicker?: boolean;
   csvExport?: boolean;
@@ -111,10 +124,23 @@ export function DataTable<T extends { id: string }>({
   fill?: boolean;
 }) {
   const saved = useSavedViews(resourceKey ?? "__none__");
+  const rowSelectionEnabled = selectable ?? Boolean(bulkActions?.length);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const previousSelectionResetKey = useRef(selectionResetKey);
+  useEffect(() => {
+    if (previousSelectionResetKey.current === selectionResetKey) return;
+    previousSelectionResetKey.current = selectionResetKey;
+    setSelected(new Set());
+    onSelectionChange?.([]);
+  }, [selectionResetKey, onSelectionChange]);
   const [localSort, setLocalSort] = useState<SortState>(null);
-  const [localPage, setLocalPage] = useState(1);
-  const [localPageSize, setLocalPageSize] = useState(5);
+  const [localPageSize, setLocalPageSize] = useState(10);
+  const [localPageState, setLocalPageState] = useState<{
+    rows: T[] | null;
+    pageSize: number;
+    filterKey: string;
+    page: number;
+  }>({ rows: null, pageSize: 10, filterKey: "", page: 1 });
   const [localQuery, setLocalQuery] = useState("");
   const sort = controlledSort !== undefined ? controlledSort : localSort;
 
@@ -188,11 +214,14 @@ export function DataTable<T extends { id: string }>({
     });
   }, [sortedRows, search, localQuery]);
 
-  useEffect(() => {
-    setLocalPage(1);
-  }, [filteredRows.length, localPageSize, localQuery]);
-
   const usingLocalPagination = !pagination;
+  const localFilterKey = search?.value ?? localQuery;
+  const localPage =
+    localPageState.rows === filteredRows &&
+    localPageState.pageSize === localPageSize &&
+    localPageState.filterKey === localFilterKey
+      ? localPageState.page
+      : 1;
   const page = pagination?.page ?? localPage;
   const pageSize = pagination?.pageSize ?? localPageSize;
   const total = pagination?.total ?? filteredRows.length;
@@ -200,37 +229,54 @@ export function DataTable<T extends { id: string }>({
     ? filteredRows.slice((page - 1) * pageSize, page * pageSize)
     : filteredRows;
   const startIndex = rowNumberStart ?? (page - 1) * pageSize + 1;
+  const selectableDisplayRows = displayRows.filter(
+    (row) => isRowSelectable?.(row) ?? true,
+  );
+  const selectedDisplayCount = selectableDisplayRows.filter((row) =>
+    selected.has(row.id),
+  ).length;
   const effectivePagination: DataTablePagination = pagination ?? {
     page,
     pageSize,
     total,
-    onPageChange: setLocalPage,
+    onPageChange: (nextPage) =>
+      setLocalPageState({
+        rows: filteredRows,
+        pageSize: localPageSize,
+        filterKey: localFilterKey,
+        page: nextPage,
+      }),
     onPageSizeChange: (size) => {
       setLocalPageSize(size);
-      setLocalPage(1);
+      setLocalPageState({
+        rows: filteredRows,
+        pageSize: size,
+        filterKey: localFilterKey,
+        page: 1,
+      });
     },
   };
 
-  const toggleSelect = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      onSelectionChange?.([...next]);
-      return next;
-    });
+  const toggleSelect = (row: T) => {
+    if (isRowSelectable && !isRowSelectable(row)) return;
+    const next = new Set(selected);
+    if (next.has(row.id)) next.delete(row.id);
+    else next.add(row.id);
+    setSelected(next);
+    onSelectionChange?.([...next]);
   };
 
   const toggleAll = () => {
-    setSelected((prev) => {
-      if (prev.size === displayRows.length) {
-        onSelectionChange?.([]);
-        return new Set();
-      }
-      const next = new Set(displayRows.map((r) => r.id));
-      onSelectionChange?.([...next]);
-      return next;
-    });
+    const allVisibleSelected =
+      selectableDisplayRows.length > 0 &&
+      selectableDisplayRows.every((row) => selected.has(row.id));
+    const next = new Set(selected);
+    for (const row of selectableDisplayRows) {
+      if (allVisibleSelected) next.delete(row.id);
+      else next.add(row.id);
+    }
+    setSelected(next);
+    onSelectionChange?.([...next]);
   };
 
   const exportCsv = useCallback(() => {
@@ -273,7 +319,7 @@ export function DataTable<T extends { id: string }>({
   const chromeRight = onRefresh || addAction || csvExport;
   const chrome =
     effectiveSearch || toolbar || chromeRight ? (
-      <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
+      <div className="flex flex-wrap items-start justify-between gap-[var(--space-3)]">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-[var(--space-2)]">
           {effectiveSearch ? (
             <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
@@ -353,17 +399,18 @@ export function DataTable<T extends { id: string }>({
       </div>
     ) : null;
 
-  const bulk = selectable ? (
-    <BulkActionBar
-      selectedCount={selected.size}
-      selectedIds={[...selected]}
-      actions={bulkActions ?? []}
-      onClear={() => {
-        setSelected(new Set());
-        onSelectionChange?.([]);
-      }}
-    />
-  ) : null;
+  const bulk =
+    rowSelectionEnabled && bulkActions?.length && selected.size > 0 ? (
+      <BulkActionBar
+        selectedCount={selected.size}
+        selectedIds={[...selected]}
+        actions={bulkActions ?? []}
+        onClear={() => {
+          setSelected(new Set());
+          onSelectionChange?.([]);
+        }}
+      />
+    ) : null;
 
   const footerNode = (
     <>
@@ -383,42 +430,94 @@ export function DataTable<T extends { id: string }>({
   const showEmpty = !filteredRows.length && empty;
 
   const bodyScrollClass = cn(
-    "overflow-auto",
-    fill ? "min-h-0 flex-1 max-h-full" : "max-h-[calc(100dvh-14rem)]",
+    fill ? "min-h-0 flex-1" : "max-h-[min(50dvh,36rem)]",
   );
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-[var(--space-4)]",
+        "flex min-h-0 flex-col gap-[var(--space-4)]",
         fill && "min-h-0 flex-1",
       )}
     >
-      {chrome ? <div className="shrink-0">{chrome}</div> : null}
-      {columnToggle ? <div className="shrink-0">{columnToggle}</div> : null}
-      {bulk ? <div className="shrink-0">{bulk}</div> : null}
-      {showEmpty ? (
-        <div className={cn(fill && "min-h-0 flex-1 overflow-auto")}>{empty}</div>
-      ) : (
-        <>
+      {summary ? (
+        <div
+          className="grid shrink-0 gap-[var(--space-3)]"
+          style={{
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
+          }}
+        >
+          {summary}
+        </div>
+      ) : null}
+      <section
+        className={cn(
+          "flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]",
+          fill && "flex-1",
+        )}
+      >
+        {directoryTitle || directoryDescription ? (
+          <header className="shrink-0 border-b border-[var(--border)] px-[var(--space-4)] py-[var(--space-2)]">
+            {directoryTitle ? (
+              <h2 className="type-md font-semibold text-[var(--text-primary)]">
+                {directoryTitle}
+              </h2>
+            ) : null}
+            {directoryDescription ? (
+              <p className="mt-1 type-xs text-[var(--text-secondary)]">
+                {directoryDescription}
+              </p>
+            ) : null}
+          </header>
+        ) : null}
+        {chrome ? (
+          <div className="shrink-0 border-b border-[var(--border)] p-[var(--space-4)]">
+            {chrome}
+          </div>
+        ) : null}
+        {toolbarPanel ? (
+          <div className="max-h-[min(35dvh,24rem)] shrink-0 overflow-y-auto border-b border-[var(--border)] p-[var(--space-4)]">
+            {toolbarPanel}
+          </div>
+        ) : null}
+        {columnToggle ? (
+          <div className="shrink-0 border-b border-[var(--border)] px-[var(--space-4)] py-[var(--space-3)]">
+            {columnToggle}
+          </div>
+        ) : null}
+        {bulk ? (
+          <div
+            data-testid="data-table-bulk-actions"
+            className="shrink-0 border-b border-[var(--border)] p-[var(--space-3)]"
+          >
+            {bulk}
+          </div>
+        ) : null}
+        {showEmpty ? (
           <div
             className={cn(
-              "hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] sm:block",
-              bodyScrollClass,
+              "p-[var(--space-4)]",
+              fill && "min-h-0 flex-1 overflow-auto",
             )}
           >
+            {empty}
+          </div>
+        ) : (
+          <>
+            <div className={cn("hidden overflow-auto sm:block", bodyScrollClass)}>
             <table className="w-full min-w-[36rem] border-collapse text-left type-sm">
               <thead className="sticky top-0 z-[1]">
                 <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-secondary)]">
-                  {selectable ? (
+                  {rowSelectionEnabled ? (
                     <th className="w-10 px-[var(--space-3)] py-2.5" scope="col">
                       <Checkbox
                         compact
                         aria-label="Tout sélectionner"
-                        checked={
-                          displayRows.length > 0 &&
-                          selected.size === displayRows.length
-                        }
+                        checked={selectableDisplayRows.length > 0 &&
+                          selectedDisplayCount === selectableDisplayRows.length}
+                        indeterminate={selectedDisplayCount > 0 &&
+                          selectedDisplayCount < selectableDisplayRows.length}
+                        disabled={!selectableDisplayRows.length}
                         onChange={toggleAll}
                       />
                     </th>
@@ -436,7 +535,7 @@ export function DataTable<T extends { id: string }>({
                       key={col.id}
                       scope="col"
                       className={cn(
-                        "px-[var(--space-3)] py-2.5 type-xs font-semibold",
+                        "px-[var(--space-3)] py-2.5 type-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]",
                         alignClass(col),
                         col.className,
                       )}
@@ -480,7 +579,7 @@ export function DataTable<T extends { id: string }>({
                     )}
                     onClick={() => onRowClick?.(row)}
                   >
-                    {selectable ? (
+                    {rowSelectionEnabled ? (
                       <td
                         className="px-[var(--space-3)] py-2.5"
                         onClick={(e) => e.stopPropagation()}
@@ -489,7 +588,8 @@ export function DataTable<T extends { id: string }>({
                           compact
                           aria-label={`Sélectionner ${row.id}`}
                           checked={selected.has(row.id)}
-                          onChange={() => toggleSelect(row.id)}
+                          disabled={isRowSelectable ? !isRowSelectable(row) : false}
+                          onChange={() => toggleSelect(row)}
                         />
                       </td>
                     ) : null}
@@ -515,56 +615,64 @@ export function DataTable<T extends { id: string }>({
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
 
-          <div className={cn("flex flex-col gap-[var(--space-3)] sm:hidden", bodyScrollClass)}>
-            {displayRows.map((row, index) => (
-              <article
-                key={row.id}
-                className={cn(
-                  "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]",
-                  onRowClick && "cursor-pointer",
-                )}
-                onClick={() => onRowClick?.(row)}
-              >
-                <div className="mb-[var(--space-3)] flex items-center justify-between gap-2">
-                  {selectable ? (
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        compact
-                        aria-label={`Sélectionner ${row.id}`}
-                        checked={selected.has(row.id)}
-                        onChange={() => toggleSelect(row.id)}
-                      />
-                    </div>
-                  ) : (
-                    <span />
+            <div
+              className={cn(
+                "flex flex-col gap-[var(--space-3)] overflow-auto p-[var(--space-4)] sm:hidden",
+                bodyScrollClass,
+              )}
+            >
+              {displayRows.map((row, index) => (
+                <article
+                  key={row.id}
+                  className={cn(
+                    "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]",
+                    onRowClick && "cursor-pointer",
                   )}
-                  {rowNumber ? (
-                    <span className="type-xs tabular-nums text-[var(--text-muted)]">
-                      N° {String(startIndex + index).padStart(2, "0")}
-                    </span>
-                  ) : null}
-                </div>
-                <dl className="flex flex-col gap-[var(--space-3)]">
-                  {visibleColumns.map((col) => (
-                    <div key={col.id} className="flex flex-col gap-[var(--space-1)]">
-                      <dt className="type-xs text-[var(--text-secondary)]">
-                        {col.header}
-                      </dt>
-                      <dd className="type-base text-[var(--text-primary)]">
-                        {col.cell(row)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </article>
-            ))}
-          </div>
-          <div className="shrink-0">{footerNode}</div>
-        </>
-      )}
-      {showEmpty ? <div className="shrink-0">{footerNode}</div> : null}
+                  onClick={() => onRowClick?.(row)}
+                >
+                  <div className="mb-[var(--space-3)] flex items-center justify-between gap-2">
+                    {rowSelectionEnabled ? (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          compact
+                          aria-label={`Sélectionner ${row.id}`}
+                          checked={selected.has(row.id)}
+                          disabled={isRowSelectable ? !isRowSelectable(row) : false}
+                          onChange={() => toggleSelect(row)}
+                        />
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+                    {rowNumber ? (
+                      <span className="type-xs tabular-nums text-[var(--text-muted)]">
+                        N° {String(startIndex + index).padStart(2, "0")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <dl className="flex flex-col gap-[var(--space-3)]">
+                    {visibleColumns.map((col) => (
+                      <div key={col.id} className="flex flex-col gap-[var(--space-1)]">
+                        <dt className="type-xs text-[var(--text-secondary)]">
+                          {col.header}
+                        </dt>
+                        <dd className="type-base text-[var(--text-primary)]">
+                          {col.cell(row)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+        <div className="shrink-0 border-t border-[var(--border)] p-[var(--space-3)]">
+          {footerNode}
+        </div>
+      </section>
     </div>
   );
 }

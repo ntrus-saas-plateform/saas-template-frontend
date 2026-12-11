@@ -30,9 +30,12 @@ function EdgeLoginInner() {
 
   useEffect(() => {
     if (auth.status === "authenticated") {
-      router.replace("/edge");
+      const next = searchParams.get("next");
+      router.replace(
+        next?.startsWith("/edge/") && !next.startsWith("//") ? next : "/edge",
+      );
     }
-  }, [auth.status, router]);
+  }, [auth.status, router, searchParams]);
 
   if (auth.status === "loading" || auth.status === "authenticated") {
     return (
@@ -46,12 +49,17 @@ function EdgeLoginInner() {
     return (
       <EdgeSignInCard
         alert="Edge Keycloak is not configured (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*)."
-        onLogin={() => auth.login()}
+        onLogin={() => auth.login(searchParams.get("next") ?? "/edge")}
       />
     );
   }
 
-  return <EdgeSignInCard alert={alert} onLogin={() => auth.login()} />;
+  return (
+    <EdgeSignInCard
+      alert={alert}
+      onLogin={() => auth.login(searchParams.get("next") ?? "/edge")}
+    />
+  );
 }
 
 export default function EdgeLoginPage() {

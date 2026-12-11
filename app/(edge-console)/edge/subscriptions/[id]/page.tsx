@@ -928,7 +928,7 @@ export default function SubscriptionWorkspacePage() {
         {section === "general" ? (
           <div className="space-y-4">
             <dl className="grid gap-3 rounded-xl border border-border/70 p-4 text-sm sm:grid-cols-2">
-              <DetailField label="Product" value={String(sub.productId)} />
+              <DetailField label="Vertical" value={String(sub.productId)} />
               <DetailField label="Plan" value={String(sub.planId ?? "—")} />
               <DetailField label="Package" value={String(sub.packageId ?? "—")} />
               <DetailField
@@ -990,7 +990,7 @@ export default function SubscriptionWorkspacePage() {
                     )}
                   />
                   <DetailField
-                    label="Product tenant ref"
+                    label="Vertical tenant ref"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .productTenantRef ?? "—",
@@ -1505,8 +1505,8 @@ export default function SubscriptionWorkspacePage() {
                 value={bindTenantRef}
                 onChange={setBindTenantRef}
                 options={tenantPickOptions}
-                placeholder="Select product tenant"
-                fallbackPlaceholder="Product tenant UUID or edge:UUID"
+                placeholder="Select vertical tenant"
+                fallbackPlaceholder="Vertical tenant UUID or edge:UUID"
                 required
               />
             </EdgeFormModal>

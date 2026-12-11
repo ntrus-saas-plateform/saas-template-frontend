@@ -63,11 +63,16 @@ function MetricLink({ metric }: { metric: DashboardMetric }) {
   const body = (
     <div
       className={cn(
-        "rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] transition-colors",
-        metric.href && "hover:bg-[var(--surface-muted)]",
+        "relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-[var(--space-4)] py-[var(--space-4)] shadow-[var(--elevation-1-shadow)] transition-[border-color,box-shadow,transform] duration-[var(--transition-fast)]",
+        metric.href &&
+          "hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--elevation-2-shadow)]",
       )}
     >
-      <p className="type-overline">{metric.label}</p>
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--primary),var(--accent))]"
+      />
+      <p className="pt-1 type-overline">{metric.label}</p>
       <p
         className={cn(
           "mt-1 type-lg font-semibold text-[var(--text-primary)]",
@@ -436,7 +441,7 @@ export function EdgeGlobalDashboard() {
   const portfolioMetrics: DashboardMetric[] = [
     {
       key: "verticals",
-      label: "Verticals / products",
+      label: "Verticals",
       value: canVerticals
         ? verticalsQ.isError
           ? null
@@ -455,7 +460,7 @@ export function EdgeGlobalDashboard() {
     },
     {
       key: "products",
-      label: "Catalog products",
+      label: "Vertical catalog",
       value: canProducts
         ? productsQ.isError
           ? null
@@ -730,7 +735,7 @@ export function EdgeGlobalDashboard() {
       </Section>
 
       <Section
-        title="Vertical / product portfolio"
+        title="Vertical portfolio"
         description="Portfolio composition and registry footprint."
       >
         <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-4">

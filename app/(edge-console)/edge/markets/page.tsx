@@ -20,10 +20,18 @@ import {
 } from "@/components/edge/studio";
 import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { EdgeCommercialMarketsPanel } from "@/components/edge/markets/edge-commercial-markets-panel";
+import {
+  ProfileArchitectureBadges,
+  ProfileArchitectureEditor,
+} from "@/components/edge/markets/profile-architecture-editor";
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
-import type { EdgeCapability, EdgeMarketSegment } from "@/types/edge";
+import type {
+  EdgeBusinessProfile,
+  EdgeCapability,
+  EdgeMarketSegment,
+} from "@/types/edge";
 
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
@@ -188,6 +196,9 @@ function EdgeMarketsStudio() {
   const [profileEditDescription, setProfileEditDescription] = useState("");
   const [profileEditMetadata, setProfileEditMetadata] = useState("");
   const [profileEditVersion, setProfileEditVersion] = useState<number | undefined>(undefined);
+  const [architectureOpen, setArchitectureOpen] = useState(false);
+  const [architectureProfile, setArchitectureProfile] =
+    useState<EdgeBusinessProfile | null>(null);
   const [modelOpen, setModelOpen] = useState(false);
   const [contractOpen, setContractOpen] = useState(false);
   const [capabilityOpen, setCapabilityOpen] = useState(false);
@@ -505,6 +516,13 @@ function EdgeMarketsStudio() {
     setProfileEditOpen(true);
   }
 
+  function openArchitectureEdit(profile: EdgeBusinessProfile) {
+    setArchitectureProfile(profile);
+    setCreateError(null);
+    setMsg(null);
+    setArchitectureOpen(true);
+  }
+
   const parentOptions = (segmentsQuery.data ?? []).filter(
     (s) => s.id !== editId,
   );
@@ -512,8 +530,8 @@ function EdgeMarketsStudio() {
   return (
     <EdgeStudioShell
       title="Markets"
-      domainLabel="Product & Market"
-      description="Commercial market registry and market taxonomy. Markets are not products; segments are not market readiness."
+      domainLabel="Verticals & Markets"
+      description="Commercial market registry and market taxonomy. Markets are not verticals; segments are not market readiness."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -642,27 +660,41 @@ function EdgeMarketsStudio() {
                 {(profilesQuery.data ?? []).map((p) => (
                   <li
                     key={p.id}
-                    className="flex items-center justify-between gap-2 px-4 py-3 type-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 type-sm"
                   >
-                    <div>
-                      <span className="font-medium">{p.name}</span>
-                      <span className="type-xs text-[var(--text-muted)]">
-                        {" "}
-                        · {p.code}
-                        {typeof p.metadata?.slug === "string"
-                          ? ` · slug:${p.metadata.slug}`
-                          : ""}
-                      </span>
+                    <div className="min-w-0 space-y-1.5">
+                      <div>
+                        <span className="font-medium">{p.name}</span>
+                        <span className="type-xs text-[var(--text-muted)]">
+                          {" "}
+                          · {p.code}
+                          {typeof p.metadata?.slug === "string"
+                            ? ` · slug:${p.metadata.slug}`
+                            : ""}
+                        </span>
+                      </div>
+                      <ProfileArchitectureBadges profile={p} />
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      data-testid={`profile-edit-${p.code}`}
-                      onClick={() => openProfileEdit(p)}
-                    >
-                      Edit get-started
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        data-testid={`profile-architecture-${p.code}`}
+                        onClick={() => openArchitectureEdit(p)}
+                      >
+                        Architecture
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        data-testid={`profile-edit-${p.code}`}
+                        onClick={() => openProfileEdit(p)}
+                      >
+                        Edit get-started
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -758,7 +790,7 @@ function EdgeMarketsStudio() {
               capabilitiesQuery.isSuccess ? (
                 <EdgeEmptyState
                   title="No capabilities"
-                  description="Register a technical capability for product mappings."
+                  description="Register a technical capability for vertical mappings."
                 />
               ) : null}
               {canCapabilitiesManage ? (
@@ -996,6 +1028,19 @@ function EdgeMarketsStudio() {
             </label>
           </div>
         </EdgeFormModal>
+      ) : null}
+
+      {canProfiles ? (
+        <ProfileArchitectureEditor
+          open={architectureOpen}
+          onOpenChange={(open) => {
+            setArchitectureOpen(open);
+            if (!open) setArchitectureProfile(null);
+          }}
+          profile={architectureProfile}
+          verticalId={verticalId}
+          onSaved={(message) => setMsg(message)}
+        />
       ) : null}
 
       {canProfiles && verticalId ? (

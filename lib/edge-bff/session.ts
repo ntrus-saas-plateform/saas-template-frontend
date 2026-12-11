@@ -16,6 +16,8 @@ export type EdgeBffSessionData = {
   };
   pkceVerifier?: string;
   oauthState?: string;
+  oidcNonce?: string;
+  postAuthRedirect?: string;
   /** Opaque workspace session token — httpOnly only; never expose to JS. */
   workspaceSessionToken?: string;
   activeVerticalId?: string;

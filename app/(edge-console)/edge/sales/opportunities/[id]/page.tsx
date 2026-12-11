@@ -954,13 +954,13 @@ export default function OpportunityWorkspacePage() {
               index === 0
                 ? offerForm.productId
                   ? true
-                  : "Select a product."
+                  : "Select a vertical."
                 : true
             }
             steps={[
               {
                 id: "product",
-                label: "Product",
+                label: "Vertical",
                 content: (
                   <div className="grid gap-2">
                     <ListOrUuidField
@@ -973,10 +973,10 @@ export default function OpportunityWorkspacePage() {
                         }))
                       }
                       options={productPickOptions}
-                      placeholder="Select product"
-                      fallbackPlaceholder="Product ID"
+                      placeholder="Select vertical"
+                      fallbackPlaceholder="Vertical ID"
                       required
-                      aria-label="Offer product"
+                      aria-label="Offer vertical"
                     />
                   </div>
                 ),

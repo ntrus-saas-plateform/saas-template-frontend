@@ -579,7 +579,7 @@ function EdgeRevenueStudio() {
         revenueDataQuality: "MEASURED",
       }),
     onSuccess: () => {
-      setPpMsg("Product profitability snapshot recorded.");
+      setPpMsg("Vertical profitability snapshot recorded.");
     },
     onError: (e) => setPpMsg(errMsg(e)),
   });

@@ -755,7 +755,7 @@ function PlacementCapacityStudio() {
                   !requestForm.contractId ||
                   !requestForm.deploymentProfileId)
               ) {
-                return "Select a product, technical version, contract and deployment profile.";
+                return "Select a vertical, technical version, contract and deployment profile.";
               }
               return true;
             }}
@@ -811,9 +811,9 @@ function PlacementCapacityStudio() {
                           technicalVersionId: "",
                         }))
                       }
-                      aria-label="Product registry"
+                      aria-label="Vertical registry"
                     >
-                      <option value="">Product registry…</option>
+                      <option value="">Vertical registry…</option>
                       {registryProducts.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code} — {p.name}

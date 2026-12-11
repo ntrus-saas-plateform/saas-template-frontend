@@ -811,7 +811,7 @@ function EdgeTenantManagementStudio() {
                     ? [
                         {
                           id: "product",
-                          label: `Product: ${appliedFilters.productId}`,
+                          label: `Vertical: ${appliedFilters.productId}`,
                           onRemove: () => {
                             setProductIdFilter("");
                             setAppliedFilters((f) => ({
@@ -894,10 +894,10 @@ function EdgeTenantManagementStudio() {
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="Product ID"
+                  placeholder="Vertical ID"
                   value={productIdFilter}
                   onChange={(e) => setProductIdFilter(e.target.value)}
-                  aria-label="Product id filter"
+                  aria-label="Vertical ID filter"
                 />
                 <input
                   className={fieldControlClass}
@@ -1021,7 +1021,7 @@ function EdgeTenantManagementStudio() {
                   },
                   {
                     id: "product",
-                    header: "Product",
+                    header: "Vertical",
                     cell: (t) => t.productCode ?? t.productId.slice(0, 8),
                   },
                   {
@@ -1511,14 +1511,14 @@ function EdgeTenantManagementStudio() {
                 <option value="CLASSIFY">CLASSIFY</option>
               </Select>
               <ListOrUuidField
-                aria-label="Filter product id"
+                aria-label="Filter vertical ID"
                 value={bulkForm.filterProductId}
                 onChange={(v) =>
                   setBulkForm((f) => ({ ...f, filterProductId: v }))
                 }
                 options={productPickOptions}
-                placeholder="Filter product (optional)"
-                fallbackPlaceholder="Filter productId (optional)"
+                placeholder="Filter vertical (optional)"
+                fallbackPlaceholder="Vertical ID (optional)"
               />
               {bulkForm.operationType === "TAG" ? (
                 <>
@@ -1627,7 +1627,7 @@ function EdgeTenantManagementStudio() {
           ) : (
             <div className="grid gap-[var(--space-4)] lg:grid-cols-2" data-testid="tm-analytics">
               <Card>
-                <CardHeader title="By product" />
+                <CardHeader title="By vertical" />
                 <CardBody>
                   <ul className="space-y-1 type-sm">
                     {portfolio.byProduct.map((row) => (
@@ -1703,7 +1703,7 @@ function EdgeTenantManagementStudio() {
                 ? registerForm.productTenantId.trim() &&
                   registerForm.productId.trim()
                   ? true
-                  : "External productTenantId and product are required."
+                  : "External vertical tenant ID and vertical are required."
                 : registerForm.tenantCode.trim() &&
                     registerForm.displayName.trim()
                   ? true
@@ -1719,7 +1719,7 @@ function EdgeTenantManagementStudio() {
                     <input
                       className={fieldControlClass}
                       required
-                      placeholder="External productTenantId (UUID)"
+                      placeholder="External vertical tenant ID (UUID)"
                       value={registerForm.productTenantId}
                       onChange={(e) =>
                         setRegisterForm((f) => ({
@@ -1727,18 +1727,18 @@ function EdgeTenantManagementStudio() {
                           productTenantId: e.target.value,
                         }))
                       }
-                      aria-label="Product tenant id"
+                      aria-label="Vertical tenant ID"
                     />
                     <ListOrUuidField
                       required
-                      aria-label="Product id"
+                      aria-label="Vertical ID"
                       value={registerForm.productId}
                       onChange={(v) =>
                         setRegisterForm((f) => ({ ...f, productId: v }))
                       }
                       options={productPickOptions}
-                      placeholder="Select product"
-                      fallbackPlaceholder="productId (UUID)"
+                      placeholder="Select vertical"
+                      fallbackPlaceholder="Vertical ID (UUID)"
                     />
                   </>
                 ),

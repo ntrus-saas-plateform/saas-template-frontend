@@ -86,7 +86,7 @@ export function ProductControlFilters({
   statusOptions,
   onQChange,
   onStatusChange,
-  searchLabel = "Search product control",
+  searchLabel = "Search vertical control",
   extra,
 }: {
   q: string;
@@ -193,7 +193,7 @@ export function formatProductControlDate(
 }
 
 export function ProductControlLoading({ label }: { label?: string }) {
-  return <EdgeLoadingState label={label ?? "Loading product control…"} />;
+  return <EdgeLoadingState label={label ?? "Loading vertical control…"} />;
 }
 
 export function ProductControlEmpty({

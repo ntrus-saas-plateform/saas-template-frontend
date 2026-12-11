@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EdgeAcquisitionModule } from "./edge-acquisition-module";
 
@@ -59,9 +59,11 @@ vi.mock("@/providers/edge-platform-provider", () => ({
   }),
 }));
 
+const routeState = vi.hoisted(() => ({ search: "" }));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(routeState.search),
   usePathname: () => "/edge/acquisition",
 }));
 
@@ -69,19 +71,25 @@ vi.mock("@/lib/api/edge", () => ({
   edgeApi: edgeApiMocks,
 }));
 
+let rerenderModule: (() => void) | null = null;
+
 function renderModule() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <EdgeAcquisitionModule />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const result = render(tree());
+  rerenderModule = () => result.rerender(tree());
+  return result;
 }
 
-function clickSection(name: string) {
-  fireEvent.click(screen.getByRole("button", { name }));
+function navigateToSection(id: string) {
+  routeState.search = `section=${id}`;
+  act(() => rerenderModule?.());
 }
 
 function setInputValue(el: HTMLElement, value: string) {
@@ -91,6 +99,8 @@ function setInputValue(el: HTMLElement, value: string) {
 describe("EdgeAcquisitionModule", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    routeState.search = "";
+    rerenderModule = null;
     edgeApiMocks.getAcquisitionOverview.mockResolvedValue({
       data: {
         presentationsPublished: 0,
@@ -152,23 +162,18 @@ describe("EdgeAcquisitionModule", () => {
     expect(within(overview).getByText(/Applications open: 0/i)).toBeInTheDocument();
   });
 
-  it("renders acquisition studio sections", async () => {
+  it("does not render a duplicate section menu in acquisition content", async () => {
     renderModule();
-    const module = await screen.findByTestId("edge-acquisition-module");
-    const nav = within(module).getByTestId("edge-studio-section-nav");
-    expect(within(nav).getByRole("button", { name: "Overview" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Products" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Forms" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Applications" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Analytics" })).toBeInTheDocument();
+    const moduleElement = await screen.findByTestId("edge-acquisition-module");
+    expect(within(moduleElement).queryByTestId("edge-studio-section-nav")).toBeNull();
   });
 
-  it("switches to Products tab and shows empty state", async () => {
+  it("switches to Verticals tab and shows empty state", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Products");
+    navigateToSection("products");
     expect(
-      await screen.findByText(/No product presentations/i),
+      await screen.findByText(/No vertical presentations/i),
     ).toBeInTheDocument();
     expect(edgeApiMocks.listAcquisitionProducts).toHaveBeenCalled();
   });
@@ -176,7 +181,7 @@ describe("EdgeAcquisitionModule", () => {
   it("switches to Forms tab and shows form builder", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Forms");
+    navigateToSection("forms");
     expect(await screen.findByText(/Form builder/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAcquisitionForms).toHaveBeenCalled();
   });
@@ -184,7 +189,7 @@ describe("EdgeAcquisitionModule", () => {
   it("switches to Applications inbox empty state", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Applications");
+    navigateToSection("applications");
     expect(await screen.findByText(/No applications/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAcquisitionApplications).toHaveBeenCalled();
   });
@@ -226,7 +231,7 @@ describe("EdgeAcquisitionModule", () => {
 
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Applications");
+    navigateToSection("applications");
     expect(await screen.findByText("APP-1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Resume" }));
     const panel = await screen.findByTestId("acq-draft-resume");
@@ -249,7 +254,7 @@ describe("EdgeAcquisitionModule", () => {
   it("loads analytics funnel without inventing conversion", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Analytics");
+    navigateToSection("analytics");
     expect(await screen.findByText(/Conversion funnel/i)).toBeInTheDocument();
     expect(await screen.findByText(/No analytics events/i)).toBeInTheDocument();
     expect(edgeApiMocks.getAcquisitionConversionFunnel).toHaveBeenCalled();
@@ -258,7 +263,7 @@ describe("EdgeAcquisitionModule", () => {
   it("lists documents via listAcquisitionDocuments", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Documents");
+    navigateToSection("documents");
     expect(await screen.findByText(/No document references/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAcquisitionDocuments).toHaveBeenCalled();
   });
@@ -268,7 +273,7 @@ describe("EdgeAcquisitionModule", () => {
 
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Documents");
+    navigateToSection("documents");
     await screen.findByRole("button", { name: "Register document reference" });
 
     setInputValue(
@@ -338,7 +343,7 @@ describe("EdgeAcquisitionModule", () => {
 
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Documents");
+    navigateToSection("documents");
     expect(await screen.findByText("KBIS")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     await waitFor(() => {
@@ -351,7 +356,7 @@ describe("EdgeAcquisitionModule", () => {
   it("lists quotations via listAcquisitionQuotations", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Quotes");
+    navigateToSection("quotes");
     expect(await screen.findByText(/No quote requests/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAcquisitionQuotations).toHaveBeenCalled();
   });
@@ -359,7 +364,7 @@ describe("EdgeAcquisitionModule", () => {
   it("lists checkouts and handoffs", async () => {
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Checkout");
+    navigateToSection("checkout");
     expect(await screen.findByText(/No checkout sessions/i)).toBeInTheDocument();
     expect(await screen.findByText(/No handoffs/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAcquisitionCheckouts).toHaveBeenCalled();
@@ -407,7 +412,7 @@ describe("EdgeAcquisitionModule", () => {
 
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Checkout");
+    navigateToSection("checkout");
     expect(await screen.findByText("PENDING_PAYMENT")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
@@ -454,7 +459,7 @@ describe("EdgeAcquisitionModule", () => {
     );
     renderModule();
     await screen.findByTestId("edge-acquisition-module");
-    clickSection("Documents");
+    navigateToSection("documents");
     expect(await screen.findByText(/Unavailable/i)).toBeInTheDocument();
     expect(await screen.findByText(/documents API down/i)).toBeInTheDocument();
   });

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Verticals studio — list, create, detail lifecycle, config, memberships, products.
+ * Verticals studio — list, create, lifecycle, configuration, and memberships.
  * Wired to Edge control-plane APIs only (no invented state).
  */
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
@@ -18,6 +18,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { RuntimeStatusDot } from "@/components/edge/status/runtime-status";
+import { VerticalClassificationEditor } from "@/components/edge/verticals/vertical-classification-editor";
 import {
   EdgeEmptyState,
   EdgeErrorState,
@@ -31,7 +32,9 @@ import {
 } from "@/components/edge/studio";
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import { hasEdgePermission } from "@/lib/edge/permissions";
+import { classificationMessage as c } from "@/lib/i18n/classification-messages";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
+import { usePreferences } from "@/providers/preferences-provider";
 import type { EdgeVertical } from "@/types/edge";
 
 function errMessage(err: unknown): string {
@@ -42,6 +45,113 @@ function errMessage(err: unknown): string {
 
 function verticalLabel(v: EdgeVertical) {
   return v.displayName ?? v.name ?? v.code ?? v.id;
+}
+
+function VerticalVisualFields({
+  imageRef,
+  onImageRefChange,
+  colors,
+  onColorChange,
+}: {
+  imageRef: string;
+  onImageRefChange: (value: string) => void;
+  colors: { primary: string; secondary: string; accent: string };
+  onColorChange: (key: keyof typeof colors, value: string) => void;
+}) {
+  const { locale } = usePreferences();
+  return (
+    <fieldset className="space-y-3 rounded-[var(--radius-sm)] border border-[var(--border)] p-3">
+      <legend className="px-1 type-xs font-medium text-[var(--text-secondary)]">
+        {c(locale, "colors")}
+      </legend>
+      <label className="block space-y-1">
+        <span className="type-xs text-[var(--text-muted)]">{c(locale, "imageRef")}</span>
+        <input
+          className={fieldControlClass}
+          value={imageRef}
+          onChange={(event) => onImageRefChange(event.target.value)}
+          placeholder="asset://verticals/image"
+        />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {(["primary", "secondary", "accent"] as const).map((key) => (
+          <label key={key} className="space-y-1">
+            <span className="type-xs capitalize text-[var(--text-muted)]">
+              {c(locale, key === "primary" ? "primaryColor" : key === "secondary" ? "secondaryColor" : "accentColor")}
+            </span>
+            <input
+              className={fieldControlClass}
+              value={colors[key]}
+              onChange={(event) => onColorChange(key, event.target.value)}
+              placeholder="#2563eb"
+              inputMode="text"
+              maxLength={9}
+              pattern="^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            />
+          </label>
+        ))}
+      </div>
+      <p className="type-xs text-[var(--text-muted)]">
+        {c(locale, "imageThemeNote")}
+      </p>
+    </fieldset>
+  );
+}
+
+function VerticalTranslationFields({
+  values,
+  onChange,
+}: {
+  values: {
+    frenchName: string;
+    swahiliName: string;
+    frenchDescription: string;
+    swahiliDescription: string;
+  };
+  onChange: (
+    field: keyof typeof values,
+    value: string,
+  ) => void;
+}) {
+  const { locale } = usePreferences();
+  return (
+    <fieldset className="grid gap-3 rounded-[var(--radius-sm)] border border-[var(--border)] p-3 sm:grid-cols-2">
+      <legend className="px-1 type-xs font-medium text-[var(--text-secondary)]">
+        {c(locale, "localizedContent")}
+      </legend>
+      {(
+        [
+          ["frenchName", "frenchName"],
+          ["swahiliName", "swahiliName"],
+        ] as const
+      ).map(([field, label]) => (
+        <label key={field} className="space-y-1">
+          <span className="type-xs text-[var(--text-muted)]">{c(locale, label)}</span>
+          <input
+            className={fieldControlClass}
+            value={values[field]}
+            onChange={(event) => onChange(field, event.target.value)}
+          />
+        </label>
+      ))}
+      {(
+        [
+          ["frenchDescription", "frenchDescription"],
+          ["swahiliDescription", "swahiliDescription"],
+        ] as const
+      ).map(([field, label]) => (
+        <label key={field} className="space-y-1">
+          <span className="type-xs text-[var(--text-muted)]">{c(locale, label)}</span>
+          <textarea
+            className={fieldControlClass}
+            rows={2}
+            value={values[field]}
+            onChange={(event) => onChange(field, event.target.value)}
+          />
+        </label>
+      ))}
+    </fieldset>
+  );
 }
 
 function slugify(input: string) {
@@ -113,6 +223,14 @@ function EdgeVerticalsListInner() {
   const [displayName, setDisplayName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [imageRef, setImageRef] = useState("");
+  const [primaryColor, setPrimaryColor] = useState("");
+  const [secondaryColor, setSecondaryColor] = useState("");
+  const [accentColor, setAccentColor] = useState("");
+  const [frenchDisplayName, setFrenchDisplayName] = useState("");
+  const [swahiliDisplayName, setSwahiliDisplayName] = useState("");
+  const [frenchDescription, setFrenchDescription] = useState("");
+  const [swahiliDescription, setSwahiliDescription] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -123,6 +241,42 @@ function EdgeVerticalsListInner() {
         slug: slug.trim() || slugify(displayName || code),
         displayName: displayName.trim(),
         description: description.trim() || null,
+        imageRef: imageRef.trim() || null,
+        themeColors: {
+          ...(primaryColor.trim() ? { primary: primaryColor.trim() } : {}),
+          ...(secondaryColor.trim() ? { secondary: secondaryColor.trim() } : {}),
+          ...(accentColor.trim() ? { accent: accentColor.trim() } : {}),
+        },
+        translations: {
+          en: {
+            displayName: displayName.trim(),
+            description: description.trim() || null,
+          },
+          ...(frenchDisplayName.trim() || frenchDescription.trim()
+            ? {
+                fr: {
+                  ...(frenchDisplayName.trim()
+                    ? { displayName: frenchDisplayName.trim() }
+                    : {}),
+                  ...(frenchDescription.trim()
+                    ? { description: frenchDescription.trim() }
+                    : {}),
+                },
+              }
+            : {}),
+          ...(swahiliDisplayName.trim() || swahiliDescription.trim()
+            ? {
+                sw: {
+                  ...(swahiliDisplayName.trim()
+                    ? { displayName: swahiliDisplayName.trim() }
+                    : {}),
+                  ...(swahiliDescription.trim()
+                    ? { description: swahiliDescription.trim() }
+                    : {}),
+                },
+              }
+            : {}),
+        },
       }),
     onSuccess: async (res) => {
       setFormError(null);
@@ -156,21 +310,21 @@ function EdgeVerticalsListInner() {
   return (
     <EdgeStudioShell
       title="Verticals studio"
-      description="Create, activate, and administer industry workspaces. Product bindings and Business Backend control live under Catalog and Product Control."
+      description="Create, activate, and administer industry workspaces. Technical configuration and Business Backend control are managed in the vertical studio."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as ListTabId)}
       actions={
         <div className="flex flex-wrap gap-[var(--space-2)]">
           <Button asChild variant="outline">
-            <Link href="/edge/catalog">Catalog</Link>
+            <Link href="/edge/catalog">Vertical catalog</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/edge/backends">Backends (BB)</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/edge/provisioning/product-controls">
-              Product Control
+              Vertical Control
             </Link>
           </Button>
         </div>
@@ -344,6 +498,34 @@ function EdgeVerticalsListInner() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
+          <VerticalVisualFields
+            imageRef={imageRef}
+            onImageRefChange={setImageRef}
+            colors={{
+              primary: primaryColor,
+              secondary: secondaryColor,
+              accent: accentColor,
+            }}
+            onColorChange={(key, value) => {
+              if (key === "primary") setPrimaryColor(value);
+              if (key === "secondary") setSecondaryColor(value);
+              if (key === "accent") setAccentColor(value);
+            }}
+          />
+          <VerticalTranslationFields
+            values={{
+              frenchName: frenchDisplayName,
+              swahiliName: swahiliDisplayName,
+              frenchDescription,
+              swahiliDescription,
+            }}
+            onChange={(field, value) => {
+              if (field === "frenchName") setFrenchDisplayName(value);
+              if (field === "swahiliName") setSwahiliDisplayName(value);
+              if (field === "frenchDescription") setFrenchDescription(value);
+              if (field === "swahiliDescription") setSwahiliDescription(value);
+            }}
+          />
           <Button
             size="sm"
             onClick={() => {
@@ -430,6 +612,34 @@ function EdgeVerticalsListInner() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
+          <VerticalVisualFields
+            imageRef={imageRef}
+            onImageRefChange={setImageRef}
+            colors={{
+              primary: primaryColor,
+              secondary: secondaryColor,
+              accent: accentColor,
+            }}
+            onColorChange={(key, value) => {
+              if (key === "primary") setPrimaryColor(value);
+              if (key === "secondary") setSecondaryColor(value);
+              if (key === "accent") setAccentColor(value);
+            }}
+          />
+          <VerticalTranslationFields
+            values={{
+              frenchName: frenchDisplayName,
+              swahiliName: swahiliDisplayName,
+              frenchDescription,
+              swahiliDescription,
+            }}
+            onChange={(field, value) => {
+              if (field === "frenchName") setFrenchDisplayName(value);
+              if (field === "swahiliName") setSwahiliDisplayName(value);
+              if (field === "frenchDescription") setFrenchDescription(value);
+              if (field === "swahiliDescription") setSwahiliDescription(value);
+            }}
+          />
         </EdgeFormModal>
       ) : null}
     </EdgeStudioShell>
@@ -440,6 +650,7 @@ type DetailTabId =
   | "overview"
   | "lifecycle"
   | "products"
+  | "classification"
   | "memberships"
   | "configuration"
   | "history";
@@ -447,7 +658,8 @@ type DetailTabId =
 const DETAIL_TABS: { id: DetailTabId; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "lifecycle", label: "Lifecycle" },
-  { id: "products", label: "Products" },
+  { id: "products", label: "Vertical profile" },
+  { id: "classification", label: "Sectors & profiles" },
   { id: "memberships", label: "Memberships" },
   { id: "configuration", label: "Configuration" },
   { id: "history", label: "History" },
@@ -458,7 +670,7 @@ const DETAIL_SECTION_IDS = DETAIL_TABS.map((t) => t.id) as DetailTabId[];
 const DETAIL_STUDIO_GROUPS: { title: string; itemIds: DetailTabId[] }[] = [
   { title: "Overview", itemIds: ["overview"] },
   { title: "Lifecycle", itemIds: ["lifecycle"] },
-  { title: "Registry", itemIds: ["products", "memberships"] },
+  { title: "Registry", itemIds: ["products", "classification", "memberships"] },
   { title: "Governance", itemIds: ["configuration", "history"] },
 ];
 
@@ -472,6 +684,7 @@ export function EdgeVerticalDetailStudio({ verticalId }: { verticalId: string })
 
 function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
   const { permissions, switchWorkspace, activeVerticalId } = useEdgePlatform();
+  const { locale } = usePreferences();
   const permissionKnown = permissions.length > 0;
   const allowed =
     !permissionKnown ||
@@ -489,6 +702,14 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
 
   const [displayName, setDisplayName] = useState("");
   const [description, setDescription] = useState("");
+  const [imageRef, setImageRef] = useState("");
+  const [primaryColor, setPrimaryColor] = useState("");
+  const [secondaryColor, setSecondaryColor] = useState("");
+  const [accentColor, setAccentColor] = useState("");
+  const [frenchDisplayName, setFrenchDisplayName] = useState("");
+  const [swahiliDisplayName, setSwahiliDisplayName] = useState("");
+  const [frenchDescription, setFrenchDescription] = useState("");
+  const [swahiliDescription, setSwahiliDescription] = useState("");
 
   const verticalQuery = useQuery({
     queryKey: ["edge", "verticals", verticalId],
@@ -499,13 +720,31 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     },
   });
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!verticalQuery.data) return;
     setDisplayName(
       verticalQuery.data.displayName ?? verticalQuery.data.name ?? "",
     );
     setDescription(verticalQuery.data.description ?? "");
+    setImageRef(verticalQuery.data.imageRef ?? "");
+    setPrimaryColor(verticalQuery.data.themeColors?.primary ?? "");
+    setSecondaryColor(verticalQuery.data.themeColors?.secondary ?? "");
+    setAccentColor(verticalQuery.data.themeColors?.accent ?? "");
+    setFrenchDisplayName(
+      verticalQuery.data.translations?.fr?.displayName ?? "",
+    );
+    setSwahiliDisplayName(
+      verticalQuery.data.translations?.sw?.displayName ?? "",
+    );
+    setFrenchDescription(
+      verticalQuery.data.translations?.fr?.description ?? "",
+    );
+    setSwahiliDescription(
+      verticalQuery.data.translations?.sw?.description ?? "",
+    );
   }, [verticalQuery.data]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const readinessQuery = useQuery({
     queryKey: ["edge", "verticals", verticalId, "readiness"],
@@ -579,6 +818,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
   const [inviteAdminId, setInviteAdminId] = useState("");
   const [configJson, setConfigJson] = useState("{}");
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!configQuery.data) return;
     try {
@@ -591,6 +831,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
       setConfigJson("{}");
     }
   }, [configQuery.data]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   async function invalidateVertical() {
     await queryClient.invalidateQueries({
@@ -647,6 +888,42 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
       edgeApi.updateVertical(verticalId, {
         displayName: displayName.trim(),
         description: description.trim() || null,
+        imageRef: imageRef.trim() || null,
+        themeColors: {
+          ...(primaryColor.trim() ? { primary: primaryColor.trim() } : {}),
+          ...(secondaryColor.trim() ? { secondary: secondaryColor.trim() } : {}),
+          ...(accentColor.trim() ? { accent: accentColor.trim() } : {}),
+        },
+        translations: {
+          en: {
+            displayName: displayName.trim(),
+            description: description.trim() || null,
+          },
+          ...(frenchDisplayName.trim() || frenchDescription.trim()
+            ? {
+                fr: {
+                  ...(frenchDisplayName.trim()
+                    ? { displayName: frenchDisplayName.trim() }
+                    : {}),
+                  ...(frenchDescription.trim()
+                    ? { description: frenchDescription.trim() }
+                    : {}),
+                },
+              }
+            : {}),
+          ...(swahiliDisplayName.trim() || swahiliDescription.trim()
+            ? {
+                sw: {
+                  ...(swahiliDisplayName.trim()
+                    ? { displayName: swahiliDisplayName.trim() }
+                    : {}),
+                  ...(swahiliDescription.trim()
+                    ? { description: swahiliDescription.trim() }
+                    : {}),
+                },
+              }
+            : {}),
+        },
       }),
     onSuccess: async () => {
       setActionErr(null);
@@ -805,10 +1082,16 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
         title: g.title,
         items: g.itemIds.map((id) => {
           const t = DETAIL_TABS.find((x) => x.id === id)!;
-          return { id: t.id, label: t.label };
+          return {
+            id: t.id,
+            label:
+              t.id === "classification"
+                ? c(locale, "industryClassification")
+                : t.label,
+          };
         }),
       })),
-    [],
+    [locale],
   );
 
   if (!allowed) {
@@ -856,13 +1139,13 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                   : "Enter workspace"}
               </Button>
               <Button asChild variant="outline">
-                <Link href={`/edge/verticals/${verticalId}/products`}>
-                  Products
+                <Link href={`/edge/catalog/${verticalId}`}>
+                  Technical profile
                 </Link>
               </Button>
               <Button asChild variant="outline">
                 <Link href="/edge/provisioning/product-controls">
-                  BB · Product Control
+                  BB · Vertical Control
                 </Link>
               </Button>
               {actionErr ? (
@@ -951,13 +1234,10 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
           {tab === "products" ? (
             <section className="space-y-[var(--space-4)]">
               <div className="flex flex-wrap gap-[var(--space-2)]">
-                <Button asChild>
-                  <Link href={`/edge/catalog/new?verticalId=${verticalId}`}>
-                    New product
-                  </Link>
-                </Button>
                 <Button asChild variant="outline">
-                  <Link href="/edge/catalog">Open catalog</Link>
+                  <Link href={`/edge/catalog/${verticalId}`}>
+                    Open vertical profile
+                  </Link>
                 </Button>
               </div>
               {productsQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -969,8 +1249,8 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               ) : null}
               {productsQuery.isSuccess && !productsQuery.data.length ? (
                 <EdgeEmptyState
-                  title="No products"
-                  description="Create a product in the catalog bound to this vertical."
+                  title="Vertical profile not configured"
+                  description="Configure this vertical's technical profile in the vertical catalog."
                 />
               ) : null}
               {productsQuery.data?.length ? (
@@ -993,6 +1273,20 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                   ))}
                 </ul>
               ) : null}
+            </section>
+          ) : null}
+
+          {tab === "classification" ? (
+            <section className="space-y-[var(--space-4)]">
+              <div>
+                <h2 className="type-md font-semibold">
+                  {c(locale, "industryClassification")}
+                </h2>
+                <p className="mt-1 type-sm text-[var(--text-secondary)]">
+                  {c(locale, "assignClassificationDescription")}
+                </p>
+              </div>
+              <VerticalClassificationEditor verticalId={verticalId} />
             </section>
           ) : null}
 
@@ -1265,6 +1559,34 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
+          <VerticalVisualFields
+            imageRef={imageRef}
+            onImageRefChange={setImageRef}
+            colors={{
+              primary: primaryColor,
+              secondary: secondaryColor,
+              accent: accentColor,
+            }}
+            onColorChange={(key, value) => {
+              if (key === "primary") setPrimaryColor(value);
+              if (key === "secondary") setSecondaryColor(value);
+              if (key === "accent") setAccentColor(value);
+            }}
+          />
+          <VerticalTranslationFields
+            values={{
+              frenchName: frenchDisplayName,
+              swahiliName: swahiliDisplayName,
+              frenchDescription,
+              swahiliDescription,
+            }}
+            onChange={(field, value) => {
+              if (field === "frenchName") setFrenchDisplayName(value);
+              if (field === "swahiliName") setSwahiliDisplayName(value);
+              if (field === "frenchDescription") setFrenchDescription(value);
+              if (field === "swahiliDescription") setSwahiliDescription(value);
+            }}
+          />
         </EdgeFormModal>
       </EdgePermissionGate>
 

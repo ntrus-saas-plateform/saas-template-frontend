@@ -16,6 +16,11 @@ export function edgeKeycloakConfig() {
   if (!url || !realm || !clientId) {
     throw new Error("Edge Keycloak BFF env incomplete");
   }
+  if (realm !== "edge-admin" || clientId !== "edge-admin-web") {
+    throw new Error(
+      "Edge authentication must use the edge-admin realm and edge-admin-web client",
+    );
+  }
   return { url, realm, clientId, clientSecret };
 }
 
@@ -128,6 +133,7 @@ export function parseEdgeIdTokenClaims(idToken?: string) {
   try {
     return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       sub?: string;
+      nonce?: string;
       preferred_username?: string;
       email?: string;
       name?: string;
@@ -164,15 +170,3 @@ export async function edgePlatformFetch(
   return fetch(`${edgeApiBase()}${path}`, { ...rest, headers });
 }
 
-export function isEdgeBffConfigured(): boolean {
-  try {
-    edgeKeycloakConfig();
-    return Boolean(
-      process.env.SESSION_SECRET_EDGE ||
-        process.env.SESSION_SECRET ||
-        process.env.NODE_ENV !== "production",
-    );
-  } catch {
-    return false;
-  }
-}
