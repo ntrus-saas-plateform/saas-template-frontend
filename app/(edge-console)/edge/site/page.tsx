@@ -330,7 +330,6 @@ function EdgeSiteStudio() {
   const [editorText, setEditorText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [seedText, setSeedText] = useState("{\n  \n}");
   const [pricingSlug, setPricingSlug] = useState("");
   const [settingsLocales, setSettingsLocales] = useState("en,fr");
   const [settingsContact, setSettingsContact] = useState("{}");
@@ -501,13 +500,6 @@ function EdgeSiteStudio() {
     onError: noteErr,
   });
 
-  const seedMutation = useMutation({
-    mutationFn: async () =>
-      edgeApi.site.seed(parseJsonObject(seedText, "Seed bundle")),
-    onSuccess: () => noteOk("Seed applied"),
-    onError: noteErr,
-  });
-
   const leadMutation = useMutation({
     mutationFn: async (input: { id: string; status: string }) =>
       edgeApi.site.updateLeadStatus(input.id, input.status),
@@ -609,40 +601,6 @@ function EdgeSiteStudio() {
               errors (site falls back to EN).
             </p>
           </div>
-          {canManage ? (
-            <div className="space-y-[var(--space-3)]">
-              <p className="type-sm font-medium">Seed CMS</p>
-              <p className="type-xs text-[var(--text-muted)]">
-                Paste a seed JSON bundle or load a file, then POST /site/seed.
-              </p>
-              <Textarea
-                className={`${fieldControlClass} min-h-40 font-mono type-xs`}
-                value={seedText}
-                onChange={(e) => setSeedText(e.target.value)}
-                aria-label="Seed JSON"
-              />
-              <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-                <Input
-                  type="file"
-                  accept="application/json,.json"
-                  className={fieldControlClass}
-                  aria-label="Seed file"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    setSeedText(await file.text());
-                  }}
-                />
-                <Button
-                  type="button"
-                  onClick={() => seedMutation.mutate()}
-                  disabled={seedMutation.isPending}
-                >
-                  {seedMutation.isPending ? "Seeding…" : "Seed"}
-                </Button>
-              </div>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
@@ -936,7 +894,7 @@ function EdgeSiteStudio() {
                 rows.length === 0 ? (
                   <EdgeEmptyState
                     title="No items"
-                    description="Use Seed on Overview, or paste JSON and Save."
+                    description="Create a record or paste JSON and save it."
                   />
                 ) : (
                   <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)]">

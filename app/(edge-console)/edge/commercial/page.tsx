@@ -1986,7 +1986,7 @@ function EdgeCommercialStudio() {
             </p>
             <p className="type-xs text-[var(--text-muted)]">
               Lists market segments, business profiles and operating models from
-              Edge control-plane (Syntix seed via migrate/seed:rgom:syntix).
+              Published market data from the Edge control plane.
             </p>
           </div>
           {!segmentsVerticalId ? (

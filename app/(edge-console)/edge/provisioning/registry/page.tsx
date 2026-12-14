@@ -1742,7 +1742,7 @@ function ProfilesTab({
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
         <p className="type-sm text-[var(--text-secondary)]">
-          Deployment profiles are seeded by the platform. Open a profile to
+          Deployment profiles are managed by the platform. Open a profile to
           update metadata or apply lifecycle transitions.
         </p>
       ) : null}
@@ -1756,7 +1756,7 @@ function ProfilesTab({
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
           title="No deployment profiles"
-          description="Profiles appear once seeded by the control plane."
+          description="No profiles are configured in the control plane."
         />
       ) : (
         <>

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 from pathlib import Path
 
 edge = Path(r"E:\whatif\saas-template-frontend\lib\api\edge.ts")
@@ -224,12 +224,6 @@ SITE_BLOCK = r'''
       edgeRequest(`/api/edge-backend/site/leads/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
-      }),
-
-    seed: (body: Record<string, unknown>) =>
-      edgeRequest("/api/edge-backend/site/seed", {
-        method: "POST",
-        body: JSON.stringify(body),
       }),
 
     transition: (entityType: string, idOrKey: string, status: string) =>

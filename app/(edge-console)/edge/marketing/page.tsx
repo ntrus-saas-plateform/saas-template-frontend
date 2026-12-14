@@ -2140,7 +2140,7 @@ function EdgeMarketingStudio() {
           ) : (attributionQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
               title="No attribution models"
-              description="Seeded by migration 078."
+              description="Configure attribution models in the control plane."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">

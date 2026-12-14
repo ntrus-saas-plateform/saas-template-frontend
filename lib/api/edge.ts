@@ -1,3 +1,9 @@
+import type { TenantDomain, TenantDomainsDetail } from "@/types/edge-tenant-domains";
+import type { ProvisioningOverview } from "@/types/edge-provisioning-overview";
+import type {
+  TenantProvisioningRun,
+  TenantProvisioningRunDetail,
+} from "@/types/edge-tenant-provisioning";
 import {
   OKAPI_EDGE_CSRF_COOKIE,
   OKAPI_EDGE_CSRF_HEADER,
@@ -3470,12 +3476,6 @@ export const edgeApi = {
         body: JSON.stringify(body),
       }),
 
-    seed: (body: Record<string, unknown>) =>
-      edgeRequest("/api/edge-backend/site/seed", {
-        method: "POST",
-        body: JSON.stringify(body),
-      }),
-
     transition: (entityType: string, idOrKey: string, status: string) =>
       edgeRequest(
         `/api/edge-backend/site/${encodeURIComponent(entityType)}/${encodeURIComponent(idOrKey)}/transition`,
@@ -5526,6 +5526,72 @@ export const edgeApi = {
 
   listRevenuePolicies: () =>
     edgeRequest<unknown[]>("/api/edge-backend/billing/revenue-policies"),
+
+  // P7 — Provisioning overview dashboard (state-derived indicators, read-only)
+  getProvisioningOverview: (params?: {
+    productId?: string;
+    environmentSlot?: string;
+    from?: string;
+    to?: string;
+  }) =>
+    edgeRequest<ProvisioningOverview>(
+      `/api/edge-backend/provisioning/overview${toQuery({
+        productId: params?.productId,
+        environmentSlot: params?.environmentSlot,
+        from: params?.from,
+        to: params?.to,
+      })}`,
+    ),
+
+  // P7 — Tenant provisioning runs (end-to-end saga; the backend executes every step)
+  listTenantProvisioningRuns: (params?: { status?: string; limit?: number; offset?: number }) =>
+    edgeRequest<TenantProvisioningRun[]>(
+      `/api/edge-backend/provisioning/tenant-runs${toQuery({
+        status: params?.status,
+        limit: params?.limit,
+        offset: params?.offset,
+      })}`,
+    ),
+  getTenantProvisioningRun: (id: string) =>
+    edgeRequest<TenantProvisioningRunDetail>(
+      `/api/edge-backend/provisioning/tenant-runs/${encodeURIComponent(id)}`,
+    ),
+  retryTenantProvisioningRun: (id: string, reason: string) =>
+    edgeRequest<TenantProvisioningRun>(
+      `/api/edge-backend/provisioning/tenant-runs/${encodeURIComponent(id)}/retry`,
+      { method: "POST", body: JSON.stringify({ reason }) },
+    ),
+  cancelTenantProvisioningRun: (id: string, reason: string) =>
+    edgeRequest<TenantProvisioningRun>(
+      `/api/edge-backend/provisioning/tenant-runs/${encodeURIComponent(id)}/cancel`,
+      { method: "POST", body: JSON.stringify({ reason }) },
+    ),
+
+  // P7 — Tenant domains: one subdomain per tenant + custom domains
+  listTenantDomains: (params?: { q?: string; limit?: number; offset?: number }) =>
+    edgeRequest<TenantDomain[]>(
+      `/api/edge-backend/provisioning/tenant-domains${toQuery({ q: params?.q, limit: params?.limit, offset: params?.offset })}`,
+    ),
+  getTenantDomains: (tenantId: string) =>
+    edgeRequest<TenantDomainsDetail>(`/api/edge-backend/provisioning/tenant-domains/tenants/${encodeURIComponent(tenantId)}`),
+  addTenantDomain: (tenantId: string, hostname: string) =>
+    edgeRequest<TenantDomain>(`/api/edge-backend/provisioning/tenant-domains/tenants/${encodeURIComponent(tenantId)}`, {
+      method: "POST",
+      body: JSON.stringify({ hostname }),
+    }),
+  assignTenantSubdomain: (tenantId: string) =>
+    edgeRequest<TenantDomain>(`/api/edge-backend/provisioning/tenant-domains/tenants/${encodeURIComponent(tenantId)}/subdomain`, {
+      method: "POST",
+    }),
+  checkTenantDomain: (id: string) =>
+    edgeRequest<TenantDomain>(`/api/edge-backend/provisioning/tenant-domains/${encodeURIComponent(id)}/check`, { method: "POST" }),
+  makeTenantDomainPrimary: (id: string) =>
+    edgeRequest<TenantDomain>(`/api/edge-backend/provisioning/tenant-domains/${encodeURIComponent(id)}/primary`, { method: "POST" }),
+  removeTenantDomain: (id: string, reason: string) =>
+    edgeRequest<TenantDomain>(`/api/edge-backend/provisioning/tenant-domains/${encodeURIComponent(id)}/remove`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
 
   // P7.1 — Provisioning requests (durable authorization foundation; not technical ACTIVE)
   getProvisioningRequestStats: (params?: { verticalId?: string }) =>

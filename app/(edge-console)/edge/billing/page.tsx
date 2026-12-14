@@ -1720,7 +1720,7 @@ function EdgeBillingStudio() {
                 ) : !policies.length ? (
                   <EdgeEmptyState
                     title="No policies"
-                    description="Seed includes DUNNING_DEFAULT after migrate 092+."
+                    description="No billing policies are configured."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1742,7 +1742,7 @@ function EdgeBillingStudio() {
                 {!fxRates.length ? (
                   <EdgeEmptyState
                     title="No FX rates"
-                    description="Identity rates seed after migrate 093."
+                    description="No exchange rates are configured."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1763,7 +1763,7 @@ function EdgeBillingStudio() {
                 ) : !taxJurisdictions.length ? (
                   <EdgeEmptyState
                     title="No tax jurisdictions"
-                    description="Jurisdictions appear after tax seed/migrate."
+                    description="No tax jurisdictions are configured."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">

@@ -390,7 +390,7 @@ function EdgeCertificationStudio({
                       <h3 className="type-sm font-medium">Evidence items</h3>
                       {evidenceItems.length === 0 ? (
                         <p className="type-sm text-[var(--text-muted)]">
-                          Aucun item — lancer Assemble pour seeder le manifeste.
+                          Aucun ?l?ment. Lancez Assemble pour afficher les ?l?ments requis.
                         </p>
                       ) : (
                         <ul className="space-y-1">

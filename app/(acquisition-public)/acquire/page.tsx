@@ -250,7 +250,7 @@ export default async function AcquireDiscoveryPage() {
           Segments publiés
         </h2>
         <p className="mt-2 type-sm text-[var(--text-muted)]">
-          Présentations de segments PUBLISHED uniquement — liste vide si aucun seed.
+          Seules les pr?sentations des segments publi?s sont affich?es.
         </p>
         {segments.error ? (
           <p className="mt-4 type-sm text-[var(--danger)]" role="alert">

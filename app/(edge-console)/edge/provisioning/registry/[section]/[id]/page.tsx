@@ -273,7 +273,7 @@ export default function RegistryDetailPage() {
     );
   }
 
-  const onSeedEdit = () => {
+  const loadCurrentValues = () => {
     if (!record) return;
     if (section === "contracts") {
       setEditName(String(record.connectivityModel ?? ""));
@@ -357,7 +357,7 @@ export default function RegistryDetailPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={onSeedEdit}
+                    onClick={loadCurrentValues}
                   >
                     Load current values
                   </Button>
