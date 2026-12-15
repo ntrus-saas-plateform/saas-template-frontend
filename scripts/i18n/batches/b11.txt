@@ -1,0 +1,438 @@
+## iam-governance-actions.tsx
+4620|Temporary elevations. Approving and revoking require a recent strong authentication.
+4621|The delegated operations stop immediately.
+4622|The elevation ends now, before its expiry.
+4623|Their current role assignments are captured for review.
+## iam-policy-console.tsx
+4624|· created by
+4625|· enforced v
+4626|Activate (second approver)
+4627|Create a documented draft to begin controlled policy versioning.
+4628|Edge security baseline
+4629|Effective
+4630|Effective date is invalid.
+4631|Effective from (optional)
+4632|No IAM policy records
+4633|No description
+4634|No effective date
+4635|Only the governed Edge security baseline is supported.
+4636|Policy document (JSON object)
+4637|Policy document must be a JSON object.
+4638|Policy document must be valid JSON.
+4639|Policy name is required.
+4640|Policy registry version
+4641|Policy version activated and enforced by Edge authentication.
+4642|Policy version saved as a draft.
+4643|Policy versions and approvals
+4644|Reading IAM policy records requires security:policies:read.
+4645|Save draft version
+4646|The approved baseline is enforced by Edge authentication: MFA is mandatory, sessions are age-limited, privileged access requires approval, and policy activation requires a different approver.
+4647|· draft v
+## service-identities-console.tsx
+4648|Add at least one registered workflow handler scope.
+4649|Allowed workflow handler keys (comma-separated)
+4650|Client ID
+4651|Client secret
+4652|Client secret rotated, but the one-time secret was not returned. Verify the backend response.
+4653|Client secret rotated. Copy the new value now. One or more superseded secret references still require cleanup.
+4654|Client secret rotated. Copy the new value now; the previous secret is no longer valid.
+4655|Copy the client secret now
+4656|Create a non-human identity with an accountable owner and bounded access.
+4657|Create service identity
+4658|Credential expiration must be a future date and time.
+4659|Credential expires (optional)
+4660|Credential metadata (references are never shown)
+4661|Expires (optional)
+4662|Identity expiration must be a future date and time.
+4663|Identity:
+4664|Listing service identities requires platform:administrators:read.
+4665|No credential metadata.
+4666|No expiry
+4667|No machine-token scope
+4668|No service identities
+4669|None recorded
+4670|OAuth scopes
+4671|OAuth scopes (comma-separated)
+4672|One-time service client credential
+4673|Owner administrator ID (optional)
+4674|Permission codes
+4675|Permission codes (comma-separated)
+4676|Provision a confidential Keycloak client, store its secret in the configured secret manager, and copy the secret once after creation. Service tokens are limited to workflow workers and the registered handler keys selected below.
+4677|Purpose not documented
+4678|Register a service identity
+4679|Registered identities
+4680|Resource scopes
+4681|Retry secret cleanup
+4682|Revoke this identity and all its active credential references?
+4683|Rotate a Keycloak client secret
+4684|Rotate client secret
+4685|Rotation invalidates the previous credential, persists the new secret in the configured secret manager, and displays it once.
+4686|Select an active identity.
+4687|Select an active or suspended identity
+4688|Service identity activated.
+4689|Service identity created, but the one-time client secret was not returned. Verify the backend response before distributing credentials.
+4690|Service identity created. Copy its client secret now; it will not be shown again.
+4691|Service identity name is required.
+4692|Service identity revoked and disabled; one or more old secret references still require cleanup. Retry revoke to retry cleanup.
+4693|Service identity revoked.
+4694|Service identity suspended.
+4695|Service tokens are currently restricted to platform:workflow:worker.
+4696|This secret is shown once and is not stored in the console. Store it securely before dismissing this panel.
+4697|Use a 3–64 character uppercase identifier for the code.
+## site-newsletter-partners-panels.tsx
+4698|Alt (en)
+4699|Campaign created
+4700|Campaign emails go through Resend using SITE_RESEND_FROM / MAIL_FROM on the control plane.
+4701|Campaign send started (Resend)
+4702|Code is required
+4703|Create a draft campaign above.
+4704|Create a partner to publish on adge-site.
+4705|Failed to read file
+4706|HTML body
+4707|JSON editor
+4708|Loading campaigns…
+4709|Loading partners…
+4710|Loading subscribers…
+4711|Logo uploaded (R2)
+4712|New partner
+4713|Newsletter locked
+4714|No partners
+4715|No subscribers
+4716|Partner JSON
+4717|Partner deleted
+4718|Partner logo
+4719|Partner saved
+4720|Partner type
+4721|Partner →
+4722|Partners locked
+4723|Public /newsletter/subscribe will appear here.
+4724|Public URL:
+4725|Publication status
+4726|R2 / S3 upload
+4727|Requires platform:site:newsletter:read.
+4728|Requires platform:site:read or partners:manage.
+4729|Select a partner first
+4730|Select a saved partner first
+4731|Subscriber status
+4732|Subscriber updated
+4733|Subscribers
+4734|Summary JSON
+4735|Text body
+4736|Upload media file
+4737|Uploaded
+4738|Uploaded →
+4739|Uploads via uploadMedia — public URL uses SITE_ASSET_PUBLIC_BASE_URL when configured.
+4740|Website URL
+4741|hero vertical image key
+4742|{\n  "en": ""\n}
+## states.tsx
+4743|Access restricted
+4744|You do not have permission to view this area.
+## runtime-status.tsx
+4745|BB
+4746|Business backend status:
+4747|Business backend ·
+4748|Runtime status:
+4749|Runtime ·
+## edge-studio-section-nav.tsx
+4750|Studio sections
+## tenant-domains-module.tsx
+4751|Domaine
+4752|Domaines indisponibles
+4753|Principal
+4754|Rechercher un domaine ou un identifiant de tenant
+4755|Sous-domaine
+## tenant-domains-panel.tsx
+4756|Actif
+4757|Attribuer un sous-domaine
+4758|Ce tenant n&apos;a pas encore de sous-domaine.
+4759|Certificat
+4760|Cloudflare :
+4761|Limite atteinte :
+4762|Organisations
+4763|Principale
+4764|Retrait en cours
+4765|Trafic
+4766|Valeur
+4767|Validation en cours
+4768|· Certificat :
+4769|· DNS :
+## edge-tenant-detail-module.tsx
+4770|360 risk projection:
+4771|Account:
+4772|Add tag
+4773|Also lift deletion protection
+4774|Assign owner
+4775|Authorize deprovision flags
+4776|Authorized
+4777|Business justification
+4778|CRITICAL
+4779|Commercial linkage
+4780|Confirm legal hold activation request
+4781|Confirmed
+4782|DATABASE
+4783|DEGRADED
+4784|Data residency ref
+4785|Deprovision & references
+4786|Deprovision authorization justification
+4787|Deprovision justification required (min 8 characters)
+4788|Display name is required.
+4789|Edit metadata
+4790|Edit policies
+4791|Evaluate risk
+4792|Exception type
+4793|Expires at
+4794|FULL_TENANT
+4795|Freshness:
+4796|Governance posture
+4797|Governance signals
+4798|HEALTHY
+4799|Health & risk
+4800|Hold & protection
+4801|Internal owner id
+4802|Latest health snapshot in 360
+4803|Latest snapshot:
+4804|Legal hold
+4805|Legal hold change requests
+4806|Legal hold justification
+4807|Legal hold justification (min 8 characters, required)
+4808|Legal hold justification required (min 8 characters)
+4809|Lifting legal hold requires a separate approver (dual approval). Submit to create a pending LIFT request.
+4810|Loading findings…
+4811|Loading health snapshots…
+4812|Loading lifecycle requests…
+4813|Loading risk assessments…
+4814|Loading tenant 360…
+4815|Loading tenant workspace…
+4816|Locale & runtime
+4817|Migration type
+4818|Migrations
+4819|Missing registry
+4820|No activity events
+4821|No health snapshots
+4822|No items in projection.
+4823|No lifecycle requests for tenant
+4824|No reconciliation findings for tenant
+4825|No risk assessments
+4826|No tags
+4827|OPERATIONAL
+4828|Observed at
+4829|Observed at:
+4830|Observed:
+4831|Operational team
+4832|Overall status
+4833|Owner assignment
+4834|P7 deprovision authorization
+4835|POLICY
+4836|REGION
+4837|RESUME
+4838|Raising legal hold requires a separate approver (dual approval). Submit to create a pending RAISE request.
+4839|Record health snapshot
+4840|Record snapshot
+4841|Recovery type
+4842|Registry health signal
+4843|Registry risk:
+4844|Rejected from tenant console
+4845|Remove tag
+4846|Request exception
+4847|Request lifecycle action
+4848|Request migration
+4849|Request recovery
+4850|Request type
+4851|Return to Tenant Management from the platform nav.
+4852|Revoke reason
+4853|Risk projection in 360
+4854|Risk:
+4855|SUSPEND
+4856|Save metadata
+4857|Save policies
+4858|Security policy ref
+4859|Source system
+4860|Source:
+4861|Stale after
+4862|Start and expiry dates are required.
+4863|Starts at
+4864|Status:
+4865|Submit exception
+4866|Submit migration
+4867|Submit recovery
+4868|Submit request
+4869|Subscription:
+4870|Support classification
+4871|Synced:
+4872|TERMINATE
+4873|Tag key
+4874|Tag value
+4875|Tags
+4876|Technical projection
+4877|Tenant not found
+4878|UNKNOWN
+4879|Vertical:
+4880|· P7 workflow
+4881|· rule
+## edge-tenant-management-module.tsx
+4882|ASSIGN
+4883|Active exceptions
+4884|Admin
+4885|Admin:
+4886|Administrative status
+4887|All
+4888|All products
+4889|Bulk
+4890|Bulk operation (preview → execute)
+4891|Bulk operation type
+4892|By administrative status
+4893|By classification
+4894|By region
+4895|By vertical
+4896|CLASSIFY
+4897|COMPLIANCE
+4898|Change the filters, or import the tenants provisioned so far.
+4899|Code A–Z
+4900|Computed at
+4901|DISASTER
+4902|Dry run
+4903|Every customer tenant: its status, lifecycle requests, governance and analytics.
+4904|Execute preview
+4905|Expire due exceptions
+4906|Export…
+4907|External vertical tenant ID (UUID)
+4908|External vertical tenant ID and vertical are required.
+4909|Filter vertical (optional)
+4910|Filter vertical ID
+4911|Finished
+4912|INFRASTRUCTURE
+4913|Import provisioned tenants
+4914|Importing…
+4915|Loading bulk operations…
+4916|Loading exceptions…
+4917|Loading migrations…
+4918|Loading portfolio metrics…
+4919|Loading reconciliation runs…
+4920|Loading recoveries…
+4921|Loading tenant management studio…
+4922|Loading terminations…
+4923|Name A–Z
+4924|Newest first
+4925|No analytics payload
+4926|No bulk operations
+4927|No exceptions
+4928|No lifecycle requests
+4929|No migration requests
+4930|No reconciliation findings
+4931|No reconciliation runs
+4932|No recovery requests
+4933|No tenants
+4934|No termination requests
+4935|Oldest first
+4936|Open reconciliation
+4937|Owner id
+4938|Pending review
+4939|Preview bulk
+4940|Preview count
+4941|Preview…
+4942|Product
+4943|Recently updated
+4944|Recoveries
+4945|Region:
+4946|Register a tenant manually
+4947|Register tenant
+4948|Register tenant (manual)
+4949|Reject lifecycle request
+4950|Reject migration request
+4951|Reject recovery request
+4952|Reject termination request
+4953|Request termination
+4954|Running…
+4955|Search code, name, tenant id…
+4956|Submit exception request
+4957|Submit migration request
+4958|Submit recovery request
+4959|Submit termination request
+4960|TAG
+4961|Tech:
+4962|Technical
+4963|Tenant code
+4964|Tenant management studio
+4965|Tenant registry id
+4966|Tenant registry id is required.
+4967|Tenant search
+4968|Terminations
+4969|Total tenants
+4970|Vertical ID (optional)
+4971|Vertical tenant ID
+4972|e.g. af-west
+4973|tenantCode and displayName are required.
+4974|· until
+## tenant-management-shared.tsx
+4975|Confirm reject
+4976|Rejected reason
+4977|Rejected reason (SoD — different approver role)
+4978|— UNAVAILABLE (no API projection)
+## shared.tsx
+4979|Activation technique
+4980|Autorisation
+4981|Business Backend
+4982|En attente
+4983|En cours
+## tenant-run-detail-module.tsx
+4984|Motif de l'annulation
+4985|Product Tenant
+4986|Progression
+4987|Provisioning indisponible
+## tenant-runs-module.tsx
+4988|En attente d'un workflow
+4989|Provisionings indisponibles
+## edge-verticals-studio.tsx
+4990|Archive
+4991|BB · Vertical Control
+4992|Backends (BB)
+4993|Checking readiness…
+4994|Code and display name are required.
+4995|Configuration activated.
+4996|Configuration draft saved.
+4997|Configuration validated.
+4998|Configure this vertical's technical profile in the vertical catalog.
+4999|Create a vertical to start administering industry workspaces.
+5000|Create vertical
+5001|Create, activate, and administer industry workspaces. Technical configuration and Business Backend control are managed in the vertical studio.
+5002|Current status:
+5003|Edit profile
+5004|Edit the JSON draft, validate, then activate. Requires an active workspace session on this vertical.
+5005|Enter this vertical workspace to read or edit configuration drafts.
+5006|Enter workspace
+5007|Filter verticals by status
+5008|Invite an Edge administrator to this vertical.
+5009|Lifecycle transitions will appear here.
+5010|Loading verticals studio…
+5011|Membership invitation created.
+5012|No description.
+5013|No lifecycle events
+5014|No lifecycle transitions available for this status.
+5015|Open vertical profile
+5016|Optional operator reason
+5017|Pharmacy
+5018|Reason (for suspend / deactivate / …)
+5019|Requires platform:verticals:read.
+5020|Retire
+5021|Search code or name…
+5022|Sectors & profiles
+5023|Vertical profile
+5024|Vertical profile not configured
+5025|Workspace active
+5026|Workspace required
+## shared.tsx
+5027|Dependency graph
+5028|Loading workflows…
+5029|No steps defined.
+5030|Search workflows
+## edge-workspace-dashboard.tsx
+5031|Alerts:
+5032|Back to Global Console
+5033|Billing ≠ subscription authority
+5034|Commercial & growth
+5035|Confirm a vertical workspace before viewing its scoped metrics.
+5036|Could not load tenant portfolio for this workspace.
+5037|Customers ≠ tenants
+5038|Delivery & operations
+5039|Failed (this vertical):

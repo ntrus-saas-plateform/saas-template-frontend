@@ -11,12 +11,10 @@ import {
   Activity,
   Building2,
   Cable,
-  CreditCard,
   Inbox,
   Package,
   RefreshCw,
   ServerCog,
-  ShoppingBag,
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,7 +46,11 @@ import {
   unwrapListTotal,
   type DashboardMetric,
 } from "@/lib/edge/global-dashboard";
-import { EDGE_NAV_GROUPS } from "@/lib/edge/nav-registry";
+import {
+  EDGE_DOMAINS,
+  edgeDomainHref,
+  edgeDomainItems,
+} from "@/lib/edge/nav-registry";
 import { findWorkspaceOption } from "@/lib/edge/resolve-active-vertical";
 import { hasAnyEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
@@ -372,13 +374,13 @@ export function EdgeGlobalDashboard() {
     majorIncidents: opsQ.data?.incidents?.majorCount,
   });
 
-  const quickNav = useMemo(
+  const areas = useMemo(
     () =>
-      filterQuickNav(
-        EDGE_NAV_GROUPS.flatMap((g) => g.items),
-        permissions,
-        hasAnyEdgePermission,
-      ).filter((i) => i.href !== "/edge"),
+      EDGE_DOMAINS.filter(
+        (domain) =>
+          filterQuickNav(edgeDomainItems(domain), permissions, hasAnyEdgePermission)
+            .length > 0,
+      ),
     [permissions],
   );
 
@@ -441,7 +443,7 @@ export function EdgeGlobalDashboard() {
   const portfolioMetrics: DashboardMetric[] = [
     {
       key: "verticals",
-      label: "Verticals",
+      label: "Verticales",
       value: canVerticals
         ? verticalsQ.isError
           ? null
@@ -456,11 +458,11 @@ export function EdgeGlobalDashboard() {
             ? "unavailable"
             : "available",
       numeric: true,
-      hint: "Ecosystem composition",
+      hint: "Composition de l’écosystème",
     },
     {
       key: "products",
-      label: "Vertical catalog",
+      label: "Catalogue des verticales",
       value: canProducts
         ? productsQ.isError
           ? null
@@ -478,15 +480,15 @@ export function EdgeGlobalDashboard() {
     },
     {
       key: "workspaces",
-      label: "Accessible workspaces",
+      label: "Espaces accessibles",
       value: workspaces.length,
       availability: "available",
       numeric: true,
-      hint: "From bootstrap — not invented",
+      hint: "Espaces que vous pouvez ouvrir",
     },
     {
       key: "backends",
-      label: "Business Backends",
+      label: "Backends métier",
       value: canBackends
         ? backendsQ.isError
           ? null
@@ -514,7 +516,7 @@ export function EdgeGlobalDashboard() {
     ? [
         {
           key: "tenants-total",
-          label: "Tenants (ecosystem)",
+          label: "Locataires (écosystème)",
           value: tenantsQ.data?.total ?? null,
           href: "/edge/tenants",
           availability: tenantsAvailability,
@@ -522,7 +524,7 @@ export function EdgeGlobalDashboard() {
         },
         {
           key: "tenants-active",
-          label: "Active tenants",
+          label: "Locataires actifs",
           value: tenantsQ.data?.active ?? null,
           href: "/edge/tenants",
           availability: tenantsAvailability,
@@ -530,7 +532,7 @@ export function EdgeGlobalDashboard() {
         },
         {
           key: "tenants-prov",
-          label: "Provisioning",
+          label: "Provisionnement",
           value: tenantsQ.data?.provisioning ?? null,
           href: "/edge/provisioning-requests",
           availability: tenantsAvailability,
@@ -538,7 +540,7 @@ export function EdgeGlobalDashboard() {
         },
         {
           key: "tenants-attn",
-          label: "Needs attention",
+          label: "À traiter",
           value: tenantsQ.data
             ? tenantsQ.data.pendingReview +
               tenantsQ.data.exceptionsActive +
@@ -547,7 +549,7 @@ export function EdgeGlobalDashboard() {
           href: "/edge/tenants",
           availability: tenantsAvailability,
           numeric: true,
-          hint: "Pending review + exceptions + degraded",
+          hint: "En attente de revue + exceptions + dégradés",
         },
       ]
     : [];
@@ -563,19 +565,19 @@ export function EdgeGlobalDashboard() {
 
   return (
     <div className="ds-page">
-      <EdgeContextModeBanner domainLabel="Global Console" />
+      <EdgeContextModeBanner domainLabel="Console globale" />
 
       <PageHeader
-        title="Ecosystem"
-        description="Global Ecosystem Command Center — cross-vertical oversight of the Okapi Edge control plane. Metrics come from authoritative domain APIs; unavailable ≠ 0."
+        title="Écosystème"
+        description="Santé, portefeuille et activité de toutes les verticales. Un chiffre qui ne peut pas être chargé est affiché comme indisponible, jamais comme zéro."
         status={
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge
               tone={chromeMode === "workspace" ? "primary" : "neutral"}
               label={
                 chromeMode === "workspace"
-                  ? `Workspace session · metrics remain global`
-                  : "Global scope"
+                  ? `Session d’espace · les métriques restent globales`
+                  : "Périmètre global"
               }
             />
             {canOps && !opsQ.isLoading ? (
@@ -586,11 +588,11 @@ export function EdgeGlobalDashboard() {
             ) : null}
             {lastRefreshedAt ? (
               <span className="type-caption text-[var(--text-muted)]">
-                Refreshed {lastRefreshedAt.toLocaleTimeString()}
+                Actualisé {lastRefreshedAt.toLocaleTimeString()}
               </span>
             ) : dataFreshnessAt ? (
               <span className="type-caption text-[var(--text-muted)]">
-                Data as of {dataFreshnessAt.toLocaleTimeString()}
+                Données au {dataFreshnessAt.toLocaleTimeString()}
               </span>
             ) : null}
           </div>
@@ -607,33 +609,33 @@ export function EdgeGlobalDashboard() {
               <RefreshCw
                 className={cn("size-4", anyRefreshing && "animate-spin")}
               />
-              Refresh
+              Actualiser
             </Button>
             {canWorkHub ? (
               <Button asChild variant="outline">
                 <Link href="/edge/work">
                   <Inbox className="size-4" />
-                  Work Hub
+                  Centre de tâches
                 </Link>
               </Button>
             ) : null}
             <Button asChild variant="outline">
               <Link href="/edge/verticals">
                 <Building2 className="size-4" />
-                Portfolio
+                Portefeuille
               </Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/edge/operations">
                 <Activity className="size-4" />
-                Operations
+                Opérations
               </Link>
             </Button>
             {canProducts ? (
               <Button asChild>
                 <Link href="/edge/catalog/new">
                   <Package className="size-4" />
-                  New product
+                  Nouveau produit
                 </Link>
               </Button>
             ) : null}
@@ -644,21 +646,20 @@ export function EdgeGlobalDashboard() {
       {chromeMode === "workspace" ? (
         <Card>
           <CardBody className="type-sm text-[var(--text-secondary)]">
-            You have an active vertical workspace session. Dashboard metrics below
-            remain <strong className="text-[var(--text-primary)]">ecosystem-wide</strong>{" "}
-            (Global Console). Open{" "}
+            Une session d’espace de verticale est active. Les métriques ci-dessous restent <strong className="text-[var(--text-primary)]">à l’échelle de l’écosystème</strong>{" "}
+            (console globale). Ouvrez{" "}
             <Link href="/edge/workspace" className="text-[var(--primary)] underline">
-              Workspace overview
+              Vue d’ensemble de l’espace
             </Link>{" "}
-            for product-scoped management.
+            pour une gestion limitée au produit.
           </CardBody>
         </Card>
       ) : null}
 
-      {coreLoading ? <EdgeLoadingState label="Loading ecosystem overview…" /> : null}
+      {coreLoading ? <EdgeLoadingState label="Chargement de la vue d’ensemble de l’écosystème…" /> : null}
       {coreError ? (
         <EdgeErrorState
-          description="Could not load core portfolio counts."
+          description="Impossible de charger les chiffres principaux du portefeuille."
           onRetry={() => {
             void productsQ.refetch();
             void verticalsQ.refetch();
@@ -667,76 +668,76 @@ export function EdgeGlobalDashboard() {
       ) : null}
 
       <Section
-        title="Ecosystem health"
-        description="Operational availability is independent of commercial readiness and catalog publication."
+        title="Santé de l’écosystème"
+        description="La disponibilité opérationnelle est indépendante de la préparation commerciale et de la publication au catalogue."
         action={
           <Button asChild variant="ghost" size="sm">
-            <Link href="/edge/operations">Investigate</Link>
+            <Link href="/edge/operations">Analyser</Link>
           </Button>
         }
       >
         <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="type-overline">Platform availability</p>
+            <p className="type-overline">Disponibilité de la plateforme</p>
             <p className="mt-1 type-md font-semibold">
               {!canOps
                 ? "—"
                 : opsQ.isLoading
                   ? "…"
                   : opsQ.isError || !opsQ.data
-                    ? "Unavailable"
+                    ? "Indisponible"
                     : opsQ.data.availability}
             </p>
-            <p className="type-caption">From operations overview</p>
+            <p className="type-caption">Issu de la vue d’ensemble des opérations</p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="type-overline">Active alerts</p>
+            <p className="type-overline">Alertes actives</p>
             <p className="mt-1 type-md font-semibold tabular-nums">
               {!canOps
                 ? "—"
                 : opsQ.isLoading
                   ? "…"
                   : opsQ.isError || !opsQ.data
-                    ? "Unavailable"
+                    ? "Indisponible"
                     : (opsQ.data.alerts?.activeCount ?? "—")}
             </p>
-            <p className="type-caption">Not inferred from UI success</p>
+            <p className="type-caption">Remontées par la supervision</p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="type-overline">Open incidents</p>
+            <p className="type-overline">Incidents ouverts</p>
             <p className="mt-1 type-md font-semibold tabular-nums">
               {!canOps
                 ? "—"
                 : opsQ.isLoading
                   ? "…"
                   : opsQ.isError || !opsQ.data
-                    ? "Unavailable"
+                    ? "Indisponible"
                     : (opsQ.data.incidents?.openCount ?? "—")}
             </p>
             <p className="type-caption">
-              Major:{" "}
+              Majeurs :{" "}
               {opsQ.data?.incidents?.majorCount ?? (canOps ? "—" : "—")}
             </p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="type-overline">Business Backend runtime</p>
+            <p className="type-overline">Exécution des backends métier</p>
             <p className="mt-1 type-md font-semibold">
               {!canRuntime
                 ? "—"
                 : runtimeQ.isLoading
                   ? "…"
                   : runtimeQ.isError || !runtime
-                    ? "Unavailable"
+                    ? "Indisponible"
                     : runtime.businessBackend.status}
             </p>
-            <p className="type-caption">Reachable ≠ certified</p>
+            <p className="type-caption">Joignables ; la certification est vérifiée à part</p>
           </div>
         </div>
       </Section>
 
       <Section
-        title="Vertical portfolio"
-        description="Portfolio composition and registry footprint."
+        title="Portefeuille de verticales"
+        description="Verticales, catalogue et backends métier connectés."
       >
         <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-4">
           {portfolioMetrics.map((m) => (
@@ -754,8 +755,8 @@ export function EdgeGlobalDashboard() {
             ))}
             <span className="type-caption self-center">
               {verticalsQ.data.scannedAll
-                ? `Status distribution across ${verticalsQ.data.count} verticals.`
-                : `Partial scan (${Object.values(verticalsQ.data.byStatus).reduce((a, b) => a + b, 0)} of ${verticalsQ.data.count}) — capped at 20 pages.`}
+                ? `Répartition des statuts sur ${verticalsQ.data.count} verticales.`
+                : `Analyse partielle (${Object.values(verticalsQ.data.byStatus).reduce((a, b) => a + b, 0)} sur ${verticalsQ.data.count}) — limité à 20 pages.`}
             </span>
           </div>
         ) : null}
@@ -763,11 +764,11 @@ export function EdgeGlobalDashboard() {
 
       {tenantMetrics.length > 0 ? (
         <Section
-          title="Tenant ecosystem"
-          description="Cross-vertical tenant portfolio analytics."
+          title="Écosystème des locataires"
+          description="Analytique du portefeuille de locataires, toutes verticales confondues."
           action={
             <Button asChild variant="ghost" size="sm">
-              <Link href="/edge/tenants">Open tenants</Link>
+              <Link href="/edge/tenants">Ouvrir les locataires</Link>
             </Button>
           }
         >
@@ -780,39 +781,39 @@ export function EdgeGlobalDashboard() {
       ) : null}
 
       <Section
-        title="Commercial oversight"
-        description="Ecosystem-level commercial indicators — Vertical Workspaces remain systems of record."
+        title="Supervision commerciale"
+        description="Indicateurs commerciaux à l’échelle de l’écosystème — les espaces de verticale restent les systèmes de référence."
       >
         <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-4">
           {canSubs ? (
             <>
               <KpiCard
-                label="Subscriptions (total)"
+                label="Abonnements (total)"
                 value={
                   subsQ.isLoading ? (
                     "…"
                   ) : subsQ.isError || !subOverview ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : (
                     <NumberValue value={subOverview.total ?? null} />
                   )
                 }
-                hint="From subscription overview API"
+                hint="Tous les abonnements"
               />
               <KpiCard
-                label="Active subscriptions"
+                label="Abonnements actifs"
                 value={
                   subsQ.isLoading ? (
                     "…"
                   ) : subsQ.isError || !subOverview ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : (
                     <NumberValue value={subOverview.active ?? null} />
                   )
                 }
                 hint={
                   <Link href="/edge/subscriptions" className="text-[var(--primary)]">
-                    Open subscriptions
+                    Ouvrir les abonnements
                   </Link>
                 }
               />
@@ -820,12 +821,12 @@ export function EdgeGlobalDashboard() {
           ) : null}
           {canBilling ? (
             <KpiCard
-              label="Open invoices"
+              label="Factures ouvertes"
               value={
                 billingQ.isLoading ? (
                   "…"
                 ) : billingQ.isError || !billingOverview ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   <NumberValue
                     value={
@@ -838,60 +839,60 @@ export function EdgeGlobalDashboard() {
               }
               hint={
                 <Link href="/edge/billing" className="text-[var(--primary)]">
-                  Open billing
+                  Ouvrir la facturation
                 </Link>
               }
             />
           ) : null}
           {canAcquisition ? (
             <KpiCard
-              label="Acquisition · open applications"
+              label="Acquisition · candidatures ouvertes"
               value={
                 acquisitionQ.isLoading ? (
                   "…"
                 ) : acquisitionQ.isError || !acquisitionQ.data ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   <NumberValue value={acquisitionQ.data.applicationsOpen ?? null} />
                 )
               }
               hint={
                 <Link href="/edge/acquisition" className="text-[var(--primary)]">
-                  Open acquisition
+                  Ouvrir l’acquisition
                 </Link>
               }
             />
           ) : null}
           {canSales ? (
             <KpiCard
-              label="Customers & accounts"
+              label="Clients et comptes"
               value={
                 salesQ.isLoading ? (
                   "…"
                 ) : salesQ.isError || !salesOverview ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   <NumberValue value={salesOverview.accountsTotal ?? null} />
                 )
               }
               hint={
                 <Link href="/edge/customers" className="text-[var(--primary)]">
-                  Open customers module
+                  Ouvrir le module clients
                 </Link>
               }
             />
           ) : null}
           {canRevenue ? (
             <KpiCard
-              label="Revenue overview"
+              label="Vue d’ensemble des revenus"
               value={
                 revenueQ.isLoading ? (
                   "…"
                 ) : revenueQ.isError || !revenueQ.data ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : String(revenueQ.data.availability).toUpperCase() ===
                   "UNAVAILABLE" ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   <span className="type-sm font-semibold">
                     {String(revenueQ.data.availability)}
@@ -900,7 +901,7 @@ export function EdgeGlobalDashboard() {
               }
               hint={
                 <Link href="/edge/revenue" className="text-[var(--primary)]">
-                  Open revenue (P11) — no invented rollups
+                  Ouvrir les revenus
                 </Link>
               }
             />
@@ -911,33 +912,33 @@ export function EdgeGlobalDashboard() {
           !canAcquisition &&
           !canRevenue ? (
             <p className="type-sm text-[var(--text-muted)]">
-              No commercial overview permissions for this administrator.
+              Aucune permission sur la vue d’ensemble commerciale pour cet administrateur.
             </p>
           ) : null}
         </div>
       </Section>
 
       <Section
-        title="Provisioning & backends"
-        description="Technical lifecycle governance across the ecosystem."
+        title="Provisionnement et backends"
+        description="Gouvernance du cycle de vie technique dans tout l’écosystème."
       >
         <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
           <Card>
             <CardHeader
-              title="Provisioning requests"
+              title="Demandes de provisionnement"
               action={
                 <Button asChild variant="ghost" size="sm">
-                  <Link href="/edge/provisioning-requests">Queue</Link>
+                  <Link href="/edge/provisioning-requests">File</Link>
                 </Button>
               }
             />
             <CardBody>
               {!canProv ? (
-                <p className="type-sm text-[var(--text-muted)]">No permission.</p>
+                <p className="type-sm text-[var(--text-muted)]">Aucune permission.</p>
               ) : provQ.isLoading ? (
-                <p className="type-sm text-[var(--text-muted)]">Loading…</p>
+                <p className="type-sm text-[var(--text-muted)]">Chargement…</p>
               ) : provQ.isError || !provStats ? (
-                <p className="type-sm text-[var(--text-muted)]">Unavailable</p>
+                <p className="type-sm text-[var(--text-muted)]">Indisponible</p>
               ) : (
                 <div className="grid grid-cols-3 gap-3">
                   <div>
@@ -947,13 +948,13 @@ export function EdgeGlobalDashboard() {
                     </p>
                   </div>
                   <div>
-                    <p className="type-overline">Requested</p>
+                    <p className="type-overline">Demandé</p>
                     <p className="tabular-nums type-md font-semibold">
                       {provStats.requested}
                     </p>
                   </div>
                   <div>
-                    <p className="type-overline">Failed</p>
+                    <p className="type-overline">Échec</p>
                     <p className="tabular-nums type-md font-semibold text-[var(--danger)]">
                       {provStats.failed}
                     </p>
@@ -965,27 +966,27 @@ export function EdgeGlobalDashboard() {
 
           <Card>
             <CardHeader
-              title="Business Backend connectivity"
+              title="Connectivité des backends métier"
               action={
                 <Button asChild variant="ghost" size="sm">
-                  <Link href="/edge/backends">Registry</Link>
+                  <Link href="/edge/backends">Registre</Link>
                 </Button>
               }
             />
             <CardBody className="space-y-2">
               {!canRuntime && !canBackends ? (
-                <p className="type-sm text-[var(--text-muted)]">No permission.</p>
+                <p className="type-sm text-[var(--text-muted)]">Aucune permission.</p>
               ) : (
                 <>
                   {canRuntime ? (
                     <div className="flex items-center gap-2">
                       <Cable className="size-4 text-[var(--text-muted)]" />
                       <span className="type-sm">
-                        Platform BB:{" "}
+                        BB de la plateforme :{" "}
                         {runtimeQ.isLoading
                           ? "…"
                           : runtimeQ.isError || !runtime
-                            ? "Unavailable"
+                            ? "Indisponible"
                             : runtime.businessBackend.status}
                       </span>
                       {runtime ? (
@@ -996,10 +997,10 @@ export function EdgeGlobalDashboard() {
                   {canBackends ? (
                     <>
                       <p className="type-sm text-[var(--text-secondary)]">
-                        Registered backends:{" "}
+                        Backends enregistrés :{" "}
                         <span className="tabular-nums font-semibold text-[var(--text-primary)]">
                           {backendsQ.isError
-                            ? "Unavailable"
+                            ? "Indisponible"
                             : (backendsQ.data?.length ?? "…")}
                         </span>
                       </p>
@@ -1017,14 +1018,14 @@ export function EdgeGlobalDashboard() {
                         </div>
                       ) : null}
                       <p className="type-caption">
-                        Lifecycle registry status — not live connectivity.
+                        État d’enregistrement ; la connectivité se vérifie dans Contrôle produit.
                       </p>
                     </>
                   ) : null}
                   <Button asChild variant="outline" size="sm">
                     <Link href="/edge/provisioning/product-controls">
                       <ServerCog className="size-4" />
-                      Product Control
+                      Contrôle produit
                     </Link>
                   </Button>
                 </>
@@ -1035,48 +1036,48 @@ export function EdgeGlobalDashboard() {
       </Section>
 
       <Section
-        title="Platform operations"
-        description="Operational health and attention items."
+        title="Opérations de la plateforme"
+        description="Santé opérationnelle et points d’attention."
         action={
           <Button asChild variant="ghost" size="sm">
-            <Link href="/edge/operations">Operations center</Link>
+            <Link href="/edge/operations">Centre des opérations</Link>
           </Button>
         }
       >
         <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
           <Card>
-            <CardHeader title="Health summary" />
+            <CardHeader title="Résumé de santé" />
             <CardBody className="space-y-2 type-sm">
               {!canOps ? (
-                <p className="text-[var(--text-muted)]">No operations permission.</p>
+                <p className="text-[var(--text-muted)]">Aucune permission sur les opérations.</p>
               ) : opsQ.isLoading ? (
-                <p className="text-[var(--text-muted)]">Loading…</p>
+                <p className="text-[var(--text-muted)]">Chargement…</p>
               ) : opsQ.isError || !opsQ.data ? (
-                <p className="text-[var(--text-muted)]">Unavailable</p>
+                <p className="text-[var(--text-muted)]">Indisponible</p>
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={opsQ.data.availability} />
                     <span>
-                      Services:{" "}
+                      Services :{" "}
                       <span className="tabular-nums font-semibold">
                         {opsQ.data.catalog?.totalServices ?? "—"}
                       </span>
                     </span>
                   </div>
                   <p>
-                    Alerts active:{" "}
+                    Alertes actives :{" "}
                     <span className="tabular-nums font-semibold">
                       {opsQ.data.alerts?.activeCount ?? "—"}
                     </span>{" "}
-                    · Incidents open:{" "}
+                    · Incidents ouverts :{" "}
                     <span className="tabular-nums font-semibold">
                       {opsQ.data.incidents?.openCount ?? "—"}
                     </span>
                     {(opsQ.data.incidents?.majorCount ?? 0) > 0 ? (
                       <span className="text-[var(--danger)]">
                         {" "}
-                        ({opsQ.data.incidents?.majorCount} major)
+                        ({opsQ.data.incidents?.majorCount} majeurs)
                       </span>
                     ) : null}
                   </p>
@@ -1094,7 +1095,7 @@ export function EdgeGlobalDashboard() {
               action={
                 canAlerts ? (
                   <Button asChild variant="ghost" size="sm">
-                    <Link href="/edge/operations">All alerts</Link>
+                    <Link href="/edge/operations">Toutes les alertes</Link>
                   </Button>
                 ) : null
               }
@@ -1102,15 +1103,15 @@ export function EdgeGlobalDashboard() {
             <CardBody>
               {!canAlerts ? (
                 <p className="type-sm text-[var(--text-muted)]">
-                  No alert permission.
+                  Aucune permission sur les alertes.
                 </p>
               ) : alertsQ.isLoading ? (
-                <p className="type-sm text-[var(--text-muted)]">Loading alerts…</p>
+                <p className="type-sm text-[var(--text-muted)]">Chargement des alertes…</p>
               ) : alertsQ.isError ? (
-                <p className="type-sm text-[var(--text-muted)]">Unavailable</p>
+                <p className="type-sm text-[var(--text-muted)]">Indisponible</p>
               ) : alertItems.length === 0 ? (
                 <p className="type-sm text-[var(--text-muted)]">
-                  No open alerts returned.
+                  Aucune alerte ouverte renvoyée.
                 </p>
               ) : (
                 <ul className="space-y-2">
@@ -1135,7 +1136,7 @@ export function EdgeGlobalDashboard() {
                           <span className="type-caption">
                             {a.severity}
                             {a.status ? ` · ${a.status}` : ""}
-                            {a.incidentId ? " · linked incident" : ""}
+                            {a.incidentId ? " · incident lié" : ""}
                           </span>
                         </span>
                       </Link>
@@ -1150,67 +1151,67 @@ export function EdgeGlobalDashboard() {
 
       {(canWorkflow || canExceptions || canWorkHub) && (
         <Section
-          title="Work Hub & workflows"
-          description="Global workflow attention — details and execution live in Work Hub (UX-05)."
+          title="Centre de tâches et workflows"
+          description="Tâches et workflows à traiter. Ouvrez le centre de tâches pour agir."
           action={
             <Button asChild variant="ghost" size="sm">
-              <Link href="/edge/work">Open Work Hub</Link>
+              <Link href="/edge/work">Ouvrir le centre de tâches</Link>
             </Button>
           }
         >
           <div className="grid gap-[var(--space-4)] sm:grid-cols-3">
             <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-              <p className="type-overline">Open workflow tasks</p>
+              <p className="type-overline">Tâches de workflow ouvertes</p>
               <p className="mt-1 type-md font-semibold tabular-nums">
                 {!canWorkflow
                   ? "—"
                   : workflowTasksQ.isLoading
                     ? "…"
                     : workflowTasksQ.isError
-                      ? "Unavailable"
+                      ? "Indisponible"
                       : (openTaskTotal ?? "—")}
               </p>
               <Link
                 href="/edge/work?section=actions"
                 className="type-caption text-[var(--primary)]"
               >
-                Actions center
+                Centre d’actions
               </Link>
             </div>
             <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-              <p className="type-overline">Open exceptions</p>
+              <p className="type-overline">Exceptions ouvertes</p>
               <p className="mt-1 type-md font-semibold tabular-nums">
                 {!canExceptions
                   ? "—"
                   : exceptionsQ.isLoading
                     ? "…"
                     : exceptionsQ.isError
-                      ? "Unavailable"
+                      ? "Indisponible"
                       : (openExceptionTotal ?? "—")}
               </p>
               <Link
                 href="/edge/work?section=exceptions"
                 className="type-caption text-[var(--primary)]"
               >
-                Exception center
+                Centre des exceptions
               </Link>
             </div>
             <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
-              <p className="type-overline">Ops alerts (sample)</p>
+              <p className="type-overline">Alertes opérationnelles (échantillon)</p>
               <p className="mt-1 type-md font-semibold tabular-nums">
                 {!canAlerts
                   ? "—"
                   : alertsQ.isLoading
                     ? "…"
                     : alertsQ.isError
-                      ? "Unavailable"
+                      ? "Indisponible"
                       : alertItems.length}
               </p>
               <Link
                 href="/edge/operations"
                 className="type-caption text-[var(--primary)]"
               >
-                Operations
+                Opérations
               </Link>
             </div>
           </div>
@@ -1218,32 +1219,36 @@ export function EdgeGlobalDashboard() {
       )}
 
       <Section
-        title="Command navigation"
-        description="Permission-aware destinations from the Edge nav registry — not a parallel route map."
+        title="Domaines de gestion"
+        description="Chaque domaine regroupe une responsabilité du début à la fin. Ouvrez un domaine pour voir son parcours."
       >
-        <div className="flex flex-wrap gap-2">
-          {quickNav.slice(0, 18).map((item) => (
-            <Button key={item.href + item.label} asChild variant="outline" size="sm">
-              <Link href={item.href} title={item.description}>
-                {item.label}
+        <div className="grid gap-[var(--space-3)] md:grid-cols-2 xl:grid-cols-3">
+          {areas.map((domain) => {
+            const Icon = domain.icon;
+            return (
+              <Link
+                key={domain.id}
+                href={edgeDomainHref(domain.id)}
+                className="group flex cursor-pointer items-start gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                data-testid={`area-${domain.id}`}
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary-soft)] text-[var(--primary)]">
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block type-sm font-semibold text-[var(--text-primary)]">
+                    {domain.title}
+                  </span>
+                  <span className="mt-0.5 block type-xs text-[var(--text-secondary)]">
+                    {domain.steps.map((step) => step.title).join(" → ")}
+                  </span>
+                </span>
               </Link>
-            </Button>
-          ))}
-          <Button asChild variant="outline" size="sm">
-            <Link href="/edge/customers">
-              <ShoppingBag className="size-4" />
-              Customers
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/edge/revenue">
-              <CreditCard className="size-4" />
-              Revenue
-            </Link>
-          </Button>
+            );
+          })}
         </div>
         <p className="type-caption">
-          Signed in as{" "}
+          Connecté en tant que{" "}
           {me?.displayName ?? auth.user?.name ?? auth.user?.email ?? "—"}
         </p>
       </Section>

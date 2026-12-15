@@ -45,7 +45,7 @@ export function unwrapPlacementList<T>(payload: unknown): {
 /** Never render opaque secure refs / secrets in clear — placeholder only. */
 export function redactSecretRef(value: string | null | undefined): string {
   if (value == null || value === "") return "—";
-  return "•••••••• (ref present)";
+  return "•••••••• (réf. présente)";
 }
 
 export function redactPlacementMetadata(
@@ -70,7 +70,7 @@ export function redactPlacementMetadata(
 }
 
 export function placementErrMessage(err: unknown): string {
-  return err instanceof Error ? err.message : "Request failed";
+  return err instanceof Error ? err.message : "La requête a échoué";
 }
 
 export function placementStatusTone(status: string): BadgeTone {

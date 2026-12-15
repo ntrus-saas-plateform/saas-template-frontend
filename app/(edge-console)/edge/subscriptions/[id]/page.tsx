@@ -526,7 +526,7 @@ export default function SubscriptionWorkspacePage() {
   }, [gates]);
 
   if (workspaceQuery.isLoading) {
-    return <EdgeLoadingState label="Loading subscription workspace…" />;
+    return <EdgeLoadingState label="Chargement de l’espace abonnement…" />;
   }
   if (workspaceQuery.isError) {
     return (
@@ -646,13 +646,13 @@ export default function SubscriptionWorkspacePage() {
             href="/edge/subscriptions"
             className="text-xs text-[var(--text-secondary)] hover:underline"
           >
-            ← Subscriptions console
+            ← Console des abonnements
           </Link>
           <h1 className="font-display text-3xl tracking-tight">
-            {String(sub.subscriptionNumber ?? "Subscription")}
+            {String(sub.subscriptionNumber ?? "Abonnement")}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
-            {status} · {String(sub.currency ?? "—")} · Account{" "}
+            {status} · {String(sub.currency ?? "—")} · Compte{" "}
             {String(sub.accountId)}
           </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -661,7 +661,7 @@ export default function SubscriptionWorkspacePage() {
                 href={`/edge/tenants/${encodeURIComponent(linkedTenantRef)}`}
                 className="text-[var(--primary)] underline-offset-2 hover:underline"
               >
-                Open tenant →
+                Ouvrir le locataire →
               </Link>
             ) : null}
             {provisioningRequestId ? (
@@ -669,25 +669,25 @@ export default function SubscriptionWorkspacePage() {
                 href={`/edge/provisioning-requests/${encodeURIComponent(provisioningRequestId)}`}
                 className="text-[var(--primary)] underline-offset-2 hover:underline"
               >
-                Provisioning request →
+                Demande de provisionnement →
               </Link>
             ) : null}
             <Link
               href="/edge/billing"
               className="text-[var(--primary)] underline-offset-2 hover:underline"
             >
-              Billing console →
+              Console de facturation →
             </Link>
           </p>
         </header>
 
         <section className="grid gap-[var(--space-3)] sm:grid-cols-3">
           <GateCard
-            label="Commercial validated"
+            label="Validé commercialement"
             ok={gates?.commercialValidated ?? false}
           />
           <GateCard
-            label="Provisioning confirmed"
+            label="Provisionnement confirmé"
             ok={
               gates?.provisioningRequired
                 ? Boolean(gates.provisioningConfirmed)
@@ -696,7 +696,7 @@ export default function SubscriptionWorkspacePage() {
             pending={Boolean(gates?.provisioningRequired)}
           />
           <GateCard
-            label="Billing confirmed"
+            label="Facturation confirmée"
             ok={
               gates?.billingRequired ? Boolean(gates.billingConfirmed) : true
             }
@@ -706,14 +706,12 @@ export default function SubscriptionWorkspacePage() {
 
         {activationBlocked ? (
           <p className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)]/40 p-[var(--space-4)] text-sm text-[var(--text-secondary)]">
-            Activation is blocked until all required gates pass. Confirm
-            provisioning and billing coordination from integrated systems (P6/P7)
-            — this UI does not process payments or create tenants directly.
+            L’activation est bloquée tant que toutes les conditions requises ne sont pas remplies. Confirmez la coordination du provisionnement et de la facturation depuis les systèmes intégrés (P6/P7) — cette interface ne traite pas de paiement et ne crée pas de locataire directement.
           </p>
         ) : null}
 
         <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-          <h2 className="text-sm font-medium">Lifecycle actions</h2>
+          <h2 className="text-sm font-medium">Actions de cycle de vie</h2>
           <div className="flex flex-wrap gap-2">
             {canUpdate && status === "DRAFT" ? (
               <Button
@@ -722,7 +720,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={submitMutation.isPending}
                 onClick={() => submitMutation.mutate()}
               >
-                Submit for approval
+                Soumettre pour approbation
               </Button>
             ) : null}
             {canApprove && status === "PENDING_APPROVAL" ? (
@@ -732,7 +730,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={approveMutation.isPending}
                 onClick={() => approveMutation.mutate()}
               >
-                Approve subscription
+                Approuver l’abonnement
               </Button>
             ) : null}
             {canActivate ? (
@@ -743,14 +741,14 @@ export default function SubscriptionWorkspacePage() {
                   disabled={requestActivationMutation.isPending}
                   onClick={() => requestActivationMutation.mutate()}
                 >
-                  Request activation
+                  Demander l’activation
                 </Button>
                 <Button
                   size="sm"
                   disabled={activateMutation.isPending || activationBlocked}
                   onClick={() => activateMutation.mutate()}
                 >
-                  Activate
+                  Activer
                 </Button>
               </>
             ) : null}
@@ -761,7 +759,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={createRenewalMutation.isPending}
                 onClick={() => createRenewalMutation.mutate()}
               >
-                Propose renewal
+                Proposer un renouvellement
               </Button>
             ) : null}
             {canResume && !resumeConfirmOpen ? (
@@ -771,7 +769,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={resumeMutation.isPending}
                 onClick={() => setResumeConfirmOpen(true)}
               >
-                {status === "PAST_DUE" ? "Resume (exit grace)" : "Resume"}
+                {status === "PAST_DUE" ? "Reprendre (sortir de la grâce)" : "Reprendre"}
               </Button>
             ) : null}
             {canPause && !pauseConfirmOpen ? (
@@ -781,7 +779,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={pauseMutation.isPending}
                 onClick={() => setPauseConfirmOpen(true)}
               >
-                Pause
+                Mettre en pause
               </Button>
             ) : null}
             {canCancel && !cancelConfirmOpen ? (
@@ -791,7 +789,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={cancelMutation.isPending}
                 onClick={() => setCancelConfirmOpen(true)}
               >
-                Cancel subscription…
+                Annuler l’abonnement…
               </Button>
             ) : null}
             {canTerminate ? (
@@ -807,8 +805,8 @@ export default function SubscriptionWorkspacePage() {
 
           {pauseConfirmOpen ? (
             <ConfirmPanel
-              title="Pause subscription"
-              description="Suspends billing and access until resumed. Provide a required reason."
+              title="Mettre l’abonnement en pause"
+              description="Suspend la facturation et l’accès jusqu’à la reprise. Un motif est obligatoire."
               onBack={() => {
                 setPauseConfirmOpen(false);
                 setPauseReason("");
@@ -817,27 +815,27 @@ export default function SubscriptionWorkspacePage() {
             >
               <input
                 className={fieldControlClass}
-                placeholder="Pause reason (required)"
+                placeholder="Motif de la pause (obligatoire)"
                 value={pauseReason}
                 onChange={(e) => setPauseReason(e.target.value)}
               />
               {pauseMutation.isError ? (
-                <ActionError error={pauseMutation.error} fallback="Pause failed" />
+                <ActionError error={pauseMutation.error} fallback="La mise en pause a échoué" />
               ) : null}
               <Button
                 size="sm"
                 disabled={pauseMutation.isPending || !pauseReason.trim()}
                 onClick={() => pauseMutation.mutate(pauseReason.trim())}
               >
-                Confirm pause
+                Confirmer la pause
               </Button>
             </ConfirmPanel>
           ) : null}
 
           {resumeConfirmOpen ? (
             <ConfirmPanel
-              title="Resume subscription"
-              description="Reactivates a paused or grace-period subscription."
+              title="Reprendre l’abonnement"
+              description="Réactive un abonnement en pause ou en période de grâce."
               onBack={() => {
                 setResumeConfirmOpen(false);
                 resumeMutation.reset();
@@ -846,7 +844,7 @@ export default function SubscriptionWorkspacePage() {
               {resumeMutation.isError ? (
                 <ActionError
                   error={resumeMutation.error}
-                  fallback="Resume failed"
+                  fallback="La reprise a échoué"
                 />
               ) : null}
               <Button
@@ -854,15 +852,15 @@ export default function SubscriptionWorkspacePage() {
                 disabled={resumeMutation.isPending}
                 onClick={() => resumeMutation.mutate()}
               >
-                Confirm resume
+                Confirmer la reprise
               </Button>
             </ConfirmPanel>
           ) : null}
 
           {cancelConfirmOpen ? (
             <ConfirmPanel
-              title="Cancel subscription"
-              description="Schedules cancellation per policy. This cannot be undone from this panel."
+              title="Annuler l’abonnement"
+              description="Planifie l’annulation selon la politique. Impossible d’annuler cette action depuis ce panneau."
               onBack={() => {
                 setCancelConfirmOpen(false);
                 setCancelReason("");
@@ -871,14 +869,14 @@ export default function SubscriptionWorkspacePage() {
             >
               <input
                 className={fieldControlClass}
-                placeholder="Cancel reason (required)"
+                placeholder="Motif de l’annulation (obligatoire)"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
               />
               {cancelMutation.isError ? (
                 <ActionError
                   error={cancelMutation.error}
-                  fallback="Cancel failed"
+                  fallback="L’annulation a échoué"
                 />
               ) : null}
               <Button
@@ -887,7 +885,7 @@ export default function SubscriptionWorkspacePage() {
                 disabled={cancelMutation.isPending || !cancelReason.trim()}
                 onClick={() => cancelMutation.mutate()}
               >
-                Confirm cancellation
+                Confirmer l’annulation
               </Button>
             </ConfirmPanel>
           ) : null}
@@ -905,13 +903,13 @@ export default function SubscriptionWorkspacePage() {
         <nav className="flex flex-wrap gap-2 border-b border-border/60 pb-3">
           {(
             [
-              ["general", "General"],
-              ["items", "Items"],
-              ["entitlements", "Entitlements"],
-              ["association", "Tenant association"],
-              ["integrations", "Billing & provisioning"],
-              ["changes", "Changes"],
-              ["timeline", "Timeline"],
+              ["general", "Général"],
+              ["items", "Éléments"],
+              ["entitlements", "Droits"],
+              ["association", "Association au locataire"],
+              ["integrations", "Facturation et provisionnement"],
+              ["changes", "Changements"],
+              ["timeline", "Chronologie"],
             ] as const
           ).map(([key, label]) => (
             <Button
@@ -928,17 +926,17 @@ export default function SubscriptionWorkspacePage() {
         {section === "general" ? (
           <div className="space-y-4">
             <dl className="grid gap-3 rounded-xl border border-border/70 p-4 text-sm sm:grid-cols-2">
-              <DetailField label="Vertical" value={String(sub.productId)} />
+              <DetailField label="Verticale" value={String(sub.productId)} />
               <DetailField label="Plan" value={String(sub.planId ?? "—")} />
-              <DetailField label="Package" value={String(sub.packageId ?? "—")} />
+              <DetailField label="Pack" value={String(sub.packageId ?? "—")} />
               <DetailField
-                label="Billing frequency"
+                label="Fréquence de facturation"
                 value={String(sub.billingFrequency ?? "—")}
               />
-              <DetailField label="Handoff" value={String(sub.handoffId ?? "—")} />
-              <DetailField label="Contract" value={String(sub.contractId ?? "—")} />
+              <DetailField label="Passation" value={String(sub.handoffId ?? "—")} />
+              <DetailField label="Contrat" value={String(sub.contractId ?? "—")} />
               <DetailField
-                label="Correlation"
+                label="Corrélation"
                 value={String(sub.correlationId ?? "—")}
               />
             </dl>
@@ -946,21 +944,21 @@ export default function SubscriptionWorkspacePage() {
               <RecordSection title="Suspensions" rows={suspensionRows} />
             ) : null}
             {cancellationsQuery.isSuccess ? (
-              <RecordSection title="Cancellations" rows={cancellationRows} />
+              <RecordSection title="Annulations" rows={cancellationRows} />
             ) : null}
           </div>
         ) : null}
 
         {section === "items" ? (
           !(data.items ?? []).length ? (
-            <EdgeEmptyState title="No subscription items" />
+            <EdgeEmptyState title="Aucun élément d’abonnement" />
           ) : (
             <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
               {(data.items ?? []).map((item) => (
                 <li key={String(item.id)} className="p-4 text-sm">
                   <span className="font-medium">{String(item.itemType)}</span>
                   <span className="ml-2 text-muted-foreground">
-                    {String(item.offerRef ?? "—")} · qty{" "}
+                    {String(item.offerRef ?? "—")} · qté{" "}
                     {String(item.quantity ?? 1)}
                   </span>
                 </li>
@@ -976,7 +974,7 @@ export default function SubscriptionWorkspacePage() {
               {data.activeAssociation ? (
                 <dl className="grid gap-3 rounded-xl border border-border/70 p-4 text-sm sm:grid-cols-2">
                   <DetailField
-                    label="Status"
+                    label="Statut"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .associationStatus ?? "—",
@@ -990,14 +988,14 @@ export default function SubscriptionWorkspacePage() {
                     )}
                   />
                   <DetailField
-                    label="Vertical tenant ref"
+                    label="Réf. du locataire de verticale"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .productTenantRef ?? "—",
                     )}
                   />
                   <DetailField
-                    label="Environment slot"
+                    label="Emplacement d’environnement"
                     value={String(
                       (data.activeAssociation as Record<string, unknown>)
                         .environmentSlot ?? "DEFAULT",
@@ -1005,7 +1003,7 @@ export default function SubscriptionWorkspacePage() {
                   />
                 </dl>
               ) : (
-                <EdgeEmptyState title="No ACTIVE association" />
+                <EdgeEmptyState title="Aucune association ACTIVE" />
               )}
               {canManageAssociations ? (
                 <div className="rounded-xl border border-border/70 p-4">
@@ -1017,12 +1015,12 @@ export default function SubscriptionWorkspacePage() {
                     }}
                     data-testid="bind-association-open"
                   >
-                    Bind / supersede
+                    Lier / remplacer
                   </Button>
                 </div>
               ) : null}
               {associationsQuery.isLoading ? (
-                <EdgeLoadingState label="Loading associations…" />
+                <EdgeLoadingState label="Chargement des associations…" />
               ) : (
                 <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                   {asRecordList(associationsQuery.data).map((row) => (
@@ -1049,14 +1047,14 @@ export default function SubscriptionWorkspacePage() {
                             closeAssociationMutation.mutate(String(row.id))
                           }
                         >
-                          Close
+                          Clôturer
                         </Button>
                       ) : null}
                     </li>
                   ))}
                   {!asRecordList(associationsQuery.data).length ? (
                     <li className="p-4 text-sm text-muted-foreground">
-                      No association history
+                      Aucun historique d’association
                     </li>
                   ) : null}
                 </ul>
@@ -1076,14 +1074,14 @@ export default function SubscriptionWorkspacePage() {
                     disabled={calculateEntitlements.isPending}
                     onClick={() => calculateEntitlements.mutate()}
                   >
-                    Calculate snapshot
+                    Calculer l’instantané
                   </Button>
                   <Button
                     size="sm"
                     disabled={publishEntitlements.isPending}
                     onClick={() => publishEntitlements.mutate()}
                   >
-                    Publish entitlements
+                    Publier les droits
                   </Button>
                   {canReconcile ? (
                     <>
@@ -1093,7 +1091,7 @@ export default function SubscriptionWorkspacePage() {
                         disabled={reconcileEntitlements.isPending}
                         onClick={() => reconcileEntitlements.mutate(false)}
                       >
-                        Reconcile Edge + BB
+                        Rapprocher Edge et le BB
                       </Button>
                       <Button
                         size="sm"
@@ -1101,7 +1099,7 @@ export default function SubscriptionWorkspacePage() {
                         disabled={reconcileEntitlements.isPending}
                         onClick={() => reconcileEntitlements.mutate(true)}
                       >
-                        Reconcile + remediate BB
+                        Rapprocher et corriger le BB
                       </Button>
                     </>
                   ) : null}
@@ -1110,12 +1108,12 @@ export default function SubscriptionWorkspacePage() {
               {lastReconcile ? (
                 <div className="rounded-xl border border-border/70 p-3 text-xs text-muted-foreground">
                   <p>
-                    {String(lastReconcile.note ?? "Reconcile completed")}
+                    {String(lastReconcile.note ?? "Rapprochement terminé")}
                   </p>
                   {lastReconcile.bbDrift &&
                   typeof lastReconcile.bbDrift === "object" ? (
                     <p className="mt-1 font-mono">
-                      BB drift:{" "}
+                      Dérive BB :{" "}
                       {JSON.stringify(lastReconcile.bbDrift)}
                     </p>
                   ) : null}
@@ -1123,7 +1121,7 @@ export default function SubscriptionWorkspacePage() {
               ) : null}
               {data.activeAssociation ? (
                 <p className="text-xs text-muted-foreground">
-                  Active tenant association:{" "}
+                  Locataire actif associé :{" "}
                   <span className="font-mono">
                     {String(
                       (data.activeAssociation as Record<string, unknown>)
@@ -1134,14 +1132,14 @@ export default function SubscriptionWorkspacePage() {
               ) : null}
               {data.latestEntitlements ? (
                 <p className="text-xs text-muted-foreground">
-                  Latest workspace snapshot v
+                  Dernier instantané de l’espace v
                   {String(data.latestEntitlements.version ?? "—")}
                 </p>
               ) : null}
               {entitlementsQuery.isLoading ? (
-                <EdgeLoadingState label="Loading entitlements…" />
+                <EdgeLoadingState label="Chargement des droits…" />
               ) : !(entitlementsQuery.data as unknown[] | undefined)?.length ? (
-                <EdgeEmptyState title="No entitlement snapshots" />
+                <EdgeEmptyState title="Aucun instantané de droits" />
               ) : (
                 <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                   {(
@@ -1161,9 +1159,9 @@ export default function SubscriptionWorkspacePage() {
           <EdgePermissionGate permission="platform:subscriptions:manage_integrations">
             <div className="space-y-6">
               <div className="space-y-3">
-                <h2 className="text-sm font-medium">Billing coordination</h2>
+                <h2 className="text-sm font-medium">Coordination de la facturation</h2>
                 {billingCoordQuery.isSuccess ? (
-                  <RecordSection title="Requests" rows={billingCoordRows} />
+                  <RecordSection title="Demandes" rows={billingCoordRows} />
                 ) : null}
                 {canIntegrations ? (
                   <div className="rounded-xl border border-border/70 p-4">
@@ -1175,7 +1173,7 @@ export default function SubscriptionWorkspacePage() {
                       }}
                       data-testid="request-billing-open"
                     >
-                      Request billing coordination
+                      Demander la coordination de facturation
                     </Button>
                   </div>
                 ) : null}
@@ -1189,15 +1187,15 @@ export default function SubscriptionWorkspacePage() {
                       }}
                       data-testid="confirm-billing-open"
                     >
-                      Confirm billing coordination
+                      Confirmer la coordination de facturation
                     </Button>
                   </div>
                 ) : null}
               </div>
               <div className="space-y-3">
-                <h2 className="text-sm font-medium">Provisioning</h2>
+                <h2 className="text-sm font-medium">Provisionnement</h2>
                 {provisioningListQuery.isSuccess ? (
-                  <RecordSection title="Requests" rows={provisioningRows} />
+                  <RecordSection title="Demandes" rows={provisioningRows} />
                 ) : null}
                 {canIntegrations ? (
                   <div className="rounded-xl border border-border/70 p-4">
@@ -1209,7 +1207,7 @@ export default function SubscriptionWorkspacePage() {
                       }}
                       data-testid="request-provisioning-open"
                     >
-                      Request provisioning
+                      Demander le provisionnement
                     </Button>
                   </div>
                 ) : null}
@@ -1223,18 +1221,17 @@ export default function SubscriptionWorkspacePage() {
                       }}
                       data-testid="complete-provisioning-open"
                     >
-                      Complete provisioning
+                      Terminer le provisionnement
                     </Button>
                   </div>
                 ) : null}
                 <div className="space-y-2" data-testid="subscription-provisioning-jobs">
-                  <h3 className="type-sm font-medium">Durable provisioning jobs</h3>
+                  <h3 className="type-sm font-medium">Tâches de provisionnement durables</h3>
                   <p className="type-xs text-[var(--text-muted)]">
-                    GET /provisioning-jobs/by-subscription — file async (doc 39 W3),
-                    pas un claim 50k/s.
+                    GET /provisioning-jobs/by-subscription — file asynchrone (doc 39 W3), pas une prise en charge à 50 k/s.
                   </p>
                   {provisioningJobsQuery.isLoading ? (
-                    <p className="type-sm text-[var(--text-muted)]">Loading jobs…</p>
+                    <p className="type-sm text-[var(--text-muted)]">Chargement des tâches…</p>
                   ) : null}
                   {provisioningJobsQuery.isSuccess &&
                   (provisioningJobsQuery.data?.length ?? 0) === 0 ? (
@@ -1265,8 +1262,8 @@ export default function SubscriptionWorkspacePage() {
                       onClick={() => processProvisioningJobsMutation.mutate()}
                     >
                       {processProvisioningJobsMutation.isPending
-                        ? "Processing…"
-                        : "Process job queue (limit 10)"}
+                        ? "Traitement…"
+                        : "Traiter la file des tâches (limite 10)"}
                     </Button>
                   ) : null}
                 </div>
@@ -1280,7 +1277,7 @@ export default function SubscriptionWorkspacePage() {
             <div className="space-y-[var(--space-4)]">
               <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
                 <h2 className="text-sm font-medium">
-                  Change plan / create change request
+                  Changer de plan / créer une demande de changement
                 </h2>
                 <Button
                   size="sm"
@@ -1290,13 +1287,13 @@ export default function SubscriptionWorkspacePage() {
                   }}
                   data-testid="create-change-open"
                 >
-                  Create change request
+                  Créer une demande de changement
                 </Button>
               </div>
               {changesQuery.isLoading ? (
-                <EdgeLoadingState label="Loading change requests…" />
+                <EdgeLoadingState label="Chargement des demandes de changement…" />
               ) : !changeRows.length ? (
-                <EdgeEmptyState title="No change requests" />
+                <EdgeEmptyState title="Aucune demande de changement" />
               ) : (
                 <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)]">
                   {changeRows.map((ch) => {
@@ -1332,7 +1329,7 @@ export default function SubscriptionWorkspacePage() {
                                   approveChangeMutation.mutate(changeId)
                                 }
                               >
-                                Approve
+                                Approuver
                               </Button>
                               <Button
                                 size="sm"
@@ -1342,7 +1339,7 @@ export default function SubscriptionWorkspacePage() {
                                   rejectChangeMutation.mutate(changeId)
                                 }
                               >
-                                Reject
+                                Rejeter
                               </Button>
                             </>
                           ) : null}
@@ -1355,7 +1352,7 @@ export default function SubscriptionWorkspacePage() {
                                   setExecuteChangeConfirmId(changeId)
                                 }
                               >
-                                Execute…
+                                Exécuter…
                               </Button>
                             )
                           ) : null}
@@ -1391,14 +1388,14 @@ export default function SubscriptionWorkspacePage() {
                                 });
                               }}
                             >
-                              Schedule
+                              Planifier
                             </Button>
                           </div>
                         ) : null}
                         {executeChangeConfirmId === changeId ? (
                           <ConfirmPanel
-                            title="Execute change"
-                            description="Recalculates entitlements and keeps the current tenant association."
+                            title="Exécuter le changement"
+                            description="Recalcule les droits et conserve l’association actuelle au locataire."
                             onBack={() => {
                               setExecuteChangeConfirmId(null);
                               executeChangeMutation.reset();
@@ -1407,7 +1404,7 @@ export default function SubscriptionWorkspacePage() {
                             {executeChangeMutation.isError ? (
                               <ActionError
                                 error={executeChangeMutation.error}
-                                fallback="Execute change failed"
+                                fallback="L’exécution du changement a échoué"
                               />
                             ) : null}
                             <Button
@@ -1417,7 +1414,7 @@ export default function SubscriptionWorkspacePage() {
                                 executeChangeMutation.mutate(changeId)
                               }
                             >
-                              Confirm execute
+                              Confirmer l’exécution
                             </Button>
                           </ConfirmPanel>
                         ) : null}
@@ -1425,14 +1422,14 @@ export default function SubscriptionWorkspacePage() {
                         approveChangeMutation.variables === changeId ? (
                           <ActionError
                             error={approveChangeMutation.error}
-                            fallback="Approve failed"
+                            fallback="L’approbation a échoué"
                           />
                         ) : null}
                         {rejectChangeMutation.isError &&
                         rejectChangeMutation.variables === changeId ? (
                           <ActionError
                             error={rejectChangeMutation.error}
-                            fallback="Reject failed"
+                            fallback="Le rejet a échoué"
                           />
                         ) : null}
                         {scheduleChangeMutation.isError &&
@@ -1440,7 +1437,7 @@ export default function SubscriptionWorkspacePage() {
                           changeId ? (
                           <ActionError
                             error={scheduleChangeMutation.error}
-                            fallback="Schedule failed"
+                            fallback="La planification a échoué"
                           />
                         ) : null}
                       </li>
@@ -1450,7 +1447,7 @@ export default function SubscriptionWorkspacePage() {
               )}
               {lastChangeExec ? (
                 <p className="font-mono text-xs text-[var(--text-secondary)]">
-                  {String(lastChangeExec.note ?? "Change executed")} · tenant={" "}
+                  {String(lastChangeExec.note ?? "Changement exécuté")} · locataire={" "}
                   {String(lastChangeExec.productTenantRetained ?? "—")}
                 </p>
               ) : null}
@@ -1460,7 +1457,7 @@ export default function SubscriptionWorkspacePage() {
 
         {section === "timeline" ? (
           historyQuery.isLoading ? (
-            <EdgeLoadingState label="Loading timeline…" />
+            <EdgeLoadingState label="Chargement de la chronologie…" />
           ) : (
             <ul className="space-y-2 text-sm">
               {(
@@ -1474,7 +1471,7 @@ export default function SubscriptionWorkspacePage() {
                   className="rounded-lg border border-border/60 p-3"
                 >
                   <span className="font-medium">
-                    {String(ev.eventType ?? ev.type ?? "Event")}
+                    {String(ev.eventType ?? ev.type ?? "Événement")}
                   </span>
                   <span className="ml-2 text-xs text-muted-foreground">
                     {String(ev.createdAt ?? "")}
@@ -1492,21 +1489,21 @@ export default function SubscriptionWorkspacePage() {
             <EdgeFormModal
               open={bindOpen}
               onOpenChange={setBindOpen}
-              title="Bind / supersede"
+              title="Lier / remplacer"
               onSubmit={() => {
                 if (!bindTenantRef.trim()) return;
                 bindAssociationMutation.mutate();
               }}
               submitting={bindAssociationMutation.isPending}
-              submitLabel="Bind / supersede"
+              submitLabel="Lier / remplacer"
               testId="bind-association-form"
             >
               <ListOrUuidField
                 value={bindTenantRef}
                 onChange={setBindTenantRef}
                 options={tenantPickOptions}
-                placeholder="Select vertical tenant"
-                fallbackPlaceholder="Vertical tenant UUID or edge:UUID"
+                placeholder="Sélectionner un locataire de verticale"
+                fallbackPlaceholder="UUID du locataire de verticale ou edge:UUID"
                 required
               />
             </EdgeFormModal>
@@ -1517,15 +1514,15 @@ export default function SubscriptionWorkspacePage() {
           <EdgeFormModal
             open={requestBillingOpen}
             onOpenChange={setRequestBillingOpen}
-            title="Request billing coordination"
+            title="Demander la coordination de facturation"
             onSubmit={() => requestBillingMutation.mutate()}
             submitting={requestBillingMutation.isPending}
-            submitLabel="Request billing coordination"
+            submitLabel="Demander la coordination de facturation"
             testId="request-billing-form"
           >
             <input
               className={fieldControlClass}
-              placeholder="Billing account ref (optional)"
+              placeholder="Réf. du compte de facturation (facultatif)"
               value={billingAccountRef}
               onChange={(e) => setBillingAccountRef(e.target.value)}
             />
@@ -1533,53 +1530,53 @@ export default function SubscriptionWorkspacePage() {
           <EdgeFormModal
             open={confirmBillingOpen}
             onOpenChange={setConfirmBillingOpen}
-            title="Confirm billing coordination"
+            title="Confirmer la coordination de facturation"
             onSubmit={() => confirmBillingMutation.mutate()}
             submitting={confirmBillingMutation.isPending}
-            submitLabel="Confirm billing coordination"
+            submitLabel="Confirmer la coordination de facturation"
             testId="confirm-billing-form"
           >
             <ListOrUuidField
               value={coordinationId}
               onChange={setCoordinationId}
               options={billingCoordinationIdOptions}
-              placeholder="Select coordination ID"
-              fallbackPlaceholder="Coordination ID"
+              placeholder="Sélectionner un ID de coordination"
+              fallbackPlaceholder="ID de coordination"
               required
             />
           </EdgeFormModal>
           <EdgeFormModal
             open={requestProvOpen}
             onOpenChange={setRequestProvOpen}
-            title="Request provisioning"
+            title="Demander le provisionnement"
             onSubmit={() => requestProvisioningMutation.mutate()}
             submitting={requestProvisioningMutation.isPending}
-            submitLabel="Request provisioning"
+            submitLabel="Demander le provisionnement"
             testId="request-provisioning-form"
           />
           <EdgeFormModal
             open={completeProvOpen}
             onOpenChange={setCompleteProvOpen}
-            title="Complete provisioning"
+            title="Terminer le provisionnement"
             onSubmit={() => completeProvisioningMutation.mutate()}
             submitting={completeProvisioningMutation.isPending}
-            submitLabel="Complete provisioning"
+            submitLabel="Terminer le provisionnement"
             testId="complete-provisioning-form"
           >
             <ListOrUuidField
               value={provisioningReqId}
               onChange={setProvisioningReqId}
               options={provisioningIdOptions}
-              placeholder="Select provisioning request"
-              fallbackPlaceholder="Provisioning request ID"
+              placeholder="Sélectionner une demande de provisionnement"
+              fallbackPlaceholder="ID de la demande de provisionnement"
               required
             />
             <ListOrUuidField
               value={completeTenantRef}
               onChange={setCompleteTenantRef}
               options={tenantPickOptions}
-              placeholder="Tenant ref (optional)"
-              fallbackPlaceholder="Tenant UUID or edge:UUID (optional)"
+              placeholder="Réf. du locataire (facultatif)"
+              fallbackPlaceholder="UUID du locataire ou edge:UUID (facultatif)"
             />
           </EdgeFormModal>
         </EdgePermissionGate>
@@ -1588,20 +1585,20 @@ export default function SubscriptionWorkspacePage() {
           <EdgeFormModal
             open={changeOpen}
             onOpenChange={setChangeOpen}
-            title="Change plan / create change request"
+            title="Changer de plan / créer une demande de changement"
             onSubmit={() => createChangeMutation.mutate()}
             submitting={createChangeMutation.isPending}
-            submitLabel="Create change request"
+            submitLabel="Créer une demande de changement"
             error={
               createChangeMutation.isError
                 ? (((createChangeMutation.error ?? undefined) as
                     EdgeApiError | undefined)?.message ??
-                    "Create change failed")
+                    "La création du changement a échoué")
                 : null
             }
             testId="create-change-form"
           >
-            <Field label="Change type" required>
+            <Field label="Type de changement" required>
               <Select
                 value={changeForm.changeType}
                 onChange={(e) =>
@@ -1617,7 +1614,7 @@ export default function SubscriptionWorkspacePage() {
             </Field>
             {changeForm.changeType === "PLAN_CHANGE" ? (
               <Input
-                placeholder="Plan code (e.g. SYNTIX_PROFESSIONAL)"
+                placeholder="Code du plan (ex. SYNTIX_PROFESSIONAL)"
                 value={changeForm.planCode}
                 onChange={(e) =>
                   setChangeForm((s) => ({
@@ -1631,7 +1628,7 @@ export default function SubscriptionWorkspacePage() {
             {changeForm.changeType === "ADDON_ADD" ||
             changeForm.changeType === "ADDON_REMOVE" ? (
               <Input
-                placeholder="Add-on offerRef / code"
+                placeholder="offerRef / code du module complémentaire"
                 value={changeForm.offerRef}
                 onChange={(e) =>
                   setChangeForm((s) => ({
@@ -1643,7 +1640,7 @@ export default function SubscriptionWorkspacePage() {
               />
             ) : null}
             <Input
-              placeholder="Proposed billing frequency"
+              placeholder="Fréquence de facturation proposée"
               value={changeForm.billingFrequency}
               onChange={(e) =>
                 setChangeForm((s) => ({
@@ -1654,7 +1651,7 @@ export default function SubscriptionWorkspacePage() {
             />
             <Input
               className="sm:col-span-2"
-              placeholder="Reason (optional)"
+              placeholder="Motif (facultatif)"
               value={changeForm.reason}
               onChange={(e) =>
                 setChangeForm((s) => ({ ...s, reason: e.target.value }))
@@ -1682,10 +1679,10 @@ function GateCard({
         {label}
       </p>
       <p className="mt-2 font-display text-xl">
-        {ok ? "Yes" : pending ? "Required" : "No"}
+        {ok ? "Oui" : pending ? "Obligatoire" : "Non"}
       </p>
       <Badge tone={ok ? "default" : "danger"} className="mt-2">
-        {ok ? "Pass" : "Blocked"}
+        {ok ? "Réussi" : "Bloqué"}
       </Badge>
     </div>
   );
@@ -1711,7 +1708,7 @@ function RecordSection({
     return (
       <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
         <h3 className="text-sm font-medium">{title}</h3>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">None recorded.</p>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">Rien d’enregistré.</p>
       </div>
     );
   }
@@ -1760,7 +1757,7 @@ function ConfirmPanel({
       </div>
       <div className="flex flex-wrap items-end gap-2">{children}</div>
       <Button size="sm" variant="ghost" type="button" onClick={onBack}>
-        Back
+        Retour
       </Button>
     </div>
   );
@@ -1799,7 +1796,7 @@ function TerminateRow({
     <div className="flex flex-wrap items-center gap-2">
       <input
         className={`${fieldControlClass} max-w-xs`}
-        placeholder="Terminate reason (optional)"
+        placeholder="Motif de la résiliation (facultatif)"
         value={reason}
         onChange={(e) => onReason(e.target.value)}
       />
@@ -1809,9 +1806,9 @@ function TerminateRow({
         disabled={pending}
         onClick={onTerminate}
       >
-        Terminate
+        Résilier
       </Button>
-      {error ? <ActionError error={error} fallback="Terminate failed" /> : null}
+      {error ? <ActionError error={error} fallback="La résiliation a échoué" /> : null}
     </div>
   );
 }
@@ -1823,5 +1820,5 @@ function MutationErrors({
 }) {
   const first = errors.find((m) => m.isError);
   if (!first) return null;
-  return <ActionError error={first.error} fallback="Action failed" />;
+  return <ActionError error={first.error} fallback="L’action a échoué" />;
 }

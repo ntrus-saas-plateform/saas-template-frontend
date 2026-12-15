@@ -1,0 +1,427 @@
+## page.tsx
+2520|GET /provisioning-jobs/by-subscription — file async (doc 39 W3), pas un claim 50k/s.
+2521|General
+2522|Items
+2523|Latest workspace snapshot v
+2524|Lifecycle actions
+2525|Loading associations…
+2526|Loading jobs…
+2527|Loading subscription workspace…
+2528|Loading timeline…
+2529|No ACTIVE association
+2530|No association history
+2531|No subscription items
+2532|None recorded.
+2533|PLAN_CHANGE
+2534|Pass
+2535|Pause reason (required)
+2536|Pause subscription
+2537|Plan code (e.g. SYNTIX_PROFESSIONAL)
+2538|Process job queue (limit 10)
+2539|Processing…
+2540|Propose renewal
+2541|Provisioning request →
+2542|Publish entitlements
+2543|Reactivates a paused or grace-period subscription.
+2544|Recalculates entitlements and keeps the current tenant association.
+2545|Reconcile + remediate BB
+2546|Reconcile Edge + BB
+2547|Reconcile completed
+2548|Reject failed
+2549|Request activation
+2550|Resume (exit grace)
+2551|Resume subscription
+2552|Schedule
+2553|Schedule failed
+2554|Schedules cancellation per policy. This cannot be undone from this panel.
+2555|Select coordination ID
+2556|Select provisioning request
+2557|Select vertical tenant
+2558|Submit for approval
+2559|Suspends billing and access until resumed. Provide a required reason.
+2560|Suspensions
+2561|Tenant UUID or edge:UUID (optional)
+2562|Tenant association
+2563|Terminate
+2564|Terminate failed
+2565|Terminate reason (optional)
+2566|Timeline
+2567|Vertical tenant UUID or edge:UUID
+2568|Vertical tenant ref
+2569|· Account
+2570|· qty
+2571|· tenant=
+2572|← Subscriptions console
+2573|· alert=
+2574|). Use the workspace for per-subscription enterprise terms.
+2575|Accept handoff on create
+2576|Activation policies are configured server-side and enforced on activate. Gates on each subscription workspace reflect live policy evaluation.
+2577|Analytics
+2578|Beachhead code e.g. SYNTIX_LITE / OKAPI_REST_STARTER
+2579|Billing account ref (optional)
+2580|Billing action failed
+2581|Billing coordination confirms an external billing account (P6). This console does not collect payment instruments — use workspace actions after subscription is approved.
+2582|Billing link
+2583|Billing →
+2584|Cancel failed
+2585|Cancel…
+2586|Change type
+2587|Changes
+2588|Complete provisioning
+2589|Confirm billing coordination
+2590|Confirm coordination
+2591|Confirm pause
+2592|Confirm resume
+2593|Contracts, activation, entitlements and renewals. A subscription becomes active once it is validated, provisioned and, when required, billed.
+2594|Contractual counts only — not recognized revenue.
+2595|Coordination ID
+2596|Create change
+2597|Create change failed
+2598|Create change request
+2599|Create draft subscription
+2600|Create from handoff
+2601|Create from handoff failed
+2602|Create renewal
+2603|Draft
+2604|Drift scan failed
+2605|Duration (days)
+2606|Enterprise overlays attach at subscription creation (
+2607|Entitlements
+2608|Entitlements & provisioning
+2609|Filter status
+2610|Filter subscriptions by status
+2611|Governed plan and composition changes per subscription workspace.
+2612|Handoff UUID
+2613|Loading analytics…
+2614|Loading change requests…
+2615|Loading entitlements…
+2616|Loading registry…
+2617|Loading renewals…
+2618|Loading subscriptions studio…
+2619|Loading subscriptions…
+2620|Loading trials…
+2621|No change requests
+2622|No enterprise overlays in current list
+2623|No entitlement snapshots
+2624|No policies configured
+2625|No renewal events
+2626|No subscriptions
+2627|No subscriptions yet
+2628|No trials
+2629|Open workspace ·
+2630|Optional — pick a published commercial plan
+2631|P4 sales handoff
+2632|Package ID
+2633|Pause / cancel
+2634|Pause failed
+2635|Plan code
+2636|Proposed billing frequency
+2637|Provisioning action failed
+2638|Provisioning must complete before activation when
+2639|Reason (required)
+2640|Recognized revenue: not reported by billing yet.
+2641|Renewal failed
+2642|Renewals
+2643|Request billing coordination
+2644|Request coordination
+2645|Request provisioning
+2646|Resume failed
+2647|Resume…
+2648|SUSPENDED
+2649|Scan + remediate BB
+2650|Scan entitlement drift
+2651|Select a subscription
+2652|Select frequency
+2653|Select package
+2654|Select sales handoff
+2655|Snapshots are calculated and published from the workspace; runtime enforcement is downstream. Drift scan compares Edge snapshots to BB ready/state (operator/cron entrypoint).
+2656|Start trial
+2657|Start trial failed
+2658|Subscriptions
+2659|Subscriptions studio
+2660|TRIAL
+2661|Tenant ref (optional)
+2662|Trials
+2663|drifted=
+2664|enterpriseProfile
+2665|is set. Tenant creation stays in the provisioning adapter, not here.
+2666|provisioningRequired
+2667|remediated=
+2668|scanned=
+2669|… · Vertical
+2670|Missing tenant id.
+2671|Tenant detail
+2672|← Tenant Management
+2673|Customer tenants, governance queues and portfolio analytics
+2674|Tenant Management | Edge Console
+2675|Failed to load vertical profile
+2676|No vertical profile found
+2677|Technical profile
+2678|This vertical's profile is not available.
+2679|Vertical profile and technical configuration.
+2680|Loading Work Hub…
+2681|Failed to load memberships
+2682|Id
+2683|Invite administrators to this vertical from the Edge API.
+2684|Loading memberships…
+2685|Member
+2686|Memberships and operators for the active vertical.
+2687|Select a workspace
+2688|Switch into a workspace to manage memberships.
+2689|Workspace administration
+2690|Draft and activated configuration for the active vertical.
+2691|Failed to load configuration
+2692|Loading configuration…
+2693|Raw configuration (API)
+2694|Switch into a workspace before editing configuration.
+2695|Workspace
+2696|Workspace configuration
+2697|Acquisition
+2698|Administration
+2699|CRM accounts and commercial relationships (not tenants)
+2700|Commercial packaging for this vertical
+2701|Contracts and entitlements
+2702|Customers & accounts
+2703|Draft and activated workspace configuration
+2704|Forms, applications and new customers
+2705|Health, alerts and incidents
+2706|Identity, website, media and publication of this product
+2707|Invoices and payments
+2708|Management domains
+2709|Memberships and operators for this vertical
+2710|No permitted domains
+2711|Offers & plans
+2712|Product space
+2713|Revenue
+2714|Revenue analysis and forecasts
+2715|Tenant creation and activation
+2716|Tenant directory for the active vertical
+2717|Workspace domains
+2718|Your effective permissions do not include workspace management modules.
+2719|Activating workspace…
+2720|Back to portfolio
+2721|Could not activate workspace
+2722|Could not open workspace link
+2723|Missing workspace id
+2724|Open portfolio
+2725|Opening…
+2726|Prefixed deep links require /edge/workspaces/{verticalId}/…
+2727|This vertical is not in your membership list, or it is not operational.
+2728|Workspace not available
+## error.tsx
+2729|Something went wrong
+2730|The Edge console hit an unexpected error. You can retry or return to the portfolio. No fabricated recovery data is shown.
+2731|Try again
+## layout.tsx
+2732|Loading console…
+## edge-acquisition-module.tsx
+2733|AUTHORITATIVE requires priceDisplayRef (never invent amounts).
+2734|Acquisition inaccessible
+2735|Acquisition overview
+2736|Acquisition studio
+2737|Answers JSON invalide
+2738|Application
+2739|Application id
+2740|Application inbox
+2741|Applications
+2742|Applications open:
+2743|Billing ref
+2744|Capture lead
+2745|Capture lead (admin)
+2746|Checkout
+2747|Checkouts pending:
+2748|Commerce
+2749|Company
+2750|Contract form vertical ID
+2751|Conversion funnel
+2752|Create a presentation linked to a vertical before publishing discovery content.
+2753|Create a schema, draft a version (JSON sections/fields), then publish.
+2754|Create checkout session
+2755|Create draft version
+2756|Create plan presentation
+2757|Create presentation
+2758|Create prospect
+2759|Create quote request
+2760|Create schema
+2761|Create vertical presentation
+2762|Demander un devis
+2763|Documents
+2764|Draft resume — answers JSON (
+2765|Draft version id:
+2766|Draft version schemaDefinition (JSON)
+2767|Enter an application reference to look it up.
+2768|Failed to create plan presentation
+2769|Failed to publish plan presentation
+2770|Features
+2771|Fermer
+2772|Figures recorded by the platform.
+2773|File
+2774|Form builder
+2775|Forms, applications and subscriptions coming from the public site.
+2776|From vertical contract template
+2777|Funnel
+2778|Funnel unavailable
+2779|Handoffs requested:
+2780|Id:
+2781|Informations manquantes — revue acquisition
+2782|Initiate payment
+2783|Instantiate from contract
+2784|Journeys & analytics
+2785|Leads captured:
+2786|Load journey
+2787|Loading acquisition studio…
+2788|Lookup a journey
+2789|Mark complete
+2790|No analytics events
+2791|No applications
+2792|No checkout sessions
+2793|No document references
+2794|No form schemas
+2795|No handoffs
+2796|No journey for this application
+2797|No overview payload
+2798|No plan presentations
+2799|No prospects
+2800|No quote requests
+2801|No vertical presentations
+2802|Number
+2803|Overview unavailable
+2804|Payment (P6 refs only)
+2805|Permissions platform:acquisition:* requises.
+2806|Plan presentations surface commercial plans for discovery and checkout.
+2807|Presentations published:
+2808|Price mode
+2809|Promote
+2810|Prospect
+2811|Prospect transition
+2812|Prospects
+2813|Prospects active:
+2814|Prospects appear after lead capture or manual create.
+2815|Public
+2816|Public compare uses featuresDisplay. AUTHORITATIVE requires priceDisplayRef. Publish needs commercial plan PUBLISHED.
+2817|Public form publications (get-started)
+2818|Publier
+2819|Publish (channel + publicSlug)
+2820|Published version
+2821|Record captured
+2822|Record failure
+2823|Register document reference
+2824|Request info
+2825|Save answers
+2826|Schema
+2827|Schema JSON invalide — sections/fields uniquement.
+2828|Select application
+2829|Select application (optional)
+2830|Select prospect
+2831|Session
+2832|Source
+2833|Start review
+2834|Step:
+2835|Storage
+2836|Submit
+2837|Submitted
+2838|Subscription handoffs
+2839|Total events:
+2840|Transition
+2841|UUID application
+2842|Unable to load form publications.
+2843|Vertical ID (UUID)
+2844|Vertical presentation ID
+2845|Vertical presentation ID (optional)
+2846|Voir en public
+2847|applicationId (optional)
+2848|channel (PUBLIC_WEB)
+2849|checkout applicationId
+2850|checkout idempotencyKey
+2851|checkout prospectId
+2852|contract form code
+2853|contract form name
+2854|document applicationId
+2855|document file metadata
+2856|draft answers JSON
+2857|featuresDisplay — one per line, or JSON array e.g. ["identity","pharmacy","pos"]
+2858|form schema code
+2859|form schema description
+2860|form schema name
+2861|idempotencyKey (auto if empty)
+2862|lead email
+2863|lead sourceRef
+2864|lead sourceType
+2865|payment amount
+2866|payment currency
+2867|paymentIntentRef (fallback attach)
+2868|paymentIntentRef / billing
+2869|paymentIntentRef fallback
+2870|plan code
+2871|plan title
+2872|platform:acquisition:analytics:read requis.
+2873|priceDisplayRef (required if AUTHORITATIVE)
+2874|prospect companyName
+2875|prospect displayName
+2876|prospect email
+2877|prospectId requis
+2878|publicSlug (required for public apply)
+2879|publish channel
+2880|publish publicSlug
+2881|quote notes
+2882|quote prospectId
+2883|sourceRef (optional)
+2884|sourceType (MANUAL)
+2885|storageKey (private)
+2886|toStatus (ex. ENGAGED)
+2887|transition prospectId
+2888|transition toStatus
+2889|{\n  "sections": [\n    { "key": "contact", "title": "Contact", "fields": [\n      { "key": "email", "type": "email", "label": "Email", "required": true },\n      { "key": "company", "type": "text", "label": "Company", "required": false }\n    ]}\n  ],\n  "fields": [\n    { "key": "email", "type": "email", "label": "Email", "required": true },\n    { "key": "company", "type": "text", "label": "Company", "required": false }\n  ]\n}
+## edge-activation-module.tsx
+2890|Activate starts the activation workflow; it stops at the first failed check.
+2891|Activation
+2892|Activation runs (
+2893|Activation runs and their evidence.
+2894|Activation studio
+2895|Chargement de l'historique...
+2896|Checks (
+2897|Choisir un record
+2898|Codes bloquants
+2899|Create an activation record for a provisioning request. This does not activate anything yet.
+2900|Create an evaluation for a provisioning request.
+2901|Evaluations
+2902|Evidence (
+2903|Loading activation studio…
+2904|Nouveau record d'activation
+2905|Options
+2906|Readiness checks and technical activation of tenants. Technical activation does not activate the subscription.
+2907|Records
+2908|Run the readiness evaluation of this activation record again?
+2909|Start the technical activation? It stops at the first failed check, and it does not activate the subscription.
+2910|Status and checks; run an evaluation from here.
+2911|Tenant ID
+2912|accountId (optionnel)
+2913|record(s) d&apos;activation
+2914|required
+2915|subscriptionId (optionnel)
+## administrator-invitations-panel.tsx
+2916|Administrator invitations
+2917|All invitations
+2918|Expired
+2919|Initial access
+2920|Invitation resent. The previous invitation link is no longer valid.
+2921|Invitation revoked.
+2922|Invitation status
+2923|Invitations matching this status will appear here.
+2924|Invitee
+2925|No invitations
+2926|No roles
+2927|Pending
+2928|Resend
+2929|Revoke administrator invitation
+2930|Revoke invitation
+2931|Revoke the invitation for
+2932|Revoked
+2933|This action is recorded in the Edge audit trail.
+2934|Track onboarding delivery, initial access, expiry, and invitation actions.
+2935|vertical
+## edge-agents-module.tsx
+2936|Agent history (global)
+2937|Agent introuvable
+2938|Agents
+2939|Agents only connect outward. Their keys stay in the vault, and each command can run only once.

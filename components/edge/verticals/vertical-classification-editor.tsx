@@ -24,7 +24,7 @@ import type {
 
 function messageOf(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
-  return error instanceof Error ? error.message : "Request failed";
+  return error instanceof Error ? error.message : "La requête a échoué";
 }
 
 function statusMessage(

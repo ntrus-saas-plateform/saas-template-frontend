@@ -46,63 +46,63 @@ export default function DatabaseDetailPage() {
   return (
     <div className="flex flex-col gap-[var(--space-6)] p-[var(--space-6)]">
       <header>
-        <h1 className="type-xl font-semibold">Database resource</h1>
+        <h1 className="type-xl font-semibold">Ressource de base de données</h1>
         <p className="type-sm text-[var(--text-muted)] mt-1">{d.databaseName}</p>
       </header>
       <dl className="grid gap-3 sm:grid-cols-2 type-sm">
         <div>
-          <dt className="text-[var(--text-muted)]">Status</dt>
+          <dt className="text-[var(--text-muted)]">Statut</dt>
           <dd>
             <InfraStatusBadge status={d.status} />
           </dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Engine</dt>
+          <dt className="text-[var(--text-muted)]">Moteur</dt>
           <dd>
             {d.databaseEngine} {d.engineVersion ?? ""}
           </dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Tenant</dt>
+          <dt className="text-[var(--text-muted)]">Locataire</dt>
           <dd>{d.tenantId}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Vertical</dt>
+          <dt className="text-[var(--text-muted)]">Verticale</dt>
           <dd>{d.productId}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Connectivity</dt>
-          <dd>{d.connectivityVerified ? "Verified" : "Not verified"}</dd>
+          <dt className="text-[var(--text-muted)]">Connectivité</dt>
+          <dd>{d.connectivityVerified ? "Vérifié" : "Non vérifié"}</dd>
         </div>
         <div>
           <dt className="text-[var(--text-muted)]">Isolation</dt>
-          <dd>{d.isolationVerified ? "Verified" : "Not verified"}</dd>
+          <dd>{d.isolationVerified ? "Vérifié" : "Non vérifié"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Least privilege</dt>
-          <dd>{d.leastPrivilegeVerified ? "Verified" : "Not verified"}</dd>
+          <dt className="text-[var(--text-muted)]">Moindre privilège</dt>
+          <dd>{d.leastPrivilegeVerified ? "Vérifié" : "Non vérifié"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">TLS required</dt>
-          <dd>{d.tlsRequired ? "Yes" : "No"}</dd>
+          <dt className="text-[var(--text-muted)]">TLS obligatoire</dt>
+          <dd>{d.tlsRequired ? "Oui" : "Non"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Public endpoint</dt>
-          <dd>{d.publicEndpoint ? "Yes" : "No (default)"}</dd>
+          <dt className="text-[var(--text-muted)]">Endpoint public</dt>
+          <dd>{d.publicEndpoint ? "Oui" : "Non (par défaut)"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Credential ref</dt>
+          <dt className="text-[var(--text-muted)]">Réf. d’identifiant</dt>
           <dd>{redactSecretRef(d.credentialRef)}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Updated</dt>
+          <dt className="text-[var(--text-muted)]">Mis à jour</dt>
           <dd>{formatInfraDate(d.updatedAt)}</dd>
         </div>
       </dl>
       <div className="flex gap-2">
         <EdgePermissionGate permission="platform:database:verify">
           <Button type="button" onClick={() => verify.mutate()} disabled={verify.isPending}>
-            Verify
+            Vérifier
           </Button>
         </EdgePermissionGate>
         <EdgePermissionGate permission="platform:database:credentials:rotate">
@@ -112,7 +112,7 @@ export default function DatabaseDetailPage() {
             onClick={() => rotate.mutate()}
             disabled={rotate.isPending}
           >
-            Rotate credentials
+            Renouveler les identifiants
           </Button>
         </EdgePermissionGate>
       </div>
@@ -122,7 +122,7 @@ export default function DatabaseDetailPage() {
         />
       )}
       <section>
-        <h2 className="type-md font-semibold mb-2">History</h2>
+        <h2 className="type-md font-semibold mb-2">Historique</h2>
         {historyQ.isLoading ? (
           <InfraLoading />
         ) : (

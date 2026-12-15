@@ -36,8 +36,8 @@ export function DataTable<T>({
   rowKey,
   loading,
   error,
-  emptyTitle = "No results",
-  emptyDescription = "Nothing matches the current filters.",
+  emptyTitle = "Aucun résultat",
+  emptyDescription = "Rien ne correspond aux filtres actuels.",
   density = "comfortable",
   stickyHeader,
   selectedKeys,
@@ -57,7 +57,7 @@ export function DataTable<T>({
 
   if (loading) {
     return (
-      <div className="space-y-2" aria-busy="true" aria-label="Loading table">
+      <div className="space-y-2" aria-busy="true" aria-label="Chargement du tableau">
         {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton key={i} className="h-10 w-full" />
         ))}
@@ -93,7 +93,7 @@ export function DataTable<T>({
           <tr className="border-b border-[var(--border)]">
             {onToggleRow ? (
               <th scope="col" className={cn(pad, "w-10")}>
-                <span className="sr-only">Select</span>
+                <span className="sr-only">Sélectionner</span>
               </th>
             ) : null}
             {columns.map((col) => (
@@ -135,7 +135,7 @@ export function DataTable<T>({
                       className="atlas-checkbox"
                       checked={!!selected}
                       onChange={() => onToggleRow(key)}
-                      aria-label={`Select row ${key}`}
+                      aria-label={`Sélectionner la ligne ${key}`}
                     />
                   </td>
                 ) : null}

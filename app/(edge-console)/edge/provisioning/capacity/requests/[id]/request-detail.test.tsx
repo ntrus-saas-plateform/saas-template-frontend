@@ -177,25 +177,25 @@ describe("PlacementRequestDetailPage", () => {
   it("forbids without read permission", () => {
     platformState.permissions = [];
     renderPage();
-    expect(screen.getByText(/requires platform:placement:read/i)).toBeTruthy();
+    expect(screen.getByText(/Nécessite platform:placement:read/i)).toBeTruthy();
   });
 
   it("loads request and redacts metadata secrets", async () => {
     renderPage();
-    expect(await screen.findByText("Registry snapshot refs")).toBeTruthy();
+    expect(await screen.findByText("Références d’instantané du registre")).toBeTruthy();
     expect(screen.getByText("productRegistryId")).toBeTruthy();
     expect(document.body.textContent).not.toContain("leak-me");
-    expect(document.body.textContent).toMatch(/ref present/);
+    expect(document.body.textContent).toMatch(/réf\. présente/);
     expect(document.body.textContent).toMatch(/"region": "eu"/);
   });
 
   it("displays evaluation candidates eligible and hard failures", async () => {
     renderPage();
-    await screen.findByText("Registry snapshot refs");
-    fireEvent.click(screen.getByRole("button", { name: "Evaluate" }));
+    await screen.findByText("Références d’instantané du registre");
+    fireEvent.click(screen.getByRole("button", { name: "Évaluer" }));
     await waitFor(() => expect(evaluatePlacementRequest).toHaveBeenCalled());
-    expect(await screen.findByText("Eligible candidates (1)")).toBeTruthy();
-    expect(screen.getByText("Excluded / hard failures (1)")).toBeTruthy();
+    expect(await screen.findByText("Candidats éligibles (1)")).toBeTruthy();
+    expect(screen.getByText("Exclus / échecs bloquants (1)")).toBeTruthy();
     expect(screen.getByText("CAPACITY_INSUFFICIENT")).toBeTruthy();
     expect(screen.getByText(/v2/)).toBeTruthy();
     expect(screen.queryByText("nope")).toBeNull();
@@ -203,21 +203,21 @@ describe("PlacementRequestDetailPage", () => {
 
   it("confirms and cancels from decision panel actions", async () => {
     renderPage();
-    await screen.findByText("Registry snapshot refs");
-    fireEvent.click(screen.getByRole("button", { name: "Evaluate" }));
+    await screen.findByText("Références d’instantané du registre");
+    fireEvent.click(screen.getByRole("button", { name: "Évaluer" }));
     await waitFor(() => expect(evaluatePlacementRequest).toHaveBeenCalled());
-    await screen.findByText("Confirm placement");
-    fireEvent.click(screen.getByRole("button", { name: "Confirm placement" }));
+    await screen.findByText("Confirmer le placement");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer le placement" }));
     await waitFor(() => {
       expect(confirmPlacementRequest).toHaveBeenCalledWith(
         "req-1",
         expect.objectContaining({ decisionId: "dec-1" }),
       );
     });
-    fireEvent.change(screen.getByLabelText("Cancel reason"), {
+    fireEvent.change(screen.getByLabelText("Motif de l’annulation"), {
       target: { value: "abort" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     await waitFor(() => {
       expect(cancelPlacementRequest).toHaveBeenCalledWith(
         "req-1",

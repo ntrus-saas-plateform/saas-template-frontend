@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeTenantManagementModule } from "@/components/edge/tenant-management/edge-tenant-management-module";
 
 export const metadata: Metadata = {
-  title: "Tenant Management | Edge Console",
+  title: "Gestion des locataires | Console Edge",
   description:
-    "Advanced tenant registry, governance queues, and portfolio analytics (P8)",
+    "Locataires clients, files de gouvernance et analytique du portefeuille",
 };
 
 /**

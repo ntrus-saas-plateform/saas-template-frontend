@@ -37,22 +37,22 @@ import { AdministratorInvitationsPanel } from "@/components/edge/administrators/
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 type TabId = "directory" | "invite" | "invitations";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "directory", label: "Directory" },
-  { id: "invite", label: "Invite" },
+  { id: "directory", label: "Annuaire" },
+  { id: "invite", label: "Inviter" },
   { id: "invitations", label: "Invitations" },
 ];
 
 const ADMIN_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const ADMIN_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "People", itemIds: ["directory"] },
-  { title: "Onboarding", itemIds: ["invite", "invitations"] },
+  { title: "Personnes", itemIds: ["directory"] },
+  { title: "Intégration", itemIds: ["invite", "invitations"] },
 ];
 
 const PAGE_SIZE = 20;
@@ -77,7 +77,7 @@ function isAdministratorSortField(
 type BulkLifecycleAction = "suspend" | "reinstate";
 
 function formatDate(value?: string | null): string {
-  if (!value) return "Never";
+  if (!value) return "Jamais";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
 }
@@ -85,7 +85,7 @@ function formatDate(value?: string | null): string {
 const ADMIN_COLUMNS: DataTableColumn<EdgeAdministrator>[] = [
   {
     id: "administrator",
-    header: "Administrator",
+    header: "Administrateur",
     cell: (admin) => (
       <span className="block min-w-44">
         <span className="block font-medium">
@@ -95,30 +95,30 @@ const ADMIN_COLUMNS: DataTableColumn<EdgeAdministrator>[] = [
           {admin.email ?? admin.id}
         </span>
         <span className="block type-xs text-[var(--text-muted)]">
-          Email {admin.emailVerified ? "verified" : "unverified"} · MFA{" "}
-          {admin.mfaEnrolled ? "enrolled" : "not enrolled"}
+          E-mail {admin.emailVerified ? "verified" : "unverified"} · MFA{" "}
+          {admin.mfaEnrolled ? "enrolled" : "non inscrit"}
         </span>
       </span>
     ),
   },
   {
     id: "status",
-    header: "Status",
+    header: "Statut",
     cell: (admin) => (
       <StatusBadge
         status={admin.status ?? undefined}
-        label={admin.status ?? "Unknown"}
+        label={admin.status ?? "Inconnu"}
       />
     ),
   },
   {
     id: "lastAccess",
-    header: "Last access",
+    header: "Dernier accès",
     cell: (admin) => formatDate(admin.lastSuccessfulAccessAt),
   },
   {
     id: "lastActivity",
-    header: "Last activity",
+    header: "Dernière activité",
     cell: (admin) => formatDate(admin.lastActivityAt),
   },
   {
@@ -128,7 +128,7 @@ const ADMIN_COLUMNS: DataTableColumn<EdgeAdministrator>[] = [
     hideable: false,
     cell: (admin) => (
       <Button asChild size="sm" variant="outline">
-        <Link href={`/edge/administrators/${admin.id}`}>Manage</Link>
+        <Link href={`/edge/administrators/${admin.id}`}>Gérer</Link>
       </Button>
     ),
   },
@@ -137,7 +137,7 @@ const ADMIN_COLUMNS: DataTableColumn<EdgeAdministrator>[] = [
 export default function EdgeAdministratorsPage() {
   return (
     <Suspense
-      fallback={<EdgeLoadingState label="Loading administrators studio..." />}
+      fallback={<EdgeLoadingState label="Chargement de l’espace administrateurs…" />}
     >
       <EdgeAdministratorsStudio />
     </Suspense>
@@ -278,7 +278,7 @@ function EdgeAdministratorsStudio() {
       reason: string;
     }) => {
       if (!input.ids.length)
-        throw new Error("Select at least one administrator.");
+        throw new Error("Sélectionnez au moins un administrateur.");
       const results = await Promise.allSettled(
         input.ids.map((id) =>
           input.action === "suspend"
@@ -303,7 +303,7 @@ function EdgeAdministratorsStudio() {
         message:
           errors.length === 0
             ? `${completed} administrator${completed === 1 ? "" : "s"} ${action === "suspend" ? "suspended" : "reinstated"}.`
-            : `${completed} of ${ids.length} administrators updated.`,
+            : `${completed} sur ${ids.length} administrateurs mis à jour.`,
         errors,
       });
       setBulkError(null);
@@ -351,10 +351,10 @@ function EdgeAdministratorsStudio() {
         ...verticalRoleCodes,
       ];
       if (!roleCodes.length) {
-        throw new Error("Choose at least one role for this administrator.");
+        throw new Error("Choisissez au moins un rôle pour cet administrateur.");
       }
       if (verticalRoleCodes.length && !verticalIds.length) {
-        throw new Error("Choose at least one vertical for the vertical role.");
+        throw new Error("Choisissez au moins une verticale pour le rôle de verticale.");
       }
       return edgeApi.inviteAdministrator({
         email: email.trim(),
@@ -446,14 +446,14 @@ function EdgeAdministratorsStudio() {
     ? [
         {
           id: "suspend",
-          label: "Suspend active",
+          label: "Suspendre les actifs",
           tone: "danger",
           disabled: !hasActiveSelection,
           onClick: (ids) => openBulkAction("suspend", ids),
         },
         {
           id: "reinstate",
-          label: "Reinstate suspended",
+          label: "Réintégrer les suspendus",
           disabled: !hasSuspendedSelection,
           onClick: (ids) => openBulkAction("reinstate", ids),
         },
@@ -534,8 +534,8 @@ function EdgeAdministratorsStudio() {
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
       setDirectoryExportStatus(
         result.truncated
-          ? `Exported ${result.exportCount} of ${result.matchingCount} administrators (5,000-row cap).`
-          : `Exported ${result.exportCount} administrators.`,
+          ? `Exporté ${result.exportCount} sur ${result.matchingCount} administrateurs (limite de 5 000 lignes).`
+          : `Exporté ${result.exportCount} administrateurs.`,
       );
     } catch (error) {
       setDirectoryExportError(errMessage(error));
@@ -546,19 +546,19 @@ function EdgeAdministratorsStudio() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:administrators:read." />
+      <EdgeForbiddenState description="Nécessite platform:administrators:read." />
     );
   }
 
   const inviteSteps = [
     {
       id: "identity",
-      label: "Account details",
+      label: "Détails du compte",
       content: (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block min-w-0 space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-              Display name
+              Nom affiché
             </span>
             <input
               className={fieldControlClass}
@@ -569,7 +569,7 @@ function EdgeAdministratorsStudio() {
           </label>
           <label className="block min-w-0 space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-              Email
+              E-mail
             </span>
             <input
               type="email"
@@ -581,7 +581,7 @@ function EdgeAdministratorsStudio() {
           </label>
           <label className="block min-w-0 space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-              Invitation expires
+              Expiration de l’invitation
             </span>
             <Input
               type="date"
@@ -593,13 +593,13 @@ function EdgeAdministratorsStudio() {
           </label>
           <label className="block min-w-0 space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-              Global role
+              Rôle global
             </span>
             <Select
               value={globalRoleCode}
               onChange={(event) => setGlobalRoleCode(event.target.value)}
             >
-              <option value="NONE">No global role</option>
+              <option value="NONE">Aucun rôle global</option>
               {(rolesQuery.data ?? [])
                 .filter((role) => role.scope === "GLOBAL")
                 .map((role) => (
@@ -614,22 +614,21 @@ function EdgeAdministratorsStudio() {
     },
     {
       id: "access",
-      label: "Vertical access",
+      label: "Accès à la verticale",
       content: (
         <div className="space-y-3">
           <p className="type-sm text-[var(--text-secondary)]">
-            Choose the vertical memberships and roles for this administrator.
+            Choisissez les appartenances aux verticales et les rôles de cet administrateur.
           </p>
           {rolesQuery.isSuccess && !rolesQuery.data.length ? (
             <p role="alert" className="type-xs text-[var(--danger)]">
-              No active roles are available. Configure Edge roles before
-              inviting an administrator.
+              Aucun rôle actif n’est disponible. Configurez les rôles Edge avant d’inviter un administrateur.
             </p>
           ) : null}
           <div className="grid gap-3 sm:grid-cols-2">
             <fieldset className="min-w-0 space-y-2">
               <legend className="type-sm font-medium text-[var(--text-primary)]">
-                Vertical memberships
+                Appartenances aux verticales
               </legend>
               {verticalsQuery.isLoading ? <EdgeLoadingState /> : null}
               {verticalsQuery.isError ? (
@@ -667,17 +666,17 @@ function EdgeAdministratorsStudio() {
                   ),
                 ) ? (
                   <p className="px-2 py-1 type-xs text-[var(--text-secondary)]">
-                    No active verticals are available.
+                    Aucune verticale active n’est disponible.
                   </p>
                 ) : null}
               </div>
             </fieldset>
             <fieldset className="min-w-0 space-y-2">
               <legend className="type-sm font-medium text-[var(--text-primary)]">
-                Vertical roles
+                Rôles de verticale
               </legend>
               <p className="type-xs text-[var(--text-secondary)]">
-                Each selected role applies to every selected vertical.
+                Chaque rôle sélectionné s’applique à chaque verticale sélectionnée.
               </p>
               {rolesQuery.isLoading ? <EdgeLoadingState /> : null}
               {rolesQuery.isError ? (
@@ -714,7 +713,7 @@ function EdgeAdministratorsStudio() {
                 {!verticalIds.length &&
                 rolesQuery.data?.some((role) => role.scope === "VERTICAL") ? (
                   <p className="px-2 py-1 type-xs text-[var(--text-secondary)]">
-                    Select a vertical to enable role assignment.
+                    Sélectionnez une verticale pour activer l’attribution de rôles.
                   </p>
                 ) : null}
               </div>
@@ -722,8 +721,7 @@ function EdgeAdministratorsStudio() {
           </div>
           {inviteSent ? (
             <p role="status" className="type-xs text-[var(--success)]">
-              Invitation sent. The one-time token is delivered only through the
-              Keycloak activation email.
+              Invitation envoyée. Le jeton à usage unique est transmis uniquement par l’e-mail d’activation Keycloak.
             </p>
           ) : null}
         </div>
@@ -734,32 +732,31 @@ function EdgeAdministratorsStudio() {
   return (
     <EdgeStudioShell
       forceMode="global"
-      domainLabel="Administrators"
-      title="Administrators studio"
-      description="Open an administrator to manage their profile, account lifecycle, vertical memberships, roles, and effective permissions."
+      domainLabel="Administrateurs"
+      title="Espace administrateurs"
+      description="Ouvrez un administrateur pour gérer son profil, le cycle de vie de son compte, ses appartenances aux verticales, ses rôles et ses permissions effectives."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
       testId="edge-administrators-studio"
       actions={
         <Button asChild variant="outline" size="sm">
-          <Link href="/edge/security">Security →</Link>
+          <Link href="/edge/security">Sécurité →</Link>
         </Button>
       }
     >
       {tab === "invite" && canInvite ? (
         <EdgePermissionGate permission="platform:administrators:invite">
           <div className="max-w-xl space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-            <h2 className="type-md font-semibold">Invite administrator</h2>
+            <h2 className="type-md font-semibold">Inviter un administrateur</h2>
             <p className="type-sm text-[var(--text-secondary)]">
-              Provision the Edge identity and send a secure Keycloak activation
-              email.
+              Créez l’identité Edge et envoyez un e-mail d’activation Keycloak sécurisé.
             </p>
             <Button
               onClick={openInvite}
               data-testid="invite-administrator-open"
             >
-              Invite administrator
+              Inviter un administrateur
             </Button>
           </div>
         </EdgePermissionGate>
@@ -773,7 +770,7 @@ function EdgeAdministratorsStudio() {
               description={
                 query.error instanceof Error
                   ? query.error.message
-                  : "Failed to load administrators"
+                  : "Impossible de charger les administrateurs"
               }
               onRetry={() => void query.refetch()}
             />
@@ -784,9 +781,9 @@ function EdgeAdministratorsStudio() {
           !query.data.total &&
           !hasDirectoryFilters ? (
             <EdgeEmptyState
-              title="No administrators"
-              description="Invite the first Edge administrator to start governance."
-              actionLabel={canInvite ? "Invite" : undefined}
+              title="Aucun administrateur"
+              description="Invitez le premier administrateur Edge pour démarrer la gouvernance."
+              actionLabel={canInvite ? "Inviter" : undefined}
               onAction={canInvite ? () => setTab("invite") : undefined}
             />
           ) : null}
@@ -819,11 +816,11 @@ function EdgeAdministratorsStudio() {
             <DataTable<EdgeAdministrator>
               columns={ADMIN_COLUMNS}
               rows={query.data.items}
-              directoryTitle="Edge administrators"
-              directoryDescription="Manage platform identities, account status, and access posture."
+              directoryTitle="Administrateurs Edge"
+              directoryDescription="Gérez les identités de la plateforme, l’état des comptes et les accès."
               search={{
                 value: directorySearch,
-                placeholder: "Search administrators…",
+                placeholder: "Rechercher des administrateurs…",
                 onChange: (value) => {
                   setDirectorySearch(value);
                   setPage(1);
@@ -841,7 +838,7 @@ function EdgeAdministratorsStudio() {
                     onClick={() => setDirectoryFiltersOpen((open) => !open)}
                   >
                     <SlidersHorizontal aria-hidden />
-                    Filters
+                    Filtres
                     {activeDirectoryFilterCount > 0 ? (
                       <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--surface-muted)] px-1.5 type-xs text-[var(--text-primary)]">
                         {activeDirectoryFilterCount}
@@ -857,8 +854,8 @@ function EdgeAdministratorsStudio() {
                       onClick={() => void exportDirectory()}
                     >
                       {directoryExporting
-                        ? "Exporting…"
-                        : "Export filtered CSV"}
+                        ? "Export…"
+                        : "Exporter le CSV filtré"}
                     </Button>
                   ) : null}
                   {activeDirectoryFilterCount > 0 ? (
@@ -867,7 +864,7 @@ function EdgeAdministratorsStudio() {
                         className="type-xs text-[var(--text-muted)]"
                         aria-live="polite"
                       >
-                        {activeDirectoryFilterCount} active{" "}
+                        {activeDirectoryFilterCount} actif{" "}
                         {activeDirectoryFilterCount === 1
                           ? "filter"
                           : "filters"}
@@ -878,7 +875,7 @@ function EdgeAdministratorsStudio() {
                         variant="ghost"
                         onClick={clearDirectoryFilters}
                       >
-                        Clear filters
+                        Effacer les filtres
                       </Button>
                     </>
                   ) : null}
@@ -889,17 +886,17 @@ function EdgeAdministratorsStudio() {
                   <div
                     id="administrator-directory-filters"
                     role="region"
-                    aria-label="Administrator directory filters"
+                    aria-label="Filtres de l’annuaire des administrateurs"
                     className="grid gap-3"
                   >
                     <fieldset className="space-y-2">
                       <legend className="type-sm font-semibold text-[var(--text-primary)]">
-                        Identity and access
+                        Identité et accès
                       </legend>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-secondary)]">
-                            Status
+                            Statut
                           </span>
                           <Select
                             value={directoryStatus}
@@ -909,22 +906,22 @@ function EdgeAdministratorsStudio() {
                               clearDirectorySelection();
                             }}
                           >
-                            <option value="ALL">All statuses</option>
+                            <option value="ALL">Tous les statuts</option>
                             <option value="INVITATION_PENDING">
-                              Invitation pending
+                              Invitation en attente
                             </option>
-                            <option value="INVITED">Invited</option>
-                            <option value="ACTIVE">Active</option>
-                            <option value="SUSPENDED">Suspended</option>
+                            <option value="INVITED">Invité</option>
+                            <option value="ACTIVE">Actif</option>
+                            <option value="SUSPENDED">Suspendu</option>
                             <option value="DEACTIVATION_PENDING">
-                              Deactivation pending
+                              Désactivation en attente
                             </option>
-                            <option value="DEACTIVATED">Deactivated</option>
+                            <option value="DEACTIVATED">Désactivé</option>
                           </Select>
                         </label>
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-secondary)]">
-                            Access scope
+                            Périmètre d’accès
                           </span>
                           <Select
                             value={directoryScope}
@@ -936,14 +933,14 @@ function EdgeAdministratorsStudio() {
                               clearDirectorySelection();
                             }}
                           >
-                            <option value="ALL">All scopes</option>
-                            <option value="GLOBAL">Global access</option>
-                            <option value="VERTICAL">Vertical access</option>
+                            <option value="ALL">Tous les périmètres</option>
+                            <option value="GLOBAL">Accès global</option>
+                            <option value="VERTICAL">Accès à la verticale</option>
                           </Select>
                         </label>
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-secondary)]">
-                            Vertical
+                            Verticale
                           </span>
                           <Select
                             value={directoryVerticalId}
@@ -953,7 +950,7 @@ function EdgeAdministratorsStudio() {
                               clearDirectorySelection();
                             }}
                           >
-                            <option value="ALL">All verticals</option>
+                            <option value="ALL">Toutes les verticales</option>
                             {(verticalsQuery.data ?? []).map((vertical) => (
                               <option key={vertical.id} value={vertical.id}>
                                 {vertical.displayName ??
@@ -969,7 +966,7 @@ function EdgeAdministratorsStudio() {
                         ) ? (
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              Role
+                              Rôle
                             </span>
                             <Select
                               value={directoryRoleCode}
@@ -979,7 +976,7 @@ function EdgeAdministratorsStudio() {
                                 clearDirectorySelection();
                               }}
                             >
-                              <option value="ALL">All roles</option>
+                              <option value="ALL">Tous les rôles</option>
                               {(directoryRolesQuery.data ?? []).map((role) => (
                                 <option key={role.id} value={role.code}>
                                   {role.name}
@@ -992,20 +989,20 @@ function EdgeAdministratorsStudio() {
                     </fieldset>
                     <details className="rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-2">
                       <summary className="cursor-pointer type-sm font-medium text-[var(--text-secondary)]">
-                        Activity date ranges
+                        Périodes d’activité
                       </summary>
                       <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-3">
                         <div
                           className="grid grid-cols-2 gap-2"
                           role="group"
-                          aria-label="Created"
+                          aria-label="Créé"
                         >
                           <p className="col-span-2 type-xs font-medium text-[var(--text-secondary)]">
-                            Created
+                            Créé
                           </p>
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              From
+                              Du
                             </span>
                             <Input
                               type="date"
@@ -1021,7 +1018,7 @@ function EdgeAdministratorsStudio() {
                           </label>
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              To
+                              Au
                             </span>
                             <Input
                               type="date"
@@ -1039,14 +1036,14 @@ function EdgeAdministratorsStudio() {
                         <div
                           className="grid grid-cols-2 gap-2"
                           role="group"
-                          aria-label="Last access"
+                          aria-label="Dernier accès"
                         >
                           <p className="col-span-2 type-xs font-medium text-[var(--text-secondary)]">
-                            Last access
+                            Dernier accès
                           </p>
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              From
+                              Du
                             </span>
                             <Input
                               type="date"
@@ -1062,7 +1059,7 @@ function EdgeAdministratorsStudio() {
                           </label>
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              To
+                              Au
                             </span>
                             <Input
                               type="date"
@@ -1080,14 +1077,14 @@ function EdgeAdministratorsStudio() {
                         <div
                           className="grid grid-cols-2 gap-2"
                           role="group"
-                          aria-label="Last activity"
+                          aria-label="Dernière activité"
                         >
                           <p className="col-span-2 type-xs font-medium text-[var(--text-secondary)]">
-                            Last activity
+                            Dernière activité
                           </p>
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              From
+                              Du
                             </span>
                             <Input
                               type="date"
@@ -1103,7 +1100,7 @@ function EdgeAdministratorsStudio() {
                           </label>
                           <label className="space-y-1">
                             <span className="type-xs text-[var(--text-secondary)]">
-                              To
+                              Au
                             </span>
                             <Input
                               type="date"
@@ -1122,12 +1119,12 @@ function EdgeAdministratorsStudio() {
                     </details>
                     <details className="rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-2">
                       <summary className="cursor-pointer type-sm font-medium text-[var(--text-secondary)]">
-                        Order results
+                        Trier les résultats
                       </summary>
                       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-secondary)]">
-                            Sort by
+                            Trier par
                           </span>
                           <Select
                             value={directorySortBy}
@@ -1139,19 +1136,19 @@ function EdgeAdministratorsStudio() {
                               clearDirectorySelection();
                             }}
                           >
-                            <option value="createdAt">Created date</option>
-                            <option value="displayName">Name</option>
-                            <option value="email">Email</option>
-                            <option value="status">Status</option>
+                            <option value="createdAt">Date de création</option>
+                            <option value="displayName">Nom</option>
+                            <option value="email">E-mail</option>
+                            <option value="status">Statut</option>
                             <option value="lastSuccessfulAccessAt">
-                              Last access
+                              Dernier accès
                             </option>
-                            <option value="lastActivityAt">Last activity</option>
+                            <option value="lastActivityAt">Dernière activité</option>
                           </Select>
                         </label>
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-secondary)]">
-                            Direction
+                            Ordre
                           </span>
                           <Select
                             value={directorySortDirection}
@@ -1163,8 +1160,8 @@ function EdgeAdministratorsStudio() {
                               clearDirectorySelection();
                             }}
                           >
-                            <option value="DESC">Descending</option>
-                            <option value="ASC">Ascending</option>
+                            <option value="DESC">Décroissant</option>
+                            <option value="ASC">Croissant</option>
                           </Select>
                         </label>
                       </div>
@@ -1174,9 +1171,9 @@ function EdgeAdministratorsStudio() {
               }
               empty={
                 <EdgeEmptyState
-                  title="No administrators match"
-                  description="Adjust or clear the current directory filters."
-                  actionLabel="Clear filters"
+                  title="Aucun administrateur ne correspond"
+                  description="Ajustez ou effacez les filtres actuels de l’annuaire."
+                  actionLabel="Effacer les filtres"
                   onAction={clearDirectoryFilters}
                 />
               }
@@ -1199,7 +1196,7 @@ function EdgeAdministratorsStudio() {
               refreshing={query.isFetching}
               addAction={
                 canInvite
-                  ? { label: "Invite administrator", onClick: openInvite }
+                  ? { label: "Inviter un administrateur", onClick: openInvite }
                   : undefined
               }
               resourceKey="edge-administrators"
@@ -1236,10 +1233,10 @@ function EdgeAdministratorsStudio() {
         }}
         title={
           bulkAction === "suspend"
-            ? "Confirm administrator suspension"
-            : "Confirm administrator reinstatement"
+            ? "Confirmer la suspension de l’administrateur"
+            : "Confirmer la réintégration de l’administrateur"
         }
-        description={`This will ${bulkAction ?? "update"} ${bulkTargetIds.length} selected administrator account${bulkTargetIds.length === 1 ? "" : "s"}.`}
+        description={`Cette action va ${bulkAction ?? "update"} ${bulkTargetIds.length} compte administrateur sélectionné${bulkTargetIds.length === 1 ? "" : "s"}.`}
         onSubmit={() =>
           bulkAction
             ? bulkLifecycleMutation.mutate({
@@ -1252,8 +1249,8 @@ function EdgeAdministratorsStudio() {
         submitting={bulkLifecycleMutation.isPending}
         submitLabel={
           bulkAction === "suspend"
-            ? "Confirm suspension"
-            : "Confirm reinstatement"
+            ? "Confirmer la suspension"
+            : "Confirmer la réintégration"
         }
         error={bulkError}
         size="sm"
@@ -1261,7 +1258,7 @@ function EdgeAdministratorsStudio() {
         {bulkAction === "suspend" ? (
           <label className="block space-y-1">
             <span className="type-xs text-[var(--text-muted)]">
-              Suspension reason (optional)
+              Motif de la suspension (facultatif)
             </span>
             <input
               className={fieldControlClass}
@@ -1275,17 +1272,17 @@ function EdgeAdministratorsStudio() {
         <EdgeFormModal
           open={inviteOpen}
           onOpenChange={setInviteOpen}
-          title="Invite administrator"
-          description="Create the account details, then assign the required access."
+          title="Inviter un administrateur"
+          description="Renseignez les détails du compte, puis attribuez les accès nécessaires."
           steps={inviteSteps}
           validateStep={(index) =>
             index === 0 && !displayName.trim()
-              ? "Enter a display name."
+              ? "Saisissez un nom affiché."
               : true
           }
           onSubmit={() => inviteMutation.mutate()}
           submitting={inviteMutation.isPending}
-          submitLabel="Send invite"
+          submitLabel="Envoyer l’invitation"
           error={formError}
           size="md"
           testId="invite-administrator-form"

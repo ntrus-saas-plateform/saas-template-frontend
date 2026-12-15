@@ -21,7 +21,7 @@ export type CommercialMetric = {
 export function metricDisplay(m: CommercialMetric): string {
   if (m.availability === "loading") return "…";
   if (m.availability === "forbidden") return "—";
-  if (m.availability === "unavailable") return "Unavailable";
+  if (m.availability === "unavailable") return "Indisponible";
   if (m.value == null) return "—";
   return String(m.value);
 }
@@ -90,6 +90,6 @@ export function parseSalesOverview(raw: unknown): SalesOverviewShape | null {
 /** Distinguish pipeline money from revenue — never label pipeline as revenue. */
 export function pipelineLabel(currency?: string | null): string {
   return currency
-    ? `Open pipeline (${currency}) — not recognized revenue`
-    : "Open pipeline — not recognized revenue";
+    ? `Pipeline ouvert (${currency}) — pas du revenu reconnu`
+    : "Pipeline ouvert — pas du revenu reconnu";
 }

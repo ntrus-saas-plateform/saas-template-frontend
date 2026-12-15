@@ -176,7 +176,7 @@ export function PhoneField({
       ? placeholder
       : fr
         ? "Numéro"
-        : "Number";
+        : "Nombre";
 
   return (
     <div className={cn("flex min-w-0 gap-[var(--space-2)]", className)}>
@@ -188,7 +188,7 @@ export function PhoneField({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={fr ? "Indicatif pays" : "Country calling code"}
+        aria-label={fr ? "Indicatif pays" : "Indicatif pays"}
         onClick={() => {
           if (open) close("pick");
           else setOpen(true);
@@ -230,7 +230,7 @@ export function PhoneField({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         aria-required={ariaRequired ?? required}
-        aria-label={ariaLabel ?? (fr ? "Numéro de téléphone" : "Phone number")}
+        aria-label={ariaLabel ?? (fr ? "Numéro de téléphone" : "Numéro de téléphone")}
         onChange={(e) => onNationalChange(e.target.value)}
         className={cn(fieldControlClass, "min-w-0 flex-1")}
       />
@@ -250,8 +250,8 @@ export function PhoneField({
             setHighlight(0);
           }}
           onKeyDown={onSearchKeyDown}
-          placeholder={fr ? "Pays ou indicatif…" : "Country or code…"}
-          aria-label={fr ? "Rechercher un pays" : "Search country"}
+          placeholder={fr ? "Pays ou indicatif…" : "Pays ou indicatif…"}
+          aria-label={fr ? "Rechercher un pays" : "Rechercher un pays"}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded="true"
@@ -262,7 +262,7 @@ export function PhoneField({
         <ul ref={listRef} id={listId} role="listbox" className="py-1">
           {filtered.length === 0 ? (
             <li className="px-[var(--space-3)] py-[var(--space-2)] type-sm text-[var(--text-muted)]">
-              {fr ? "Aucun pays" : "No matches"}
+              {fr ? "Aucun pays" : "Aucun résultat"}
             </li>
           ) : (
             filtered.map((row, i) => {
@@ -280,12 +280,12 @@ export function PhoneField({
                 <li key={`${row.iso}-${row.dial}`}>
                   {showPinned ? (
                     <p className="px-[var(--space-3)] pb-1 pt-2 type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      {fr ? "Fréquents" : "Frequent"}
+                      {fr ? "Fréquents" : "Fréquents"}
                     </p>
                   ) : null}
                   {showAll ? (
                     <p className="px-[var(--space-3)] pb-1 pt-2 type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      {fr ? "Tous les pays" : "All countries"}
+                      {fr ? "Tous les pays" : "Tous les pays"}
                     </p>
                   ) : null}
                   <button

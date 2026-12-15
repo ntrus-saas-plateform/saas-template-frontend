@@ -20,7 +20,7 @@ export function Breadcrumb({
       : items;
 
   return (
-    <nav aria-label="Fil d'Ariane" className={cn("type-xs text-[var(--text-muted)]", className)}>
+    <nav aria-label="Fil d’Ariane" className={cn("type-xs text-[var(--text-muted)]", className)}>
       <ol className="flex flex-wrap items-center gap-[var(--space-1)]">
         {visible.map((item, index) => {
           const last = index === visible.length - 1;

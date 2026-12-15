@@ -39,10 +39,10 @@ import type {
 type TabId = "packages" | "evidence";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "packages", label: "Packages", permission: "platform:certification:read" },
+  { id: "packages", label: "Packs", permission: "platform:certification:read" },
   {
     id: "evidence",
-    label: "Evidence viewer",
+    label: "Visionneuse de preuves",
     permission: "platform:certification:history:read",
   },
 ];
@@ -50,8 +50,8 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const CERT_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const CERT_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Registry", itemIds: ["packages"] },
-  { title: "Governance", itemIds: ["evidence"] },
+  { title: "Registre", itemIds: ["packages"] },
+  { title: "Gouvernance", itemIds: ["evidence"] },
 ];
 
 function statusTone(
@@ -89,7 +89,7 @@ export function EdgeCertificationModule({
   initialTab = "packages",
 }: EdgeCertificationModuleProps) {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading certification studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace certification…" />}>
       <EdgeCertificationStudio initialTab={initialTab} />
     </Suspense>
   );
@@ -177,7 +177,7 @@ function EdgeCertificationStudio({
 
   const revokeM = useMutation({
     mutationFn: (id: string) =>
-      edgeApi.revokeCertificationPackage(id, { reason: "Revoked from console" }),
+      edgeApi.revokeCertificationPackage(id, { reason: "Révoqué depuis la console" }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["cert"] });
     },
@@ -222,9 +222,9 @@ function EdgeCertificationStudio({
 
   return (
     <EdgeStudioShell
-      title="Certification studio"
+      title="Espace certification"
       domainLabel="Certification"
-      description="Assemble / certify / revoke via P7.4. Cannot CERTIFY if required evidence MISSING/FAILED."
+      description="Assemblez, certifiez ou révoquez des dossiers de preuves. Un dossier ne peut être certifié que lorsque toutes les preuves requises sont validées."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -243,7 +243,7 @@ function EdgeCertificationStudio({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {packages.total} packages — fail-closed si evidence requise MISSING/FAILED
+                  {packages.total} dossiers — refus si une preuve requise est MISSING/FAILED
                 </p>
               </div>
 
@@ -257,7 +257,7 @@ function EdgeCertificationStudio({
                       data-testid="cert-package-open"
                       onClick={() => setFormOpen(true)}
                     >
-                      Nouveau package
+                      Nouveau dossier
                     </Button>
                   </CardBody>
                 </Card>
@@ -266,11 +266,11 @@ function EdgeCertificationStudio({
               {packages.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun package de certification"
-                  description="Créez un package pour assembler le evidence pack P7.15."
+                  description="Créez un dossier pour assembler les preuves."
                 />
               ) : (
                 <Select
-                  aria-label="Choisir un package de certification"
+                  aria-label="Choisir un dossier de certification"
                   value={selectedId}
                   onChange={(e) => setSelectedId(e.target.value)}
                   data-testid="cert-package-select"
@@ -316,7 +316,7 @@ function EdgeCertificationStudio({
                           onClick={() => assembleM.mutate(detail.package.id)}
                           disabled={assembleM.isPending}
                         >
-                          Assemble
+                          Assembler
                         </Button>
                       ) : null}
                       {canCertify ? (
@@ -327,7 +327,7 @@ function EdgeCertificationStudio({
                           onClick={() => certifyM.mutate(detail.package.id)}
                           disabled={certifyM.isPending}
                         >
-                          Certify
+                          Certifier
                         </Button>
                       ) : null}
                       {canRevoke ? (
@@ -339,7 +339,7 @@ function EdgeCertificationStudio({
                           onClick={() => revokeM.mutate(detail.package.id)}
                           disabled={revokeM.isPending}
                         >
-                          Revoke
+                          Révoquer
                         </Button>
                       ) : null}
                       <Link
@@ -347,7 +347,7 @@ function EdgeCertificationStudio({
                         className="type-sm underline"
                         data-testid="cert-evidence-link"
                       >
-                        Evidence viewer
+                        Visionneuse de preuves
                       </Link>
                     </div>
 
@@ -355,7 +355,7 @@ function EdgeCertificationStudio({
                       <div className="flex flex-wrap items-end gap-2">
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-muted)]">
-                            Evidence key
+                            Clé de la preuve
                           </span>
                           <input
                             className={fieldControlClass}
@@ -366,7 +366,7 @@ function EdgeCertificationStudio({
                         </label>
                         <label className="space-y-1">
                           <span className="type-xs text-[var(--text-muted)]">
-                            Source ref
+                            Réf. de la source
                           </span>
                           <input
                             className={fieldControlClass}
@@ -381,13 +381,13 @@ function EdgeCertificationStudio({
                           onClick={() => attachM.mutate(detail.package.id)}
                           disabled={attachM.isPending}
                         >
-                          Attach / verify
+                          Joindre / vérifier
                         </Button>
                       </div>
                     ) : null}
 
                     <div className="space-y-2" data-testid="cert-evidence-items">
-                      <h3 className="type-sm font-medium">Evidence items</h3>
+                      <h3 className="type-sm font-medium">Éléments de preuve</h3>
                       {evidenceItems.length === 0 ? (
                         <p className="type-sm text-[var(--text-muted)]">
                           Aucun ?l?ment. Lancez Assemble pour afficher les ?l?ments requis.
@@ -406,9 +406,9 @@ function EdgeCertificationStudio({
                                 {item.itemStatus}
                               </Badge>
                               {item.required ? (
-                                <span className="text-[var(--text-muted)]">required</span>
+                                <span className="text-[var(--text-muted)]">obligatoire</span>
                               ) : (
-                                <span className="text-[var(--text-muted)]">optional</span>
+                                <span className="text-[var(--text-muted)]">facultatif</span>
                               )}
                             </li>
                           ))}
@@ -429,16 +429,16 @@ function EdgeCertificationStudio({
           {!canHistory ? (
             <EdgeForbiddenState />
           ) : packagesQ.isLoading ? (
-            <EdgeLoadingState label="Chargement evidence..." />
+            <EdgeLoadingState label="Chargement des preuves…" />
           ) : (
             <div className="space-y-4" data-testid="cert-evidence-viewer">
               <div className="space-y-2" data-testid="cert-global-history">
-                <h3 className="type-sm font-medium">Certification history</h3>
+                <h3 className="type-sm font-medium">Historique des certifications</h3>
                 <p className="type-xs text-[var(--text-muted)]">
                   GET /certification/history
                 </p>
                 {globalHistoryQ.isLoading ? (
-                  <EdgeLoadingState label="Chargement historique..." />
+                  <EdgeLoadingState label="Chargement de l’historique…" />
                 ) : globalHistory.length === 0 ? (
                   <EdgeEmptyState
                     title="Aucun historique"

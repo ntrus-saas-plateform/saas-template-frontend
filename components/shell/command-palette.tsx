@@ -115,7 +115,7 @@ export function CommandPalette() {
               }
               className="h-12 w-full bg-transparent type-sm outline-none placeholder:text-[var(--text-muted)]"
             />
-            <kbd className="hidden shrink-0 rounded-[var(--radius-sm)] border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] sm:inline">
+            <kbd className="hidden shrink-0 rounded-[var(--radius-sm)] border border-[var(--border)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] sm:inline">
               Esc
             </kbd>
           </div>

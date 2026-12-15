@@ -36,12 +36,12 @@ export function emptyStudio(): StudioDocument {
 }
 
 export function validateStudioClient(doc: StudioDocument): string | null {
-  if (doc.version !== 1) return "Studio version must be 1";
-  if (doc.blocks.length > 50) return "Studio exceeds 50 blocks";
+  if (doc.version !== 1) return "La version du studio doit être 1";
+  if (doc.blocks.length > 50) return "Le studio dépasse 50 blocs";
   const seen = new Set<string>();
   for (const b of doc.blocks) {
-    if (!BLOCK_ID_RE.test(b.id)) return `Invalid block id: ${b.id}`;
-    if (seen.has(b.id)) return `Duplicate block id: ${b.id}`;
+    if (!BLOCK_ID_RE.test(b.id)) return `ID de bloc non valide : ${b.id}`;
+    if (seen.has(b.id)) return `ID de bloc en double : ${b.id}`;
     seen.add(b.id);
     if (!BLOCK_TYPES.includes(b.type)) return `Unknown block type: ${b.type}`;
   }
@@ -94,7 +94,7 @@ function StudioPreview({ doc }: { doc: StudioDocument }) {
   if (doc.blocks.length === 0) {
     return (
       <p className="type-xs text-[var(--text-muted)]">
-        Preview empty — add blocks to compose the surface.
+        Aperçu vide — ajoutez des blocs pour composer la page.
       </p>
     );
   }
@@ -105,10 +105,10 @@ function StudioPreview({ doc }: { doc: StudioDocument }) {
           return (
             <div key={block.id} className="space-y-1">
               <p className="type-lg font-semibold">
-                {String(block.props.headline || "Headline")}
+                {String(block.props.headline || "Titre")}
               </p>
               <p className="type-sm text-[var(--text-secondary)]">
-                {String(block.props.subcopy || "Supporting line")}
+                {String(block.props.subcopy || "Sous-titre")}
               </p>
             </div>
           );
@@ -116,7 +116,7 @@ function StudioPreview({ doc }: { doc: StudioDocument }) {
         if (block.type === "RICH_TEXT") {
           return (
             <div key={block.id}>
-              {renderSimpleMarkdown(String(block.props.markdown || "Body copy"))}
+              {renderSimpleMarkdown(String(block.props.markdown || "Texte principal"))}
             </div>
           );
         }
@@ -136,7 +136,7 @@ function StudioPreview({ doc }: { doc: StudioDocument }) {
               key={block.id}
               className="rounded-[var(--radius-md)] border border-dashed border-[var(--border)] p-[var(--space-3)] type-xs text-[var(--text-muted)]"
             >
-              Form embed: {String(block.props.formSlug || "(slug)")}
+              Formulaire intégré : {String(block.props.formSlug || "(slug)")}
             </div>
           );
         }
@@ -146,7 +146,7 @@ function StudioPreview({ doc }: { doc: StudioDocument }) {
               key={block.id}
               className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-3)] type-xs text-[var(--text-muted)]"
             >
-              Image: {String(block.props.alt || block.props.src || "(src)")}
+              Image : {String(block.props.alt || block.props.src || "(src)")}
             </div>
           );
         }
@@ -189,7 +189,7 @@ export function MarketingStudioEditor({
             type === "HERO"
               ? { headline: "", subcopy: "" }
               : type === "CTA"
-                ? { label: "Continue", href: "" }
+                ? { label: "Continuer", href: "" }
                 : type === "RICH_TEXT"
                   ? { markdown: "" }
                   : type === "FORM_EMBED"
@@ -268,7 +268,7 @@ export function MarketingStudioEditor({
           variant="ghost"
           onClick={() => setShowPreview((v) => !v)}
         >
-          {showPreview ? "Hide preview" : "Show preview"}
+          {showPreview ? "Masquer l’aperçu" : "Afficher l’aperçu"}
         </Button>
       </div>
 
@@ -276,8 +276,7 @@ export function MarketingStudioEditor({
         <div className="space-y-[var(--space-3)]">
           {doc.blocks.length === 0 ? (
             <p className="type-xs text-[var(--text-muted)]">
-              No blocks yet. Drag to reorder after adding HERO / CTA /
-              FORM_EMBED.
+              Aucun bloc pour l’instant. Glissez pour réordonner après avoir ajouté HERO / CTA / FORM_EMBED.
             </p>
           ) : (
             <ul className="space-y-[var(--space-3)]">
@@ -295,7 +294,7 @@ export function MarketingStudioEditor({
                       <Badge tone="info">{index + 1}</Badge>
                       <p className="type-sm font-medium">{block.type}</p>
                       <span className="type-xs text-[var(--text-muted)]">
-                        drag
+                        glisser
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -305,7 +304,7 @@ export function MarketingStudioEditor({
                         variant="ghost"
                         disabled={disabled || saving || index === 0}
                         onClick={() => moveBlock(block.id, -1)}
-                        aria-label="Move block up"
+                        aria-label="Monter le bloc"
                       >
                         ↑
                       </Button>
@@ -319,7 +318,7 @@ export function MarketingStudioEditor({
                           index === doc.blocks.length - 1
                         }
                         onClick={() => moveBlock(block.id, 1)}
-                        aria-label="Move block down"
+                        aria-label="Descendre le bloc"
                       >
                         ↓
                       </Button>
@@ -330,7 +329,7 @@ export function MarketingStudioEditor({
                         disabled={disabled || saving}
                         onClick={() => removeBlock(block.id)}
                       >
-                        Remove
+                        Retirer
                       </Button>
                     </div>
                   </div>
@@ -339,7 +338,7 @@ export function MarketingStudioEditor({
                       <textarea
                         key={key}
                         className={fieldControlClass}
-                        placeholder="markdown (**bold**, *italic*, `code`, [label](url))"
+                        placeholder="markdown (**gras**, *italique*, `code`, [libellé](url))"
                         rows={4}
                         value={String(block.props[key] ?? "")}
                         disabled={disabled || saving}
@@ -369,7 +368,7 @@ export function MarketingStudioEditor({
         {showPreview ? (
           <div className="space-y-2">
             <p className="type-xs font-medium text-[var(--text-secondary)]">
-              Live preview
+              Aperçu en direct
             </p>
             <StudioPreview doc={doc} />
           </div>
@@ -380,8 +379,7 @@ export function MarketingStudioEditor({
         <p className="type-xs text-[var(--danger)]">{clientError ?? error}</p>
       ) : (
         <p className="type-xs text-[var(--text-muted)]">
-          {doc.blocks.length} block{doc.blocks.length === 1 ? "" : "s"} · schema
-          v1
+          {doc.blocks.length} bloc{doc.blocks.length === 1 ? "" : "s"} · schéma v1
         </p>
       )}
 
@@ -399,12 +397,12 @@ export function MarketingStudioEditor({
           setError(null);
           onSave(doc)
             .catch((err) =>
-              setError(err instanceof Error ? err.message : "Save failed"),
+              setError(err instanceof Error ? err.message : "L’enregistrement a échoué"),
             )
             .finally(() => setSaving(false));
         }}
       >
-        {saving ? "Saving…" : "Save studio"}
+        {saving ? "Enregistrement…" : "Enregistrer le studio"}
       </Button>
     </div>
   );

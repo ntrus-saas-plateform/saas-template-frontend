@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EdgeReconciliationModule } from "@/components/edge/reconciliation/edge-reconciliation-module";
 
 export const metadata: Metadata = {
-  title: "Reconciliation & Governance | Edge Console",
+  title: "Rapprochement et gouvernance | Console Edge",
 };
 
 /**
@@ -14,12 +14,10 @@ export default function EdgeReconciliationPage() {
     <div className="space-y-6 p-6" data-testid="edge-reconciliation-page">
       <header className="space-y-1">
         <h1 className="type-xl font-semibold tracking-tight">
-          Reconciliation & Operational Governance
+          Rapprochement et gouvernance opérationnelle
         </h1>
         <p className="type-sm text-[var(--text-muted)]">
-          Drift / missing / unexpected / UNKNOWN. Timeout ≠ deleted. Auto-remediate
-          seulement si eligible + policy + reversible — sinon approbation. Pas de
-          suppressions aveugles. Migration 109 (108 = P8).
+          Dérive / manquant / inattendu / UNKNOWN. Un délai dépassé ≠ supprimé. Correction automatique seulement si éligible + politique + réversible — sinon approbation. Pas de suppression aveugle. Migration 109 (108 = P8).
         </p>
       </header>
       <EdgeReconciliationModule />

@@ -1,0 +1,410 @@
+840|Segment
+841|ID des segments
+842|Score d’intelligence du segment
+843|Segments
+844|Sélectionner
+845|Sélectionnez un marché avant de lancer l’étude.
+846|Sélectionnez une verticale ci-dessus.
+847|Sélectionnez une verticale et un plan.
+848|Sélectionnez d’abord une verticale.
+849|Sélectionnez une verticale pour l’ICP.
+850|Sélectionnez une verticale pour la proposition de valeur.
+851|Sélectionnez une verticale ou entrez dans un espace de travail avant d’enregistrer un marché.
+852|Sélectionnez une verticale ou entrez dans un espace de travail pour le marché.
+853|Sélectionner un module complémentaire
+854|Sélectionner une capacité
+855|Sélectionner un article
+856|Sélectionner un marché
+857|Sélectionner une offre
+858|Sélectionner un plan
+859|Sélectionner une grille tarifaire
+860|Sélectionnez zéro ou plusieurs modules complémentaires
+861|Sites
+862|Pack de solutions
+863|Événement source
+864|Titre de la source
+865|Étapes
+866|Démarrer le projet
+867|Supervision
+868|Profil de support
+869|Public cible
+870|Périmètre technique de la verticale :
+871|Le catalogue n’a pas pu être chargé.
+872|Titre
+873|Impossible de charger les ICP.
+874|Impossible de charger les modules complémentaires.
+875|Impossible de charger les marchés commerciaux.
+876|Impossible de charger les modèles entreprise.
+877|Impossible de charger les entrées.
+878|Impossible de charger les capacités liées.
+879|Impossible de charger les segments de marché.
+880|Impossible de charger les packs.
+881|Impossible de charger les personas.
+882|Impossible de charger les plans.
+883|Impossible de charger les grilles tarifaires.
+884|Catégorie d’unité
+885|Les unités restent vides tant qu’aucune définition de mesure validée n’existe.
+886|Non satisfaits :
+887|Non précisé
+888|Échec de la métrique d’usage
+889|Utilisateurs
+890|Propositions de valeur
+891|Les propositions de valeur restent vides tant que le marketing de la verticale ne les a pas enregistrées.
+892|Code de la verticale
+893|Verticale obligatoire
+894|Périmètre de la verticale :
+895|résidence des données, droits d’audit
+896|ex. DIRECTOR
+897|ex. FR, EU
+898|ex. FR, EU, GLOBAL
+899|ex. Titulaire de pharmacie
+900|ex. USER, LOCATION, TRANSACTION
+901|ex. api.request.completed
+902|ex. research-ops@entreprise
+903|non défini — sélectionnez une verticale ci-dessus
+904|conditions de paiement, remise sur volume
+905|quota ≤
+906|sélectionnez une verticale ci-dessus
+910|· Modules complémentaires
+911|· Entreprise
+912|· Packs
+913|· Grilles tarifaires
+914|Capacités et quotas
+915|La capacité est obligatoire.
+916|Préparation commerciale
+917|Évaluer la préparation
+918|Lier une capacité au plan
+919|Aucune capacité liée pour l’instant. Liez les fonctionnalités et les plafonds de quota (numericLimit) avant de publier.
+920|Plan introuvable.
+921|Plan publié avec un instantané immuable.
+922|Grille tarifaire (facultatif)
+923|La publication est bloquée tant que le produit n’est pas publié, que les capacités ne sont pas valides P1 et qu’aucune devise n’est définie lorsqu’une grille tarifaire est attachée.
+924|Publication refusée
+925|L’évaluation de la préparation a échoué
+926|Nécessite platform:commercial:plans:read.
+927|Ces inclusions deviennent des droits BB (modules / quotas) lors du provisionnement de l’abonnement.
+928|Impossible de charger le plan.
+929|← Catalogue commercial
+930|Compte
+932|Actions et retours
+933|Thème actif
+934|Ajustez le filtre de recherche.
+935|Familles de thèmes Atlas × clair/sombre
+936|Texte petit · type-sm
+937|Texte · type-base
+938|Légende
+940|Danger
+941|Sombre
+942|Par défaut
+943|Système de design
+944|Destructif
+945|Affichage
+946|Environnement
+947|Vide explicite — pas zéro
+948|Familles
+949|Filtre + tableau
+950|Filtrer les lignes d’exemple…
+951|Fantôme
+952|Info
+953|Clé / valeur
+954|Clair
+955|Lien
+956|Composants Okapi Edge réels — jetons, statuts, tableaux et thème. Utilise les composants de production.
+957|Chargement
+958|Métriques et montants
+959|Montant manquant
+960|Aucun changement
+961|Aucun compte correspondant
+963|Un seul système de design pour la console globale et les espaces de verticale. L’identité d’un espace peut utiliser des accents de nom ou d’icône — pas un système visuel distinct.
+964|Statut opérationnel
+965|Contour
+966|Libellé de surtitre
+967|Titre de page · type-2xl
+968|Principal
+969|Métadonnées de la ressource
+970|Recherche :
+971|Secondaire
+972|Section · type-xl
+973|Langage commun de la plateforme
+974|Sous-section · type-md
+975|Succès
+976|Locataires
+977|Familles de thèmes
+978|Basculer clair / sombre
+979|Typographie
+980|L’inconnu n’est jamais présenté comme sain. La couleur est toujours accompagnée d’un libellé.
+981|Avertissement
+982|type-mono · identifiant technique
+983|| Console Edge
+984|Console Edge
+985|Keycloak Edge n’est pas configuré (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*).
+986|Chargement de la connexion…
+987|Ouverture d’Okapi Edge…
+988|La connexion a échoué. Réessayez ou contactez un opérateur.
+989|L’état de connexion n’était pas valide. Réessayez.
+990|La connexion a été annulée ou refusée.
+991|· prospect
+992|Vue d’ensemble de l’acquisition (chiffres des API en direct — aucune impression inventée).
+993|Activez un parcours avant de lancer des exécutions.
+994|L’activation a échoué
+995|Actifs uniquement
+996|Ajoutez au moins un champ de formulaire avec un nom.
+997|Ajoutez au moins une étape de parcours avec une clé et un type.
+998|Ajouter un champ
+999|Ajouter une étape
+1000|Ajouter une exclusion
+1001|L’approbation a échoué
+1002|Approuvez, puis publiez. Les affirmations doivent correspondre au catalogue et aux prix publiés.
+1003|Modèles approuvés pour les campagnes et les messages.
+1004|Attribution
+1005|L’attribution a échoué
+1006|Les modèles d’attribution sont versionnés. Les points de contact manquants restent UNAVAILABLE — jamais inventés. Les instantanés exigent des libellés explicites de qualité des métriques. Le CAC reste indisponible tant que le revenu n’est pas rapproché.
+1007|Audiences
+1008|Les audiences sont des critères de ciblage versionnés, pas des listes CRM.
+1009|Corps (JSON)
+1010|Rebond
+1011|Budgets
+1012|Calculer
+1013|Calculer l’attribution
+1014|ID de campagne
+1015|Type de campagne
+1016|Campagnes
+1017|Canal
+1018|Canal et motif
+1019|Modèles par canal pour des envois encadrés — pas un CMS généraliste.
+1020|Type de canal
+1021|Canaux
+1022|Plainte
+1023|Configurez les adaptateurs avant de demander des envois.
+1024|Configurez les modèles d’attribution dans le plan de contrôle.
+1025|Le retrait du consentement a échoué
+1026|Consentement retiré
+1027|Contact
+1028|Contenu
+1029|Le corps du contenu doit être un objet JSON.
+1030|Le corps du contenu doit être un JSON valide.
+1031|Type de contenu
+1032|Clé de conversion
+1033|Créez un modèle de message avant de demander des envois.
+1034|Créer un formulaire d’acquisition
+1035|Créer une audience
+1036|Créer un budget
+1037|Créer une campagne
+1038|Créer un contenu
+1039|Créer un formulaire
+1040|Créer un parcours
+1041|Créer une page d’atterrissage
+1042|Créer un modèle de message
+1043|Créer une stratégie
+1044|Créer un modèle
+1045|Définissez le schéma des champs de soumission (nom, type, obligatoire).
+1046|Définissez d’abord des stratégies marketing de verticale ou globales.
+1047|Définition
+1048|Envoi
+1049|ID de la tentative d’envoi
+1050|Demande de démo
+1051|Étapes déterministes — les contrôles de consentement bloquent les envois marketing.
+1052|L’e-mail passe par Resend lorsque MARKETING_CHANNEL_ADAPTER=resend (ou auto). Secrets uniquement via env/secretRef. La remise est ACCEPTED ; DELIVERED seulement après un accusé webhook Resend signé.
+1053|E-mail (normalisé)
+1054|Saisissez le budget prévu ; les dépenses réelles viennent des canaux.
+1055|Clé de l’étape d’entrée
+1056|La clé de l’étape d’entrée est obligatoire.
+1057|Nom du champ
+1058|Champs
+1059|Filtrer par verticale
+1060|Type de formulaire
+1061|Formulaires
+1062|Essai gratuit
+1063|Générer une demande qualifiée — mesurée uniquement
+1064|Enregistrer un accusé
+1065|Examiner la campagne
+1066|Examiner le prospect
+1067|L’exécution du parcours a échoué
+1068|ID du parcours
+1069|Parcours
+1070|Clé
+1071|Atterrissage
+1072|ID du prospect
+1073|Génération de prospects
+1074|ID du prospect
+1075|ID du prospect (facultatif)
+1076|Prospects
+1077|Prospects et consentement
+1078|Les prospects sont créés à partir de soumissions de formulaires publiés — impossibles à inventer.
+1079|Chargement de l’espace marketing…
+1080|Langue
+1081|Manuel
+1082|Accusé d’envoi manuel
+1083|Marketing
+1084|Espace marketing
+1085|Doit être un objet JSON — envoyé comme createMarketingContent.body
+1086|Doit correspondre à l’une des clés d’étape ci-dessous
+1087|Clé de l’étape suivante
+1088|Aucune exclusion active pour le filtre actuel.
+1089|Aucun modèle d’attribution
+1090|Aucune audience
+1091|Aucun budget
+1092|Aucune campagne
+1093|Aucun canal
+1094|Aucun contenu
+1095|Aucun formulaire
+1096|Aucun parcours
+1097|Aucune page d’atterrissage
+1098|Aucun prospect
+1099|Aucun instantané
+1100|Aucune stratégie
+1101|Aucune exclusion
+1102|Aucun modèle
+1103|Objectif
+1104|Plan d’acquisition Okapi Edge — stratégies, audiences, campagnes, formulaires et prospects. Ne crée ni locataire ni abonnement. Les métriques distinguent les valeurs mesurées, estimées et indisponibles.
+1105|Saisie opérateur uniquement — en production, DELIVERED provient des webhooks Resend signés.
+1106|Référence vault/env facultative — ne collez jamais de secret en clair
+1107|Facultatif — résultats mesurés uniquement
+1108|Type de page
+1109|Partenariat
+1110|Instantanés de performance
+1111|Pilotage uniquement — pas la source de vérité comptable.
+1112|Montant prévu
+1113|Indiquez un e-mail ou un ID de prospect pour l’exclusion.
+1114|ID d’événement du prestataire
+1115|Slug public
+1116|Les soumissions publiques ne créent jamais de locataire ni d’abonnement.
+1117|La publication exige une approbation FINAL et une verticale commercialement disponible.
+1118|Publiez un formulaire avant d’accepter des soumissions publiques.
+1119|La publication a échoué
+1120|Finalité
+1121|Push
+1122|Demande de devis
+1123|L’enregistrement de l’accusé a échoué
+1124|Consigner un CAC indisponible
+1125|Saisissez des chiffres mesurés, ou des estimations signalées comme telles.
+1126|Consigner un instantané mesuré des prospects
+1127|Enregistrer un canal
+1128|Retirer
+1129|Obligatoire
+1130|Nécessite les permissions platform:marketing:*.
+1131|Reprendre les attentes échues
+1132|La reprise des attentes a échoué
+1133|Revenu attribué
+1134|Les règles font référence aux ICP/segments P2 — ne dupliquez jamais les définitions commerciales.
+1135|SMS
+1136|Prospection commerciale
+1137|Enregistrer le canal
+1138|Réf. du secret
+1139|Sélectionnez un parcours et un prospect pour l’exécution.
+1140|Sélectionnez un prospect avant de retirer le consentement.
+1141|Sélectionnez une verticale avant de créer une campagne.
+1142|Sélectionner une campagne
+1143|Sélectionner un parcours
+1144|Sélectionner un prospect
+1145|Sélectionner un prospect (facultatif)
+1146|Slug
+1147|L’instantané a échoué
+1148|Instantanés :
+1149|Lancer l’exécution
+1150|Lancer l’exécution du parcours
+1151|Étape
+1152|Stratégies
+1153|Stratégie
+1154|Objet (e-mail)
+1155|Exclusions
+1156|Les exclusions bloquent les envois sur les canaux — hygiène du consentement et des rebonds.
+1157|Modèles
+1158|Vers le statut
+1159|Demande d’essai
+1160|Type de déclencheur
+1162|Impossible de charger les modèles d’attribution.
+1163|Impossible de charger les audiences.
+1164|Impossible de charger les budgets.
+1165|Impossible de charger le détail de la campagne.
+1166|Impossible de charger les campagnes.
+1167|Impossible de charger les canaux.
+1168|Impossible de charger le contenu.
+1169|Impossible de charger les formulaires.
+1170|Impossible de charger les parcours.
+1171|Impossible de charger les pages d’atterrissage.
+1172|Impossible de charger le détail du prospect.
+1173|Impossible de charger les prospects.
+1174|Impossible de charger les stratégies.
+1175|Impossible de charger les exclusions.
+1176|Impossible de charger les modèles.
+1177|Désinscription
+1178|Utilisé lorsque le type est UPDATE_STATUS
+1179|Acquisition de la verticale
+1180|Lancement de la verticale
+1181|Nouveautés de la verticale
+1182|WhatsApp
+1183|Retirer le consentement
+1184|clé suivante facultative
+1187|… · campagne
+1188|… · parcours
+1189|… · prospect
+1190|doit être un JSON valide
+1191|· slug :
+1192|Ajouter un segment
+1193|Architecture
+1194|Schéma des attributs
+1195|Schéma des attributs (objet JSON)
+1196|Profil métier créé.
+1197|Profil métier mis à jour (métadonnées de démarrage).
+1198|Profils métier
+1199|Capacité créée.
+1200|Catégorie
+1201|Choisissez une verticale
+1202|Le code, le nom et la version sont obligatoires.
+1203|Registre des marchés commerciaux et taxonomie des marchés. Les marchés ne sont pas des verticales ; les segments ne sont pas la préparation au marché.
+1204|Marchés commerciaux
+1205|Politique de compatibilité
+1206|Type de contrat
+1207|Contrats
+1208|Créez un profil métier pour cette verticale.
+1209|Créez un segment de marché pour cette verticale.
+1210|Créer une capacité
+1211|Créer un contrat
+1212|Créer un modèle opérationnel
+1213|Créer un profil
+1214|Créer un segment
+1215|Déclarez le contrat d’intégration qu’un backend métier doit prendre en charge.
+1216|Dimension
+1217|Réf. de documentation
+1218|Modifier le démarrage
+1219|Modifier le profil (démarrage)
+1220|Modifier le segment
+1221|En vigueur le
+1222|Contrat d’intégration créé.
+1223|Contrats d’intégration
+1224|Chargement de l’espace marchés…
+1225|Les segments de marché sont listés par verticale.
+1226|Métadonnées
+1227|Métadonnées (objet JSON)
+1228|Métadonnées (slug, libellés, getStartedActivity)
+1229|Aucune capacité
+1230|Aucun contrat
+1231|Aucun profil sélectionné
+1232|Aucun profil
+1233|Aucun segment sélectionné
+1234|Aucun segment
+1235|Modèle opérationnel créé.
+1236|Segment parent
+1237|Enregistrez une capacité technique pour les associations de verticale.
+1238|Obligatoire.
+1239|Nécessite platform:capabilities:read.
+1240|Nécessite platform:contracts:manage.
+1241|Nécessite platform:profiles:manage.
+1242|Nécessite platform:taxonomy:read (ou la gestion des profils/contrats/capacités).
+1243|Réf. du schéma
+1244|Segment créé.
+1245|Segment mis à jour.
+1246|Taxonomie
+1247|La verticale, le code et le nom sont obligatoires.
+1248|Verticales et marchés
+1249|ex. canal, exécution
+1251|Chargement des opérations…
+1252|Opérations | Console Edge
+1253|Services, incidents et état de la plateforme
+1254|Audience
+1255|État d’authentification
+1256|Résumé des autorisations
+1257|Version des autorisations
+1258|Retour
+1259|Annuler la demande

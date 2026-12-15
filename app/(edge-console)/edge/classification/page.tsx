@@ -107,7 +107,7 @@ function statusLabel(status: EdgeClassificationStatus, locale: "en" | "fr" | "sw
 
 function messageOf(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
-  return error instanceof Error ? error.message : "Request failed";
+  return error instanceof Error ? error.message : "La requête a échoué";
 }
 
 function emptySectorForm() {
@@ -395,7 +395,7 @@ export default function EdgeClassificationPage() {
           ? edgeApi.deleteIndustrySector(input.id)
           : edgeApi.deleteCatalogProfile(input.id);
       }
-      if (!input.status) throw new Error("Status is required.");
+      if (!input.status) throw new Error("Le statut est obligatoire.");
       return input.kind === "sector"
         ? edgeApi.setIndustrySectorStatus(input.id, input.status, input.version)
         : edgeApi.setBusinessProfileStatus(input.id, input.status, input.version);
@@ -787,7 +787,7 @@ export default function EdgeClassificationPage() {
                   onChange={(event) =>
                     setSectorForm({ ...sectorForm, externalTaxonomy: event.target.value })
                   }
-                  placeholder="Optional, e.g. NAICS"
+                  placeholder="Facultatif, ex. NAICS"
                 />
               </label>
               <label className="space-y-1">
@@ -798,7 +798,7 @@ export default function EdgeClassificationPage() {
                   onChange={(event) =>
                     setSectorForm({ ...sectorForm, externalCode: event.target.value })
                   }
-                  placeholder="Optional"
+                  placeholder="Facultatif"
                 />
               </label>
               <div className="flex gap-2 md:col-span-2">
@@ -1366,7 +1366,7 @@ export default function EdgeClassificationPage() {
                 className={fieldControlClass}
                 value={filters.mobileCapability}
                 onChange={(event) => setFilter("mobileCapability", event.target.value)}
-                placeholder="offline, barcode, gps"
+                placeholder="hors ligne, code-barres, gps"
               />
             </label>
             <label className="space-y-1">

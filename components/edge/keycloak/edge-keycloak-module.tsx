@@ -74,15 +74,15 @@ export function KeycloakTopologyDetailPanel({
 
       <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
         <div>
-          <dt className="text-[var(--text-muted)]">Tenant</dt>
+          <dt className="text-[var(--text-muted)]">Locataire</dt>
           <dd data-testid="kc-detail-tenant">{topology.tenantId}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Vertical</dt>
+          <dt className="text-[var(--text-muted)]">Verticale</dt>
           <dd>{topology.productId}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Server</dt>
+          <dt className="text-[var(--text-muted)]">Serveur</dt>
           <dd>{topology.serverId}</dd>
         </div>
         <div>
@@ -90,13 +90,13 @@ export function KeycloakTopologyDetailPanel({
           <dd>{topology.workflowId ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Desired / applied version</dt>
+          <dt className="text-[var(--text-muted)]">Version souhaitée / appliquée</dt>
           <dd>
             {topology.desiredConfigVersion} / {topology.appliedConfigVersion ?? "—"}
           </dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Dernier health check</dt>
+          <dt className="text-[var(--text-muted)]">Dernier contrôle de santé</dt>
           <dd>
             {topology.lastHealthCheckAt
               ? new Date(topology.lastHealthCheckAt).toLocaleString("fr-FR")
@@ -120,7 +120,7 @@ export function KeycloakTopologyDetailPanel({
           />
           <CardBody>
             <p className="type-sm text-[var(--text-muted)]">
-              Fingerprint : {detail.realm.internalFingerprint ?? "—"} — OIDC issuer :{" "}
+              Empreinte : {detail.realm.internalFingerprint ?? "—"} — OIDC issuer :{" "}
               {detail.oidc?.issuer ?? "—"}
             </p>
           </CardBody>
@@ -175,7 +175,7 @@ export function KeycloakTopologyDetailPanel({
 
       {/* Evidence + history (P7.1 traceability). */}
       <Card>
-        <CardHeader title={`Evidence (${detail.evidence.length})`} />
+        <CardHeader title={`Preuves (${detail.evidence.length})`} />
         <CardBody>
           {detail.evidence.length === 0 ? (
             <p className="type-sm text-[var(--text-muted)]">Aucune evidence.</p>
@@ -218,7 +218,7 @@ const KC_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
 
 export function EdgeKeycloakModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading keycloak studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace Keycloak…" />}>
       <EdgeKeycloakStudio />
     </Suspense>
   );
@@ -359,9 +359,9 @@ function EdgeKeycloakStudio() {
 
   return (
     <EdgeStudioShell
-      title="Keycloak studio"
+      title="Espace Keycloak"
       domainLabel="Keycloak"
-      description="Infrastructure topology only — never tenant users, orgs, roles, or invitations."
+      description="Serveurs Keycloak et topologie des realms. Les utilisateurs et rôles des locataires sont gérés par chaque locataire."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -415,7 +415,7 @@ function EdgeKeycloakStudio() {
               {servers.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun serveur Keycloak"
-                  description="Enregistrez une origin administrateur Keycloak autorisée (P7.2/P7.4)."
+                  description="Enregistrez un serveur d’administration Keycloak autorisé."
                 />
               ) : (
                 <div className="grid gap-[var(--space-4)] md:grid-cols-2">
@@ -430,7 +430,7 @@ function EdgeKeycloakStudio() {
                           <span className="text-[var(--text-muted)]">{server.baseUrl}</span>
                           <div className="flex flex-wrap items-center gap-[var(--space-2)]">
                             <Badge tone={server.adminCredentialRef ? "success" : "warning"}>
-                              {server.adminCredentialRef ? "Credential en Vault" : "Sans credential"}
+                              {server.adminCredentialRef ? "Identifiant dans Vault" : "Sans identifiant"}
                             </Badge>
                             <Badge tone="info">{server.tlsMode}</Badge>
                             {server.discoveredVersion ? (
@@ -471,10 +471,10 @@ function EdgeKeycloakStudio() {
                   <CardBody>
                     <div className="flex flex-wrap items-center gap-[var(--space-2)] type-sm">
                       <Badge tone={caps.adminApiReachable ? "success" : "danger"}>
-                        Admin API {caps.adminApiReachable ? "joignable" : "injoignable"}
+                        API d’administration {caps.adminApiReachable ? "joignable" : "injoignable"}
                       </Badge>
                       <Badge tone={caps.organizationsSupported ? "success" : "warning"}>
-                        Organizations {caps.organizationsSupported ? "supportées" : "absentes"}
+                        Organisations {caps.organizationsSupported ? "supportées" : "absentes"}
                       </Badge>
                       <Badge tone="info">{caps.keycloakVersion ?? "version inconnue"}</Badge>
                       <span className="text-[var(--text-muted)]">
@@ -498,7 +498,7 @@ function EdgeKeycloakStudio() {
           ) : topologies.items.length === 0 ? (
             <EdgeEmptyState
               title="Aucune topologie Keycloak"
-              description="Les topologies sont créées via les workflows de provisioning (P7.4)."
+              description="Les topologies sont créées par le provisionnement."
             />
           ) : (
             <div className="flex flex-col gap-[var(--space-4)]">
@@ -561,7 +561,7 @@ function EdgeKeycloakStudio() {
               {canProvision ? (
                 <p className="type-xs text-[var(--text-muted)]">
                   La création de topologie passe par le workflow P7.4 (validate_plan → execute) :
-                  aucune mutation directe de Keycloak n'est possible depuis la console.
+                  aucune mutation directe de Keycloak n’est possible depuis la console.
                 </p>
               ) : null}
             </div>
@@ -587,10 +587,10 @@ function EdgeKeycloakStudio() {
             {!historyTopologyId ? (
               <EdgeEmptyState
                 title="Sélectionnez une topologie"
-                description="L'historique complet des transitions de statut s'affiche ici (P7.1 audit trail)."
+                description="Chaque changement de statut de cette topologie apparaît ici."
               />
             ) : historyQ.isLoading ? (
-              <EdgeLoadingState label="Chargement de l'historique..." />
+              <EdgeLoadingState label="Chargement de l’historique…" />
             ) : historyItems.length === 0 ? (
               <EdgeEmptyState title="Aucun événement" description="Aucune transition de statut enregistrée." />
             ) : (
@@ -640,13 +640,13 @@ function EdgeKeycloakStudio() {
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <input
                     className={fieldControlClass}
-                    placeholder="Provider ID"
+                    placeholder="ID du fournisseur"
                     required
                     value={registerForm.providerId}
                     onChange={(e) =>
                       setRegisterForm((f) => ({ ...f, providerId: e.target.value }))
                     }
-                    aria-label="Provider ID"
+                    aria-label="ID du fournisseur"
                   />
                   <input
                     className={fieldControlClass}
@@ -672,7 +672,7 @@ function EdgeKeycloakStudio() {
                     onChange={(e) =>
                       setRegisterForm((f) => ({ ...f, baseUrl: e.target.value }))
                     }
-                    aria-label="Base URL"
+                    aria-label="URL de base"
                   />
                 </div>
               ),
@@ -684,32 +684,32 @@ function EdgeKeycloakStudio() {
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <input
                     className={fieldControlClass}
-                    placeholder="Admin realm (master)"
+                    placeholder="Realm d’administration (master)"
                     value={registerForm.adminRealm}
                     onChange={(e) =>
                       setRegisterForm((f) => ({ ...f, adminRealm: e.target.value }))
                     }
-                    aria-label="Admin realm"
+                    aria-label="Realm d’administration"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Admin client ID"
+                    placeholder="ID du client d’administration"
                     required
                     value={registerForm.adminClientId}
                     onChange={(e) =>
                       setRegisterForm((f) => ({ ...f, adminClientId: e.target.value }))
                     }
-                    aria-label="Admin client ID"
+                    aria-label="ID du client d’administration"
                   />
                   <input
                     className={fieldControlClass}
                     type="password"
-                    placeholder="Credential (secret → Vault)"
+                    placeholder="Identifiant (secret → Vault)"
                     value={registerForm.adminCredential}
                     onChange={(e) =>
                       setRegisterForm((f) => ({ ...f, adminCredential: e.target.value }))
                     }
-                    aria-label="Credential"
+                    aria-label="Identifiant"
                     autoComplete="new-password"
                   />
                 </div>

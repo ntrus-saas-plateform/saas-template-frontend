@@ -1,3 +1,4 @@
+import { chooseOption } from "@/test/choose-option";
 /** @vitest-environment jsdom */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -26,9 +27,9 @@ describe("placement shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByText("1–20 of 45")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("1–20 sur 45")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page précédente" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Page suivante" }));
     expect(onOffsetChange).toHaveBeenCalledWith(20);
 
     rerender(
@@ -39,7 +40,7 @@ describe("placement shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Page suivante" })).toBeDisabled();
   });
 
   it("renders search and status filters", () => {
@@ -54,13 +55,11 @@ describe("placement shared UI", () => {
         onStatusChange={onStatusChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Search placement"), {
+    fireEvent.change(screen.getByLabelText("Rechercher dans le placement"), {
       target: { value: "req" },
     });
     expect(onQChange).toHaveBeenCalledWith("req");
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "NO_CAPACITY" },
-    });
+    chooseOption("Filtrer par statut", "NO_CAPACITY");
     expect(onStatusChange).toHaveBeenCalledWith("NO_CAPACITY");
   });
 
@@ -100,8 +99,8 @@ describe("placement shared UI", () => {
   });
 
   it("renders loading and forbidden states", () => {
-    const { rerender } = render(<PlacementLoading label="Loading placement…" />);
-    expect(screen.getByLabelText("Loading placement…")).toBeTruthy();
+    const { rerender } = render(<PlacementLoading label="Chargement du placement…" />);
+    expect(screen.getByLabelText("Chargement du placement…")).toBeTruthy();
     rerender(
       <PlacementForbidden description="Missing platform:placement:read" />,
     );
@@ -110,7 +109,7 @@ describe("placement shared UI", () => {
 
   it("redacts secrets and never exposes vault/password values", () => {
     expect(redactSecretRef("vault://secret/db-password")).toBe(
-      "•••••••• (ref present)",
+      "•••••••• (réf. présente)",
     );
     const redacted = redactPlacementMetadata({
       region: "eu-west",
@@ -118,8 +117,8 @@ describe("placement shared UI", () => {
       note: "vault://secret/x",
     });
     expect(redacted.region).toBe("eu-west");
-    expect(redacted.apiToken).toBe("•••••••• (ref present)");
-    expect(redacted.note).toBe("•••••••• (ref present)");
+    expect(redacted.apiToken).toBe("•••••••• (réf. présente)");
+    expect(redacted.note).toBe("•••••••• (réf. présente)");
     expect(JSON.stringify(redacted)).not.toContain("super-secret-token");
     expect(JSON.stringify(redacted)).not.toContain("vault://");
   });

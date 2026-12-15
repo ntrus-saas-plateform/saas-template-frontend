@@ -26,11 +26,11 @@ export function redactSecureConfigRef(
   value: string | null | undefined,
 ): string {
   if (value == null || value === "") return "—";
-  return "•••••••• (ref present)";
+  return "•••••••• (réf. présente)";
 }
 
 export function registryErrMessage(err: unknown): string {
-  return err instanceof Error ? err.message : "Request failed";
+  return err instanceof Error ? err.message : "La requête a échoué";
 }
 
 export function registryStatusTone(status: string): BadgeTone {

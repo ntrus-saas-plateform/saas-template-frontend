@@ -29,7 +29,7 @@ export default function EdgeConsoleLayout({
     <EdgeSessionProvider>
       <EdgePlatformProvider>
         <EdgeAuthGate>
-          <Suspense fallback={<EdgeLoadingState label="Loading console…" />}>
+          <Suspense fallback={<EdgeLoadingState label="Chargement de la console…" />}>
             <EdgeShell>{children}</EdgeShell>
             <LiveCustomizer appearanceOnly />
           </Suspense>

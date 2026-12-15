@@ -79,7 +79,7 @@ function RunActions({ run }: { run: TenantProvisioningRun }) {
       }}
     >
       <label className="flex min-w-64 flex-1 flex-col gap-1 type-xs text-[var(--text-secondary)]">
-        {canRetry ? "Motif de la relance" : "Motif de l'annulation"}
+        {canRetry ? "Motif de la relance" : "Motif de l’annulation"}
         <input
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -118,13 +118,13 @@ function DetailContent({ id }: { id: string }) {
   });
   if (query.isLoading) return <EdgeLoadingState label="Chargement du provisioning…" />;
   if (query.isError || !query.data)
-    return <EdgeErrorState title="Provisioning indisponible" error={query.error} onRetry={() => query.refetch()} />;
+    return <EdgeErrorState title="Provisionnement indisponible" error={query.error} onRetry={() => query.refetch()} />;
   const { run, events, stageOrder } = query.data;
 
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader title="Product Tenant" />
+        <CardHeader title="Locataire produit" />
         <CardBody>
           <div className="mb-3 flex flex-wrap items-center gap-3" aria-live="polite">
             <span className="break-all font-mono type-sm">{run.productTenantId}</span>

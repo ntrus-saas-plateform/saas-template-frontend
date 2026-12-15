@@ -13,7 +13,7 @@ describe("registry helpers", () => {
     expect(redactSecureConfigRef(null)).toBe("—");
     expect(redactSecureConfigRef("")).toBe("—");
     expect(redactSecureConfigRef("vault://secret/abc")).toBe(
-      "•••••••• (ref present)",
+      "•••••••• (réf. présente)",
     );
   });
 

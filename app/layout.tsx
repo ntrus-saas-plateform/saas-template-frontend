@@ -20,8 +20,8 @@ const signInDisplay = Syne({
 });
 
 export const metadata: Metadata = {
-  title: "Platform Edge",
-  description: "Enterprise ERP application shell",
+  title: "Console Edge",
+  description: "Console d’administration Okapi Edge",
 };
 
 export default function RootLayout({
@@ -31,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="fr"
       className={`${sourceSans.variable} ${jetbrains.variable} ${signInDisplay.variable} h-full antialiased`}
       suppressHydrationWarning
     >

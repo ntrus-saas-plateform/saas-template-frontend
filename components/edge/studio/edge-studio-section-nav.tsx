@@ -18,9 +18,12 @@ import {
   FileText,
   GitBranch,
   Handshake,
+  History,
+  Image,
   LayoutDashboard,
   ListTodo,
   Package,
+  Palette,
   Radio,
   RefreshCw,
   Rocket,
@@ -109,6 +112,12 @@ const STUDIO_SECTION_ICONS: Record<string, LucideIcon> = {
   activation: CheckCircle2,
   tenants: Building2,
   sales: TrendingUp,
+  identity: Palette,
+  pages: FileText,
+  media: Image,
+  offer: Tags,
+  publishing: Rocket,
+  activity: History,
 };
 
 export function EdgeStudioSectionNav({
@@ -145,7 +154,7 @@ export function EdgeStudioSectionNav({
 
   return (
     <nav
-      aria-label="Studio sections"
+      aria-label="Sections de l’espace"
       className={cn(
         "ml-3 flex flex-col gap-[var(--space-3)] border-l border-[var(--border)] pl-3",
         className,

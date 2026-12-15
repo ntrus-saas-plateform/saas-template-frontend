@@ -68,15 +68,15 @@ export function EdgeContextModeBanner({
           />
           <div className="min-w-0">
             <p className="type-sm font-semibold text-[var(--text-primary)]">
-              Workspace management
+              Gestion de l’espace
               {domainLabel ? ` · ${domainLabel}` : ""}
             </p>
             <p className="type-xs text-[var(--text-secondary)]">
-              Scoped to{" "}
+              Limité à{" "}
               <span className="font-medium text-[var(--text-primary)]">
                 {verticalName}
               </span>
-              . Data and mutations use the confirmed active vertical.
+              . Les données et les modifications utilisent la verticale active confirmée.
             </p>
             {exitError ? (
               <p className="mt-1 type-xs text-[var(--danger)]" role="alert">
@@ -96,46 +96,44 @@ export function EdgeContextModeBanner({
               setExitError(null);
               void exitWorkspace().catch((err: unknown) => {
                 setExitError(
-                  err instanceof Error ? err.message : "Could not exit workspace",
+                  err instanceof Error ? err.message : "Impossible de quitter l’espace",
                 );
               });
             }}
           >
-            Exit to Global
+            Revenir au global
           </Button>
         ) : null}
       </div>
     );
   }
 
+  // Global scope is the default reading of the console: one quiet line, not a card on every page.
   return (
     <div
       role="status"
       data-testid="edge-context-mode-banner"
       data-mode="global"
       className={cn(
-        "flex flex-col gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] px-[var(--space-3)] py-[var(--space-2)] sm:flex-row sm:items-center sm:justify-between",
+        "flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1 type-xs text-[var(--text-muted)]",
         className,
       )}
     >
-      <div className="flex min-w-0 items-start gap-2">
-        <LayoutGrid
-          className="mt-0.5 size-4 shrink-0 text-[var(--text-muted)]"
-          aria-hidden
-        />
-        <div className="min-w-0">
-          <p className="type-sm font-semibold text-[var(--text-primary)]">
-            Platform supervision
-            {domainLabel ? ` · ${domainLabel}` : ""}
-          </p>
-          <p className="type-xs text-[var(--text-secondary)]">
-            Cross-vertical view. Choose a vertical for product-level management.
-          </p>
-        </div>
-      </div>
-      <Button asChild size="sm" variant="outline" className="shrink-0">
-        <Link href="/edge/verticals">Choose vertical</Link>
-      </Button>
+      <LayoutGrid className="size-3.5 shrink-0" aria-hidden />
+      <span>
+        <span className="font-medium text-[var(--text-secondary)]">
+          Supervision de la plateforme
+          {domainLabel ? ` · ${domainLabel}` : ""}
+        </span>
+        <span aria-hidden> — </span>
+        toutes les verticales
+      </span>
+      <Link
+        href="/edge/verticals"
+        className="rounded-[var(--radius-xs)] font-medium text-[var(--primary)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+      >
+        Choisissez une verticale
+      </Link>
     </div>
   );
 }

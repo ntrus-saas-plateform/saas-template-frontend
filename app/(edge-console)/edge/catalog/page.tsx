@@ -78,31 +78,31 @@ export default function EdgeCatalogPage() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="You do not have permission to view the vertical catalog." />
+      <EdgeForbiddenState description="Vous n’avez pas la permission de consulter le catalogue des verticales." />
     );
   }
 
   return (
     <div className="ds-page">
-      <EdgeContextModeBanner domainLabel="Vertical catalog" />
+      <EdgeContextModeBanner domainLabel="Catalogue des verticales" />
       <PageHeader
-        title="Vertical catalog"
-        description="Govern and review verticals. Each vertical is the business identity perimeter; its lifecycle, technical configuration, markets, readiness and backends are managed here."
-        status={<StatusBadge tone="neutral" label="Global catalog" />}
+        title="Catalogue des verticales"
+        description="Pilotez et révisez les verticales. Chaque verticale est le périmètre d’identité métier ; son cycle de vie, sa configuration technique, ses marchés, sa préparation et ses backends se gèrent ici."
+        status={<StatusBadge tone="neutral" label="Catalogue global" />}
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/edge/verticals">Verticals studio</Link>
+              <Link href="/edge/verticals">Espace verticales</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/edge/markets">Markets</Link>
+              <Link href="/edge/markets">Marchés</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/edge/readiness">Readiness</Link>
+              <Link href="/edge/readiness">Préparation</Link>
             </Button>
             <EdgePermissionGate permission="platform:products:create">
               <Button asChild>
-                <Link href="/edge/verticals?create=1">New vertical</Link>
+                <Link href="/edge/verticals?create=1">Nouvelle verticale</Link>
               </Button>
             </EdgePermissionGate>
           </>
@@ -115,7 +115,7 @@ export default function EdgeCatalogPage() {
             ? [
                 {
                   id: "status",
-                  label: `Status: ${status}`,
+                  label: `Statut : ${status}`,
                   onRemove: () => setStatus(""),
                 },
               ]
@@ -124,7 +124,7 @@ export default function EdgeCatalogPage() {
             ? [
                 {
                   id: "available",
-                  label: "Available only",
+                  label: "Disponibles uniquement",
                   onRemove: () => setAvailableOnly(false),
                 },
               ]
@@ -133,7 +133,7 @@ export default function EdgeCatalogPage() {
             ? [
                 {
                   id: "all-verticals",
-                  label: "All verticals",
+                  label: "Toutes les verticales",
                   onRemove: () => setAllVerticals(false),
                 },
               ]
@@ -156,9 +156,9 @@ export default function EdgeCatalogPage() {
               onChange={(e) =>
                 setStatus(e.target.value as EdgeProductLifecycleStatus | "")
               }
-              aria-label="Filter by vertical status"
+              aria-label="Filtrer par statut de verticale"
             >
-              <option value="">All statuses</option>
+              <option value="">Tous les statuts</option>
               {STATUS_OPTIONS.filter(Boolean).map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -172,7 +172,7 @@ export default function EdgeCatalogPage() {
                 checked={availableOnly}
                 onChange={(e) => setAvailableOnly(e.target.checked)}
               />
-              Available only
+              Disponibles uniquement
             </label>
             {activeVerticalId ? (
               <label className="flex cursor-pointer items-center gap-2 type-sm text-[var(--text-secondary)]">
@@ -182,7 +182,7 @@ export default function EdgeCatalogPage() {
                   checked={allVerticals}
                   onChange={(e) => setAllVerticals(e.target.checked)}
                 />
-                All verticals
+                Toutes les verticales
               </label>
             ) : null}
           </>
@@ -195,16 +195,16 @@ export default function EdgeCatalogPage() {
           description={
             query.error instanceof Error
               ? query.error.message
-              : "Failed to load verticals"
+              : "Impossible de charger les verticales"
           }
           onRetry={() => void query.refetch()}
         />
       ) : null}
       {query.isSuccess && !rows.length ? (
         <EdgeEmptyState
-          title="No verticals"
-          description="Create a vertical or adjust the status filter."
-          actionLabel={canCreate ? "New vertical" : undefined}
+          title="Aucune verticale"
+          description="Créez une verticale ou ajustez le filtre de statut."
+          actionLabel={canCreate ? "Nouvelle verticale" : undefined}
           onAction={
             canCreate ? () => router.push("/edge/verticals?create=1") : undefined
           }
@@ -216,19 +216,19 @@ export default function EdgeCatalogPage() {
             <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
               <tr>
                 <th className="px-[var(--space-4)] py-[var(--space-3)] font-medium">
-                  Name
+                  Nom
                 </th>
                 <th className="px-[var(--space-4)] py-[var(--space-3)] font-medium">
                   Code
                 </th>
                 <th className="px-[var(--space-4)] py-[var(--space-3)] font-medium">
-                  Status
+                  Statut
                 </th>
                 <th className="px-[var(--space-4)] py-[var(--space-3)] font-medium">
                   G11
                 </th>
                 <th className="px-[var(--space-4)] py-[var(--space-3)] font-medium">
-                  Vertical
+                  Verticale
                 </th>
                 <th className="px-[var(--space-4)] py-[var(--space-3)] font-medium">
                   {" "}
@@ -260,7 +260,7 @@ export default function EdgeCatalogPage() {
                       href={`/edge/verticals/${vertical.id}`}
                       className="type-xs font-semibold text-[var(--primary)]"
                     >
-                      Open
+                      Ouvrir
                     </Link>
                   </td>
                 </tr>

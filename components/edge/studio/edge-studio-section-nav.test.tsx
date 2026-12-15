@@ -9,10 +9,10 @@ describe("EdgeStudioSectionNav", () => {
       <EdgeStudioSectionNav
         groups={[
           {
-            title: "Service health",
+            title: "Santé du service",
             items: [
               { id: "services", label: "Services" },
-              { id: "alerts", label: "Alerts" },
+              { id: "alerts", label: "Alertes" },
             ],
           },
         ]}
@@ -23,7 +23,7 @@ describe("EdgeStudioSectionNav", () => {
     );
 
     const navigation = screen.getByTestId("edge-studio-section-nav");
-    const alertsLink = within(navigation).getByRole("link", { name: "Alerts" });
+    const alertsLink = within(navigation).getByRole("link", { name: "Alertes" });
 
     expect(alertsLink).toHaveAttribute("href", "/edge/operations?filter=open&section=alerts");
     expect(alertsLink).toHaveAttribute("aria-current", "page");
@@ -38,8 +38,8 @@ describe("EdgeStudioSectionNav", () => {
       <EdgeStudioSectionNav
         groups={[
           {
-            title: "Overview",
-            items: [{ id: "overview", label: "Overview" }],
+            title: "Vue d’ensemble",
+            items: [{ id: "overview", label: "Vue d’ensemble" }],
           },
         ]}
         value="overview"
@@ -50,8 +50,8 @@ describe("EdgeStudioSectionNav", () => {
 
     const navigation = screen.getByTestId("edge-studio-section-nav");
 
-    expect(within(navigation).getAllByText("Overview")).toHaveLength(1);
-    expect(within(navigation).getByRole("link", { name: "Overview" })).toHaveAttribute(
+    expect(within(navigation).getAllByText("Vue d’ensemble")).toHaveLength(1);
+    expect(within(navigation).getByRole("link", { name: "Vue d’ensemble" })).toHaveAttribute(
       "aria-current",
       "page",
     );

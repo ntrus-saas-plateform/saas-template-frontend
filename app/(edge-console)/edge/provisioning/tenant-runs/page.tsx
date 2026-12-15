@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EdgeTenantRunsModule } from "@/components/edge/tenant-provisioning/tenant-runs-module";
 
-export const metadata: Metadata = { title: "Tenant runs | Edge Console" };
+export const metadata: Metadata = { title: "Exécutions de provisionnement | Console Edge" };
 
 export default function EdgeTenantRunsPage() {
   return (

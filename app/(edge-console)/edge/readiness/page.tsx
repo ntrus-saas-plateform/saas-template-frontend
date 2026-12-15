@@ -91,7 +91,7 @@ export default function EdgeReadinessPage() {
         ...(profileCode.trim() ? { profileCode: profileCode.trim() } : {}),
       }),
     onSuccess: async (res) => {
-      setEvalOk(`Result: ${res.data?.result ?? "completed"}`);
+      setEvalOk(`Résultat : ${res.data?.result ?? "completed"}`);
       setEvalError(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "readiness-evaluations"],
@@ -104,7 +104,7 @@ export default function EdgeReadinessPage() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Evaluation failed",
+            : "L’évaluation a échoué",
       );
     },
   });
@@ -120,14 +120,14 @@ export default function EdgeReadinessPage() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:readiness:evaluate." />
+      <EdgeForbiddenState description="Nécessite platform:readiness:evaluate." />
     );
   }
 
   function onEvaluate(e: FormEvent) {
     e.preventDefault();
     if (!productId || !versionId) {
-      setEvalError("Vertical and version are required.");
+      setEvalError("La verticale et la version sont obligatoires.");
       return;
     }
     evaluateMutation.mutate();
@@ -135,18 +135,17 @@ export default function EdgeReadinessPage() {
 
   return (
     <div className="ds-page space-y-[var(--space-5)]">
-      <EdgeContextModeBanner domainLabel="Vertical readiness" />
+      <EdgeContextModeBanner domainLabel="Préparation de la verticale" />
       <header className="space-y-[var(--space-1)]">
         <h1 className="type-xl font-semibold text-[var(--text-primary)]">
-          Readiness
+          Préparation
         </h1>
         <p className="type-sm text-[var(--text-secondary)]">
-          Two distinct assessments: (1) vertical version{" "}
-          <strong>publication readiness</strong> and (2){" "}
-          <strong>Vertical × Market readiness</strong> with mandatory blockers.
-          Market dimension provenance is managed under{" "}
+          Deux évaluations distinctes : (1) la version de la verticale{" "}
+          <strong>préparation à la publication</strong> et (2){" "}
+          <strong>Préparation verticale × marché</strong> avec des blocages obligatoires. La provenance de la dimension marché est gérée dans{" "}
           <Link href="/edge/markets" className="text-[var(--primary)] underline">
-            Markets
+            Marchés
           </Link>
           .
         </p>
@@ -155,7 +154,7 @@ export default function EdgeReadinessPage() {
       <EdgePermissionGate permission="platform:readiness:evaluate">
         <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
           <h2 className="type-sm font-semibold text-[var(--text-primary)]">
-            Evaluate vertical
+            Évaluer la verticale
           </h2>
           <Button
             size="sm"
@@ -166,7 +165,7 @@ export default function EdgeReadinessPage() {
             }}
             data-testid="evaluate-product-open"
           >
-            Evaluate
+            Évaluer
           </Button>
         </div>
       </EdgePermissionGate>
@@ -175,15 +174,15 @@ export default function EdgeReadinessPage() {
         <EdgeFormModal
           open={evaluateOpen}
           onOpenChange={setEvaluateOpen}
-          title="Evaluate vertical"
+          title="Évaluer la verticale"
           onSubmit={onEvaluate}
           submitting={evaluateMutation.isPending}
-          submitLabel="Evaluate"
+          submitLabel="Évaluer"
           error={evalError}
           testId="evaluate-product-form"
         >
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
-            <Field label="Vertical" required>
+            <Field label="Verticale" required>
               <Select
                 value={productId}
                 onChange={(e) => {
@@ -191,7 +190,7 @@ export default function EdgeReadinessPage() {
                   setVersionId("");
                 }}
               >
-                <option value="">Select vertical…</option>
+                <option value="">Sélectionner une verticale…</option>
                 {(productsQuery.data ?? []).map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} ({p.code})
@@ -205,7 +204,7 @@ export default function EdgeReadinessPage() {
                 onChange={(e) => setVersionId(e.target.value)}
                 disabled={!productId}
               >
-                <option value="">Select version…</option>
+                <option value="">Sélectionner une version…</option>
                 {(versionsQuery.data ?? []).map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.version} · {v.status}
@@ -214,23 +213,23 @@ export default function EdgeReadinessPage() {
               </Select>
             </Field>
             <Field
-              label="Profile code"
-              hint="Optional. Defaults to the standard vertical publication policy when empty."
+              label="Code du profil"
+              hint="Facultatif. Utilise la politique de publication standard des verticales si vide."
             >
               <Input
                 value={profileCode}
                 onChange={(e) => setProfileCode(e.target.value)}
-                placeholder="Standard vertical publication policy"
+                placeholder="Politique de publication standard des verticales"
               />
             </Field>
             <Field
-              label="Profile ID"
-              hint="Optional UUID override when you already know the profile."
+              label="ID du profil"
+              hint="UUID facultatif pour forcer le profil lorsque vous le connaissez déjà."
             >
               <Input
                 value={profileId}
                 onChange={(e) => setProfileId(e.target.value)}
-                placeholder="Profile UUID (optional)"
+                placeholder="UUID du profil (facultatif)"
               />
             </Field>
           </div>
@@ -246,7 +245,7 @@ export default function EdgeReadinessPage() {
           description={
             evaluationsQuery.error instanceof Error
               ? evaluationsQuery.error.message
-              : "Failed to load evaluations"
+              : "Impossible de charger les évaluations"
           }
           onRetry={() => void evaluationsQuery.refetch()}
         />
@@ -255,7 +254,7 @@ export default function EdgeReadinessPage() {
       {evaluationsQuery.isSuccess && needingAttention.length ? (
         <section className="space-y-[var(--space-2)]">
           <h2 className="type-md font-semibold text-[var(--text-primary)]">
-            Needs attention
+            À traiter
           </h2>
           <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
             {needingAttention.map((item) => (
@@ -287,12 +286,12 @@ export default function EdgeReadinessPage() {
       {evaluationsQuery.isSuccess ? (
         <section className="space-y-[var(--space-2)]">
           <h2 className="type-md font-semibold text-[var(--text-primary)]">
-            Recent evaluations
+            Évaluations récentes
           </h2>
           {!evaluations.length ? (
             <EdgeEmptyState
-              title="No evaluations yet"
-              description="Run an evaluation against a vertical version to see results here."
+              title="Aucune évaluation pour l’instant"
+              description="Lancez une évaluation sur une version de verticale pour voir les résultats ici."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">

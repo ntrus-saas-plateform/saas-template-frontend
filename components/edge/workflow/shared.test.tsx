@@ -1,3 +1,4 @@
+import { chooseOption } from "@/test/choose-option";
 /** @vitest-environment jsdom */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -28,9 +29,9 @@ describe("workflow shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByText("1–20 of 45")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("1–20 sur 45")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page précédente" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Page suivante" }));
     expect(onOffsetChange).toHaveBeenCalledWith(20);
 
     rerender(
@@ -41,7 +42,7 @@ describe("workflow shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Page suivante" })).toBeDisabled();
   });
 
   it("renders search and status filters", () => {
@@ -56,13 +57,11 @@ describe("workflow shared UI", () => {
         onStatusChange={onStatusChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Search workflows"), {
+    fireEvent.change(screen.getByLabelText("Rechercher des workflows"), {
       target: { value: "wf" },
     });
     expect(onQChange).toHaveBeenCalledWith("wf");
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "FAILED" },
-    });
+    chooseOption("Filtrer par statut", "FAILED");
     expect(onStatusChange).toHaveBeenCalledWith("FAILED");
   });
 
@@ -74,8 +73,8 @@ describe("workflow shared UI", () => {
     rerender(<WorkflowStatusBadge status="FAILED" />);
     expect(screen.getByText("FAILED")).toBeTruthy();
 
-    rerender(<WorkflowCountCard label="Active" count={3} />);
-    expect(screen.getByLabelText("Active: 3")).toBeTruthy();
+    rerender(<WorkflowCountCard label="Actif" count={3} />);
+    expect(screen.getByLabelText("Actif: 3")).toBeTruthy();
 
     rerender(
       <WorkflowDependencyGraph
@@ -90,16 +89,16 @@ describe("workflow shared UI", () => {
         ]}
       />,
     );
-    expect(screen.getByLabelText("Dependency graph")).toBeTruthy();
+    expect(screen.getByLabelText("Graphe des dépendances")).toBeTruthy();
     expect(screen.getByText("a")).toBeTruthy();
     expect(screen.getByText(/← a/)).toBeTruthy();
   });
 
   it("renders loading and forbidden states", () => {
     const { rerender } = render(
-      <WorkflowLoading label="Loading workflows…" />,
+      <WorkflowLoading label="Chargement des workflows…" />,
     );
-    expect(screen.getByLabelText("Loading workflows…")).toBeTruthy();
+    expect(screen.getByLabelText("Chargement des workflows…")).toBeTruthy();
     rerender(
       <WorkflowForbidden description="Missing platform:workflow:read" />,
     );
@@ -107,14 +106,14 @@ describe("workflow shared UI", () => {
   });
 
   it("redacts secrets and marks published definitions immutable", () => {
-    expect(redactSecretRef("vault://secret/x")).toBe("•••••••• (ref present)");
+    expect(redactSecretRef("vault://secret/x")).toBe("•••••••• (réf. présente)");
     const redacted = redactWorkflowMetadata({
       region: "eu-west",
       apiToken: "super-secret",
       note: "vault://secret/x",
     });
     expect(redacted.region).toBe("eu-west");
-    expect(redacted.apiToken).toBe("•••••••• (ref present)");
+    expect(redacted.apiToken).toBe("•••••••• (réf. présente)");
     expect(JSON.stringify(redacted)).not.toContain("super-secret");
     expect(isPublishedImmutable("PUBLISHED")).toBe(true);
     expect(isPublishedImmutable("DRAFT")).toBe(false);

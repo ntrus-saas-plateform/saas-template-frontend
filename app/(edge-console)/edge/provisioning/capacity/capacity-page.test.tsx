@@ -1,3 +1,5 @@
+import { chooseOption, settle } from "@/test/choose-option";
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -25,11 +27,9 @@ const listRegistryDeploymentProfiles = vi.fn();
 const listRegistryPlatforms = vi.fn();
 const listRegistryEnvironments = vi.fn();
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge",
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ pathname: "/edge" }),
+);
 vi.mock("next/link", () => ({
   default: ({
     children,
@@ -152,6 +152,7 @@ function renderPage() {
 
 describe("PlacementCapacityPage", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = [...ALL_PERMS];
@@ -290,7 +291,7 @@ describe("PlacementCapacityPage", () => {
           {
             id: "env-1",
             code: "PROD",
-            name: "Prod",
+            name: "Prod.",
             platformId: "plat-1",
           },
         ],
@@ -340,25 +341,25 @@ describe("PlacementCapacityPage", () => {
   it("shows loading while platform permissions load", () => {
     platformState.isLoading = true;
     renderPage();
-    expect(screen.getByLabelText(/Loading/i)).toBeTruthy();
+    expect(screen.getByLabelText(/Chargement/i)).toBeTruthy();
   });
 
   it("shows forbidden without placement/capacity/policy read", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      screen.getByText(/requires platform:placement:read/i),
+      screen.getByText(/Nécessite platform:placement:read/i),
     ).toBeTruthy();
   });
 
   it("renders overview with status counts and recent decisions", async () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { name: "Placement & capacity studio" }),
+      screen.getByRole("heading", { name: "Espace placement et capacité" }),
     ).toBeTruthy();
     await waitFor(() => expect(listPlacementRequests).toHaveBeenCalled());
-    expect(await screen.findByText("Requires review")).toBeTruthy();
-    expect(screen.getByText("No capacity")).toBeTruthy();
+    expect(await screen.findByText("Nécessite une revue")).toBeTruthy();
+    expect(screen.getByText("Aucune capacité")).toBeTruthy();
     await waitFor(() => expect(listPlacementHistory).toHaveBeenCalled());
     expect(await screen.findByText("EVALUATED")).toBeTruthy();
   });
@@ -368,9 +369,9 @@ describe("PlacementCapacityPage", () => {
     listCapacityInventory.mockResolvedValue({ data: { items: [], total: 0 } });
     listPlacementHistory.mockResolvedValue({ data: { items: [], total: 0 } });
     renderPage();
-    expect(await screen.findByText("No placement requests")).toBeTruthy();
-    expect(screen.getByText("No capacity inventory")).toBeTruthy();
-    expect(screen.getByText("No decisions yet")).toBeTruthy();
+    expect(await screen.findByText("Aucune demande de placement")).toBeTruthy();
+    expect(screen.getByText("Aucun inventaire de capacité")).toBeTruthy();
+    expect(screen.getByText("Aucune décision pour l’instant")).toBeTruthy();
   });
 
   it("handles API errors on overview", async () => {
@@ -382,64 +383,38 @@ describe("PlacementCapacityPage", () => {
   it("hides create request without request permission", async () => {
     platformState.permissions = ["platform:placement:read"];
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Requests" }));
+    openSection("requests");
     await waitFor(() => expect(listPlacementRequests).toHaveBeenCalled());
-    expect(screen.queryByText("Create placement request")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Evaluate" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(screen.queryByText("Créer une demande de placement")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Évaluer" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Confirmer" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
   });
 
   it("creates a placement request via mocked API (no free-form tenant-id)", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Requests" }));
+    openSection("requests");
     await waitFor(() => expect(listRegistryProducts).toHaveBeenCalled());
 
-    expect(screen.queryByLabelText(/tenant/i)).toBeNull();
-    expect(screen.getByText(/Do not supply a free-form tenant-id/i)).toBeTruthy();
+    expect(screen.queryByLabelText(/Locataire/i)).toBeNull();
+    expect(screen.getByText(/Ne saisissez pas d’ID de locataire libre/i)).toBeTruthy();
 
     // The form now lives in a modal: open it through its trigger.
     fireEvent.click(screen.getByTestId("create-request-open"));
-    expect(screen.queryByLabelText(/tenant/i)).toBeNull();
+    expect(screen.queryByLabelText(/Locataire/i)).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Provisioning request ID"), {
-      target: { value: "22222222-2222-4222-8222-222222222222" },
-    });
-    fireEvent.change(screen.getByLabelText("Idempotency key"), {
-      target: { value: "idem-test-1" },
-    });
+    chooseOption("ID de la demande de provisionnement", "22222222-2222-4222-8222-222222222222");
+    chooseOption("Clé d’idempotence", "idem-test-1");
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.change(screen.getByLabelText("Vertical registry"), {
-      target: { value: "pr-1" },
-    });
+    chooseOption("Registre des verticales", "pr-1");
     await waitFor(() => expect(listRegistryProductVersions).toHaveBeenCalled());
-    await waitFor(() => {
-      const versionSelect = screen.getByLabelText("Technical version");
-      expect(
-        Array.from(versionSelect.querySelectorAll("option")).some(
-          (o) => (o as HTMLOptionElement).value === "ver-1",
-        ),
-      ).toBe(true);
-    });
-    fireEvent.change(screen.getByLabelText("Technical version"), {
-      target: { value: "ver-1" },
-    });
-    fireEvent.change(screen.getByLabelText("Control contract"), {
-      target: { value: "ct-1" },
-    });
-    fireEvent.change(screen.getByLabelText("Deployment profile"), {
-      target: { value: "pf-1" },
-    });
-    await waitFor(() => {
-      expect(
-        (screen.getByLabelText("Technical version") as HTMLSelectElement).value,
-      ).toBe("ver-1");
-    });
+    await settle();
+    chooseOption("Version technique", "ver-1");
+    chooseOption("Contrat de contrôle", "ct-1");
+    chooseOption("Profil de déploiement", "pf-1");
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.change(screen.getByLabelText("CPU requirement"), {
-      target: { value: "2" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create request" }));
+    chooseOption("Besoin en CPU", "2");
+    fireEvent.click(screen.getByRole("button", { name: "Créer la demande" }));
 
     await waitFor(() => {
       expect(createPlacementRequest).toHaveBeenCalledWith(
@@ -464,24 +439,24 @@ describe("PlacementCapacityPage", () => {
 
   it("evaluates, confirms and cancels requests when permitted", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Requests" }));
+    openSection("requests");
     await waitFor(() => expect(listPlacementRequests).toHaveBeenCalled());
 
     const evaluateButtons = await screen.findAllByRole("button", {
-      name: "Evaluate",
+      name: "Évaluer",
     });
     fireEvent.click(evaluateButtons[0]!);
     await waitFor(() => {
       expect(evaluatePlacementRequest).toHaveBeenCalled();
     });
 
-    const confirmButtons = screen.getAllByRole("button", { name: "Confirm" });
+    const confirmButtons = screen.getAllByRole("button", { name: "Confirmer" });
     fireEvent.click(confirmButtons[0]!);
     await waitFor(() => {
       expect(confirmPlacementRequest).toHaveBeenCalled();
     });
 
-    const cancelButtons = screen.getAllByRole("button", { name: "Cancel" });
+    const cancelButtons = screen.getAllByRole("button", { name: "Annuler" });
     fireEvent.click(cancelButtons[0]!);
     await waitFor(() => {
       expect(cancelPlacementRequest).toHaveBeenCalled();
@@ -490,14 +465,14 @@ describe("PlacementCapacityPage", () => {
 
   it("shows capacity inventory, meters, and releases reservations", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Capacity" }));
+    openSection("capacity");
     await waitFor(() => expect(listCapacityInventory).toHaveBeenCalled());
     expect(await screen.findByText("CPU")).toBeTruthy();
     expect(screen.getByText(/70\/100/)).toBeTruthy();
     expect(screen.queryByText("should-not-render")).toBeNull();
 
     await waitFor(() => expect(listCapacityReservations).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole("button", { name: "Release" }));
+    fireEvent.click(screen.getByRole("button", { name: "Libérer" }));
     await waitFor(() => {
       expect(releaseCapacityReservation).toHaveBeenCalledWith(
         "res-1",
@@ -508,59 +483,21 @@ describe("PlacementCapacityPage", () => {
 
   it("creates capacity inventory when manage permitted", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Capacity" }));
+    openSection("capacity");
     await waitFor(() => expect(listRegistryPlatforms).toHaveBeenCalled());
     await waitFor(() => expect(listRegistryEnvironments).toHaveBeenCalled());
 
     // The inventory form now lives in a modal: open it through its trigger.
     fireEvent.click(screen.getByTestId("create-inventory-open"));
-    await waitFor(() => {
-      const platformSelect = screen.getByLabelText("Capacity platform");
-      expect(
-        Array.from(platformSelect.querySelectorAll("option")).some(
-          (o) => (o as HTMLOptionElement).value === "plat-1",
-        ),
-      ).toBe(true);
-    });
+    await settle();
 
-    fireEvent.change(screen.getByLabelText("Capacity platform"), {
-      target: { value: "plat-1" },
-    });
-    await waitFor(() => {
-      expect(
-        (screen.getByLabelText("Capacity platform") as HTMLSelectElement)
-          .value,
-      ).toBe("plat-1");
-    });
-    await waitFor(() => {
-      const envSelect = screen.getByLabelText("Capacity environment");
-      expect(
-        Array.from(envSelect.querySelectorAll("option")).some(
-          (o) => (o as HTMLOptionElement).value === "env-1",
-        ),
-      ).toBe(true);
-    });
-    fireEvent.change(screen.getByLabelText("Capacity environment"), {
-      target: { value: "env-1" },
-    });
-    await waitFor(() => {
-      expect(
-        (screen.getByLabelText("Capacity platform") as HTMLSelectElement)
-          .value,
-      ).toBe("plat-1");
-      expect(
-        (screen.getByLabelText("Capacity environment") as HTMLSelectElement)
-          .value,
-      ).toBe("env-1");
-    });
+    chooseOption("Plateforme de capacité", "plat-1");
+    await settle();
+    chooseOption("Environnement de capacité", "env-1");
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.change(screen.getByLabelText("Total capacity"), {
-      target: { value: "50" },
-    });
-    fireEvent.change(screen.getByLabelText("Valid until"), {
-      target: { value: "2099-12-31T00:00" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Save inventory" }));
+    chooseOption("Capacité totale", "50");
+    chooseOption("Valable jusqu’au", "2099-12-31T00:00");
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer l’inventaire" }));
     await waitFor(() => {
       expect(upsertCapacityInventory).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -574,20 +511,16 @@ describe("PlacementCapacityPage", () => {
 
   it("lists and creates policies", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Policies" }));
+    openSection("policies");
     await waitFor(() => expect(listPlacementPolicies).toHaveBeenCalled());
     expect(await screen.findByText("DEFAULT")).toBeTruthy();
 
     // The policy form now lives in a modal: open it through its trigger.
     fireEvent.click(screen.getByTestId("create-policy-open"));
-    fireEvent.change(screen.getByLabelText("Policy code"), {
-      target: { value: "STRICT" },
-    });
-    fireEvent.change(screen.getByLabelText("Policy name"), {
-      target: { value: "Strict" },
-    });
+    chooseOption("Code de la politique", "STRICT");
+    chooseOption("Nom de la politique", "Strict");
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.click(screen.getByRole("button", { name: "Create policy" }));
+    fireEvent.click(screen.getByRole("button", { name: "Créer la politique" }));
     await waitFor(() => {
       expect(createPlacementPolicy).toHaveBeenCalledWith(
         expect.objectContaining({ code: "STRICT", name: "Strict" }),
@@ -597,7 +530,7 @@ describe("PlacementCapacityPage", () => {
       expect(screen.queryByTestId("create-policy-form")).toBeNull();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Activate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Activer" }));
     await waitFor(() => {
       expect(patchPlacementPolicy).toHaveBeenCalledWith(
         "pol-1",
@@ -616,7 +549,7 @@ describe("PlacementCapacityPage", () => {
       data: { items: [], total: 0 },
     });
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Capacity" }));
+    openSection("capacity");
     expect(await screen.findByText("capacity down")).toBeTruthy();
   });
 });

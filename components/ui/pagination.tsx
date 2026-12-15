@@ -17,6 +17,35 @@ type PaginationProps = {
   onPageSizeChange?: (size: number) => void;
   pageSizeOptions?: number[];
   className?: string;
+  /** Visible words; French by default (ERP shell), the Edge console passes its own. */
+  labels?: Partial<PaginationLabels>;
+};
+
+export type PaginationLabels = {
+  rowsPerPage: string;
+  of: string;
+  first: string;
+  previous: string;
+  next: string;
+  last: string;
+};
+
+const FRENCH_LABELS: PaginationLabels = {
+  rowsPerPage: "Lignes par page",
+  of: "sur",
+  first: "Première page",
+  previous: "Page précédente",
+  next: "Page suivante",
+  last: "Dernière page",
+};
+
+export const ENGLISH_PAGINATION_LABELS: PaginationLabels = {
+  rowsPerPage: "Lignes par page",
+  of: "of",
+  first: "Première page",
+  previous: "Page précédente",
+  next: "Page suivante",
+  last: "Dernière page",
 };
 
 export function Pagination({
@@ -28,7 +57,9 @@ export function Pagination({
   onPageSizeChange,
   pageSizeOptions = [5, 10, 25, 50],
   className,
+  labels,
 }: PaginationProps) {
+  const t = { ...FRENCH_LABELS, ...labels };
   const totalPages =
     total != null ? Math.max(1, Math.ceil(total / pageSize)) : undefined;
   const canPrev = page > 1;
@@ -47,10 +78,10 @@ export function Pagination({
       )}
     >
       <div className="flex items-center gap-[var(--space-2)]">
-        <span>Lignes par page</span>
+        <span>{t.rowsPerPage}</span>
         {onPageSizeChange ? (
           <Select
-            aria-label="Lignes par page"
+            aria-label={t.rowsPerPage}
             value={String(pageSize)}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             className="h-8 w-auto min-w-16"
@@ -67,7 +98,7 @@ export function Pagination({
       </div>
       <div className="flex items-center gap-[var(--space-3)]">
         <span>
-          {total != null ? `${from}–${to} sur ${total}` : `Page ${page}`}
+          {total != null ? `${from}–${to} ${t.of} ${total}` : `Page ${page}`}
         </span>
         <div className="flex items-center">
           <Button
@@ -75,7 +106,7 @@ export function Pagination({
             variant="ghost"
             size="icon-sm"
             disabled={!canPrev}
-            aria-label="Première page"
+            aria-label={t.first}
             onClick={() => onPageChange(1)}
           >
             <ChevronsLeft aria-hidden />
@@ -85,7 +116,7 @@ export function Pagination({
             variant="ghost"
             size="icon-sm"
             disabled={!canPrev}
-            aria-label="Page précédente"
+            aria-label={t.previous}
             onClick={() => onPageChange(page - 1)}
           >
             <ChevronLeft aria-hidden />
@@ -98,7 +129,7 @@ export function Pagination({
             variant="ghost"
             size="icon-sm"
             disabled={!canNext}
-            aria-label="Page suivante"
+            aria-label={t.next}
             onClick={() => onPageChange(page + 1)}
           >
             <ChevronRight aria-hidden />
@@ -108,7 +139,7 @@ export function Pagination({
             variant="ghost"
             size="icon-sm"
             disabled={!canNext || totalPages == null}
-            aria-label="Dernière page"
+            aria-label={t.last}
             onClick={() => totalPages != null && onPageChange(totalPages)}
           >
             <ChevronsRight aria-hidden />

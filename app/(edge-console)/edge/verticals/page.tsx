@@ -6,7 +6,7 @@ import { EdgeLoadingState } from "@/components/edge/states";
 
 export default function EdgeVerticalsPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading verticals…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement des verticales…" />}>
       <EdgeVerticalsListStudio />
     </Suspense>
   );

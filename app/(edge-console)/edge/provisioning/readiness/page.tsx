@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeActivationModule } from "@/components/edge/activation/edge-activation-module";
 
 export const metadata: Metadata = {
-  title: "Technical Readiness & Activation | Edge Console",
+  title: "Préparation technique et activation | Console Edge",
   description:
-    "Évaluations de readiness technique, records d'activation et historique (P7.10)",
+    "Contrôles de préparation, enregistrements d’activation et historique",
 };
 
 /**
@@ -18,7 +18,7 @@ export default function EdgeTechnicalReadinessPage() {
     <div className="space-y-6 p-6" data-testid="edge-activation-page">
       <div>
         <h1 className="text-2xl font-semibold">
-          Technical Readiness & Activation
+          Préparation technique et activation
         </h1>
         <p className="text-sm text-muted-foreground">
           Gate d&apos;activation technique : évaluations de readiness, records

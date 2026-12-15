@@ -1,0 +1,421 @@
+## page.tsx
+420|SHIP_TO
+421|SUCCEEDED
+422|Save cadence
+423|Schedules & tax
+424|Select billing account
+425|Select commercial account…
+426|Select invoice
+427|Select invoice (optional)
+428|Select payment intent
+429|Select subscription
+430|Setup fee
+431|Start a payment. Only payments that succeed count as collected.
+432|Subscription
+433|Subscription ID
+434|Subscriptions →
+435|Tax jurisdictions
+436|Unavailable
+437|Unit price
+438|Upsert party
+439|Void
+440|Void reason
+441|http_webhook
+442|hyperswitch
+443|unavailable
+444|· Amount
+445|· Due
+446|· Paid
+447|· Total
+448|· policy
+449|· default
+450|Account-scoped invoices, payments, credits, and payment method tokens. Pending intents are never shown as collected cash.
+451|Billing Portal
+452|Billing account
+453|Card details stay with the payment provider; Edge keeps only its reference.
+454|Choose a billing account
+455|Customer billing experience
+456|Issued credit notes reduce balances without inventing refunds.
+457|Issued invoices for this account will appear here.
+458|Loading portal…
+459|No payment methods
+460|No payments
+461|Open balance
+462|Payment methods
+463|Payment methods (tokenized)
+464|Portal data is scoped to one billing account.
+465|Portal failed
+466|Select account…
+467|Succeeded and pending intents are listed with honest statuses.
+468|· due
+469|← Back to Billing Operations
+470|. Transitions are enforced by the backend state machine — only legal targets are listed.
+471|Add backend binding
+472|Add version
+473|All / unspecified
+474|Apply transition
+475|Applying…
+476|Backend
+477|Backends
+478|Bind this product to a Business Backend. Runtime control of BB endpoints is in
+479|Binding type
+480|Capabilities
+481|Capability
+482|Classification
+483|Commercial
+484|Commercial availability
+485|Compatibility
+486|Composition
+487|Create a version before evaluating readiness or publishing.
+488|Create binding
+489|Create version
+490|Current:
+491|Default version
+492|Edit
+493|Edit vertical
+494|Evaluate
+495|Evaluate publication readiness for a product version, then review results on the readiness board.
+496|Evaluating…
+497|Failed to load vertical
+498|G11 readiness
+499|Justification
+500|Lifecycle transition applied.
+501|Loading vertical studio…
+502|Manage backends
+503|Map capability
+504|Map technical capabilities before readiness evaluation can pass required-capability checks.
+505|Marketing slug (get-started)
+506|No backend bindings
+507|No capability mappings
+508|No compatibility rows
+509|No further transitions from
+510|No versions
+511|Open readiness board
+512|PreferApi product cards use metadata.marketingSlug
+513|Product compatibility matrix (PUT /products/:id/compatibilities).
+514|Product version
+515|Publish
+516|Publish version
+517|Publishing…
+518|Readiness:
+519|Register a PRIMARY business backend binding before publication when the readiness profile requires it.
+520|Release type
+521|Save vertical
+522|Select
+523|Select a backend.
+524|Select a capability.
+525|Select a vertical version to evaluate.
+526|Select a vertical version to publish.
+527|Select version…
+528|Selected
+529|Select…
+530|Short description
+531|Status & justification
+532|Target
+533|Target id
+534|Target id is required.
+535|Target status
+536|Target type
+537|Technical status
+538|UUID or code
+539|Upsert a target (backend, contract, platform) before publication gates that require it.
+540|Upsert compatibility
+541|Upsert mapping
+542|Version
+543|Version and vertical publication requested.
+544|Version is required.
+545|Version transitioned to
+546|Versions
+547|Vertical Control
+548|Vertical details
+549|Vertical type
+550|Vertical updated.
+551|Vertical version published.
+552|View technical profile
+553|You do not have permission to change this vertical's lifecycle.
+554|You do not have permission to update this vertical.
+555|You do not have permission to view this vertical.
+556|all versions
+557|Opening the vertical studio…
+558|Available only
+559|Create a vertical or adjust the status filter.
+560|Failed to load verticals
+561|Filter by vertical status
+562|Global catalog
+563|Govern and review verticals. Each vertical is the business identity perimeter; its lifecycle, technical configuration, markets, readiness and backends are managed here.
+564|Markets
+565|New vertical
+566|No verticals
+567|Open
+568|Readiness
+569|Status:
+570|Vertical catalog
+571|Verticals studio
+572|You do not have permission to view the vertical catalog.
+573|Optional, e.g. NAICS
+574|Status is required.
+575|offline, barcode, gps
+576|pos-pharmacy, kds
+577|must be a JSON array
+578|must be a JSON object
+579|· entitlements granted:
+580|· unsatisfied:
+581|— select a vertical above (or enter a workspace).
+582|: evaluated
+583|A package groups capabilities of one vertical into a sellable offer.
+584|Active vertical workspace
+585|Add entry
+586|Add price entry
+587|Add source
+588|Add-on
+589|Add-on ID
+590|Add-on and plan are required.
+591|Add-on type
+592|Add-ons
+593|Add-ons belong to one vertical and cannot cross vertical boundaries.
+594|Aggregation method
+595|Aggregation window
+596|Approval level required
+597|Approval matrices stay empty until pricing governance defines them.
+598|Approval matrix
+599|Attractiveness score
+600|Attributes
+601|Awareness, Evaluation, Decision
+602|Base amount
+603|Base plan
+604|Beachhead taxonomy
+605|Buyer, Champion, Economic buyer
+606|Buying committee failed
+607|Buying committees & journeys
+608|Capability & quota
+609|Capability offer
+610|Catalog offers
+611|Catalog view
+612|Comma-separated
+613|Comma-separated role labels
+614|Comma-separated segment UUIDs
+615|Comma-separated stage names
+616|Comma-separated, e.g. delivery, analytics
+617|Commercial Ecosystem
+618|Commercial and technical identity for this workspace.
+619|Commercial buying maps stay empty until vertical marketing defines them.
+620|Commercial item
+621|Committee code
+622|Committee name
+623|Complete project
+624|Completed from console
+625|Components
+626|Configuration failed
+627|Configurator
+628|Create ICP
+629|Create add-on
+630|Create buying committee
+631|Create decision journey
+632|Create discount policy
+633|Create eligibility policy
+634|Create enterprise template
+635|Create market
+636|Create package
+637|Create persona
+638|Create plan
+639|Create price book
+640|Create pricing model
+641|Create pricing unit
+642|Create solution package
+643|Create usage metric
+644|Create value proposition
+645|Currency is mandatory. Amounts use decimal precision — enter only validated commercial decisions, never invented tariffs.
+646|Customer problem
+647|Decimal string
+648|Decimal string, e.g. 15
+649|Decision authority
+650|Decision journey failed
+651|Decision:
+652|Deduplication
+653|Deduplication required
+654|Deployment mode
+655|Deployment profile is required for readiness. Enterprise is negotiated — not automatically On-Premise.
+656|Deterministic calculation only — does not create invoices or subscriptions.
+657|Deterministic eligibility check. Never grants entitlements or creates subscriptions.
+658|Deterministic offer eligibility rules — never invent scopes or deployment modes.
+659|Differentiation
+660|Discount policies
+661|Discount policy failed
+662|Discount type
+663|ESTIMATED
+664|Edit addon get-started metadata
+665|Edit package get-started metadata
+666|Eligibility policies
+667|Empty catalog view
+668|Enregistrement impossible
+669|Enter a workspace or select a vertical.
+670|Enter only validated commercial amounts — never invent tariffs.
+671|Enterprise
+672|Enterprise is a negotiated commercial model — not automatically On-Premise.
+673|Entries & price sources
+674|Evaluate configuration
+675|Expected outcome
+676|Failed to add price entry
+677|Failed to create ICP
+678|Failed to create add-on
+679|Failed to create eligibility policy
+680|Failed to create enterprise template
+681|Failed to create market
+682|Failed to create package
+683|Failed to create persona
+684|Failed to create plan
+685|Failed to create price book
+686|Failed to create pricing unit
+687|Failed to create value proposition
+688|Failed to evaluate readiness
+689|Failed to link add-on to plan
+690|Failed to link capability
+691|Failed to publish add-on
+692|Failed to publish enterprise template
+693|Failed to publish package
+694|Filled from approved pricing decisions only.
+695|Fit score
+696|GUIDED
+697|Geographic price books stay empty until local pricing decisions are recorded.
+698|Geographic scope
+699|Get-started meta
+700|Guided offer wizard
+701|Hypothesis
+702|ICPs
+703|Ideal customer profiles are vertical-scoped and versioned.
+704|Inclusion type
+705|Influence level
+706|Invalid
+707|Invalid rules JSON
+708|Invalid scores JSON
+709|Item type
+710|JSON object, e.g. {"allowedGeographicScopes":["EU"]}
+711|JSON object, e.g. {"tier":"PREMIUM"}
+712|JSON object, e.g. {"uptime":"99.9"}
+713|Journey code
+714|Journey name
+715|Limitations
+716|Link add-on
+717|Link add-on to plan
+718|Link capability
+719|Link to plan
+720|Linked capabilities & quotas
+721|Lists market segments, business profiles and operating models from Published market data from the Edge control plane.
+722|Loading commercial studio…
+723|MEASURED
+724|Manual configure
+725|Market
+726|Market ID
+727|Market segment ID
+728|Markets stay empty until research is registered. Unknown TAM/SAM remains unknown.
+729|Max amount
+730|Max percentage
+731|Merged into scoring
+732|Metadata JSON (profileSlugs, slug, marketingCode…)
+733|Metadata must be valid JSON
+734|Methodology
+735|Metric code
+736|Metric name
+737|Mode
+738|Model code
+739|Model name
+740|Model type
+741|NEEDS_RESEARCH (default)
+742|NEEDS_RESEARCH keeps the price book non-publishable until prices are researched (gate G11).
+743|Needs
+744|Needs & mode
+745|Negotiable terms
+746|No ICPs
+747|No add-ons
+748|No add-ons for this vertical.
+749|No capability linked yet.
+750|No commercial plans
+751|No committees or journeys
+752|No discount policies
+753|No eligibility policies
+754|No enterprise templates
+755|No entry yet — publish is blocked until entries exist.
+756|No markets yet
+757|No models or usage metrics
+758|No offer matches these filters yet.
+759|No personas
+760|No price books
+761|No pricing units
+762|No segments for this vertical
+763|No solution packages
+764|No subscription created
+765|No value propositions
+766|Non-negotiable terms
+767|None
+768|Numeric limit
+769|Numeric quota limit
+770|OKAPI_RESTAURANT
+771|Offer
+772|Offer ID
+773|Offer and capability are required.
+774|Offer type
+775|Offer wizard failed
+776|One view of verticals, markets, sales, subscriptions and billing. Pipeline is shown apart from revenue.
+777|Operating models
+778|Optional JSON array, e.g. [{"maxPercent":10,"actorTier":"AE"}]
+779|Optional JSON object, e.g. {"baseFee":100,"includedUnits":10}
+780|Optional JSON object, e.g. {"companySize":"50-200"}
+781|Optional JSON object, e.g. {"painPoints":["inventory"]}
+782|Optional JSON object, e.g. {"priority":0.8}
+783|Optional UUID of the target offer
+784|Optional market segment
+785|Owner ref
+786|P1 capability ID
+787|Package
+788|Package type
+789|Package:
+790|Packages
+791|Personas
+792|Personas are role models, not CRM contacts.
+793|Plan
+794|Plan ID
+795|Plan tier
+796|Plan:
+797|Plans
+798|Plans are per vertical. Publication requires commercial readiness.
+799|Policies stay empty until catalog governance defines them.
+800|Positioning statement
+801|Positioning statements tied to the vertical. Quantitative claims require evidence.
+802|Preview
+803|Price book
+804|Price book, commercial item and decimal amount are required.
+805|Price source
+806|Pricing
+807|Pricing model failed
+808|Pricing models & usage metrics
+809|Pricing preview
+810|Pricing unit
+811|Pricing units
+812|Profile:
+813|Profiles
+814|Project code
+815|Proposed solution
+816|Quantitative % claims require evidence on the API
+817|RULE_BASED
+818|Readiness
+819|Readiness score
+820|Recommendation only — does not grant entitlements or create a subscription.
+821|Register market
+822|Requires commercial catalog permissions.
+823|Research
+824|Research project failed
+825|Research projects
+826|Research question
+827|Result:
+828|Role label
+829|Role label is required.
+830|Rules
+831|Rules must be a JSON object
+832|Run wizard
+833|SLA profile
+834|SYNTIX_PHARMA
+835|Save
+836|Scope
+837|Scoped to the active vertical
+838|Score segment
+839|Scoring

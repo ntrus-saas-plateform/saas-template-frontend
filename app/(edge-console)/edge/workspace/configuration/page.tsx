@@ -65,8 +65,8 @@ export default function EdgeWorkspaceConfigurationPage() {
   if (!verticalId) {
     return (
       <EdgeEmptyState
-        title="Select a workspace"
-        description="Switch into a workspace before editing configuration."
+        title="Sélectionnez un espace de travail"
+        description="Entrez dans un espace de travail avant de modifier la configuration."
       />
     );
   }
@@ -74,8 +74,8 @@ export default function EdgeWorkspaceConfigurationPage() {
   return (
     <div className="ds-page">
       <PageHeader
-        title="Workspace configuration"
-        description="Draft and activated configuration for the active vertical."
+        title="Configuration de l’espace"
+        description="Configuration brouillon et activée de la verticale active."
         status={
           status ? (
             <DomainStatusBadge status={status} />
@@ -85,13 +85,13 @@ export default function EdgeWorkspaceConfigurationPage() {
         }
       />
 
-      {query.isLoading ? <EdgeLoadingState label="Loading configuration…" /> : null}
+      {query.isLoading ? <EdgeLoadingState label="Chargement de la configuration…" /> : null}
       {query.isError ? (
         <EdgeErrorState
           description={
             query.error instanceof Error
               ? query.error.message
-              : "Failed to load configuration"
+              : "Impossible de charger la configuration"
           }
           onRetry={() => void query.refetch()}
         />
@@ -100,17 +100,17 @@ export default function EdgeWorkspaceConfigurationPage() {
       {query.isSuccess ? (
         <>
           <Card>
-            <CardHeader title="Summary" />
+            <CardHeader title="Résumé" />
             <CardBody>
               <KeyValueList
                 columns={2}
                 items={[
                   {
-                    label: "Workspace",
+                    label: "Espace de travail",
                     value: workspaceLabel ?? verticalId,
                   },
                   {
-                    label: "Status",
+                    label: "Statut",
                     value: status ?? "—",
                   },
                   {
@@ -118,7 +118,7 @@ export default function EdgeWorkspaceConfigurationPage() {
                     value: version ?? "—",
                   },
                   {
-                    label: "Updated",
+                    label: "Mis à jour",
                     value: updatedAt
                       ? new Date(updatedAt).toLocaleString()
                       : "—",
@@ -129,7 +129,7 @@ export default function EdgeWorkspaceConfigurationPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Raw configuration (API)" />
+            <CardHeader title="Configuration brute (API)" />
             <CardBody>
               <pre className="overflow-auto rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-[var(--space-4)] type-mono text-[var(--text-secondary)]">
                 {JSON.stringify(query.data, null, 2)}

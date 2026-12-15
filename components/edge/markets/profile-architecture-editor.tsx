@@ -80,7 +80,7 @@ const PLATFORM_KEYS: Record<MobilePlatform, Parameters<typeof c>[1]> = {
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function linesToList(raw: string): string[] {
@@ -620,7 +620,7 @@ export function ProfileArchitectureEditor({
                         })
                       }
                       disabled={!canSave}
-                      placeholder="offline, barcode, push"
+                      placeholder="hors ligne, code-barres, push"
                     />
                   </label>
                   <label className="block space-y-1 sm:col-span-3">

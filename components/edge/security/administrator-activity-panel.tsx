@@ -25,7 +25,7 @@ function formatDateTime(value: string): string {
 function errorMessage(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 export function AdministratorActivityPanel({
@@ -51,7 +51,7 @@ export function AdministratorActivityPanel({
   const columns: DataTableColumn<EdgeAuditEvent>[] = [
     {
       id: "event",
-      header: "Event",
+      header: "Événement",
       cell: (event) => (
         <span className="font-medium text-[var(--text-primary)]">
           {event.eventType}
@@ -60,22 +60,22 @@ export function AdministratorActivityPanel({
     },
     {
       id: "actor",
-      header: "Actor",
+      header: "Acteur",
       cell: (event) => (
         <span className="font-mono type-xs">
-          {event.actorId ?? "System"}
+          {event.actorId ?? "Système"}
         </span>
       ),
     },
     {
       id: "occurred",
-      header: "Occurred",
+      header: "Survenu le",
       cell: (event) => formatDateTime(event.createdAt),
     },
   ];
 
   if (!canRead) {
-    return <EdgeForbiddenState description="Requires audit:read." />;
+    return <EdgeForbiddenState description="Nécessite audit:read." />;
   }
   if (eventsQuery.isPending) return <EdgeLoadingState />;
   if (eventsQuery.isError) {
@@ -90,8 +90,8 @@ export function AdministratorActivityPanel({
     return (
       <section className="space-y-[var(--space-3)]">
         <EdgeEmptyState
-          title={page === 1 ? "No recorded activity" : "No more activity"}
-          description="No Edge audit events are recorded for this administrator on this page."
+          title={page === 1 ? "Aucune activité enregistrée" : "Plus d’activité"}
+          description="Aucun événement d’audit Edge n’est enregistré pour cet administrateur sur cette page."
         />
         {page > 1 ? (
           <div className="flex justify-end">
@@ -101,7 +101,7 @@ export function AdministratorActivityPanel({
               variant="outline"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
             >
-              Previous
+              Précédent
             </Button>
           </div>
         ) : null}
@@ -114,8 +114,8 @@ export function AdministratorActivityPanel({
       <DataTable<EdgeAuditEvent>
         columns={columns}
         rows={eventsQuery.data}
-        directoryTitle="Administrator activity"
-        directoryDescription="Recorded Edge control-plane actions. Sensitive audit details are not exposed in this view."
+        directoryTitle="Activité de l’administrateur"
+        directoryDescription="Actions enregistrées du plan de contrôle Edge. Les détails sensibles de l’audit ne sont pas exposés dans cette vue."
       />
       <div className="flex items-center justify-between gap-3">
         <span className="type-xs text-[var(--text-muted)]">Page {page}</span>
@@ -127,7 +127,7 @@ export function AdministratorActivityPanel({
             disabled={page === 1}
             onClick={() => setPage((current) => Math.max(1, current - 1))}
           >
-            Previous
+            Précédent
           </Button>
           <Button
             type="button"
@@ -136,7 +136,7 @@ export function AdministratorActivityPanel({
             disabled={eventsQuery.data.length < PAGE_SIZE}
             onClick={() => setPage((current) => current + 1)}
           >
-            Next
+            Suivant
           </Button>
         </div>
       </div>

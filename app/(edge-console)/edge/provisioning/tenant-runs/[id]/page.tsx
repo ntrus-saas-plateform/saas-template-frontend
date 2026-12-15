@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EdgeTenantRunDetailModule } from "@/components/edge/tenant-provisioning/tenant-run-detail-module";
 
-export const metadata: Metadata = { title: "Provisioning d'un tenant | Edge Console" };
+export const metadata: Metadata = { title: "Provisionnement d’un locataire | Console Edge" };
 
 export default async function EdgeTenantRunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,7 +12,7 @@ export default async function EdgeTenantRunPage({ params }: { params: Promise<{ 
         <Link href="/edge/provisioning/tenant-runs" className="type-xs text-[var(--primary)] hover:underline">
           ← Provisioning des tenants
         </Link>
-        <h1 className="text-2xl font-semibold">Provisioning d&apos;un tenant</h1>
+        <h1 className="text-2xl font-semibold">Provisionnement d’un locataire</h1>
       </div>
       <EdgeTenantRunDetailModule id={id} />
     </div>

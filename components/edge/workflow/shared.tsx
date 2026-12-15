@@ -35,10 +35,10 @@ export function WorkflowPagination({
         disabled={offset <= 0}
         onClick={() => onOffsetChange(Math.max(0, offset - limit))}
       >
-        Previous
+        Page précédente
       </Button>
       <span className="type-xs text-[var(--text-muted)]">
-        {from}–{to} of {total}
+        {from}–{to} sur {total}
       </span>
       <Button
         type="button"
@@ -46,7 +46,7 @@ export function WorkflowPagination({
         disabled={offset + limit >= total}
         onClick={() => onOffsetChange(offset + limit)}
       >
-        Next
+        Page suivante
       </Button>
     </div>
   );
@@ -87,7 +87,7 @@ export function WorkflowFilters({
   statusOptions,
   onQChange,
   onStatusChange,
-  searchLabel = "Search workflows",
+  searchLabel = "Rechercher des workflows",
   extra,
 }: {
   q: string;
@@ -102,7 +102,7 @@ export function WorkflowFilters({
     <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:flex-wrap">
       <input
         className={fieldControlClass}
-        placeholder="Search…"
+        placeholder="Rechercher…"
         value={q}
         onChange={(e) => onQChange(e.target.value)}
         aria-label={searchLabel}
@@ -111,9 +111,9 @@ export function WorkflowFilters({
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
-        aria-label="Filter by status"
+        aria-label="Filtrer par statut"
       >
-        <option value="">All statuses</option>
+        <option value="">Tous les statuts</option>
         {statusOptions.map((s) => (
           <option key={s} value={s}>
             {s}
@@ -188,14 +188,14 @@ export function WorkflowCountCard({
 /** Simplified dependency graph — keys + dependsOn edges only. */
 export function WorkflowDependencyGraph({
   steps,
-  label = "Dependency graph",
+  label = "Graphe des dépendances",
 }: {
   steps: WorkflowStepDefinition[];
   label?: string;
 }) {
   if (!steps.length) {
     return (
-      <p className="type-sm text-[var(--text-muted)]">No steps defined.</p>
+      <p className="type-sm text-[var(--text-muted)]">Aucune étape définie.</p>
     );
   }
   return (
@@ -231,7 +231,7 @@ export function formatWorkflowDate(value: string | null | undefined): string {
 }
 
 export function WorkflowLoading({ label }: { label?: string }) {
-  return <EdgeLoadingState label={label ?? "Loading workflows…"} />;
+  return <EdgeLoadingState label={label ?? "Chargement des workflows…"} />;
 }
 
 export function WorkflowEmpty({

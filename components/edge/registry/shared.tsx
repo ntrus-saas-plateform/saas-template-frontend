@@ -33,10 +33,10 @@ export function RegistryPagination({
         disabled={offset <= 0}
         onClick={() => onOffsetChange(Math.max(0, offset - limit))}
       >
-        Previous
+        Page précédente
       </Button>
       <span className="type-xs text-[var(--text-muted)]">
-        {from}–{to} of {total}
+        {from}–{to} sur {total}
       </span>
       <Button
         type="button"
@@ -44,7 +44,7 @@ export function RegistryPagination({
         disabled={offset + limit >= total}
         onClick={() => onOffsetChange(offset + limit)}
       >
-        Next
+        Page suivante
       </Button>
     </div>
   );
@@ -98,18 +98,18 @@ export function RegistryFilters({
     <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:flex-wrap">
       <input
         className={fieldControlClass}
-        placeholder="Search…"
+        placeholder="Rechercher…"
         value={q}
         onChange={(e) => onQChange(e.target.value)}
-        aria-label="Search registry"
+        aria-label="Rechercher dans le registre"
       />
       <Select
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
-        aria-label="Filter by status"
+        aria-label="Filtrer par statut"
       >
-        <option value="">All statuses</option>
+        <option value="">Tous les statuts</option>
         {statusOptions.map((s) => (
           <option key={s} value={s}>
             {s}
@@ -189,7 +189,7 @@ export function RegistryTransitionForm({
   if (next.length === 0) {
     return (
       <p className="type-sm text-[var(--text-muted)]">
-        No further lifecycle transitions from {currentStatus}.
+        Aucune transition de cycle de vie possible depuis {currentStatus}.
       </p>
     );
   }
@@ -201,9 +201,9 @@ export function RegistryTransitionForm({
           className={fieldControlClass}
           value={toStatus}
           onChange={(e) => onToStatusChange(e.target.value)}
-          aria-label="Target status"
+          aria-label="Statut cible"
         >
-          <option value="">Select target status…</option>
+          <option value="">Sélectionner le statut cible…</option>
           {next.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -212,7 +212,7 @@ export function RegistryTransitionForm({
         </Select>
         <input
           className={fieldControlClass}
-          placeholder={needsReason ? "Reason (required)" : "Reason (optional)"}
+          placeholder={needsReason ? "Motif (obligatoire)" : "Motif (facultatif)"}
           value={reason}
           onChange={(e) => onReasonChange(e.target.value)}
         />
@@ -223,7 +223,7 @@ export function RegistryTransitionForm({
           }
           onClick={onSubmit}
         >
-          {busy ? "Transitioning…" : "Apply transition"}
+          {busy ? "Transition…" : "Appliquer la transition"}
         </Button>
       </div>
       {error ? (

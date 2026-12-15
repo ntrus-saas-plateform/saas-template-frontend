@@ -12,7 +12,7 @@ type FileUploadProps = {
 export function FileUpload({
   accept,
   onFile,
-  label = "Choose file",
+  label = "Choisir un fichier",
   className,
 }: FileUploadProps) {
   return (

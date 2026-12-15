@@ -52,62 +52,62 @@ function asRecordList(data: unknown): Record<string, unknown>[] {
 const TABS: { id: Tab; label: string; permission: string }[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Vue d’ensemble",
     permission: "platform:subscriptions:read_analytics",
   },
   {
     id: "registry",
-    label: "Registry",
+    label: "Registre",
     permission: "platform:subscriptions:read",
   },
   {
     id: "changes",
-    label: "Changes",
+    label: "Changements",
     permission: "platform:subscriptions:change_plan",
   },
   {
     id: "renewals",
-    label: "Renewals",
+    label: "Renouvellements",
     permission: "platform:subscriptions:renew",
   },
   {
     id: "trials",
-    label: "Trials",
+    label: "Essais",
     permission: "platform:subscriptions:manage_trials",
   },
   {
     id: "entitlements",
-    label: "Entitlements",
+    label: "Droits",
     permission: "platform:subscriptions:read_entitlements",
   },
   {
     id: "suspension",
-    label: "Pause / cancel",
+    label: "Pause / annulation",
     permission: "platform:subscriptions:read",
   },
   {
     id: "enterprise",
-    label: "Enterprise",
+    label: "Entreprise",
     permission: "platform:subscriptions:read_enterprise",
   },
   {
     id: "billing",
-    label: "Billing",
+    label: "Facturation",
     permission: "platform:subscriptions:manage_integrations",
   },
   {
     id: "provisioning",
-    label: "Provisioning",
+    label: "Provisionnement",
     permission: "platform:subscriptions:manage_integrations",
   },
   {
     id: "policies",
-    label: "Policies",
+    label: "Politiques",
     permission: "platform:subscriptions:manage_policies",
   },
   {
     id: "analytics",
-    label: "Analytics",
+    label: "Analytique",
     permission: "platform:subscriptions:read_analytics",
   },
 ];
@@ -136,9 +136,9 @@ const SUBSCRIPTIONS_STUDIO_GROUPS: {
   title: string;
   itemIds: Tab[];
 }[] = [
-  { title: "Registry", itemIds: ["overview", "registry", "analytics"] },
+  { title: "Registre", itemIds: ["overview", "registry", "analytics"] },
   {
-    title: "Lifecycle",
+    title: "Cycle de vie",
     itemIds: [
       "changes",
       "renewals",
@@ -149,16 +149,16 @@ const SUBSCRIPTIONS_STUDIO_GROUPS: {
     ],
   },
   {
-    title: "Entitlements & provisioning",
+    title: "Droits et provisionnement",
     itemIds: ["entitlements", "provisioning"],
   },
-  { title: "Billing link", itemIds: ["billing"] },
+  { title: "Lien de facturation", itemIds: ["billing"] },
 ];
 
 export default function EdgeSubscriptionsPage() {
   return (
     <Suspense
-      fallback={<EdgeLoadingState label="Loading subscriptions studio…" />}
+      fallback={<EdgeLoadingState label="Chargement de l’espace abonnements…" />}
     >
       <EdgeSubscriptionsStudio />
     </Suspense>
@@ -673,7 +673,7 @@ function EdgeSubscriptionsStudio() {
   }, [permissions]);
 
   if (platformLoading) {
-    return <EdgeLoadingState label="Loading subscriptions…" />;
+    return <EdgeLoadingState label="Chargement des abonnements…" />;
   }
   if (!canReadAny) return <EdgeForbiddenState />;
 
@@ -694,9 +694,9 @@ function EdgeSubscriptionsStudio() {
 
   return (
     <EdgeStudioShell
-      title="Subscriptions studio"
-      domainLabel="Subscriptions"
-      description="Contract registry, activation gates, entitlements, and renewals. P4 handoff feeds drafts; activation requires commercial validation plus provisioning and billing confirmation where applicable — not payment capture in this console."
+      title="Espace abonnements"
+      domainLabel="Abonnements"
+      description="Contrats, activation, droits et renouvellements. Un abonnement devient actif une fois validé, provisionné et, si nécessaire, facturé."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as Tab)}
@@ -707,7 +707,7 @@ function EdgeSubscriptionsStudio() {
             href="/edge/billing"
             className="type-sm text-[var(--primary)] underline-offset-2 hover:underline"
           >
-            Billing →
+            Facturation →
           </Link>
         </>
       }
@@ -715,7 +715,7 @@ function EdgeSubscriptionsStudio() {
       {tab === "overview" ? (
         <EdgePermissionGate permission="platform:subscriptions:read_analytics">
           {overviewQuery.isLoading ? (
-            <EdgeLoadingState label="Loading overview…" />
+            <EdgeLoadingState label="Chargement de la vue d’ensemble…" />
           ) : overviewQuery.isError ? (
             <EdgeErrorState
               error={overviewQuery.error}
@@ -729,15 +729,15 @@ function EdgeSubscriptionsStudio() {
                   value={pickMetric(overview, ["total", "subscriptionsTotal"])}
                 />
                 <MetricCard
-                  label="Active"
+                  label="Actif"
                   value={pickMetric(overview, ["active", "activeCount"])}
                 />
                 <MetricCard
-                  label="Draft"
+                  label="Brouillon"
                   value={pickMetric(overview, ["draft", "draftCount"])}
                 />
                 <MetricCard
-                  label="Suspended"
+                  label="Suspendu"
                   value={pickMetric(overview, ["suspended", "suspendedCount"])}
                 />
               </div>
@@ -756,16 +756,16 @@ function EdgeSubscriptionsStudio() {
           <section className="space-y-4">
             <div className="flex flex-wrap items-end gap-3">
               <label className="text-xs text-muted-foreground" htmlFor="sub-registry-status">
-                Filter status
+                Filtrer par statut
               </label>
               <Select
                 id="sub-registry-status"
                 className={fieldControlClass + " max-w-xs"}
                 value={registryStatus}
                 onChange={(e) => setRegistryStatus(e.target.value)}
-                aria-label="Filter subscriptions by status"
+                aria-label="Filtrer les abonnements par statut"
               >
-                <option value="">All statuses</option>
+                <option value="">Tous les statuts</option>
                 <option value="DRAFT">DRAFT</option>
                 <option value="ACTIVE">ACTIVE</option>
                 <option value="SUSPENDED">SUSPENDED</option>
@@ -778,7 +778,7 @@ function EdgeSubscriptionsStudio() {
             <EdgePermissionGate permission="platform:subscriptions:create">
               <div className="space-y-3 rounded-xl border border-border/70 p-4">
                 <h2 className="text-sm font-medium">
-                  Create draft subscription
+                  Créer un abonnement brouillon
                 </h2>
                 <Button
                   size="sm"
@@ -789,7 +789,7 @@ function EdgeSubscriptionsStudio() {
                   }}
                   data-testid="create-draft-open"
                 >
-                  Create draft subscription
+                  Créer un abonnement brouillon
                 </Button>
               </div>
 
@@ -803,20 +803,20 @@ function EdgeSubscriptionsStudio() {
                   }}
                   data-testid="create-handoff-open"
                 >
-                  Create from handoff
+                  Créer depuis une passation
                 </Button>
               </div>
             </EdgePermissionGate>
 
             {listQuery.isLoading ? (
-              <EdgeLoadingState label="Loading registry…" />
+              <EdgeLoadingState label="Chargement du registre…" />
             ) : listQuery.isError ? (
               <EdgeErrorState
                 error={listQuery.error}
                 onRetry={() => void listQuery.refetch()}
               />
             ) : !subs.length ? (
-              <EdgeEmptyState title="No subscriptions yet" />
+              <EdgeEmptyState title="Aucun abonnement pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {subs.map((s) => (
@@ -829,7 +829,7 @@ function EdgeSubscriptionsStudio() {
                         {String(s.subscriptionNumber ?? s.id)}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        Account {String(s.accountId).slice(0, 8)}… · Vertical{" "}
+                        Compte {String(s.accountId).slice(0, 8)}… · Verticale{" "}
                         {String(s.productId).slice(0, 8)}…
                       </p>
                     </div>
@@ -846,7 +846,7 @@ function EdgeSubscriptionsStudio() {
         <EdgePermissionGate permission="platform:subscriptions:change_plan">
           <section className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Governed plan and composition changes per subscription workspace.
+              Changements de plan et de composition encadrés, par espace d’abonnement.
             </p>
             <SubscriptionPicker
               subs={subs}
@@ -856,7 +856,7 @@ function EdgeSubscriptionsStudio() {
             {changeSubId ? (
               <div className="space-y-3 rounded-xl border border-border/70 p-4">
                 <h2 className="text-sm font-medium">
-                  Create change request
+                  Créer une demande de changement
                 </h2>
                 <Button
                   size="sm"
@@ -866,21 +866,21 @@ function EdgeSubscriptionsStudio() {
                   }}
                   data-testid="create-change-open"
                 >
-                  Create change request
+                  Créer une demande de changement
                 </Button>
               </div>
             ) : null}
             {changeSubId && changesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading change requests…" />
+              <EdgeLoadingState label="Chargement des demandes de changement…" />
             ) : changeSubId && !asRecordList(changesQuery.data).length ? (
-              <EdgeEmptyState title="No change requests" />
+              <EdgeEmptyState title="Aucune demande de changement" />
             ) : changeSubId ? (
               <EntityList
                 items={asRecordList(changesQuery.data)}
                 labelKey="changeType"
               />
             ) : (
-              <EdgeEmptyState title="Select a subscription" />
+              <EdgeEmptyState title="Sélectionnez un abonnement" />
             )}
           </section>
         </EdgePermissionGate>
@@ -901,28 +901,28 @@ function EdgeSubscriptionsStudio() {
                   disabled={createRenewal.isPending}
                   onClick={() => createRenewal.mutate()}
                 >
-                  Create renewal
+                  Créer un renouvellement
                 </Button>
                 {createRenewal.isError ? (
                   <p className="text-sm text-destructive">
                     {(createRenewal.error as EdgeApiError)?.message ??
-                      "Renewal failed"}
+                      "Le renouvellement a échoué"}
                   </p>
                 ) : null}
               </div>
             ) : null}
             {renewalSubId && renewalsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading renewals…" />
+              <EdgeLoadingState label="Chargement des renouvellements…" />
             ) : renewalSubId &&
               !asRecordList(renewalsQuery.data).length ? (
-              <EdgeEmptyState title="No renewal events" />
+              <EdgeEmptyState title="Aucun événement de renouvellement" />
             ) : renewalSubId ? (
               <EntityList
                 items={asRecordList(renewalsQuery.data)}
                 labelKey="status"
               />
             ) : (
-              <EdgeEmptyState title="Select a subscription" />
+              <EdgeEmptyState title="Sélectionnez un abonnement" />
             )}
           </section>
         </EdgePermissionGate>
@@ -932,7 +932,7 @@ function EdgeSubscriptionsStudio() {
         <EdgePermissionGate permission="platform:subscriptions:manage_trials">
           <section className="space-y-4">
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
-              <h2 className="text-sm font-medium">Start trial</h2>
+              <h2 className="text-sm font-medium">Démarrer un essai</h2>
               <Button
                 size="sm"
                 onClick={() => {
@@ -941,18 +941,18 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="start-trial-open"
               >
-                Start trial
+                Démarrer un essai
               </Button>
             </div>
             {trialsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading trials…" />
+              <EdgeLoadingState label="Chargement des essais…" />
             ) : trialsQuery.isError ? (
               <EdgeErrorState
                 error={trialsQuery.error}
                 onRetry={() => void trialsQuery.refetch()}
               />
             ) : !asRecordList(trialsQuery.data).length ? (
-              <EdgeEmptyState title="No trials" />
+              <EdgeEmptyState title="Aucun essai" />
             ) : (
               <EntityList
                 items={asRecordList(trialsQuery.data)}
@@ -967,9 +967,7 @@ function EdgeSubscriptionsStudio() {
         <EdgePermissionGate permission="platform:subscriptions:read_entitlements">
           <section className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Snapshots are calculated and published from the workspace; runtime
-              enforcement is downstream. Drift scan compares Edge snapshots to BB
-              ready/state (operator/cron entrypoint).
+              Les instantanés sont calculés et publiés depuis l’espace ; l’application à l’exécution se fait en aval. L’analyse de dérive compare les instantanés Edge à l’état prêt du BB (point d’entrée opérateur/cron).
             </p>
             <EdgePermissionGate permission="platform:subscriptions:reconcile_entitlements">
               <DriftScanActions />
@@ -980,17 +978,17 @@ function EdgeSubscriptionsStudio() {
               onChange={setEntitlementSubId}
             />
             {entitlementSubId && entitlementsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading entitlements…" />
+              <EdgeLoadingState label="Chargement des droits…" />
             ) : entitlementSubId &&
               !asRecordList(entitlementsQuery.data).length ? (
-              <EdgeEmptyState title="No entitlement snapshots" />
+              <EdgeEmptyState title="Aucun instantané de droits" />
             ) : entitlementSubId ? (
               <EntityList
                 items={asRecordList(entitlementsQuery.data)}
                 labelKey="version"
               />
             ) : (
-              <EdgeEmptyState title="Select a subscription" />
+              <EdgeEmptyState title="Sélectionnez un abonnement" />
             )}
           </section>
         </EdgePermissionGate>
@@ -1000,7 +998,7 @@ function EdgeSubscriptionsStudio() {
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:subscriptions:suspend">
             <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-              <h2 className="text-sm font-medium">Pause</h2>
+              <h2 className="text-sm font-medium">Mettre en pause</h2>
               <Button
                 size="sm"
                 onClick={() => {
@@ -1009,14 +1007,14 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="suspend-open"
               >
-                Pause
+                Mettre en pause
               </Button>
             </div>
           </EdgePermissionGate>
 
           <EdgePermissionGate permission="platform:subscriptions:reactivate">
             <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-              <h2 className="text-sm font-medium">Resume</h2>
+              <h2 className="text-sm font-medium">Reprendre</h2>
               <Button
                 size="sm"
                 onClick={() => {
@@ -1025,14 +1023,14 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="resume-open"
               >
-                Resume
+                Reprendre
               </Button>
             </div>
           </EdgePermissionGate>
 
           <EdgePermissionGate permission="platform:subscriptions:cancel">
             <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-              <h2 className="text-sm font-medium">Cancel</h2>
+              <h2 className="text-sm font-medium">Annuler</h2>
               <Button
                 size="sm"
                 onClick={() => {
@@ -1041,7 +1039,7 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="cancel-open"
               >
-                Cancel
+                Annuler
               </Button>
             </div>
           </EdgePermissionGate>
@@ -1051,12 +1049,11 @@ function EdgeSubscriptionsStudio() {
       {tab === "enterprise" ? (
         <EdgePermissionGate permission="platform:subscriptions:read_enterprise">
           <p className="text-sm text-muted-foreground">
-            Enterprise overlays attach at subscription creation (
-            <code className="text-xs">enterpriseProfile</code>). Use the
-            workspace for per-subscription enterprise terms.
+            Les surcouches entreprise s’attachent à la création de l’abonnement (
+            <code className="text-xs">enterpriseProfile</code>). Utilisez l’espace de l’abonnement pour les conditions entreprise propres à chaque abonnement.
           </p>
           {!subs.filter((s) => s.enterpriseProfile).length ? (
-            <EdgeEmptyState title="No enterprise overlays in current list" />
+            <EdgeEmptyState title="Aucune surcouche entreprise dans la liste actuelle" />
           ) : (
             <EntityList
               items={subs.filter((s) => s.enterpriseProfile)}
@@ -1070,13 +1067,11 @@ function EdgeSubscriptionsStudio() {
         <EdgePermissionGate permission="platform:subscriptions:manage_integrations">
           <section className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Billing coordination confirms an external billing account (P6). This
-              console does not collect payment instruments — use workspace actions
-              after subscription is approved.
+              La coordination de facturation confirme un compte de facturation externe (P6). Cette console ne collecte pas de moyen de paiement — utilisez les actions de l’espace une fois l’abonnement approuvé.
             </p>
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">
-                Request billing coordination
+                Demander la coordination de facturation
               </h2>
               <Button
                 size="sm"
@@ -1086,12 +1081,12 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="request-billing-open"
               >
-                Request billing coordination
+                Demander la coordination de facturation
               </Button>
             </div>
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">
-                Confirm billing coordination
+                Confirmer la coordination de facturation
               </h2>
               <Button
                 size="sm"
@@ -1102,7 +1097,7 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="confirm-billing-open"
               >
-                Confirm billing coordination
+                Confirmer la coordination de facturation
               </Button>
             </div>
             <SubscriptionLinkList subs={subs} />
@@ -1114,13 +1109,12 @@ function EdgeSubscriptionsStudio() {
         <EdgePermissionGate permission="platform:subscriptions:manage_integrations">
           <section className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Provisioning must complete before activation when{" "}
-              <code className="text-xs">provisioningRequired</code> is set.
-              Tenant creation stays in the provisioning adapter, not here.
+              Le provisionnement doit être terminé avant l’activation lorsque{" "}
+              <code className="text-xs">provisioningRequired</code> est défini. La création du locataire reste dans l’adaptateur de provisionnement, pas ici.
             </p>
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">
-                Request provisioning
+                Demander le provisionnement
               </h2>
               <Button
                 size="sm"
@@ -1130,12 +1124,12 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="request-provisioning-open"
               >
-                Request provisioning
+                Demander le provisionnement
               </Button>
             </div>
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
               <h2 className="text-sm font-medium">
-                Complete provisioning
+                Terminer le provisionnement
               </h2>
               <Button
                 size="sm"
@@ -1146,7 +1140,7 @@ function EdgeSubscriptionsStudio() {
                 }}
                 data-testid="complete-provisioning-open"
               >
-                Complete provisioning
+                Terminer le provisionnement
               </Button>
             </div>
             <SubscriptionLinkList subs={subs} />
@@ -1158,7 +1152,7 @@ function EdgeSubscriptionsStudio() {
         <EdgePermissionGate permission="platform:subscriptions:manage_policies">
           <section className="space-y-4">
             {policiesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading policies…" />
+              <EdgeLoadingState label="Chargement des politiques…" />
             ) : policiesQuery.isSuccess ? (
               (() => {
                 const policies = Array.isArray(policiesQuery.data)
@@ -1170,14 +1164,14 @@ function EdgeSubscriptionsStudio() {
                 return policies.length ? (
                   <EntityList items={policies} labelKey="code" />
                 ) : (
-                  <EdgeEmptyState title="No policies configured" />
+                  <EdgeEmptyState title="Aucune politique configurée" />
                 );
               })()
             ) : (
               <p className="text-sm text-muted-foreground">
                 {String(
                   (overviewQuery.data as { note?: string } | undefined)?.note ??
-                    "Activation policies are configured server-side and enforced on activate. Gates on each subscription workspace reflect live policy evaluation.",
+                    "Les politiques d’activation sont configurées côté serveur et appliquées à l’activation. Les conditions de chaque espace d’abonnement reflètent l’évaluation en direct de la politique.",
                 )}
               </p>
             )}
@@ -1188,7 +1182,7 @@ function EdgeSubscriptionsStudio() {
       {tab === "analytics" ? (
         <EdgePermissionGate permission="platform:subscriptions:read_analytics">
           {analyticsQuery.isLoading ? (
-            <EdgeLoadingState label="Loading analytics…" />
+            <EdgeLoadingState label="Chargement de l’analytique…" />
           ) : analyticsQuery.isError ? (
             <EdgeErrorState
               error={analyticsQuery.error}
@@ -1206,32 +1200,32 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={createDraftOpen}
           onOpenChange={setCreateDraftOpen}
-          title="Create draft subscription"
+          title="Créer un abonnement brouillon"
           size="lg"
           onSubmit={() => createDraft.mutate()}
           submitting={createDraft.isPending}
-          submitLabel="Create draft"
+          submitLabel="Créer un brouillon"
           error={
             createDraft.isError
               ? ((createDraft.error as EdgeApiError)?.message ??
-                  "Create failed")
+                  "La création a échoué")
               : null
           }
           testId="create-draft-form"
         >
-          <Field label="Account" required>
+          <Field label="Compte" required>
             <ListOrUuidField
               value={draftForm.accountId}
               onChange={(v) =>
                 setDraftForm((s) => ({ ...s, accountId: v }))
               }
               options={accountPickOptions}
-              placeholder="Select account"
-              fallbackPlaceholder="Account ID"
+              placeholder="Sélectionner un compte"
+              fallbackPlaceholder="ID du compte"
               required
             />
           </Field>
-          <Field label="Vertical" required>
+          <Field label="Verticale" required>
             <ListOrUuidField
               value={draftForm.productId}
               onChange={(v) =>
@@ -1243,12 +1237,12 @@ function EdgeSubscriptionsStudio() {
                 }))
               }
               options={productPickOptions}
-              placeholder="Select vertical"
-              fallbackPlaceholder="Vertical ID"
+              placeholder="Sélectionner une verticale"
+              fallbackPlaceholder="ID de la verticale"
               required
             />
           </Field>
-          <Field label="Plan" hint="Optional — pick a published commercial plan">
+          <Field label="Plan" hint="Facultatif — choisissez un plan commercial publié">
             <ListOrUuidField
               value={draftForm.planId}
               onChange={(v) => {
@@ -1260,45 +1254,45 @@ function EdgeSubscriptionsStudio() {
                 }));
               }}
               options={planPickOptions}
-              placeholder="Select plan"
-              fallbackPlaceholder="Plan ID"
+              placeholder="Sélectionner un plan"
+              fallbackPlaceholder="ID du plan"
             />
           </Field>
           <Field
-            label="Plan code"
-            hint="Beachhead code e.g. SYNTIX_LITE / OKAPI_REST_STARTER"
+            label="Code du plan"
+            hint="Code de lancement, ex. SYNTIX_LITE / OKAPI_REST_STARTER"
           >
             <Input
               value={draftForm.planCode}
               onChange={(e) =>
                 setDraftForm((s) => ({ ...s, planCode: e.target.value }))
               }
-              placeholder="Plan code"
+              placeholder="Code du plan"
             />
           </Field>
-          <Field label="Package">
+          <Field label="Pack">
             <ListOrUuidField
               value={draftForm.packageId}
               onChange={(v) =>
                 setDraftForm((s) => ({ ...s, packageId: v }))
               }
               options={packagePickOptions}
-              placeholder="Select package"
-              fallbackPlaceholder="Package ID"
+              placeholder="Sélectionner un pack"
+              fallbackPlaceholder="ID du pack"
             />
           </Field>
-          <Field label="Contract">
+          <Field label="Contrat">
             <ListOrUuidField
               value={draftForm.contractId}
               onChange={(v) =>
                 setDraftForm((s) => ({ ...s, contractId: v }))
               }
               options={contractPickOptions}
-              placeholder="Select contract"
-              fallbackPlaceholder="Contract ID"
+              placeholder="Sélectionner un contrat"
+              fallbackPlaceholder="ID du contrat"
             />
           </Field>
-          <Field label="Currency">
+          <Field label="Devise">
             <Input
               value={draftForm.currency}
               onChange={(e) =>
@@ -1307,7 +1301,7 @@ function EdgeSubscriptionsStudio() {
               placeholder="USD"
             />
           </Field>
-          <Field label="Billing frequency">
+          <Field label="Fréquence de facturation">
             <Select
               value={draftForm.billingFrequency}
               onChange={(e) =>
@@ -1317,7 +1311,7 @@ function EdgeSubscriptionsStudio() {
                 }))
               }
             >
-              <option value="">Select frequency</option>
+              <option value="">Sélectionner une fréquence</option>
               {BILLING_FREQUENCY_OPTIONS.map((freq) => (
                 <option key={freq} value={freq}>
                   {freq}
@@ -1329,25 +1323,25 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={handoffOpen}
           onOpenChange={setHandoffOpen}
-          title="Create from handoff"
+          title="Créer depuis une passation"
           onSubmit={() => fromHandoff.mutate()}
           submitting={fromHandoff.isPending}
-          submitLabel="Create from handoff"
+          submitLabel="Créer depuis une passation"
           error={
             fromHandoff.isError
               ? ((fromHandoff.error as EdgeApiError)?.message ??
-                  "Create from handoff failed")
+                  "La création depuis la passation a échoué")
               : null
           }
           testId="create-handoff-form"
         >
-          <Field label="P4 sales handoff" required>
+          <Field label="Passation commerciale P4" required>
             <ListOrUuidField
               value={handoffId}
               onChange={setHandoffId}
               options={handoffPickOptions}
-              placeholder="Select sales handoff"
-              fallbackPlaceholder="Handoff UUID"
+              placeholder="Sélectionner une passation commerciale"
+              fallbackPlaceholder="UUID de la passation"
               required
             />
           </Field>
@@ -1355,7 +1349,7 @@ function EdgeSubscriptionsStudio() {
             checked={acceptHandoff}
             onChange={(e) => setAcceptHandoff(e.target.checked)}
           >
-            Accept handoff on create
+            Accepter la passation à la création
           </Checkbox>
         </EdgeFormModal>
       </EdgePermissionGate>
@@ -1364,21 +1358,21 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={changeOpen}
           onOpenChange={setChangeOpen}
-          title="Create change request"
+          title="Créer une demande de changement"
           onSubmit={() => createChange.mutate()}
           submitting={createChange.isPending}
-          submitLabel="Create change"
+          submitLabel="Créer un changement"
           error={
             createChange.isError
               ? ((createChange.error as EdgeApiError)?.message ??
-                  "Create change failed")
+                  "La création du changement a échoué")
               : null
           }
           testId="create-change-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Change type"
+            placeholder="Type de changement"
             value={changeForm.changeType}
             onChange={(e) =>
               setChangeForm((s) => ({ ...s, changeType: e.target.value }))
@@ -1387,7 +1381,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Proposed billing frequency"
+            placeholder="Fréquence de facturation proposée"
             value={changeForm.billingFrequency}
             onChange={(e) =>
               setChangeForm((s) => ({
@@ -1398,7 +1392,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass + " sm:col-span-2"}
-            placeholder="Reason (optional)"
+            placeholder="Motif (facultatif)"
             value={changeForm.reason}
             onChange={(e) =>
               setChangeForm((s) => ({ ...s, reason: e.target.value }))
@@ -1411,14 +1405,14 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={trialOpen}
           onOpenChange={setTrialOpen}
-          title="Start trial"
+          title="Démarrer un essai"
           onSubmit={() => startTrial.mutate()}
           submitting={startTrial.isPending}
-          submitLabel="Start trial"
+          submitLabel="Démarrer un essai"
           error={
             startTrial.isError
               ? ((startTrial.error as EdgeApiError)?.message ??
-                  "Start trial failed")
+                  "Le démarrage de l’essai a échoué")
               : null
           }
           testId="start-trial-form"
@@ -1429,8 +1423,8 @@ function EdgeSubscriptionsStudio() {
               setTrialForm((s) => ({ ...s, accountId: v }))
             }
             options={accountPickOptions}
-            placeholder="Select account"
-            fallbackPlaceholder="Account ID"
+            placeholder="Sélectionner un compte"
+            fallbackPlaceholder="ID du compte"
             required
           />
           <ListOrUuidField
@@ -1439,13 +1433,13 @@ function EdgeSubscriptionsStudio() {
               setTrialForm((s) => ({ ...s, productId: v }))
             }
             options={productPickOptions}
-            placeholder="Select vertical"
-            fallbackPlaceholder="Vertical ID"
+            placeholder="Sélectionner une verticale"
+            fallbackPlaceholder="ID de la verticale"
             required
           />
           <input
             className={fieldControlClass}
-            placeholder="Duration (days)"
+            placeholder="Durée (jours)"
             value={trialForm.durationDays}
             onChange={(e) =>
               setTrialForm((s) => ({ ...s, durationDays: e.target.value }))
@@ -1458,20 +1452,20 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={suspendOpen}
           onOpenChange={setSuspendOpen}
-          title="Pause"
+          title="Mettre en pause"
           onSubmit={() => suspendSub.mutate()}
           submitting={suspendSub.isPending}
-          submitLabel="Confirm pause"
+          submitLabel="Confirmer la pause"
           error={
             suspendSub.isError
-              ? ((suspendSub.error as EdgeApiError)?.message ?? "Pause failed")
+              ? ((suspendSub.error as EdgeApiError)?.message ?? "La mise en pause a échoué")
               : null
           }
           testId="suspend-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={suspendForm.subscriptionId}
             onChange={(e) =>
               setSuspendForm((s) => ({
@@ -1483,7 +1477,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Reason (required)"
+            placeholder="Motif (obligatoire)"
             value={suspendForm.reason}
             onChange={(e) =>
               setSuspendForm((s) => ({ ...s, reason: e.target.value }))
@@ -1497,7 +1491,7 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={resumeOpen}
           onOpenChange={setResumeOpen}
-          title="Resume"
+          title="Reprendre"
           onSubmit={() => {
             if (!resumeForm.confirm) {
               setResumeForm((s) => ({ ...s, confirm: true }));
@@ -1507,19 +1501,19 @@ function EdgeSubscriptionsStudio() {
           }}
           submitting={resumeSub.isPending}
           submitLabel={
-            resumeForm.confirm ? "Confirm resume" : "Resume…"
+            resumeForm.confirm ? "Confirmer la reprise" : "Reprendre…"
           }
           error={
             resumeSub.isError
               ? ((resumeSub.error as EdgeApiError)?.message ??
-                  "Resume failed")
+                  "La reprise a échoué")
               : null
           }
           testId="resume-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={resumeForm.subscriptionId}
             onChange={(e) =>
               setResumeForm((s) => ({
@@ -1538,7 +1532,7 @@ function EdgeSubscriptionsStudio() {
                 setResumeForm((s) => ({ ...s, confirm: false }))
               }
             >
-              Back
+              Retour
             </Button>
           ) : null}
         </EdgeFormModal>
@@ -1548,7 +1542,7 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={cancelOpen}
           onOpenChange={setCancelOpen}
-          title="Cancel"
+          title="Annuler"
           onSubmit={() => {
             if (!cancelForm.confirm) {
               setCancelForm((s) => ({ ...s, confirm: true }));
@@ -1558,19 +1552,19 @@ function EdgeSubscriptionsStudio() {
           }}
           submitting={cancelSub.isPending}
           submitLabel={
-            cancelForm.confirm ? "Confirm cancellation" : "Cancel…"
+            cancelForm.confirm ? "Confirmer l’annulation" : "Annuler…"
           }
           error={
             cancelSub.isError
               ? ((cancelSub.error as EdgeApiError)?.message ??
-                  "Cancel failed")
+                  "L’annulation a échoué")
               : null
           }
           testId="cancel-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={cancelForm.subscriptionId}
             onChange={(e) =>
               setCancelForm((s) => ({
@@ -1583,7 +1577,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Reason (required)"
+            placeholder="Motif (obligatoire)"
             value={cancelForm.reason}
             onChange={(e) =>
               setCancelForm((s) => ({
@@ -1602,7 +1596,7 @@ function EdgeSubscriptionsStudio() {
                 setCancelForm((s) => ({ ...s, confirm: false }))
               }
             >
-              Back
+              Retour
             </Button>
           ) : null}
         </EdgeFormModal>
@@ -1612,15 +1606,15 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={requestBillingOpen}
           onOpenChange={setRequestBillingOpen}
-          title="Request billing coordination"
+          title="Demander la coordination de facturation"
           onSubmit={() => hubRequestBilling.mutate()}
           submitting={hubRequestBilling.isPending}
-          submitLabel="Request coordination"
+          submitLabel="Demander la coordination"
           testId="request-billing-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={billingHub.subscriptionId}
             onChange={(e) =>
               setBillingHub((s) => ({
@@ -1632,7 +1626,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Billing account ref (optional)"
+            placeholder="Réf. du compte de facturation (facultatif)"
             value={billingHub.billingAccountRef}
             onChange={(e) =>
               setBillingHub((s) => ({
@@ -1645,22 +1639,22 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={confirmBillingOpen}
           onOpenChange={setConfirmBillingOpen}
-          title="Confirm billing coordination"
+          title="Confirmer la coordination de facturation"
           onSubmit={() => hubConfirmBilling.mutate()}
           submitting={hubConfirmBilling.isPending}
-          submitLabel="Confirm coordination"
+          submitLabel="Confirmer la coordination"
           error={
             hubConfirmBilling.isError || hubRequestBilling.isError
               ? (((hubConfirmBilling.error ?? hubRequestBilling.error) as
                   | EdgeApiError
-                  | undefined)?.message ?? "Billing action failed")
+                  | undefined)?.message ?? "L’action de facturation a échoué")
               : null
           }
           testId="confirm-billing-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={billingHub.subscriptionId}
             onChange={(e) =>
               setBillingHub((s) => ({
@@ -1672,7 +1666,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Coordination ID"
+            placeholder="ID de coordination"
             value={billingHub.coordinationId}
             onChange={(e) =>
               setBillingHub((s) => ({
@@ -1686,15 +1680,15 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={requestProvOpen}
           onOpenChange={setRequestProvOpen}
-          title="Request provisioning"
+          title="Demander le provisionnement"
           onSubmit={() => hubRequestProvisioning.mutate()}
           submitting={hubRequestProvisioning.isPending}
-          submitLabel="Request provisioning"
+          submitLabel="Demander le provisionnement"
           testId="request-provisioning-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={provisioningHub.subscriptionId}
             onChange={(e) =>
               setProvisioningHub((s) => ({
@@ -1708,24 +1702,24 @@ function EdgeSubscriptionsStudio() {
         <EdgeFormModal
           open={completeProvOpen}
           onOpenChange={setCompleteProvOpen}
-          title="Complete provisioning"
+          title="Terminer le provisionnement"
           onSubmit={() => hubCompleteProvisioning.mutate()}
           submitting={hubCompleteProvisioning.isPending}
-          submitLabel="Complete provisioning"
+          submitLabel="Terminer le provisionnement"
           error={
             hubCompleteProvisioning.isError ||
             hubRequestProvisioning.isError
               ? (((hubCompleteProvisioning.error ??
                   hubRequestProvisioning.error) as
                   | EdgeApiError
-                  | undefined)?.message ?? "Provisioning action failed")
+                  | undefined)?.message ?? "L’action de provisionnement a échoué")
               : null
           }
           testId="complete-provisioning-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Subscription ID"
+            placeholder="ID de l’abonnement"
             value={provisioningHub.subscriptionId}
             onChange={(e) =>
               setProvisioningHub((s) => ({
@@ -1737,7 +1731,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Request ID"
+            placeholder="ID de la demande"
             value={provisioningHub.reqId}
             onChange={(e) =>
               setProvisioningHub((s) => ({ ...s, reqId: e.target.value }))
@@ -1746,7 +1740,7 @@ function EdgeSubscriptionsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Tenant ref (optional)"
+            placeholder="Réf. du locataire (facultatif)"
             value={provisioningHub.tenantRef}
             onChange={(e) =>
               setProvisioningHub((s) => ({
@@ -1795,7 +1789,7 @@ function MetricCard({
             : "mt-2 font-display text-3xl tabular-nums"
         }
       >
-        {value == null ? "Unavailable" : value}
+        {value == null ? "Indisponible" : value}
       </p>
     </div>
   );
@@ -1816,7 +1810,7 @@ function SubscriptionPicker({
       value={value}
       onChange={(e) => onChange(e.target.value)}
     >
-      <option value="">Select subscription</option>
+      <option value="">Sélectionner un abonnement</option>
       {subs.map((s) => (
         <option key={String(s.id)} value={String(s.id)}>
           {String(s.subscriptionNumber ?? s.id)} · {String(s.status)}
@@ -1827,7 +1821,7 @@ function SubscriptionPicker({
 }
 
 function SubscriptionLinkList({ subs }: { subs: Record<string, unknown>[] }) {
-  if (!subs.length) return <EdgeEmptyState title="No subscriptions" />;
+  if (!subs.length) return <EdgeEmptyState title="Aucun abonnement" />;
   return (
     <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
       {subs.map((s) => (
@@ -1836,7 +1830,7 @@ function SubscriptionLinkList({ subs }: { subs: Record<string, unknown>[] }) {
             href={`/edge/subscriptions/${String(s.id)}`}
             className="text-sm font-medium hover:underline"
           >
-            Open workspace · {String(s.subscriptionNumber ?? s.id)}
+            Ouvrir l’espace · {String(s.subscriptionNumber ?? s.id)}
           </Link>
         </li>
       ))}
@@ -1867,29 +1861,29 @@ function DriftScanActions() {
           disabled={scan.isPending}
           onClick={() => scan.mutate(false)}
         >
-          Scan entitlement drift
+          Analyser la dérive des droits
         </Button>
         <Button
           size="sm"
           disabled={scan.isPending}
           onClick={() => scan.mutate(true)}
         >
-          Scan + remediate BB
+          Analyser et corriger le BB
         </Button>
       </div>
       {report ? (
         <p className="text-xs text-muted-foreground font-mono">
-          scanned={String(report.scanned ?? 0)} drifted=
-          {String(report.driftedCount ?? 0)} remediated=
+          analysés={String(report.scanned ?? 0)} en dérive=
+          {String(report.driftedCount ?? 0)} corrigés=
           {String(report.remediatedCount ?? 0)}
           {report.alert
-            ? ` · alert=${JSON.stringify(report.alert)}`
+            ? ` · alerte=${JSON.stringify(report.alert)}`
             : ""}
         </p>
       ) : null}
       {scan.isError ? (
         <p className="text-xs text-destructive">
-          {(scan.error as Error)?.message ?? "Drift scan failed"}
+          {(scan.error as Error)?.message ?? "L’analyse de dérive a échoué"}
         </p>
       ) : null}
     </div>
@@ -1928,22 +1922,22 @@ function HonestAnalytics({
     <div className="space-y-3">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          label="Subscriptions"
+          label="Abonnements"
           value={pickMetric(overview, ["total", "subscriptionsTotal"])}
         />
         <MetricCard
-          label="Trials"
+          label="Essais"
           value={pickMetric(overview, ["trials", "trialCount"])}
         />
       </div>
       <p className="text-xs text-muted-foreground">
         {analytics?.disclaimer ??
-          "Contractual counts only — not recognized revenue."}{" "}
+          "Comptages contractuels uniquement — pas du revenu reconnu."}{" "}
         {analytics?.label ? (
           <Badge tone="default">{analytics.label}</Badge>
         ) : null}
         {analytics?.recognizedRevenue === null ? (
-          <span className="ml-1">Recognized revenue: not reported (P6).</span>
+          <span className="ml-1">Revenu reconnu : pas encore communiqué par la facturation.</span>
         ) : null}
       </p>
     </div>

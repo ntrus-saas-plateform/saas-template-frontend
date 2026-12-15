@@ -170,7 +170,7 @@ describe("EdgeActivationModule (P7.10 console)", () => {
   it("shows the forbidden state without platform:activation:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders evaluations module when permitted without inventing ACTIVE", async () => {
@@ -209,7 +209,7 @@ describe("EdgeActivationModule (P7.10 console)", () => {
 
     fireEvent.click(screen.getByTestId("act-eval-open"));
     expect(await screen.findByTestId("act-eval-form")).toBeTruthy();
-    expect(screen.getByLabelText("Tenant ID")).toBeTruthy();
+    expect(screen.getByLabelText("ID du locataire")).toBeTruthy();
     expect(screen.getByText("Étape 1 / 2")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Suivant" })).toBeTruthy();
   });

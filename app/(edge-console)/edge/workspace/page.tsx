@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Settings2,
   ShoppingBag,
+  Sparkles,
   Tags,
   TrendingUp,
   Users,
@@ -31,9 +32,16 @@ type HubLink = {
 
 const HUB_LINKS: HubLink[] = [
   {
+    href: "/edge/workspace/product",
+    label: "Espace produit",
+    description: "Identité, site web, médias et publication de ce produit",
+    icon: Sparkles,
+    requiredAnyPermissions: ["platform:product_workspace:read"],
+  },
+  {
     href: "/edge/sales",
-    label: "Customers & accounts",
-    description: "CRM accounts and commercial relationships (not tenants)",
+    label: "Clients et comptes",
+    description: "Comptes CRM et relations commerciales (pas les locataires)",
     icon: Handshake,
     requiredAnyPermissions: [
       "platform:sales:analytics:read",
@@ -44,7 +52,7 @@ const HUB_LINKS: HubLink[] = [
   {
     href: "/edge/acquisition",
     label: "Acquisition",
-    description: "Customer entry and acquisition (P10)",
+    description: "Formulaires, candidatures et nouveaux clients",
     icon: ShoppingBag,
     requiredAnyPermissions: [
       "platform:acquisition:read",
@@ -53,8 +61,8 @@ const HUB_LINKS: HubLink[] = [
   },
   {
     href: "/edge/commercial",
-    label: "Offers & plans",
-    description: "Commercial packaging for this vertical",
+    label: "Offres et plans",
+    description: "Offre commerciale de cette verticale",
     icon: Tags,
     requiredAnyPermissions: [
       "platform:commercial:catalog:read",
@@ -64,8 +72,8 @@ const HUB_LINKS: HubLink[] = [
   },
   {
     href: "/edge/subscriptions",
-    label: "Subscriptions",
-    description: "Contracts and entitlements (P5)",
+    label: "Abonnements",
+    description: "Contrats et droits",
     icon: RefreshCw,
     requiredAnyPermissions: [
       "platform:subscriptions:read",
@@ -74,8 +82,8 @@ const HUB_LINKS: HubLink[] = [
   },
   {
     href: "/edge/billing",
-    label: "Billing",
-    description: "Invoices and financial operations (P6)",
+    label: "Facturation",
+    description: "Factures et paiements",
     icon: CreditCard,
     requiredAnyPermissions: [
       "platform:billing:accounts:read",
@@ -85,8 +93,8 @@ const HUB_LINKS: HubLink[] = [
   },
   {
     href: "/edge/tenants",
-    label: "Tenants",
-    description: "Tenant directory for the active vertical",
+    label: "Locataires",
+    description: "Annuaire des locataires de la verticale active",
     icon: Building2,
     requiredAnyPermissions: [
       "platform:tenant_management:search",
@@ -96,15 +104,15 @@ const HUB_LINKS: HubLink[] = [
   },
   {
     href: "/edge/provisioning-requests",
-    label: "Provisioning",
-    description: "Authorization requests and activation pipeline (P7)",
+    label: "Provisionnement",
+    description: "Création et activation des locataires",
     icon: ClipboardList,
     requiredAnyPermissions: ["platform:provisioning_requests:read"],
   },
   {
     href: "/edge/operations",
-    label: "Operations",
-    description: "Health, alerts, and incidents (P9)",
+    label: "Opérations",
+    description: "Santé, alertes et incidents",
     icon: Activity,
     requiredAnyPermissions: [
       "platform:operations:overview:read",
@@ -114,8 +122,8 @@ const HUB_LINKS: HubLink[] = [
   },
   {
     href: "/edge/revenue",
-    label: "Revenue",
-    description: "Analytics consumer — not financial ledger (P11)",
+    label: "Revenus",
+    description: "Analyse et prévisions des revenus",
     icon: TrendingUp,
     requiredAnyPermissions: [
       "platform:revenue:read",
@@ -125,13 +133,13 @@ const HUB_LINKS: HubLink[] = [
   {
     href: "/edge/workspace/configuration",
     label: "Configuration",
-    description: "Draft and activated workspace configuration",
+    description: "Configuration brouillon et activée de l’espace",
     icon: Settings2,
   },
   {
     href: "/edge/workspace/administration",
     label: "Administration",
-    description: "Memberships and operators for this vertical",
+    description: "Appartenances et opérateurs de cette verticale",
     icon: Users,
   },
 ];
@@ -145,14 +153,14 @@ function WorkspaceDomainLinks() {
   );
 
   return (
-    <section aria-label="Workspace domains" className="ds-section">
+    <section aria-label="Domaines de l’espace" className="ds-section">
       <h2 className="type-md font-semibold text-[var(--text-primary)]">
-        Management domains
+        Domaines de gestion
       </h2>
       {links.length === 0 ? (
         <EdgeEmptyState
-          title="No permitted domains"
-          description="Your effective permissions do not include workspace management modules."
+          title="Aucun domaine autorisé"
+          description="Vos permissions effectives n’incluent aucun module de gestion de l’espace."
         />
       ) : (
         <ul className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">

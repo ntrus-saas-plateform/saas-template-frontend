@@ -118,7 +118,7 @@ describe("global-dashboard helpers", () => {
         value: null,
         availability: "unavailable",
       }),
-    ).toBe("Unavailable");
+    ).toBe("Indisponible");
     expect(
       metricDisplay({
         key: "x",
@@ -166,13 +166,13 @@ describe("global-dashboard helpers", () => {
   it("filters quick nav by permission and excludes workspace scope", () => {
     const items = filterQuickNav(
       [
-        { href: "/edge/catalog", label: "Catalog", requiredAnyPermissions: ["a"] },
+        { href: "/edge/catalog", label: "Catalogue", requiredAnyPermissions: ["a"] },
         { href: "/edge/workspace", label: "WS", scope: "workspace" },
         { href: "/edge/audit", label: "Audit" },
       ],
       ["a"],
       (perms, req) => req.every((r) => perms.includes(r)),
     );
-    expect(items.map((i) => i.label)).toEqual(["Catalog", "Audit"]);
+    expect(items.map((i) => i.label)).toEqual(["Catalogue", "Audit"]);
   });
 });

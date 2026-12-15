@@ -1,0 +1,428 @@
+## edge-agents-module.tsx
+2940|Agents studio
+2941|Choisir l'agent
+2942|Code ·
+2943|Command + nonce
+2944|Commands
+2945|Create an agent.
+2946|Fail-closed revoke — commandes actives → REVOKED.
+2947|GET /agent-history — pas un filtre client de l’evidence agent.
+2948|Last seen ·
+2949|Loading agents studio…
+2950|Nouveau
+2951|Nouveau agent
+2952|Operator revoke
+2953|Register (P7.4)
+2954|Registre
+2955|Status reported by the agents.
+2956|Type de commande
+2957|display name
+2958|nonce=
+2959|outbound_only
+2960|public_key_ref ·
+2961|vault:agents/pubkey/...
+## billing-governance-panels.tsx
+2962|1 unit of the base currency equals the rate in the quote currency.
+2963|Add a rate
+2964|Add an exchange rate
+2965|Add rate
+2966|Add the rates your billing needs to convert amounts.
+2967|Amounts are decimal numbers, for example 1250.00.
+2968|Bank reference
+2969|Base currency
+2970|Billing profile history
+2971|Cash received, net of fees
+2972|Chargebacks
+2973|Choose two different currencies.
+2974|Copy the figures from the provider's payout statement. The net amount is computed.
+2975|Create the policy that governs revenue recognition.
+2976|Currencies are three-letter ISO codes, such as EUR or XAF.
+2977|Date
+2978|Deductions
+2979|Deferred, recognised manually
+2980|Each change to the legal identity or terms creates a new version.
+2981|Effective
+2982|Exchange rates
+2983|Fees
+2984|For example REVENUE_DEFAULT.
+2985|Gross
+2986|Gross amount
+2987|How billed amounts become recognised revenue. Activating a policy deactivates the others.
+2988|Inactive
+2989|Merchant account
+2990|Net
+2991|Net amount
+2992|New policy
+2993|No billing profile
+2994|No exchange rates
+2995|No revenue policy
+2996|No settlements
+2997|Pair
+2998|Payment terms
+2999|Payouts reported by payment providers, matched against payments during reconciliation.
+3000|Provider and settlement date are required.
+3001|Provider settlements
+3002|Quote currency
+3003|Rate
+3004|Rates used to convert amounts between currencies. A new rate for a pair becomes its next version.
+3005|Recognition method
+3006|Record a settlement
+3007|Record each provider payout statement to reconcile it.
+3008|Record settlement
+3009|Refunds
+3010|Revenue recognition
+3011|Revenue recognition policy
+3012|Save policy
+3013|Saving creates a new version of the policy.
+3014|Settlement date
+3015|The code uses capital letters, digits and underscores.
+3016|The currency is a three-letter ISO code.
+3017|The rate is a positive decimal number.
+3018|The request failed.
+3019|This account has no billing profile yet.
+3020|Up to 8 decimals.
+3021|Valid from
+3022|When invoiced
+3023|Where the rate comes from.
+3024|· version
+## edge-certification-module.tsx
+3025|Assemble
+3026|Assemble, certify or revoke evidence packs. A pack can be certified only when all required evidence has passed.
+3027|Attach / verify
+3028|Certification history
+3029|Certification studio
+3030|Certify
+3031|Chargement evidence...
+3032|Chargement historique...
+3033|Choisir un package de certification
+3034|Create a package to assemble an evidence pack.
+3035|Evidence items
+3036|Evidence key
+3037|Evidence viewer
+3038|GET /certification/history
+3039|Loading certification studio…
+3040|Nom
+3041|Nouveau package
+3042|Ouvrir
+3043|Revoked from console
+3044|Source ref
+3045|code=
+3046|optional
+3047|packages — fail-closed si evidence requise MISSING/FAILED
+3048|· certifiedAt=
+3049|· revokedAt=
+## edge-commercial-ecosystem.tsx
+3050|. Open
+3051|Accessible workspaces
+3052|Acquisition & sales supervision
+3053|Acquisition · open applications
+3054|Active subscriptions
+3055|Active workspace detected. Supervision metrics below stay
+3056|Boundary reminder
+3057|Commercial owns offer/plan/pricing definitions and commercial governance.
+3058|Commercial portfolio
+3059|Customer accounts
+3060|Customers
+3061|Draft plans
+3062|Draft price books
+3063|Draft vs published — unpublished offers must not be sold.
+3064|Global scope
+3065|Governance destinations
+3066|Leads and opportunities are managed in Acquisition and Sales.
+3067|Loading commercial portfolio…
+3068|Manage plans
+3069|No acquisition/sales overview permissions.
+3070|No commercial catalog permission.
+3071|No subscription/billing/revenue overview permissions.
+3072|Not customer-facing
+3073|Offer catalog
+3074|Offers & pricing readiness
+3075|One workspace per vertical
+3076|Open acquisition
+3077|Open billing (P6 authority)
+3078|Open customers
+3079|Open revenue (P11) — no invented rollups
+3080|Open sales
+3081|Open subscriptions
+3082|PUBLISHED view only
+3083|Plans (all statuses)
+3084|Published plans
+3085|Refresh
+3086|Refreshed
+3087|Revenue overview
+3088|Revenue owns recognized revenue analytics — pipeline is never labeled revenue here.
+3089|Sales owns opportunities, quotes and negotiations.
+3090|Sales pipeline
+3091|Sales-owned; not Billing or Revenue
+3092|Subscription & billing handoff visibility
+3093|Subscriptions (total)
+3094|Subscriptions and invoices are managed in their own spaces; this view follows conversion.
+3095|Subscriptions owns subscription lifecycle; Billing owns invoices/payments.
+3096|The commercial catalog could not be loaded.
+3097|Vertical identity from the vertical registry; offers from the Commercial catalog.
+3098|Work Hub
+3099|Workspace overview
+3100|Workspace session · metrics remain global
+3101|ecosystem-wide
+3102|for product/vertical-scoped commercial execution (same scope).
+## edge-configuration-module.tsx
+3103|Applied config (redacted)
+3104|Assign a published bundle to a tenant that has a provisioning request.
+3105|Bundle
+3106|Bundles
+3107|Checksum
+3108|Choisir un assignment
+3109|Code bundle
+3110|Code schema
+3111|Code template
+3112|Configuration studio
+3113|Deploy
+3114|Deployment runs (
+3115|Deployment runs and their evidence.
+3116|Draft payload JSON
+3117|Drift:
+3118|Entitlement deployments (
+3119|Entitlement v
+3120|JSON Schema
+3121|Loading configuration studio…
+3122|Nom bundle
+3123|Nom schema
+3124|Nom template
+3125|Nouveau bundle
+3126|Nouveau schema de configuration
+3127|Nouveau template
+3128|Publier
+3129|Reconcile entitlements
+3130|Rollback
+3131|Schemas
+3132|Schemas, templates, bundles and tenant assignments. Secrets are never shown.
+3133|Snapshot ref
+3134|Statut
+3135|Template
+3136|Tenant Assignments
+3137|Version template
+3138|code (ex. runtime-knobs)
+3139|template(s)
+3140|{\n  "type": "object",\n  "properties": {}\n}
+3141|— drift
+## edge-work-hub.tsx
+3142|· deadline
+3143|· platform-wide
+3144|· platform-wide dual-mode lists
+3145|· provisioning
+3146|· scoped by vertical
+3147|· subscription
+3148|· vertical
+3149|(P7 snapshot — not a separate saga API)
+3150|. Domain ownership stays with P5–P12 — this hub only coordinates.
+3151|. Formal on-call escalation membership remains in Operations · On-call — not a second escalation engine.
+3152|Acknowledge
+3153|Action Center
+3154|Alerts
+3155|All tasks
+3156|Approval Center aggregates domain inboxes. Decisions call each domain&apos;s authoritative API — no local-only approve.
+3157|Approval row lacks subscription/change identifiers
+3158|Approvals
+3159|Assignment filter
+3160|Authoritative P7 workflow engine
+3161|Authoritative read of existing P7 saga artifacts — not a second orchestration engine.
+3162|Authoritative step list is empty for this instance.
+3163|Billing recon exceptions are platform-wide (no vertical column) — switch to Global Console to inspect them.
+3164|Billing reconciliation exceptions
+3165|Cache invalidation runs during switch — Action Center reflects this client lifecycle (not a server task).
+3166|Change
+3167|Checkpoints (
+3168|Claim
+3169|Client action · workspace switch (
+3170|Compensations (
+3171|Coordination
+3172|Correlation timeline
+3173|Created after
+3174|Cross-domain journeys
+3175|Dead letters
+3176|Decision notes
+3177|Delivery states come from the operations notification log — created/queued/sent/failed as returned by the API.
+3178|Edge Notification Center uses operational alerts + delivery log (P9). Acknowledge updates the ops alert lifecycle. Customer accounts and identity inbox actions remain managed by the applicable Business Backend, outside Edge administrator management.
+3179|Everything waiting for you across verticals: approvals, actions, exceptions and alerts.
+3180|Exceptions
+3181|Exceptions stay owned by their domain. Closing UI rows does not clear unresolved failures — use authoritative recovery operations.
+3182|Execution context keys:
+3183|Expire due tenant exceptions
+3184|Filter visible rows…
+3185|Filter work items
+3186|Flag expired ops exceptions
+3187|Instance
+3188|Journey ·
+3189|Loading dead letters…
+3190|Loading saga artifacts…
+3191|Loading stages…
+3192|Loading workflow instances…
+3193|Mode:
+3194|Monitor
+3195|My tasks
+3196|No access
+3197|No audit events in scope
+3198|No compensations
+3199|No dead letters
+3200|No delivery rows
+3201|No open alerts in scope
+3202|No open operational exceptions
+3203|No open operational tasks
+3204|No open recon exceptions
+3205|No open tenant exceptions
+3206|No open workflow tasks
+3207|No operations changes permission.
+3208|No ops task permission.
+3209|No pending ops change approvals
+3210|No pending sales approvals
+3211|No pending workflow approvals
+3212|No permission to view cross-workspace work queues.
+3213|No recovery operations in scope
+3214|No sales approvals permission.
+3215|No steps returned
+3216|No subscription approvals permission.
+3217|No subscription approvals returned
+3218|No timeline events yet
+3219|No workflow instances
+3220|No workflow task permission.
+3221|Not a persisted server task. Wait for synchronizing → idle, or retry from the workspace switcher on error.
+3222|Nothing in the recent instance window for this scope/filter.
+3223|Notification deliveries
+3224|Offset
+3225|Open actions
+3226|Open domain
+3227|Operational alerts
+3228|Operational exceptions
+3229|Operational tasks
+3230|Ops change approvals
+3231|Ops log
+3232|Overdue
+3233|Owner
+3234|P12 Audit
+3235|P4/P5 Sales
+3236|P5 Subscriptions
+3237|P6 Recon · platform
+3238|P7 Tasks
+3239|P7 Workflow
+3240|P9 Alerts
+3241|P9 Changes
+3242|P9 Delivery
+3243|P9 Ops
+3244|P9 Recovery
+3245|Permission
+3246|Projection of security audit — not a complete business activity ledger. Tenant activity remains on tenant detail records.
+3247|Recovery operations
+3248|Reject is only supported for change-request approvals — open the subscription record.
+3249|Rejected from Work Hub
+3250|Requester
+3251|Requires ops or workflow task read.
+3252|Requires platform:operations:alerts:read.
+3253|Requires platform:workflow:read.
+3254|Retry (authorized)
+3255|Saga checkpoints and compensations
+3256|Saga inspect (P7 checkpoints / compensations)
+3257|Sales approvals
+3258|Search
+3259|Security audit events
+3260|Severity
+3261|Signals
+3262|Stages + history from authoritative P7 APIs — no fabricated progress percentage.
+3263|Subscription approvals
+3264|Team assigned
+3265|Team queue uses P9
+3266|Templates for monitoring end-to-end processes. Domain services remain authoritative — this hub does not invent orchestration state or fake completion.
+3267|Tenant exceptions
+3268|Unassigned
+3269|Workflow approval tasks
+3270|Workflow checkpoints
+3271|Workflow compensations
+3272|Workflow human tasks
+3273|Workflow journey inspector
+3274|Workflows
+3275|Workspace switch:
+3276|assigned_team
+3277|open studio
+3278|· attempts
+## edge-customer-detail-module.tsx
+3279|· Commercial account (P4) — SaaS customer relationship, not a tenant.
+3280|(current)
+3281|Account 360
+3282|Account details.
+3283|Account not found
+3284|Account owner
+3285|Account sections
+3286|Account updated
+3287|Activity timeline
+3288|Billing accounts of this customer.
+3289|Billing unavailable
+3290|Business profile
+3291|City
+3292|Commercial relationships
+3293|Contact created
+3294|Could not create contact
+3295|Could not set primary contact
+3296|Creates a sales contact linked to this account. Does not grant Edge or tenant access.
+3297|Edit account
+3298|Edit commercial account
+3299|First name *
+3300|Last name *
+3301|Legal ID
+3302|Lifecycle status
+3303|Loading tenants…
+3304|Missing billing accounts read permission.
+3305|Missing contacts read permission.
+3306|Missing subscriptions read permission.
+3307|Missing tenant management read permission.
+3308|No linked billing accounts
+3309|No linked opportunities
+3310|No linked subscriptions
+3311|No linked tenants
+3312|No timeline events
+3313|Opportunities of this account; edit them in Sales.
+3314|Opportunities unavailable
+3315|Primary contact updated
+3316|Requires platform:sales:accounts:read.
+3317|Set as primary contact role for this account
+3318|Set primary
+3319|Stakeholders for this commercial account. Contacts are not platform users.
+3320|Subscriptions of this account.
+3321|Subscriptions unavailable
+3322|Tenants of this customer; manage them in Tenant Management.
+3323|Tenants unavailable
+3324|Unscoped (global)
+3325|Update failed
+3326|Updates the account only; subscriptions and tenants are not affected.
+3327|Vertical scope
+3328|Website
+3329|What happened on this account, with its source.
+## edge-customers-module.tsx
+3330|account(s) selected. Each update is authorized independently; partial failures are reported.
+3331|account(s) · scoped to active workspace
+3332|possible match(es). Review before forcing create.
+3333|— not end consumers, not tenants.
+3334|Account type
+3335|Accounts in scope
+3336|Add customer
+3337|Address
+3338|All owners
+3339|Apply saved view
+3340|Assign (
+3341|Assign selected
+3342|Bulk assign owner
+3343|Bulk assign owners
+3344|Bulk assignment finished
+3345|Check duplicates
+3346|Commercial account registered
+3347|Commercial accounts (P4) — open the dedicated module for Account 360.
+3348|Commercial accounts across the ecosystem. Prefer a Vertical Workspace for scoped portfolio work.
+3349|Could not create account
+3350|Could not export
+3351|Could not save view
+3352|Creates a customer account. No tenant or subscription is created.
+3353|Customer
+3354|Customer account created
+3355|Customer ≠ tenant ≠ BB organization
+3356|Customers & Accounts
+3357|Directory page
+3358|Duplicate check failed
+3359|Enter a legal name first.

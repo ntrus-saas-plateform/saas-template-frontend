@@ -192,7 +192,7 @@ describe("EdgeTenantManagementModule (P8 console)", () => {
   it("shows the forbidden state without tenant management permissions", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders module with API portfolio metrics and tenant registry", async () => {
@@ -202,15 +202,15 @@ describe("EdgeTenantManagementModule (P8 console)", () => {
     expect(await screen.findByTestId("tm-registry-table")).toBeTruthy();
     expect(listTenants).toHaveBeenCalled();
     expect(getTenantPortfolioAnalytics).toHaveBeenCalled();
-    expect(screen.getByText("UNKNOWN")).toBeTruthy();
+    expect(screen.getAllByText("Inconnu")[0]).toBeTruthy();
     expect(screen.queryByText("HEALTHY")).toBeNull();
   });
 
   it("submits registry search", async () => {
     renderModule();
-    const input = await screen.findByLabelText("Tenant search");
+    const input = await screen.findByLabelText("Recherche de locataires");
     fireEvent.change(input, { target: { value: "acme" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rechercher" }));
     await screen.findByTestId("tm-registry-table");
     expect(listTenants).toHaveBeenCalledWith(
       expect.objectContaining({ q: "acme", limit: 50, sortBy: "updatedAt" }),
@@ -219,8 +219,8 @@ describe("EdgeTenantManagementModule (P8 console)", () => {
 
   it("exposes pagination controls in registry search", async () => {
     renderModule();
-    expect(await screen.findByLabelText("Page limit")).toBeTruthy();
-    expect(screen.getByLabelText("Page offset")).toBeTruthy();
-    expect(screen.getByLabelText("Sort by")).toBeTruthy();
+    expect(await screen.findByLabelText("Lignes par page")).toBeTruthy();
+    expect(screen.getByLabelText("Page suivante")).toBeTruthy();
+    expect(screen.getByLabelText("Trier par")).toBeTruthy();
   });
 });

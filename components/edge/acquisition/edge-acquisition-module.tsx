@@ -88,20 +88,20 @@ type TabId =
   | "analytics";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "overview", label: "Overview", permission: "platform:acquisition:read" },
-  { id: "products", label: "Verticals", permission: "platform:acquisition:read" },
+  { id: "overview", label: "Vue d’ensemble", permission: "platform:acquisition:read" },
+  { id: "products", label: "Verticales", permission: "platform:acquisition:read" },
   { id: "plans", label: "Plans", permission: "platform:acquisition:read" },
-  { id: "forms", label: "Forms", permission: "platform:acquisition:read" },
+  { id: "forms", label: "Formulaires", permission: "platform:acquisition:read" },
   { id: "prospects", label: "Prospects", permission: "platform:acquisition:read" },
-  { id: "leads", label: "Leads", permission: "platform:acquisition:read" },
-  { id: "applications", label: "Applications", permission: "platform:acquisition:read" },
+  { id: "leads", label: "Prospects", permission: "platform:acquisition:read" },
+  { id: "applications", label: "Candidatures", permission: "platform:acquisition:read" },
   { id: "documents", label: "Documents", permission: "platform:acquisition:read" },
-  { id: "quotes", label: "Quotes", permission: "platform:acquisition:read" },
-  { id: "checkout", label: "Checkout", permission: "platform:acquisition:read" },
-  { id: "journeys", label: "Journeys", permission: "platform:acquisition:read" },
+  { id: "quotes", label: "Devis", permission: "platform:acquisition:read" },
+  { id: "checkout", label: "Paiement", permission: "platform:acquisition:read" },
+  { id: "journeys", label: "Parcours", permission: "platform:acquisition:read" },
   {
     id: "analytics",
-    label: "Analytics",
+    label: "Analytique",
     permission: "platform:acquisition:analytics:read",
   },
 ];
@@ -109,14 +109,14 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const ACQ_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const ACQ_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["overview"] },
-  { title: "Catalog", itemIds: ["products", "plans", "forms"] },
+  { title: "Vue d’ensemble", itemIds: ["overview"] },
+  { title: "Catalogue", itemIds: ["products", "plans", "forms"] },
   {
-    title: "Funnel",
+    title: "Entonnoir",
     itemIds: ["prospects", "leads", "applications", "documents"],
   },
   { title: "Commerce", itemIds: ["quotes", "checkout"] },
-  { title: "Journeys & analytics", itemIds: ["journeys", "analytics"] },
+  { title: "Parcours et analytique", itemIds: ["journeys", "analytics"] },
 ];
 
 const READ_ANY = [
@@ -242,7 +242,7 @@ function QueryShell({
 }) {
   if (loading) return <EdgeLoadingState />;
   if (error) {
-    return <EdgeErrorState title="Unavailable" description={errMsg(error)} />;
+    return <EdgeErrorState title="Indisponible" description={errMsg(error)} />;
   }
   if (empty) {
     return <EdgeEmptyState title={emptyTitle} description={emptyDescription} />;
@@ -252,7 +252,7 @@ function QueryShell({
 
 export function EdgeAcquisitionModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading acquisition studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace acquisition…" />}>
       <EdgeAcquisitionStudio />
     </Suspense>
   );
@@ -540,7 +540,7 @@ function EdgeAcquisitionStudio() {
         planForm.priceDisplayRef.trim().length < 2
       ) {
         throw new Error(
-          "AUTHORITATIVE requires priceDisplayRef (never invent amounts).",
+          "AUTHORITATIVE exige priceDisplayRef (jamais de montant inventé).",
         );
       }
       return edgeApi.createAcquisitionPlan({
@@ -576,7 +576,7 @@ function EdgeAcquisitionStudio() {
       setPlanFormError(
         err instanceof Error
           ? err.message
-          : "Failed to create plan presentation",
+          : "Impossible de créer la présentation de plan",
       );
     },
   });
@@ -591,7 +591,7 @@ function EdgeAcquisitionStudio() {
       setPlanFormError(
         err instanceof Error
           ? err.message
-          : "Failed to publish plan presentation",
+          : "Impossible de publier la présentation de plan",
       );
     },
   });
@@ -1045,9 +1045,9 @@ function EdgeAcquisitionStudio() {
 
   return (
     <EdgeStudioShell
-      title="Acquisition studio"
+      title="Espace acquisition"
       domainLabel="Acquisition"
-      description="Customer experience & subscription acquisition. Counts and funnel come from the API only — never fabricated conversion rates."
+      description="Formulaires, candidatures et abonnements issus du site public."
       groups={studioGroups}
       section={activeTab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -1062,25 +1062,25 @@ function EdgeAcquisitionStudio() {
     >
       {activeTab === "overview" && canRead ? (
         <section className="space-y-4" data-testid="acq-overview">
-          <h2 className="type-md font-medium">Acquisition overview</h2>
+          <h2 className="type-md font-medium">Vue d’ensemble de l’acquisition</h2>
           {overviewQ.isLoading ? <EdgeLoadingState /> : null}
           {overviewQ.isError ? (
-            <EdgeErrorState title="Overview unavailable" description={errMsg(overviewQ.error)} />
+            <EdgeErrorState title="Vue d’ensemble indisponible" description={errMsg(overviewQ.error)} />
           ) : null}
           {overview ? (
             <div className="flex flex-wrap gap-2 type-sm">
-              <Badge>Presentations published: {overview.presentationsPublished}</Badge>
-              <Badge>Prospects active: {overview.prospectsActive}</Badge>
-              <Badge>Leads captured: {overview.leadsCaptured}</Badge>
-              <Badge tone="warning">Applications open: {overview.applicationsOpen}</Badge>
-              <Badge tone="warning">Checkouts pending: {overview.checkoutsPending}</Badge>
-              <Badge>Handoffs requested: {overview.handoffsRequested}</Badge>
+              <Badge>Présentations publiées : {overview.presentationsPublished}</Badge>
+              <Badge>Prospects actifs : {overview.prospectsActive}</Badge>
+              <Badge>Prospects capturés : {overview.leadsCaptured}</Badge>
+              <Badge tone="warning">Candidatures ouvertes : {overview.applicationsOpen}</Badge>
+              <Badge tone="warning">Paiements en attente : {overview.checkoutsPending}</Badge>
+              <Badge>Passations demandées : {overview.handoffsRequested}</Badge>
             </div>
           ) : null}
           {!overviewQ.isLoading && !overviewQ.isError && !overview ? (
             <EdgeEmptyState
-              title="No overview payload"
-              description="Counts come from the API only — nothing invented."
+              title="Aucune donnée de vue d’ensemble"
+              description="Chiffres enregistrés par la plateforme."
             />
           ) : null}
         </section>
@@ -1092,17 +1092,17 @@ function EdgeAcquisitionStudio() {
             loading={productsQ.isLoading}
             error={productsQ.isError ? productsQ.error : null}
             empty={!productsQ.isLoading && products.items.length === 0}
-            emptyTitle="No vertical presentations"
-            emptyDescription="Create a presentation linked to a vertical before publishing discovery content."
+            emptyTitle="Aucune présentation de verticale"
+            emptyDescription="Créez une présentation liée à une verticale avant de publier du contenu de découverte."
           >
             <DenseTable
               headers={[
-                "Title",
+                "Titre",
                 "Code",
                 "Slug",
-                "Status",
-                "Locale",
-                "Updated",
+                "Statut",
+                "Langue",
+                "Mis à jour",
                 "Public",
               ]}
               testId="acq-products-table"
@@ -1170,7 +1170,7 @@ function EdgeAcquisitionStudio() {
               </p>
               <dl className="grid gap-2 type-sm md:grid-cols-2">
                 <div>
-                  <dt className="type-xs text-[var(--text-muted)]">Title</dt>
+                  <dt className="type-xs text-[var(--text-muted)]">Titre</dt>
                   <dd className="font-medium">{draftPreview.title}</dd>
                 </div>
                 <div>
@@ -1180,7 +1180,7 @@ function EdgeAcquisitionStudio() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="type-xs text-[var(--text-muted)]">Status</dt>
+                  <dt className="type-xs text-[var(--text-muted)]">Statut</dt>
                   <dd>
                     <Badge tone={statusTone(draftPreview.status)}>
                       {draftPreview.status}
@@ -1188,7 +1188,7 @@ function EdgeAcquisitionStudio() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="type-xs text-[var(--text-muted)]">Locale</dt>
+                  <dt className="type-xs text-[var(--text-muted)]">Langue</dt>
                   <dd>{draftPreview.locale}</dd>
                 </div>
               </dl>
@@ -1203,17 +1203,17 @@ function EdgeAcquisitionStudio() {
           ) : null}
           <EdgePermissionGate permission="platform:acquisition:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create vertical presentation</h3>
+              <h3 className="type-sm font-medium">Créer une présentation de verticale</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <ListOrUuidField
-                  aria-label="Vertical ID"
+                  aria-label="ID de la verticale"
                   value={productForm.productId}
                   onChange={(v) =>
                     setProductForm((f) => ({ ...f, productId: v }))
                   }
                   options={catalogProductOptions}
-                  placeholder="Select vertical"
-                  fallbackPlaceholder="Vertical ID (UUID)"
+                  placeholder="Sélectionner une verticale"
+                  fallbackPlaceholder="ID de la verticale (UUID)"
                 />
                 {(
                   [
@@ -1246,7 +1246,7 @@ function EdgeAcquisitionStudio() {
                 }
                 onClick={() => createProduct.mutate()}
               >
-                Create presentation
+                Créer une présentation
               </Button>
             </div>
           </EdgePermissionGate>
@@ -1259,17 +1259,17 @@ function EdgeAcquisitionStudio() {
             loading={plansQ.isLoading}
             error={plansQ.isError ? plansQ.error : null}
             empty={!plansQ.isLoading && plans.items.length === 0}
-            emptyTitle="No plan presentations"
-            emptyDescription="Plan presentations surface commercial plans for discovery and checkout."
+            emptyTitle="Aucune présentation de plan"
+            emptyDescription="Les présentations de plan exposent les plans commerciaux pour la découverte et le paiement."
           >
             <DenseTable
               headers={[
-                "Title",
+                "Titre",
                 "Code",
-                "Price mode",
-                "Currency",
-                "Features",
-                "Status",
+                "Mode de prix",
+                "Devise",
+                "Fonctionnalités",
+                "Statut",
                 "Actions",
               ]}
               testId="acq-plans-table"
@@ -1307,7 +1307,7 @@ function EdgeAcquisitionStudio() {
                               publishPlanPresentation.mutate(p.id);
                             }}
                           >
-                            Publish
+                            Publier
                           </Button>
                         </EdgePermissionGate>
                       ) : (
@@ -1321,10 +1321,9 @@ function EdgeAcquisitionStudio() {
           </QueryShell>
           <EdgePermissionGate permission="platform:acquisition:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create plan presentation</h3>
+              <h3 className="type-sm font-medium">Créer une présentation de plan</h3>
               <p className="type-xs text-[var(--text-muted)]">
-                Public compare uses featuresDisplay. AUTHORITATIVE requires
-                priceDisplayRef. Publish needs commercial plan PUBLISHED.
+                La comparaison publique utilise featuresDisplay. AUTHORITATIVE exige priceDisplayRef. La publication exige un plan commercial PUBLISHED.
               </p>
               {planFormError ? (
                 <p className="type-sm text-[var(--danger)]" role="alert">
@@ -1344,14 +1343,14 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="code"
-                  aria-label="plan code"
+                  aria-label="code du plan"
                   value={planForm.code}
                   onChange={(e) => setPlanForm((f) => ({ ...f, code: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="plan title"
+                  aria-label="titre du plan"
                   value={planForm.title}
                   onChange={(e) => setPlanForm((f) => ({ ...f, title: e.target.value }))}
                 />
@@ -1373,7 +1372,7 @@ function EdgeAcquisitionStudio() {
                 </Select>
                 <input
                   className={fieldControlClass}
-                  placeholder="priceDisplayRef (required if AUTHORITATIVE)"
+                  placeholder="priceDisplayRef (obligatoire si AUTHORITATIVE)"
                   aria-label="priceDisplayRef"
                   value={planForm.priceDisplayRef}
                   onChange={(e) =>
@@ -1385,8 +1384,8 @@ function EdgeAcquisitionStudio() {
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="Vertical presentation ID (optional)"
-                  aria-label="Vertical presentation ID"
+                  placeholder="ID de la présentation de verticale (facultatif)"
+                  aria-label="ID de la présentation de verticale"
                   value={planForm.productPresentationId}
                   onChange={(e) =>
                     setPlanForm((f) => ({
@@ -1425,7 +1424,7 @@ function EdgeAcquisitionStudio() {
               />
               <textarea
                 className={`${fieldControlClass} min-h-[96px] font-mono type-xs`}
-                placeholder='featuresDisplay — one per line, or JSON array e.g. ["identity","pharmacy","pos"]'
+                placeholder='featuresDisplay — une par ligne, ou tableau JSON, ex. ["identity","pharmacy","pos"]'
                 aria-label="featuresDisplay"
                 value={planForm.featuresDisplay}
                 onChange={(e) =>
@@ -1448,7 +1447,7 @@ function EdgeAcquisitionStudio() {
                   createPlan.mutate();
                 }}
               >
-                Create plan presentation
+                Créer une présentation de plan
               </Button>
             </div>
           </EdgePermissionGate>
@@ -1461,11 +1460,11 @@ function EdgeAcquisitionStudio() {
             loading={formsQ.isLoading}
             error={formsQ.isError ? formsQ.error : null}
             empty={!formsQ.isLoading && forms.items.length === 0}
-            emptyTitle="No form schemas"
-            emptyDescription="Create a schema, draft a version (JSON sections/fields), then publish."
+            emptyTitle="Aucun schéma de formulaire"
+            emptyDescription="Créez un schéma, préparez une version (sections/champs JSON), puis publiez."
           >
             <DenseTable
-              headers={["Name", "Code", "Status", "Published version", "Updated"]}
+              headers={["Nom", "Code", "Statut", "Version publiée", "Mis à jour"]}
               testId="acq-forms-table"
             >
               {forms.items.map((f) => (
@@ -1498,16 +1497,16 @@ function EdgeAcquisitionStudio() {
             className="space-y-3 border-t border-[var(--border)] pt-4"
             data-testid="acq-form-publications"
           >
-            <h3 className="type-sm font-medium">Public form publications (get-started)</h3>
+            <h3 className="type-sm font-medium">Publications publiques de formulaires (démarrage)</h3>
             <p className="type-xs text-[var(--text-muted)]">
               Slugs PreferApi du site marketing — ACTIVE / SUSPENDED / RETIRED.
             </p>
             {formPublicationsQ.isLoading ? <EdgeLoadingState /> : null}
             {formPublicationsQ.isError ? (
-              <EdgeErrorState description="Unable to load form publications." />
+              <EdgeErrorState description="Impossible de charger les publications de formulaires." />
             ) : null}
             <DenseTable
-              headers={["Slug", "Channel", "Status", "Schema", "Actions"]}
+              headers={["Slug", "Canal", "Statut", "Schéma", "Actions"]}
               testId="acq-form-publications-table"
             >
               {(formPublicationsQ.data ?? []).map((pub: FormPublication) => (
@@ -1542,7 +1541,7 @@ function EdgeAcquisitionStudio() {
                               })
                             }
                           >
-                            Activate
+                            Activer
                           </Button>
                         ) : null}
                         {pub.status === "ACTIVE" ? (
@@ -1558,7 +1557,7 @@ function EdgeAcquisitionStudio() {
                               })
                             }
                           >
-                            Suspend
+                            Suspendre
                           </Button>
                         ) : null}
                       </div>
@@ -1570,7 +1569,7 @@ function EdgeAcquisitionStudio() {
           </div>
 
           <div className="space-y-4 border-t border-[var(--border)] pt-4">
-            <h3 className="type-sm font-medium">Form builder</h3>
+            <h3 className="type-sm font-medium">Créateur de formulaires</h3>
             <p className="type-sm text-[var(--text-muted)]">
               Éditeur contraint : JSON sections/fields uniquement — pas de JavaScript arbitraire.
               {selectedFormId ? (
@@ -1586,7 +1585,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="code"
-                  aria-label="form schema code"
+                  aria-label="code du schéma de formulaire"
                   value={formSchemaForm.code}
                   onChange={(e) =>
                     setFormSchemaForm((f) => ({ ...f, code: e.target.value }))
@@ -1595,7 +1594,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="name"
-                  aria-label="form schema name"
+                  aria-label="nom du schéma de formulaire"
                   value={formSchemaForm.name}
                   onChange={(e) =>
                     setFormSchemaForm((f) => ({ ...f, name: e.target.value }))
@@ -1604,7 +1603,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="description"
-                  aria-label="form schema description"
+                  aria-label="description du schéma de formulaire"
                   value={formSchemaForm.description}
                   onChange={(e) =>
                     setFormSchemaForm((f) => ({ ...f, description: e.target.value }))
@@ -1620,27 +1619,27 @@ function EdgeAcquisitionStudio() {
                 }
                 onClick={() => createFormSchema.mutate()}
               >
-                Create schema
+                Créer un schéma
               </Button>
 
               <div
                 className="space-y-3 border-t border-[var(--border)] pt-4"
                 data-testid="acq-form-from-contract"
               >
-                <h4 className="type-sm font-medium">From vertical contract template</h4>
+                <h4 className="type-sm font-medium">À partir du modèle de contrat de la verticale</h4>
                 <p className="type-xs text-[var(--text-muted)]">
                   Brouillon via POST /forms/from-contract — non publié automatiquement.
                 </p>
                 <div className="grid gap-3 md:grid-cols-2">
                   <ListOrUuidField
-                    aria-label="Contract form vertical ID"
+                    aria-label="ID de la verticale du formulaire de contrat"
                     value={fromContractForm.productId}
                     onChange={(v) =>
                       setFromContractForm((f) => ({ ...f, productId: v }))
                     }
                     options={catalogProductOptions}
-                    placeholder="Select vertical"
-                    fallbackPlaceholder="Vertical ID (UUID)"
+                    placeholder="Sélectionner une verticale"
+                    fallbackPlaceholder="ID de la verticale (UUID)"
                   />
                   <input
                     className={fieldControlClass}
@@ -1657,7 +1656,7 @@ function EdgeAcquisitionStudio() {
                   <input
                     className={fieldControlClass}
                     placeholder="code"
-                    aria-label="contract form code"
+                    aria-label="code du formulaire de contrat"
                     value={fromContractForm.code}
                     onChange={(e) =>
                       setFromContractForm((f) => ({ ...f, code: e.target.value }))
@@ -1666,7 +1665,7 @@ function EdgeAcquisitionStudio() {
                   <input
                     className={fieldControlClass}
                     placeholder="name"
-                    aria-label="contract form name"
+                    aria-label="nom du formulaire de contrat"
                     value={fromContractForm.name}
                     onChange={(e) =>
                       setFromContractForm((f) => ({ ...f, name: e.target.value }))
@@ -1685,12 +1684,12 @@ function EdgeAcquisitionStudio() {
                   }
                   onClick={() => createFormFromContract.mutate()}
                 >
-                  Instantiate from contract
+                  Instancier depuis le contrat
                 </Button>
               </div>
 
               <label className="block type-xs text-[var(--text-muted)]" htmlFor="acq-schema-json">
-                Draft version schemaDefinition (JSON)
+                schemaDefinition de la version brouillon (JSON)
               </label>
               <textarea
                 id="acq-schema-json"
@@ -1705,13 +1704,13 @@ function EdgeAcquisitionStudio() {
                   disabled={createFormVersion.isPending || selectedFormId.trim().length < 8}
                   onClick={() => createFormVersion.mutate()}
                 >
-                  Create draft version
+                  Créer une version brouillon
                 </Button>
               </div>
               {draftVersionId ? (
                 <div className="space-y-3" data-testid="acq-form-draft-preview">
                   <p className="type-sm text-[var(--text-muted)]">
-                    Draft version id: <code>{draftVersionId}</code>
+                    ID de la version brouillon : <code>{draftVersionId}</code>
                   </p>
                   <p className="type-xs text-[var(--text-muted)]">
                     Prévisualisation schéma (brouillon) — PUBLISH reste une action séparée.
@@ -1721,12 +1720,12 @@ function EdgeAcquisitionStudio() {
                   </pre>
                   {canFormsPublish ? (
                     <div className="space-y-3">
-                      <h4 className="type-sm font-medium">Publish (channel + publicSlug)</h4>
+                      <h4 className="type-sm font-medium">Publier (canal + publicSlug)</h4>
                       <div className="grid gap-3 md:grid-cols-2">
                         <input
                           className={fieldControlClass}
-                          placeholder="channel (PUBLIC_WEB)"
-                          aria-label="publish channel"
+                          placeholder="canal (PUBLIC_WEB)"
+                          aria-label="canal de publication"
                           value={publishForm.channel}
                           onChange={(e) =>
                             setPublishForm((f) => ({ ...f, channel: e.target.value }))
@@ -1734,8 +1733,8 @@ function EdgeAcquisitionStudio() {
                         />
                         <input
                           className={fieldControlClass}
-                          placeholder="publicSlug (required for public apply)"
-                          aria-label="publish publicSlug"
+                          placeholder="publicSlug (obligatoire pour une candidature publique)"
+                          aria-label="publicSlug de publication"
                           value={publishForm.publicSlug}
                           onChange={(e) =>
                             setPublishForm((f) => ({
@@ -1763,7 +1762,7 @@ function EdgeAcquisitionStudio() {
                           }
                         }}
                       >
-                        Publish version
+                        Publier la version
                       </Button>
                     </div>
                   ) : null}
@@ -1785,11 +1784,11 @@ function EdgeAcquisitionStudio() {
             loading={prospectsQ.isLoading}
             error={prospectsQ.isError ? prospectsQ.error : null}
             empty={!prospectsQ.isLoading && prospects.items.length === 0}
-            emptyTitle="No prospects"
-            emptyDescription="Prospects appear after lead capture or manual create."
+            emptyTitle="Aucun prospect"
+            emptyDescription="Les prospects apparaissent après une capture ou une création manuelle."
           >
             <DenseTable
-              headers={["Email", "Name", "Company", "Status", "Created"]}
+              headers={["E-mail", "Nom", "Entreprise", "Statut", "Créé"]}
               testId="acq-prospects-table"
             >
               {prospects.items.map((p) => (
@@ -1814,7 +1813,7 @@ function EdgeAcquisitionStudio() {
               className="space-y-3 border-t border-[var(--border)] pt-4"
               data-testid="acq-prospect-transition"
             >
-              <h3 className="type-sm font-medium">Prospect transition</h3>
+              <h3 className="type-sm font-medium">Transition du prospect</h3>
               <p className="type-xs text-[var(--text-muted)]">
                 POST transition — statut issu uniquement de la réponse API après refetch.
               </p>
@@ -1822,13 +1821,13 @@ function EdgeAcquisitionStudio() {
                 {prospects.items.length ? (
                   <Select
                     className={fieldControlClass}
-                    aria-label="transition prospectId"
+                    aria-label="prospectId de la transition"
                     value={prospectTransition.id}
                     onChange={(e) =>
                       setProspectTransition((f) => ({ ...f, id: e.target.value }))
                     }
                   >
-                    <option value="">Select prospect</option>
+                    <option value="">Sélectionner un prospect</option>
                     {prospects.items.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.emailNormalized}
@@ -1840,7 +1839,7 @@ function EdgeAcquisitionStudio() {
                   <input
                     className={fieldControlClass}
                     placeholder="prospectId"
-                    aria-label="transition prospectId"
+                    aria-label="prospectId de la transition"
                     value={prospectTransition.id}
                     onChange={(e) =>
                       setProspectTransition((f) => ({ ...f, id: e.target.value }))
@@ -1850,7 +1849,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="toStatus (ex. ENGAGED)"
-                  aria-label="transition toStatus"
+                  aria-label="toStatus de la transition"
                   value={prospectTransition.toStatus}
                   onChange={(e) =>
                     setProspectTransition((f) => ({ ...f, toStatus: e.target.value }))
@@ -1868,12 +1867,12 @@ function EdgeAcquisitionStudio() {
               </div>
             </div>
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create prospect</h3>
+              <h3 className="type-sm font-medium">Créer un prospect</h3>
               <div className="grid gap-3 md:grid-cols-3">
                 <input
                   className={fieldControlClass}
                   placeholder="email"
-                  aria-label="prospect email"
+                  aria-label="e-mail du prospect"
                   value={prospectForm.email}
                   onChange={(e) =>
                     setProspectForm((f) => ({ ...f, email: e.target.value }))
@@ -1882,7 +1881,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="displayName"
-                  aria-label="prospect displayName"
+                  aria-label="nom affiché du prospect"
                   value={prospectForm.displayName}
                   onChange={(e) =>
                     setProspectForm((f) => ({ ...f, displayName: e.target.value }))
@@ -1891,7 +1890,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="companyName"
-                  aria-label="prospect companyName"
+                  aria-label="nom de l’entreprise du prospect"
                   value={prospectForm.companyName}
                   onChange={(e) =>
                     setProspectForm((f) => ({ ...f, companyName: e.target.value }))
@@ -1903,7 +1902,7 @@ function EdgeAcquisitionStudio() {
                 disabled={createProspect.isPending || prospectForm.email.trim().length < 3}
                 onClick={() => createProspect.mutate()}
               >
-                Create prospect
+                Créer un prospect
               </Button>
             </div>
           </EdgePermissionGate>
@@ -1919,13 +1918,13 @@ function EdgeAcquisitionStudio() {
             loading={leadsQ.isLoading}
             error={leadsQ.isError ? leadsQ.error : null}
             empty={!leadsQ.isLoading && leads.items.length === 0}
-            emptyTitle="No leads"
+            emptyTitle="Aucun prospect"
             emptyDescription="Aucun lead renvoyé par l’API."
           >
             <DenseTable
               headers={[
-                "Email",
-                "Status",
+                "E-mail",
+                "Statut",
                 "Source",
                 "Prospect",
                 "Score",
@@ -1964,7 +1963,7 @@ function EdgeAcquisitionStudio() {
                             promoteLead.mutate(l.id);
                           }}
                         >
-                          Promote
+                          Promouvoir
                         </Button>
                       ) : (
                         <span className="type-xs text-[var(--text-muted)]">—</span>
@@ -1977,12 +1976,12 @@ function EdgeAcquisitionStudio() {
           </QueryShell>
           <EdgePermissionGate permission="platform:acquisition:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Capture lead (admin)</h3>
+              <h3 className="type-sm font-medium">Capturer un prospect (admin)</h3>
               <div className="grid gap-3 md:grid-cols-3">
                 <input
                   className={fieldControlClass}
                   placeholder="email"
-                  aria-label="lead email"
+                  aria-label="e-mail du prospect"
                   value={leadCaptureForm.email}
                   onChange={(e) =>
                     setLeadCaptureForm((f) => ({ ...f, email: e.target.value }))
@@ -1991,7 +1990,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="sourceType (MANUAL)"
-                  aria-label="lead sourceType"
+                  aria-label="sourceType du prospect"
                   value={leadCaptureForm.sourceType}
                   onChange={(e) =>
                     setLeadCaptureForm((f) => ({ ...f, sourceType: e.target.value }))
@@ -1999,8 +1998,8 @@ function EdgeAcquisitionStudio() {
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="sourceRef (optional)"
-                  aria-label="lead sourceRef"
+                  placeholder="sourceRef (facultatif)"
+                  aria-label="sourceRef du prospect"
                   value={leadCaptureForm.sourceRef}
                   onChange={(e) =>
                     setLeadCaptureForm((f) => ({ ...f, sourceRef: e.target.value }))
@@ -2014,7 +2013,7 @@ function EdgeAcquisitionStudio() {
                 }
                 onClick={() => captureLead.mutate()}
               >
-                Capture lead
+                Capturer un prospect
               </Button>
             </div>
           </EdgePermissionGate>
@@ -2023,16 +2022,16 @@ function EdgeAcquisitionStudio() {
 
       {activeTab === "applications" && canRead ? (
         <section className="space-y-4" data-testid="acq-applications">
-          <h2 className="type-md font-medium">Application inbox</h2>
+          <h2 className="type-md font-medium">Boîte des candidatures</h2>
           <QueryShell
             loading={applicationsQ.isLoading}
             error={applicationsQ.isError ? applicationsQ.error : null}
             empty={!applicationsQ.isLoading && applications.items.length === 0}
-            emptyTitle="No applications"
+            emptyTitle="Aucune candidature"
             emptyDescription="Inbox vide — les dossiers apparaîtront après soumission."
           >
             <DenseTable
-              headers={["Number", "Prospect", "Status", "Submitted", "Actions"]}
+              headers={["Nombre", "Prospect", "Statut", "Soumise", "Actions"]}
               testId="acq-applications-table"
             >
               {applications.items.map((a) => (
@@ -2068,7 +2067,7 @@ function EdgeAcquisitionStudio() {
                                 );
                               }}
                             >
-                              Resume
+                              Reprendre
                             </Button>
                             <Button
                               type="button"
@@ -2076,7 +2075,7 @@ function EdgeAcquisitionStudio() {
                               disabled={submitApp.isPending}
                               onClick={() => submitApp.mutate(a.id)}
                             >
-                              Submit
+                              Soumettre
                             </Button>
                           </>
                         ) : null}
@@ -2091,7 +2090,7 @@ function EdgeAcquisitionStudio() {
                               transitionApp.mutate({ id: a.id, toStatus: "IN_REVIEW" })
                             }
                           >
-                            Start review
+                            Démarrer la revue
                           </Button>
                         ) : null}
                         {["IN_REVIEW", "QUALIFICATION_PENDING"].includes(String(a.status)) ? (
@@ -2104,7 +2103,7 @@ function EdgeAcquisitionStudio() {
                                 transitionApp.mutate({ id: a.id, toStatus: "APPROVED" })
                               }
                             >
-                              Approve
+                              Approuver
                             </Button>
                             <Button
                               type="button"
@@ -2115,7 +2114,7 @@ function EdgeAcquisitionStudio() {
                                 transitionApp.mutate({ id: a.id, toStatus: "REJECTED" })
                               }
                             >
-                              Reject
+                              Rejeter
                             </Button>
                             <Button
                               type="button"
@@ -2124,7 +2123,7 @@ function EdgeAcquisitionStudio() {
                               disabled={requestInfo.isPending}
                               onClick={() => requestInfo.mutate(a.id)}
                             >
-                              Request info
+                              Demander des informations
                             </Button>
                           </>
                         ) : null}
@@ -2143,7 +2142,7 @@ function EdgeAcquisitionStudio() {
                 data-testid="acq-draft-resume"
               >
                 <h3 className="type-sm font-medium">
-                  Draft resume — answers JSON ({draftAppId})
+                  Reprise du brouillon — réponses JSON ({draftAppId})
                 </h3>
                 <p className="type-xs text-[var(--text-muted)]">
                   Pas de getApplication dédié : réponses chargées depuis l&apos;état local /
@@ -2152,7 +2151,7 @@ function EdgeAcquisitionStudio() {
                 </p>
                 <textarea
                   className={`${fieldControlClass} min-h-[10rem] font-mono type-xs`}
-                  aria-label="draft answers JSON"
+                  aria-label="réponses brouillon (JSON)"
                   value={draftAnswersJson}
                   onChange={(e) => setDraftAnswersJson(e.target.value)}
                 />
@@ -2172,7 +2171,7 @@ function EdgeAcquisitionStudio() {
                       try {
                         parsed = JSON.parse(draftAnswersJson) as Record<string, unknown>;
                       } catch {
-                        setDraftSaveError("Answers JSON invalide");
+                        setDraftSaveError("JSON des réponses non valide");
                         return;
                       }
                       if (
@@ -2191,7 +2190,7 @@ function EdgeAcquisitionStudio() {
                       });
                     }}
                   >
-                    Save answers
+                    Enregistrer les réponses
                   </Button>
                   <Button
                     type="button"
@@ -2202,7 +2201,7 @@ function EdgeAcquisitionStudio() {
                       setDraftSaveError(null);
                     }}
                   >
-                    Close
+                    Clôturer
                   </Button>
                 </div>
               </div>
@@ -2220,11 +2219,11 @@ function EdgeAcquisitionStudio() {
             loading={documentsQ.isLoading}
             error={documentsQ.isError ? documentsQ.error : null}
             empty={!documentsQ.isLoading && documents.items.length === 0}
-            emptyTitle="No document references"
+            emptyTitle="Aucune référence de document"
             emptyDescription="Aucune référence document renvoyée par l’API — rien n’est inventé."
           >
             <DenseTable
-              headers={["Type", "Application", "Storage", "File", "Status", "Actions"]}
+              headers={["Type", "Candidature", "Stockage", "Fichier", "Statut", "Actions"]}
               testId="acq-documents-table"
             >
               {documents.items.map((d) => (
@@ -2251,7 +2250,7 @@ function EdgeAcquisitionStudio() {
                             reviewDoc.mutate({ id: d.id, decision: "ACCEPTED" })
                           }
                         >
-                          Accept
+                          Accepter
                         </Button>
                         <Button
                           type="button"
@@ -2262,7 +2261,7 @@ function EdgeAcquisitionStudio() {
                             reviewDoc.mutate({ id: d.id, decision: "REJECTED" })
                           }
                         >
-                          Reject
+                          Rejeter
                         </Button>
                       </div>
                     </EdgePermissionGate>
@@ -2273,20 +2272,20 @@ function EdgeAcquisitionStudio() {
           </QueryShell>
           <EdgePermissionGate permission="platform:acquisition:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Register document reference</h3>
+              <h3 className="type-sm font-medium">Enregistrer une référence de document</h3>
               <p className="type-xs text-[var(--text-muted)]">
                 Métadonnées fichier uniquement — jamais d&apos;upload binaire vers une URL
                 publique. storageKey privé + privateLocator edge-private://.
               </p>
               <div className="grid gap-3 md:grid-cols-2">
                 <ListOrUuidField
-                  aria-label="document applicationId"
+                  aria-label="applicationId du document"
                   value={docForm.applicationId}
                   onChange={(v) =>
                     setDocForm((f) => ({ ...f, applicationId: v }))
                   }
                   options={applicationPickOptions}
-                  placeholder="Select application"
+                  placeholder="Sélectionner une candidature"
                   fallbackPlaceholder="applicationId"
                 />
                 <input
@@ -2301,7 +2300,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   type="file"
-                  aria-label="document file metadata"
+                  aria-label="métadonnées du fichier"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
@@ -2318,7 +2317,7 @@ function EdgeAcquisitionStudio() {
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="storageKey (private)"
+                  placeholder="storageKey (privé)"
                   aria-label="storageKey"
                   value={docForm.storageKey}
                   onChange={(e) => {
@@ -2373,7 +2372,7 @@ function EdgeAcquisitionStudio() {
                 }
                 onClick={() => registerDoc.mutate()}
               >
-                Register document reference
+                Enregistrer une référence de document
               </Button>
             </div>
           </EdgePermissionGate>
@@ -2391,11 +2390,11 @@ function EdgeAcquisitionStudio() {
             loading={quotationsQ.isLoading}
             error={quotationsQ.isError ? quotationsQ.error : null}
             empty={!quotationsQ.isLoading && quotations.items.length === 0}
-            emptyTitle="No quote requests"
+            emptyTitle="Aucune demande de devis"
             emptyDescription="Aucune demande de devis renvoyée par l’API."
           >
             <DenseTable
-              headers={["Id", "Prospect", "Application", "Status", "Notes", "Created"]}
+              headers={["ID", "Prospect", "Candidature", "Statut", "Notes", "Créé"]}
               testId="acq-quotes-table"
             >
               {quotations.items.map((q) => (
@@ -2420,12 +2419,12 @@ function EdgeAcquisitionStudio() {
           </QueryShell>
           <EdgePermissionGate permission="platform:acquisition:quotes:manage">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create quote request</h3>
+              <h3 className="type-sm font-medium">Créer une demande de devis</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="prospectId"
-                  aria-label="quote prospectId"
+                  aria-label="prospectId du devis"
                   value={quoteForm.prospectId}
                   onChange={(e) =>
                     setQuoteForm((f) => ({ ...f, prospectId: e.target.value }))
@@ -2434,7 +2433,7 @@ function EdgeAcquisitionStudio() {
                 <input
                   className={fieldControlClass}
                   placeholder="notes"
-                  aria-label="quote notes"
+                  aria-label="notes du devis"
                   value={quoteForm.notes}
                   onChange={(e) =>
                     setQuoteForm((f) => ({ ...f, notes: e.target.value }))
@@ -2448,7 +2447,7 @@ function EdgeAcquisitionStudio() {
                 }
                 onClick={() => createQuote.mutate()}
               >
-                Create quote request
+                Créer une demande de devis
               </Button>
             </div>
           </EdgePermissionGate>
@@ -2469,11 +2468,11 @@ function EdgeAcquisitionStudio() {
             loading={checkoutsQ.isLoading}
             error={checkoutsQ.isError ? checkoutsQ.error : null}
             empty={!checkoutsQ.isLoading && checkouts.items.length === 0}
-            emptyTitle="No checkout sessions"
+            emptyTitle="Aucune session de paiement"
             emptyDescription="Aucune session checkout renvoyée par l’API."
           >
             <DenseTable
-              headers={["Id", "Prospect", "Application", "Status", "Billing ref", "Select"]}
+              headers={["ID", "Prospect", "Candidature", "Statut", "Réf. de facturation", "Sélectionner"]}
               testId="acq-checkouts-table"
             >
               {checkouts.items.map((c) => (
@@ -2503,7 +2502,7 @@ function EdgeAcquisitionStudio() {
                         }));
                       }}
                     >
-                      {selectedCheckoutId === c.id ? "Selected" : "Select"}
+                      {selectedCheckoutId === c.id ? "Sélectionné" : "Sélectionner"}
                     </Button>
                   </td>
                 </tr>
@@ -2516,7 +2515,7 @@ function EdgeAcquisitionStudio() {
               className="space-y-3 border border-[var(--border)] p-4"
               data-testid="acq-checkout-payment"
             >
-              <h3 className="type-sm font-medium">Payment (P6 refs only)</h3>
+              <h3 className="type-sm font-medium">Paiement (réf. P6 uniquement)</h3>
               <p className="type-xs text-[var(--text-muted)]">
                 Aucun champ carte / CVV. Initiate via P6 ou fallback attach payment
                 reference.
@@ -2533,11 +2532,11 @@ function EdgeAcquisitionStudio() {
                       <dd className="font-mono type-xs break-all">{selectedCheckoutId}</dd>
                     </div>
                     <div>
-                      <dt className="text-[var(--text-muted)]">Status</dt>
+                      <dt className="text-[var(--text-muted)]">Statut</dt>
                       <dd>{selectedCheckout?.status ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="text-[var(--text-muted)]">paymentIntentRef / billing</dt>
+                      <dt className="text-[var(--text-muted)]">paymentIntentRef / facturation</dt>
                       <dd className="font-mono type-xs break-all">
                         {(selectedCheckout?.billingSessionRef ??
                           paymentForm.paymentIntentRef) ||
@@ -2561,7 +2560,7 @@ function EdgeAcquisitionStudio() {
                     <input
                       className={fieldControlClass}
                       placeholder="amount"
-                      aria-label="payment amount"
+                      aria-label="montant du paiement"
                       value={paymentForm.amount}
                       onChange={(e) =>
                         setPaymentForm((f) => ({ ...f, amount: e.target.value }))
@@ -2570,7 +2569,7 @@ function EdgeAcquisitionStudio() {
                     <input
                       className={fieldControlClass}
                       placeholder="currency"
-                      aria-label="payment currency"
+                      aria-label="devise du paiement"
                       value={paymentForm.currency}
                       onChange={(e) =>
                         setPaymentForm((f) => ({ ...f, currency: e.target.value }))
@@ -2578,8 +2577,8 @@ function EdgeAcquisitionStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="paymentIntentRef (fallback attach)"
-                      aria-label="paymentIntentRef fallback"
+                      placeholder="paymentIntentRef (rattachement de secours)"
+                      aria-label="paymentIntentRef de secours"
                       value={paymentForm.paymentIntentRef}
                       onChange={(e) =>
                         setPaymentForm((f) => ({
@@ -2600,7 +2599,7 @@ function EdgeAcquisitionStudio() {
                       }
                       onClick={() => initiatePayment.mutate(selectedCheckoutId)}
                     >
-                      Initiate payment
+                      Lancer le paiement
                     </Button>
                     <Button
                       type="button"
@@ -2613,7 +2612,7 @@ function EdgeAcquisitionStudio() {
                         })
                       }
                     >
-                      Record failure
+                      Consigner l’échec
                     </Button>
                     <Button
                       type="button"
@@ -2626,7 +2625,7 @@ function EdgeAcquisitionStudio() {
                         })
                       }
                     >
-                      Record captured
+                      Consigner la capture
                     </Button>
                   </div>
                   {paymentActionResult ? (
@@ -2639,16 +2638,16 @@ function EdgeAcquisitionStudio() {
             </div>
           </EdgePermissionGate>
 
-          <h3 className="type-sm font-medium">Subscription handoffs</h3>
+          <h3 className="type-sm font-medium">Passations d’abonnement</h3>
           <QueryShell
             loading={handoffsQ.isLoading}
             error={handoffsQ.isError ? handoffsQ.error : null}
             empty={!handoffsQ.isLoading && handoffs.items.length === 0}
-            emptyTitle="No handoffs"
+            emptyTitle="Aucune passation"
             emptyDescription="Aucun handoff renvoyé — jamais marqué « provisionné » sans API."
           >
             <DenseTable
-              headers={["Id", "Prospect", "Checkout", "Status", "Subscription", "Updated"]}
+              headers={["ID", "Prospect", "Paiement", "Statut", "Abonnement", "Mis à jour"]}
               testId="acq-handoffs-table"
             >
               {handoffs.items.map((h) => (
@@ -2674,19 +2673,19 @@ function EdgeAcquisitionStudio() {
 
           <EdgePermissionGate permission="platform:acquisition:checkout:operate">
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create checkout session</h3>
+              <h3 className="type-sm font-medium">Créer une session de paiement</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="prospectId"
-                  aria-label="checkout prospectId"
+                  aria-label="prospectId du paiement"
                   value={checkoutForm.prospectId}
                   onChange={(e) =>
                     setCheckoutForm((f) => ({ ...f, prospectId: e.target.value }))
                   }
                 />
                 <ListOrUuidField
-                  aria-label="checkout applicationId"
+                  aria-label="applicationId du paiement"
                   value={checkoutForm.applicationId}
                   onChange={(v) =>
                     setCheckoutForm((f) => ({
@@ -2695,13 +2694,13 @@ function EdgeAcquisitionStudio() {
                     }))
                   }
                   options={applicationPickOptions}
-                  placeholder="Select application (optional)"
-                  fallbackPlaceholder="applicationId (optional)"
+                  placeholder="Sélectionner une candidature (facultatif)"
+                  fallbackPlaceholder="applicationId (facultatif)"
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="idempotencyKey (auto if empty)"
-                  aria-label="checkout idempotencyKey"
+                  placeholder="idempotencyKey (automatique si vide)"
+                  aria-label="idempotencyKey du paiement"
                   value={checkoutForm.idempotencyKey}
                   onChange={(e) =>
                     setCheckoutForm((f) => ({
@@ -2718,7 +2717,7 @@ function EdgeAcquisitionStudio() {
                 }
                 onClick={() => createCheckout.mutate()}
               >
-                Create checkout session
+                Créer une session de paiement
               </Button>
             </div>
           </EdgePermissionGate>
@@ -2735,15 +2734,15 @@ function EdgeAcquisitionStudio() {
           <div className="flex flex-wrap items-end gap-2">
             <div className="grow max-w-md">
               <label className="type-xs text-[var(--text-muted)]" htmlFor="acq-journey-app">
-                Application id
+                ID de la candidature
               </label>
               <ListOrUuidField
                 id="acq-journey-app"
                 value={journeyAppId}
                 onChange={setJourneyAppId}
                 options={applicationPickOptions}
-                placeholder="Select application"
-                fallbackPlaceholder="UUID application"
+                placeholder="Sélectionner une candidature"
+                fallbackPlaceholder="UUID de la candidature"
               />
             </div>
             <Button
@@ -2751,7 +2750,7 @@ function EdgeAcquisitionStudio() {
               onClick={() => setJourneyLookupId(journeyAppId.trim())}
               disabled={journeyAppId.trim().length < 8}
             >
-              Load journey
+              Charger le parcours
             </Button>
           </div>
           {journeyLookupId ? (
@@ -2759,15 +2758,15 @@ function EdgeAcquisitionStudio() {
               loading={journeyQ.isLoading}
               error={journeyQ.isError ? journeyQ.error : null}
               empty={!journeyQ.isLoading && !journey}
-              emptyTitle="No journey for this application"
+              emptyTitle="Aucun parcours pour cette candidature"
               emptyDescription="Aucune instance de parcours liée — l’API ne fabrique pas de journey."
             >
               {journey ? (
                 <div className="space-y-3 type-sm">
                   <div className="flex flex-wrap gap-2">
                     <Badge tone={statusTone(journey.status)}>{journey.status}</Badge>
-                    <Badge>Step: {journey.currentStepKey ?? "—"}</Badge>
-                    <Badge>Id: {journey.id}</Badge>
+                    <Badge>Étape : {journey.currentStepKey ?? "—"}</Badge>
+                    <Badge>ID : {journey.id}</Badge>
                   </div>
                   <EdgePermissionGate permission="platform:acquisition:governance:manage">
                     <Button
@@ -2778,7 +2777,7 @@ function EdgeAcquisitionStudio() {
                         advanceJourney.mutate({ id: journey.id, complete: true })
                       }
                     >
-                      Mark complete
+                      Marquer comme terminé
                     </Button>
                   </EdgePermissionGate>
                   {!canGovernance ? (
@@ -2791,8 +2790,8 @@ function EdgeAcquisitionStudio() {
             </QueryShell>
           ) : (
             <EdgeEmptyState
-              title="Lookup a journey"
-              description="Saisissez un applicationId pour interroger l’API."
+              title="Rechercher un parcours"
+              description="Saisissez une référence de candidature pour la rechercher."
             />
           )}
         </section>
@@ -2802,16 +2801,16 @@ function EdgeAcquisitionStudio() {
         <section className="space-y-4" data-testid="acq-analytics">
           {!canAnalytics ? (
             <EdgeForbiddenState
-              title="Analytics"
+              title="Analytique"
               description="platform:acquisition:analytics:read requis."
             />
           ) : (
             <>
-              <h2 className="type-md font-medium">Conversion funnel</h2>
+              <h2 className="type-md font-medium">Entonnoir de conversion</h2>
               {funnelQ.isLoading ? <EdgeLoadingState /> : null}
               {funnelQ.isError ? (
                 <EdgeErrorState
-                  title="Funnel unavailable"
+                  title="Entonnoir indisponible"
                   description={errMsg(funnelQ.error)}
                 />
               ) : null}
@@ -2820,14 +2819,14 @@ function EdgeAcquisitionStudio() {
                   {funnel.note ? (
                     <p className="text-[var(--text-muted)]">{funnel.note}</p>
                   ) : null}
-                  <Badge>Total events: {funnel.totalEvents}</Badge>
+                  <Badge>Total des événements : {funnel.totalEvents}</Badge>
                   {Object.keys(funnel.countsByEventName ?? {}).length === 0 ? (
                     <EdgeEmptyState
-                      title="No analytics events"
+                      title="Aucun événement analytique"
                       description="Agrégats honnêtes uniquement — zéro n’est pas une conversion inventée."
                     />
                   ) : (
-                    <DenseTable headers={["Event", "Count"]} testId="acq-funnel-table">
+                    <DenseTable headers={["Événement", "Nombre"]} testId="acq-funnel-table">
                       {Object.entries(funnel.countsByEventName)
                         .sort((a, b) => b[1] - a[1])
                         .map(([name, count]) => (

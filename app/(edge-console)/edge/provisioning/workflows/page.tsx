@@ -72,12 +72,12 @@ type TabId =
 const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   {
     id: "dashboard",
-    label: "Dashboard",
+    label: "Tableau de bord",
     permissions: ["platform:workflow:read"],
   },
   {
     id: "definitions",
-    label: "Definitions",
+    label: "Définitions",
     permissions: ["platform:workflow_definition:read"],
   },
   {
@@ -87,7 +87,7 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   },
   {
     id: "tasks",
-    label: "Tasks",
+    label: "Tâches",
     permissions: ["platform:workflow_task:read"],
   },
   {
@@ -102,9 +102,9 @@ const LIMIT = 20;
 const WF_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const WF_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["dashboard"] },
-  { title: "Definitions", itemIds: ["definitions"] },
-  { title: "Runtime", itemIds: ["instances", "tasks", "workers"] },
+  { title: "Vue d’ensemble", itemIds: ["dashboard"] },
+  { title: "Définitions", itemIds: ["definitions"] },
+  { title: "Exécution", itemIds: ["instances", "tasks", "workers"] },
 ];
 
 function unwrapArrayOrList<T>(payload: unknown): T[] {
@@ -371,7 +371,7 @@ function WorkflowOperationsStudio() {
   const deprecateDefinition = useMutation({
     mutationFn: (id: string) =>
       workflowApi.deprecateDefinition(id, {
-        reason: "Deprecated from console",
+        reason: "Dépréciée depuis la console",
       }),
     onSuccess: async () => {
       setFormError(null);
@@ -430,7 +430,7 @@ function WorkflowOperationsStudio() {
   if (platformLoading) return <WorkflowLoading />;
   if (!canReadAny) {
     return (
-      <WorkflowForbidden description="Workflow Operations requires platform:workflow:read, platform:workflow_definition:read, or platform:workflow_task:read." />
+      <WorkflowForbidden description="Les opérations de workflow nécessitent platform:workflow:read, platform:workflow_definition:read ou platform:workflow_task:read." />
     );
   }
 
@@ -448,7 +448,7 @@ function WorkflowOperationsStudio() {
   const onCreateDefinition = (e: FormEvent) => {
     e.preventDefault();
     if (!defForm.code.trim() || !defForm.name.trim()) {
-      setFormError("Code and name are required.");
+      setFormError("Le code et le nom sont obligatoires.");
       return;
     }
     createDefinition.mutate();
@@ -456,8 +456,8 @@ function WorkflowOperationsStudio() {
 
   return (
     <EdgeStudioShell
-      title="Workflow studio"
-      description="Durable orchestration — definitions, instances, human tasks and workers. No live P7.5+ provisioning side effects."
+      title="Espace workflows"
+      description="Définitions de workflow, instances en cours, tâches en attente d’une personne et workers."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => {
@@ -476,9 +476,9 @@ function WorkflowOperationsStudio() {
       }
     >
       {tab === "dashboard" ? (
-        <section className="space-y-[var(--space-4)]" aria-label="Dashboard">
+        <section className="space-y-[var(--space-4)]" aria-label="Tableau de bord">
           {instancesDashQuery.isLoading ? (
-            <WorkflowLoading label="Loading dashboard…" />
+            <WorkflowLoading label="Chargement du tableau de bord…" />
           ) : instancesDashQuery.isError ? (
             <WorkflowError
               description={workflowErrMessage(instancesDashQuery.error)}
@@ -487,44 +487,44 @@ function WorkflowOperationsStudio() {
           ) : (
             <>
               <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-4">
-                <WorkflowCountCard label="Active" count={dashCounts.active} />
-                <WorkflowCountCard label="Running" count={dashCounts.running} />
+                <WorkflowCountCard label="Actif" count={dashCounts.active} />
+                <WorkflowCountCard label="En cours" count={dashCounts.running} />
                 <WorkflowCountCard
-                  label="Waiting approval"
+                  label="En attente d’approbation"
                   count={dashCounts.waitingApproval}
                 />
                 <WorkflowCountCard
-                  label="Retry pending"
+                  label="Relance en attente"
                   count={dashCounts.retryPending}
                 />
-                <WorkflowCountCard label="Failed" count={dashCounts.failed} />
+                <WorkflowCountCard label="Échec" count={dashCounts.failed} />
                 <WorkflowCountCard
                   label="Compensation"
                   count={dashCounts.compensating}
                 />
                 <WorkflowCountCard
-                  label="Dead letter"
+                  label="Lettre morte"
                   count={dashCounts.deadLetter}
                 />
                 <WorkflowCountCard
-                  label="Timed out"
+                  label="Délai dépassé"
                   count={dashCounts.timedOut}
                 />
               </div>
 
               <div className="space-y-[var(--space-3)]">
-                <h2 className="type-md font-semibold">Recent activity</h2>
+                <h2 className="type-md font-semibold">Activité récente</h2>
                 {recentActivityQuery.isLoading ? (
-                  <WorkflowLoading label="Loading activity…" />
+                  <WorkflowLoading label="Chargement de l’activité…" />
                 ) : (recentActivityQuery.data?.items.length ?? 0) === 0 &&
                   dashInstances.items.length === 0 ? (
                   <WorkflowEmpty
-                    title="No workflow activity"
-                    description="No instances or history yet. Create a published definition and start an instance when ready."
+                    title="Aucune activité de workflow"
+                    description="Aucune instance ni historique pour l’instant. Créez une définition publiée et démarrez une instance le moment venu."
                   />
                 ) : (
                   <WorkflowTableShell
-                    headers={["When", "Action", "From → To", "Workflow", "Actor"]}
+                    headers={["Quand", "Action", "De → Vers", "Workflow", "Acteur"]}
                   >
                     {(recentActivityQuery.data?.items ?? []).map((h) => (
                       <tr
@@ -587,7 +587,7 @@ function WorkflowOperationsStudio() {
       ) : null}
 
       {tab === "definitions" ? (
-        <section className="space-y-[var(--space-4)]" aria-label="Definitions">
+        <section className="space-y-[var(--space-4)]" aria-label="Définitions">
           <WorkflowFilters
             q={q}
             status={status}
@@ -600,7 +600,7 @@ function WorkflowOperationsStudio() {
               setStatus(v);
               resetOffset();
             }}
-            searchLabel="Search definitions"
+            searchLabel="Rechercher des définitions"
           />
 
           <EdgePermissionGate
@@ -608,9 +608,9 @@ function WorkflowOperationsStudio() {
             fallback={null}
           >
             <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-              <h2 className="type-sm font-semibold">Create draft definition</h2>
+              <h2 className="type-sm font-semibold">Créer une définition brouillon</h2>
               <p className="type-xs text-[var(--text-muted)]">
-                Uses noop:checkpoint → noop:approve only (no P7.5+ handlers).
+                Utilise uniquement noop:checkpoint → noop:approve (pas de handlers P7.5+).
               </p>
               <Button
                 size="sm"
@@ -620,13 +620,13 @@ function WorkflowOperationsStudio() {
                 }}
                 data-testid="create-definition-open"
               >
-                Create draft definition
+                Créer une définition brouillon
               </Button>
             </div>
           </EdgePermissionGate>
 
           {definitionsQuery.isLoading ? (
-            <WorkflowLoading label="Loading definitions…" />
+            <WorkflowLoading label="Chargement des définitions…" />
           ) : definitionsQuery.isError ? (
             <WorkflowError
               description={workflowErrMessage(definitionsQuery.error)}
@@ -641,8 +641,8 @@ function WorkflowOperationsStudio() {
               if (list.items.length === 0) {
                 return (
                   <WorkflowEmpty
-                    title="No definitions"
-                    description="Create a draft definition to get started."
+                    title="Aucune définition"
+                    description="Créez une définition brouillon pour commencer."
                   />
                 );
               }
@@ -651,10 +651,10 @@ function WorkflowOperationsStudio() {
                   <WorkflowTableShell
                     headers={[
                       "Code",
-                      "Name",
-                      "Status",
+                      "Nom",
+                      "Statut",
                       "Version",
-                      "Updated",
+                      "Mis à jour",
                       "Actions",
                     ]}
                   >
@@ -682,7 +682,7 @@ function WorkflowOperationsStudio() {
                             />
                             {immutable ? (
                               <span className="ml-2 type-xs text-[var(--text-muted)]">
-                                read-only
+                                lecture seule
                               </span>
                             ) : null}
                           </td>
@@ -705,7 +705,7 @@ function WorkflowOperationsStudio() {
                                       validateDefinition.mutate(def.id)
                                     }
                                   >
-                                    Validate
+                                    Valider
                                   </Button>
                                   <Button
                                     type="button"
@@ -715,7 +715,7 @@ function WorkflowOperationsStudio() {
                                       publishDefinition.mutate(def.id)
                                     }
                                   >
-                                    Publish
+                                    Publier
                                   </Button>
                                 </>
                               ) : null}
@@ -730,13 +730,13 @@ function WorkflowOperationsStudio() {
                                     deprecateDefinition.mutate(def.id)
                                   }
                                 >
-                                  Deprecate
+                                  Déprécier
                                 </Button>
                               ) : null}
                               {immutable &&
                               def.definitionStatus !== "PUBLISHED" ? (
                                 <span className="type-xs text-[var(--text-muted)]">
-                                  Immutable
+                                  Immuable
                                 </span>
                               ) : null}
                             </div>
@@ -772,10 +772,10 @@ function WorkflowOperationsStudio() {
               setStatus(v);
               resetOffset();
             }}
-            searchLabel="Search instances"
+            searchLabel="Rechercher des instances"
           />
           {instancesQuery.isLoading ? (
-            <WorkflowLoading label="Loading instances…" />
+            <WorkflowLoading label="Chargement des instances…" />
           ) : instancesQuery.isError ? (
             <WorkflowError
               description={workflowErrMessage(instancesQuery.error)}
@@ -789,8 +789,8 @@ function WorkflowOperationsStudio() {
               if (list.items.length === 0) {
                 return (
                   <WorkflowEmpty
-                    title="No instances"
-                    description="No workflow instances match the current filters."
+                    title="Aucune instance"
+                    description="Aucune instance de workflow ne correspond aux filtres actuels."
                   />
                 );
               }
@@ -800,11 +800,11 @@ function WorkflowOperationsStudio() {
                     headers={[
                       "ID",
                       "Type",
-                      "State",
-                      "Def version",
+                      "État",
+                      "Version de la déf.",
                       "P7.1",
                       "P7.3",
-                      "Updated",
+                      "Mis à jour",
                     ]}
                   >
                     {list.items.map((wf) => (
@@ -871,7 +871,7 @@ function WorkflowOperationsStudio() {
       ) : null}
 
       {tab === "tasks" ? (
-        <section className="space-y-[var(--space-4)]" aria-label="Tasks">
+        <section className="space-y-[var(--space-4)]" aria-label="Tâches">
           <WorkflowFilters
             q={q}
             status={status}
@@ -884,10 +884,10 @@ function WorkflowOperationsStudio() {
               setStatus(v);
               resetOffset();
             }}
-            searchLabel="Search tasks"
+            searchLabel="Rechercher des tâches"
           />
           {tasksQuery.isLoading ? (
-            <WorkflowLoading label="Loading tasks…" />
+            <WorkflowLoading label="Chargement des tâches…" />
           ) : tasksQuery.isError ? (
             <WorkflowError
               description={workflowErrMessage(tasksQuery.error)}
@@ -901,8 +901,8 @@ function WorkflowOperationsStudio() {
               if (list.items.length === 0) {
                 return (
                   <WorkflowEmpty
-                    title="No pending tasks"
-                    description="No human tasks match the current filters."
+                    title="Aucune tâche en attente"
+                    description="Aucune tâche humaine ne correspond aux filtres actuels."
                   />
                 );
               }
@@ -910,11 +910,11 @@ function WorkflowOperationsStudio() {
                 <>
                   <WorkflowTableShell
                     headers={[
-                      "Task",
+                      "Tâche",
                       "Type",
-                      "Status",
-                      "Assignee",
-                      "Due",
+                      "Statut",
+                      "Responsable",
+                      "Échéance",
                       "Workflow",
                       "Actions",
                     ]}
@@ -960,8 +960,8 @@ function WorkflowOperationsStudio() {
                                   <div className="flex gap-1">
                                     <input
                                       className={fieldControlClass}
-                                      placeholder="Assignee"
-                                      aria-label={`Assignee for ${task.id}`}
+                                      placeholder="Responsable"
+                                      aria-label={`Responsable pour ${task.id}`}
                                       value={assignTo[task.id] ?? ""}
                                       onChange={(e) =>
                                         setAssignTo((m) => ({
@@ -985,15 +985,15 @@ function WorkflowOperationsStudio() {
                                         })
                                       }
                                     >
-                                      Assign
+                                      Affecter
                                     </Button>
                                   </div>
                                 ) : null}
                                 <textarea
                                   className={fieldControlClass}
                                   rows={2}
-                                  placeholder="Decision reason (required to reject)"
-                                  aria-label={`Reason for ${task.id}`}
+                                  placeholder="Motif de la décision (obligatoire pour rejeter)"
+                                  aria-label={`Motif pour ${task.id}`}
                                   value={reason}
                                   onChange={(e) =>
                                     setTaskReason((m) => ({
@@ -1015,7 +1015,7 @@ function WorkflowOperationsStudio() {
                                         })
                                       }
                                     >
-                                      Approve
+                                      Approuver
                                     </Button>
                                   ) : null}
                                   {canRejectTask ? (
@@ -1029,7 +1029,7 @@ function WorkflowOperationsStudio() {
                                       onClick={() => {
                                         if (!reason.trim()) {
                                           setFormError(
-                                            "Reject requires a non-empty reason.",
+                                            "Le rejet exige un motif.",
                                           );
                                           return;
                                         }
@@ -1039,14 +1039,14 @@ function WorkflowOperationsStudio() {
                                         });
                                       }}
                                     >
-                                      Reject
+                                      Rejeter
                                     </Button>
                                   ) : null}
                                 </div>
                               </div>
                             ) : (
                               <span className="type-xs text-[var(--text-muted)]">
-                                {task.decisionReason ?? "No action"}
+                                {task.decisionReason ?? "Aucune action"}
                               </span>
                             )}
                           </td>
@@ -1081,14 +1081,14 @@ function WorkflowOperationsStudio() {
               setStatus(v);
               resetOffset();
             }}
-            searchLabel="Search workers"
+            searchLabel="Rechercher des workers"
           />
           {workersQuery.isLoading ? (
-            <WorkflowLoading label="Loading workers…" />
+            <WorkflowLoading label="Chargement des workers…" />
           ) : workersQuery.isError ? (
             <WorkflowEmpty
-              title="Worker registry unavailable"
-              description="Worker list endpoint is not available. Lease ownership from running steps is shown below when present."
+              title="Registre des workers indisponible"
+              description="La liste des workers n’est pas disponible. La propriété des baux des étapes en cours est affichée ci-dessous lorsqu’elle existe."
             />
           ) : (
             (() => {
@@ -1098,8 +1098,8 @@ function WorkflowOperationsStudio() {
               if (list.items.length === 0) {
                 return (
                   <WorkflowEmpty
-                    title="No workers registered"
-                    description="No worker identities with heartbeats yet. Active step leases still appear below when claimed."
+                    title="Aucun worker enregistré"
+                    description="Aucun worker n’a encore envoyé de signal de vie. Les baux d’étapes actifs apparaissent ci-dessous lorsqu’ils sont réservés."
                   />
                 );
               }
@@ -1107,12 +1107,12 @@ function WorkflowOperationsStudio() {
                 <>
                   <WorkflowTableShell
                     headers={[
-                      "Worker ID",
-                      "Identity",
-                      "Status",
+                      "ID du worker",
+                      "Identité",
+                      "Statut",
                       "Version",
-                      "Last heartbeat",
-                      "Metadata",
+                      "Dernier signal de vie",
+                      "Métadonnées",
                     ]}
                   >
                     {list.items.map((w) => {
@@ -1152,22 +1152,22 @@ function WorkflowOperationsStudio() {
           )}
 
           <div className="space-y-[var(--space-2)]">
-            <h2 className="type-md font-semibold">Current leases</h2>
+            <h2 className="type-md font-semibold">Baux en cours</h2>
             {workerLeasesQuery.isLoading ? (
-              <WorkflowLoading label="Loading leases…" />
+              <WorkflowLoading label="Chargement des baux…" />
             ) : (workerLeasesQuery.data?.length ?? 0) === 0 ? (
               <WorkflowEmpty
-                title="No active leases"
-                description="No claimed steps with owner workers among recent RUNNING instances."
+                title="Aucun bail actif"
+                description="Aucune étape réservée par un worker parmi les instances RUNNING récentes."
               />
             ) : (
               <WorkflowTableShell
                 headers={[
                   "Worker",
-                  "Step",
+                  "Étape",
                   "Workflow",
-                  "Status",
-                  "Lease expires",
+                  "Statut",
+                  "Expiration du bail",
                 ]}
               >
                 {(workerLeasesQuery.data ?? []).map((lease) => (
@@ -1215,10 +1215,10 @@ function WorkflowOperationsStudio() {
         <EdgeFormModal
           open={defFormOpen}
           onOpenChange={setDefFormOpen}
-          title="Create draft definition"
+          title="Créer une définition brouillon"
           onSubmit={onCreateDefinition}
           submitting={createDefinition.isPending}
-          submitLabel="Create draft"
+          submitLabel="Créer un brouillon"
           error={formError}
           testId="create-definition-form"
         >
@@ -1230,17 +1230,17 @@ function WorkflowOperationsStudio() {
               onChange={(e) =>
                 setDefForm((f) => ({ ...f, code: e.target.value }))
               }
-              aria-label="Definition code"
+              aria-label="Code de la définition"
               required
             />
             <input
               className={fieldControlClass}
-              placeholder="Name"
+              placeholder="Nom"
               value={defForm.name}
               onChange={(e) =>
                 setDefForm((f) => ({ ...f, name: e.target.value }))
               }
-              aria-label="Definition name"
+              aria-label="Nom de la définition"
               required
             />
             <input
@@ -1250,21 +1250,21 @@ function WorkflowOperationsStudio() {
               onChange={(e) =>
                 setDefForm((f) => ({ ...f, description: e.target.value }))
               }
-              aria-label="Definition description"
+              aria-label="Description de la définition"
             />
             <input
               className={fieldControlClass}
-              placeholder="Domain"
+              placeholder="Domaine"
               value={defForm.domain}
               onChange={(e) =>
                 setDefForm((f) => ({ ...f, domain: e.target.value }))
               }
-              aria-label="Definition domain"
+              aria-label="Domaine de la définition"
             />
           </div>
           <WorkflowDependencyGraph
             steps={defaultDraftSnapshot().steps}
-            label="Draft dependency graph"
+            label="Graphe de dépendances du brouillon"
           />
         </EdgeFormModal>
       </EdgePermissionGate>

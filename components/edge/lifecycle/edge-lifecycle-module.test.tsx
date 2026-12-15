@@ -138,14 +138,14 @@ describe("EdgeLifecycleModule (P7.11 console)", () => {
   it("shows the forbidden state without platform:lifecycle:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders lifecycle module when permitted without inventing SUSPENDED", async () => {
     renderModule();
     expect(await screen.findByTestId("lc-module")).toBeTruthy();
     expect(
-      await screen.findByLabelText("Choisir un record lifecycle"),
+      await screen.findByLabelText("Choisir un enregistrement de cycle de vie"),
     ).toBeTruthy();
     expect(listLifecycleRecords).toHaveBeenCalled();
     expect(screen.queryByTestId("lc-record-status")).toBeNull();
@@ -154,7 +154,7 @@ describe("EdgeLifecycleModule (P7.11 console)", () => {
 
   it("shows record detail with API status only and suspend control", async () => {
     renderModule();
-    fireEvent.click(await screen.findByLabelText("Choisir un record lifecycle"));
+    fireEvent.click(await screen.findByLabelText("Choisir un enregistrement de cycle de vie"));
     const option = await screen.findByRole("option", {
       name: /tenant-1 — ACTIVE/,
     });

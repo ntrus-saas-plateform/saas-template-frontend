@@ -1,3 +1,4 @@
+import { chooseOption } from "@/test/choose-option";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -104,12 +105,12 @@ describe("RegistryDetailPage product flows", () => {
   it("loads detail and allows update patch", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "CRM" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Load current values" }));
+    fireEvent.click(screen.getByRole("button", { name: "Charger les valeurs actuelles" }));
     // Le formulaire vit désormais dans un modal : l'ouvrir via son trigger.
     fireEvent.click(screen.getByTestId("update-record-open"));
-    const nameInput = screen.getByPlaceholderText("Name");
+    const nameInput = screen.getByPlaceholderText("Nom");
     fireEvent.change(nameInput, { target: { value: "CRM Updated" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer les modifications" }));
     await waitFor(() => {
       expect(updateRegistryProduct).toHaveBeenCalledWith(
         "pr-1",
@@ -124,10 +125,8 @@ describe("RegistryDetailPage product flows", () => {
   it("applies certification transition", async () => {
     renderPage();
     await screen.findByRole("heading", { name: "CRM" });
-    fireEvent.change(screen.getByLabelText("Target status"), {
-      target: { value: "CERTIFIED" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Apply transition" }));
+    chooseOption("Statut cible", "CERTIFIED");
+    fireEvent.click(screen.getByRole("button", { name: "Appliquer la transition" }));
     await waitFor(() => {
       expect(transitionRegistryProduct).toHaveBeenCalledWith(
         "pr-1",
@@ -152,21 +151,19 @@ describe("RegistryDetailPage product flows", () => {
     });
     renderPage();
     await screen.findByRole("heading", { level: 1, name: "CRM" });
-    fireEvent.change(screen.getByLabelText("Target status"), {
-      target: { value: "DEPRECATED" },
-    });
+    chooseOption("Statut cible", "DEPRECATED");
     expect(
-      screen.getByRole("button", { name: "Apply transition" }),
+      screen.getByRole("button", { name: "Appliquer la transition" }),
     ).toBeDisabled();
-    expect(screen.getByPlaceholderText("Reason (required)")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Motif (obligatoire)")).toBeTruthy();
   });
 
   it("hides update/transition without manage permission", async () => {
     platformState.permissions = ["platform:product_registry:read"];
     renderPage();
     await screen.findByRole("heading", { level: 1, name: "CRM" });
-    expect(screen.queryByLabelText("Target status")).toBeNull();
-    expect(screen.queryByText("Save changes")).toBeNull();
+    expect(screen.queryByLabelText("Statut cible")).toBeNull();
+    expect(screen.queryByText("Enregistrer les modifications")).toBeNull();
   });
 
   it("surfaces API errors on load", async () => {

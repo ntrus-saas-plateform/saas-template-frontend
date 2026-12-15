@@ -29,7 +29,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import type { EdgeVertical } from "@/types/edge";
 
 function verticalLabel(vertical?: EdgeVertical | null) {
-  if (!vertical) return "Select vertical";
+  if (!vertical) return "Sélectionner une verticale";
   return (
     vertical.displayName ??
     vertical.name ??
@@ -79,11 +79,11 @@ export function WorkspaceSwitcher({
   const busy = isContextSwitching;
   const phaseLabel =
     contextSwitchStatus === "validating"
-      ? "Validating…"
+      ? "Validation…"
       : contextSwitchStatus === "switching" || contextSwitchStatus === "pending"
-        ? "Switching…"
+        ? "Changement…"
         : contextSwitchStatus === "synchronizing"
-          ? "Syncing…"
+          ? "Synchronisation…"
           : null;
   const canCreateVertical = hasEdgePermission(
     permissions,
@@ -125,7 +125,7 @@ export function WorkspaceSwitcher({
         <Link href="/edge/verticals">
           <Building2 className="size-3.5 shrink-0 text-[var(--text-muted)]" />
           <span className="truncate">
-            {isLoading ? "Loading…" : "No workspace"}
+            {isLoading ? "Chargement…" : "Aucun espace"}
           </span>
         </Link>
       </Button>
@@ -145,8 +145,8 @@ export function WorkspaceSwitcher({
           disabled={busy}
           aria-label={
             chromeMode === "workspace"
-              ? "Active vertical workspace"
-              : "Select vertical workspace"
+              ? "Espace de travail de la verticale active"
+              : "Sélectionner un espace de verticale"
           }
           aria-busy={busy || undefined}
           className={cn(
@@ -162,7 +162,7 @@ export function WorkspaceSwitcher({
                   statusTone(active.vertical.status),
                 )}
                 aria-hidden
-                title={`Lifecycle · ${active.vertical.status ?? "unknown"}`}
+                title={`Cycle de vie · ${active.vertical.status ?? "unknown"}`}
               />
               <RuntimeStatusDot verticalId={active.vertical.id} />
               <Building2 className="size-3.5 shrink-0 text-[var(--text-muted)]" />
@@ -174,7 +174,7 @@ export function WorkspaceSwitcher({
             <>
               <LayoutGrid className="size-3.5 shrink-0 text-[var(--text-muted)]" />
               <span className="min-w-0 flex-1 truncate text-left text-[var(--text-muted)]">
-                {phaseLabel ?? "Global console"}
+                {phaseLabel ?? "Console globale"}
               </span>
             </>
           )}
@@ -187,10 +187,10 @@ export function WorkspaceSwitcher({
       >
         <div className="border-b border-[var(--border)] px-3 py-2">
           <DropdownMenuLabel className="px-0 py-0">
-            Context
+            Contexte
           </DropdownMenuLabel>
           <p className="mt-0.5 type-xs text-[var(--text-muted)]">
-            Dot = vertical lifecycle · probe = workspace runtime (not platform)
+            Pastille = cycle de vie de la verticale · sonde = exécution de l’espace (pas la plateforme)
           </p>
           {contextSwitchStatus === "error" && contextSwitchError ? (
             <div className="mt-2 rounded-[var(--radius-sm)] border border-[var(--danger)]/40 px-2 py-1.5" role="alert">
@@ -200,7 +200,7 @@ export function WorkspaceSwitcher({
                 className="mt-1 type-xs font-medium text-[var(--primary)] underline"
                 onClick={() => clearContextSwitchError()}
               >
-                Dismiss
+                Fermer
               </button>
             </div>
           ) : null}
@@ -214,9 +214,9 @@ export function WorkspaceSwitcher({
               if (busy || chromeMode === "global" || !canExit) return;
               void exitWorkspace().catch((err: unknown) => {
                 toast.push({
-                  title: "Could not exit workspace",
+                  title: "Impossible de quitter l’espace",
                   description:
-                    err instanceof Error ? err.message : "Try again",
+                    err instanceof Error ? err.message : "Réessayer",
                   tone: "danger",
                 });
               });
@@ -224,13 +224,13 @@ export function WorkspaceSwitcher({
           >
             <LayoutGrid className="mt-0.5 size-4 shrink-0 text-[var(--text-muted)]" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate font-medium">Platform / Global</span>
+              <span className="truncate font-medium">Plateforme / global</span>
               <span className="truncate type-xs text-[var(--text-muted)]">
                 {chromeMode === "global"
-                  ? "Currently in global console"
+                  ? "Actuellement dans la console globale"
                   : canExit
-                    ? "Leave workspace session"
-                    : "Requires workspace:switch"}
+                    ? "Quitter la session d’espace"
+                    : "Nécessite workspace:switch"}
               </span>
             </span>
             {chromeMode === "global" ? (
@@ -247,7 +247,7 @@ export function WorkspaceSwitcher({
             <input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="Filter verticals…"
+              placeholder="Filtrer les verticales…"
               className="h-7 w-full bg-transparent type-sm outline-none placeholder:text-[var(--text-muted)]"
               onKeyDown={(e) => e.stopPropagation()}
             />
@@ -257,7 +257,7 @@ export function WorkspaceSwitcher({
         <div className="max-h-[min(18rem,50vh)] overflow-y-auto p-1">
           {filtered.length === 0 ? (
             <p className="px-3 py-4 text-center type-sm text-[var(--text-muted)]">
-              No matching verticals
+              Aucune verticale correspondante
             </p>
           ) : (
             filtered.map((ws) => {
@@ -272,9 +272,9 @@ export function WorkspaceSwitcher({
                     void switchWorkspace(ws.vertical.id).catch(
                       (err: unknown) => {
                         toast.push({
-                          title: "Could not switch workspace",
+                          title: "Impossible de changer d’espace",
                           description:
-                            err instanceof Error ? err.message : "Try again",
+                            err instanceof Error ? err.message : "Réessayer",
                           tone: "danger",
                         });
                       },
@@ -287,7 +287,7 @@ export function WorkspaceSwitcher({
                       statusTone(ws.vertical.status),
                     )}
                     aria-hidden
-                    title={`Lifecycle · ${ws.vertical.status ?? "unknown"}`}
+                    title={`Cycle de vie · ${ws.vertical.status ?? "unknown"}`}
                   />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate font-medium">
@@ -326,14 +326,14 @@ export function WorkspaceSwitcher({
           <DropdownMenuItem asChild>
             <Link href="/edge/verticals">
               <Building2 className="size-4" />
-              Manage verticals
+              Gérer les verticales
             </Link>
           </DropdownMenuItem>
           {canCreateVertical ? (
             <DropdownMenuItem asChild>
               <Link href="/edge/verticals?create=1">
                 <Plus className="size-4" />
-                Create vertical
+                Créer une verticale
               </Link>
             </DropdownMenuItem>
           ) : null}

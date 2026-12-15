@@ -76,13 +76,13 @@ type TabId =
   | "automation";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "overview", label: "Overview", permission: "platform:operations:overview:read" },
+  { id: "overview", label: "Vue d’ensemble", permission: "platform:operations:overview:read" },
   { id: "services", label: "Services", permission: "platform:service_catalog:read" },
-  { id: "alerts", label: "Alerts", permission: "platform:operations:alerts:read" },
+  { id: "alerts", label: "Alertes", permission: "platform:operations:alerts:read" },
   { id: "incidents", label: "Incidents", permission: "platform:operations:incidents:read" },
-  { id: "problems", label: "Problems", permission: "platform:operations:problems:read" },
-  { id: "changes", label: "Changes", permission: "platform:operations:changes:read" },
-  { id: "releases", label: "Releases", permission: "platform:operations:releases:read" },
+  { id: "problems", label: "Problèmes", permission: "platform:operations:problems:read" },
+  { id: "changes", label: "Changements", permission: "platform:operations:changes:read" },
+  { id: "releases", label: "Mises en production", permission: "platform:operations:releases:read" },
   {
     id: "notifications",
     label: "Notifications",
@@ -93,17 +93,17 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
     label: "Maintenance",
     permission: "platform:operations:maintenance:read",
   },
-  { id: "requests", label: "Requests", permission: "platform:operations:requests:read" },
-  { id: "tasks", label: "Tasks", permission: "platform:operations:tasks:read" },
-  { id: "oncall", label: "On-call", permission: "platform:operations:oncall:read" },
-  { id: "reliability", label: "Reliability", permission: "platform:operations:slo:read" },
-  { id: "recovery", label: "Recovery", permission: "platform:operations:recovery:read" },
-  { id: "runbooks", label: "Runbooks", permission: "platform:operations:runbooks:read" },
-  { id: "status", label: "Status", permission: "platform:operations:status:read" },
-  { id: "risks", label: "Risks", permission: "platform:operations:risks:read" },
+  { id: "requests", label: "Demandes", permission: "platform:operations:requests:read" },
+  { id: "tasks", label: "Tâches", permission: "platform:operations:tasks:read" },
+  { id: "oncall", label: "Astreinte", permission: "platform:operations:oncall:read" },
+  { id: "reliability", label: "Fiabilité", permission: "platform:operations:slo:read" },
+  { id: "recovery", label: "Reprise", permission: "platform:operations:recovery:read" },
+  { id: "runbooks", label: "Procédures", permission: "platform:operations:runbooks:read" },
+  { id: "status", label: "Statut", permission: "platform:operations:status:read" },
+  { id: "risks", label: "Risques", permission: "platform:operations:risks:read" },
   {
     id: "automation",
-    label: "Automation",
+    label: "Automatisation",
     permission: "platform:operations:automation:read",
   },
 ];
@@ -111,22 +111,22 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const OPS_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const OPS_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["overview"] },
+  { title: "Vue d’ensemble", itemIds: ["overview"] },
   {
-    title: "Service health",
+    title: "Santé du service",
     itemIds: ["services", "alerts", "reliability"],
   },
   {
-    title: "Incidents & problems",
+    title: "Incidents et problèmes",
     itemIds: ["incidents", "problems", "recovery"],
   },
   {
-    title: "Changes & releases",
+    title: "Changements et mises en production",
     itemIds: ["changes", "releases", "maintenance", "requests", "tasks"],
   },
-  { title: "Status", itemIds: ["status", "notifications"] },
+  { title: "Statut", itemIds: ["status", "notifications"] },
   {
-    title: "Runbooks & on-call",
+    title: "Procédures et astreinte",
     itemIds: ["runbooks", "oncall", "risks", "automation"],
   },
 ];
@@ -250,7 +250,7 @@ function QueryShell({
   if (error) {
     return (
       <EdgeErrorState
-        title="Unavailable"
+        title="Indisponible"
         description={errMsg(error)}
       />
     );
@@ -979,8 +979,8 @@ export function EdgeOperationsModule() {
   if (visibleTabs.length === 0) {
     return (
       <EdgeEmptyState
-        title="Operations access required"
-        description="Missing platform:operations:* or platform:service_catalog:* permissions"
+        title="Accès aux opérations requis"
+        description="Permissions platform:operations:* ou platform:service_catalog:* manquantes"
       />
     );
   }
@@ -1014,9 +1014,9 @@ export function EdgeOperationsModule() {
 
   return (
     <EdgeStudioShell
-      title="Operations studio"
-      domainLabel="Operations"
-      description="Platform operations control plane — services, incidents, changes, status and runbooks. Metrics come from API state only."
+      title="Espace opérations"
+      domainLabel="Opérations"
+      description="Services, incidents, changements, page de statut et procédures de la plateforme."
       groups={studioGroups}
       section={activeTab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -1031,10 +1031,10 @@ export function EdgeOperationsModule() {
     >
       {activeTab === "overview" && canOverview ? (
         <section className="space-y-4" data-testid="ops-overview">
-          <h2 className="type-md font-medium">Operations overview</h2>
+          <h2 className="type-md font-medium">Vue d’ensemble des opérations</h2>
           {overviewQ.isLoading ? <EdgeLoadingState /> : null}
           {overviewQ.isError ? (
-            <EdgeErrorState title="Overview unavailable" description={errMsg(overviewQ.error)} />
+            <EdgeErrorState title="Vue d’ensemble indisponible" description={errMsg(overviewQ.error)} />
           ) : null}
           {overview ? (
             <div className="space-y-3 type-sm">
@@ -1042,22 +1042,22 @@ export function EdgeOperationsModule() {
                 <p className="text-[var(--text-muted)]">{overview.note}</p>
               ) : null}
               <div className="flex flex-wrap gap-2">
-                <Badge>Availability: {overview.availability}</Badge>
-                <Badge>Catalog services: {overview.catalog.totalServices}</Badge>
-                <Badge tone="warning">Alerts active: {overview.alerts.activeCount}</Badge>
+                <Badge>Disponibilité : {overview.availability}</Badge>
+                <Badge>Services du catalogue : {overview.catalog.totalServices}</Badge>
+                <Badge tone="warning">Alertes actives : {overview.alerts.activeCount}</Badge>
                 <Badge tone="warning">
-                  Incidents open: {overview.incidents.openCount}
+                  Incidents ouverts : {overview.incidents.openCount}
                   {overview.incidents.majorCount > 0
-                    ? ` · major ${overview.incidents.majorCount}`
+                    ? ` · majeur ${overview.incidents.majorCount}`
                     : ""}
                 </Badge>
-                <Badge>Changes open: {overview.changes.openCount}</Badge>
-                <Badge>Maintenance scheduled: {overview.maintenance.scheduledCount}</Badge>
+                <Badge>Changements ouverts : {overview.changes.openCount}</Badge>
+                <Badge>Maintenances planifiées : {overview.maintenance.scheduledCount}</Badge>
               </div>
               <div className="space-y-1">
-                <p className="font-medium">Monitoring integrations</p>
+                <p className="font-medium">Intégrations de supervision</p>
                 {overview.monitoringIntegrations.length === 0 ? (
-                  <p className="text-[var(--text-muted)]">None configured</p>
+                  <p className="text-[var(--text-muted)]">Aucune configuration</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {overview.monitoringIntegrations.map((m) => (
@@ -1072,18 +1072,18 @@ export function EdgeOperationsModule() {
                 )}
               </div>
               <p className="text-[var(--text-muted)]">
-                Computed {formatWhen(overview.computedAt)}
+                Calculé {formatWhen(overview.computedAt)}
               </p>
             </div>
           ) : null}
 
           {canAnalytics ? (
             <div className="space-y-2 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Analytics</h3>
-              {analyticsQ.isLoading ? <EdgeLoadingState label="Loading analytics…" /> : null}
+              <h3 className="type-sm font-medium">Analytique</h3>
+              {analyticsQ.isLoading ? <EdgeLoadingState label="Chargement de l’analytique…" /> : null}
               {analyticsQ.isError ? (
                 <EdgeErrorState
-                  title="Analytics unavailable"
+                  title="Analytique indisponible"
                   description={errMsg(analyticsQ.error)}
                 />
               ) : null}
@@ -1093,7 +1093,7 @@ export function EdgeOperationsModule() {
                     <p className="w-full text-[var(--text-muted)]">{String(analytics.note)}</p>
                   ) : null}
                   <Badge>
-                    Catalog:{" "}
+                    Catalogue :{" "}
                     {String(
                       (analytics.catalog as { totalServices?: number } | undefined)
                         ?.totalServices ?? "—",
@@ -1101,7 +1101,7 @@ export function EdgeOperationsModule() {
                   </Badge>
                   {"alerts" in analytics ? (
                     <Badge>
-                      Alerts total:{" "}
+                      Total des alertes :{" "}
                       {String(
                         (analytics.alerts as { totalCount?: number } | undefined)?.totalCount ??
                           "—",
@@ -1110,7 +1110,7 @@ export function EdgeOperationsModule() {
                   ) : null}
                   {"incidents" in analytics ? (
                     <Badge>
-                      Incidents open:{" "}
+                      Incidents ouverts :{" "}
                       {String(
                         (analytics.incidents as { openCount?: number } | undefined)?.openCount ??
                           "—",
@@ -1128,25 +1128,25 @@ export function EdgeOperationsModule() {
         <section className="space-y-4" data-testid="ops-services">
           <div className="grow max-w-md">
             <label className="type-xs text-[var(--text-muted)]" htmlFor="p9-service-q">
-              Search services
+              Rechercher des services
             </label>
             <input
               id="p9-service-q"
               className={fieldControlClass}
               value={serviceQ}
               onChange={(e) => setServiceQ(e.target.value)}
-              placeholder="code, name…"
+              placeholder="code, nom…"
             />
           </div>
           <QueryShell
             loading={servicesQ.isLoading}
             error={servicesQ.isError ? servicesQ.error : null}
             empty={!servicesQ.isLoading && servicesPage.items.length === 0}
-            emptyTitle="No platform services registered"
-            emptyDescription="Register configured Edge services. Observation status stays honest (UNKNOWN never becomes healthy silently)."
+            emptyTitle="Aucun service de plateforme enregistré"
+            emptyDescription="Enregistrez les services Edge configurés. Le statut d’observation reste honnête (UNKNOWN ne devient jamais sain en silence)."
           >
             <DenseTable
-              headers={["Name", "Code", "Category", "Lifecycle", "Observation", "Env"]}
+              headers={["Nom", "Code", "Catégorie", "Cycle de vie", "Observation", "Env."]}
               testId="ops-services-table"
             >
               {servicesPage.items.map((s) => (
@@ -1173,7 +1173,7 @@ export function EdgeOperationsModule() {
 
           {canManageServices ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Register service</h3>
+              <h3 className="type-sm font-medium">Enregistrer le service</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
@@ -1219,7 +1219,7 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => registerService.mutate()}
               >
-                Register configured service
+                Enregistrer un service configuré
               </Button>
             </div>
           ) : null}
@@ -1232,11 +1232,11 @@ export function EdgeOperationsModule() {
             loading={alertsQ.isLoading}
             error={alertsQ.isError ? alertsQ.error : null}
             empty={!alertsQ.isLoading && alerts.items.length === 0}
-            emptyTitle="No alerts"
-            emptyDescription="No operational alerts ingested yet. Live provider health remains UNAVAILABLE until configured."
+            emptyTitle="Aucune alerte"
+            emptyDescription="Aucune alerte opérationnelle reçue pour l’instant. La santé réelle des fournisseurs reste UNAVAILABLE tant qu’elle n’est pas configurée."
           >
             <DenseTable
-              headers={["Title", "Severity", "Status", "Source", "First seen", "Actions"]}
+              headers={["Titre", "Gravité", "Statut", "Source", "Vu pour la première fois", "Actions"]}
               testId="ops-alerts-table"
             >
               {alerts.items.map((a) => (
@@ -1278,7 +1278,7 @@ export function EdgeOperationsModule() {
                               )
                             }
                           >
-                            Acknowledge
+                            Prendre en compte
                           </Button>
                         ) : null}
                         {canResolveAlert(a.status) ? (
@@ -1295,7 +1295,7 @@ export function EdgeOperationsModule() {
                               )
                             }
                           >
-                            Resolve
+                            Résoudre
                           </Button>
                         ) : null}
                       </div>
@@ -1310,7 +1310,7 @@ export function EdgeOperationsModule() {
 
           {canAlertsManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Ingest alert</h3>
+              <h3 className="type-sm font-medium">Enregistrer une alerte</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
@@ -1322,7 +1322,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="alert title"
+                  aria-label="titre de l’alerte"
                   value={alertForm.title}
                   onChange={(e) => setAlertForm((f) => ({ ...f, title: e.target.value }))}
                 />
@@ -1351,26 +1351,25 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => ingestAlert.mutate()}
               >
-                Ingest alert
+                Enregistrer une alerte
               </Button>
             </div>
           ) : null}
 
           <div className="space-y-3 border-t border-[var(--border)] pt-4">
-            <h3 className="type-sm font-medium">Monitoring probes</h3>
+            <h3 className="type-sm font-medium">Sondes de supervision</h3>
             <p className="type-xs text-[var(--text-muted)]">
-              CONNECTED is never assumed — only recorded after an UP probe against a configured
-              source.
+              CONNECTED n’est jamais supposé — il n’est enregistré qu’après une sonde UP sur une source configurée.
             </p>
             <QueryShell
               loading={probesQ.isLoading}
               error={probesQ.isError ? probesQ.error : null}
               empty={!probesQ.isLoading && probes.items.length === 0}
-              emptyTitle="No probe results"
-              emptyDescription="No monitoring probe results recorded yet."
+              emptyTitle="Aucun résultat de sonde"
+              emptyDescription="Aucun résultat de sonde de supervision enregistré pour l’instant."
             >
               <DenseTable
-                headers={["Source", "Type", "Outcome", "Latency", "Observed"]}
+                headers={["Source", "Type", "Résultat", "Latence", "Observé"]}
                 testId="ops-probes-table"
               >
                 {probes.items.map((p) => (
@@ -1392,10 +1391,10 @@ export function EdgeOperationsModule() {
             </QueryShell>
             {canAlertsManage ? (
               <div className="space-y-3">
-                <h4 className="type-sm font-medium">Record probe</h4>
+                <h4 className="type-sm font-medium">Enregistrer une sonde</h4>
                 <div className="grid gap-3 md:grid-cols-2">
                   <ListOrUuidField
-                    aria-label="probe sourceId"
+                    aria-label="sourceId de la sonde"
                     value={probeForm.sourceId}
                     onChange={(v) =>
                       setProbeForm((f) => ({ ...f, sourceId: v }))
@@ -1404,7 +1403,7 @@ export function EdgeOperationsModule() {
                       id: s.id,
                       label: `${s.serviceCode} — ${s.displayName}`,
                     }))}
-                    placeholder="Select service (source)"
+                    placeholder="Sélectionner un service (source)"
                     fallbackPlaceholder="sourceId (UUID)"
                   />
                   <input
@@ -1416,15 +1415,15 @@ export function EdgeOperationsModule() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="outcome (UP/DOWN/…)"
-                    aria-label="probe outcome"
+                    placeholder="résultat (UP/DOWN/…)"
+                    aria-label="résultat de la sonde"
                     value={probeForm.outcome}
                     onChange={(e) => setProbeForm((f) => ({ ...f, outcome: e.target.value }))}
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="latencyMs (optional)"
-                    aria-label="probe latencyMs"
+                    placeholder="latencyMs (facultatif)"
+                    aria-label="latencyMs de la sonde"
                     value={probeForm.latencyMs}
                     onChange={(e) => setProbeForm((f) => ({ ...f, latencyMs: e.target.value }))}
                   />
@@ -1439,7 +1438,7 @@ export function EdgeOperationsModule() {
                   }
                   onClick={() => recordProbe.mutate()}
                 >
-                  Record probe
+                  Enregistrer une sonde
                 </Button>
               </div>
             ) : null}
@@ -1453,11 +1452,11 @@ export function EdgeOperationsModule() {
             loading={incidentsQ.isLoading}
             error={incidentsQ.isError ? incidentsQ.error : null}
             empty={!incidentsQ.isLoading && incidents.items.length === 0}
-            emptyTitle="No incidents"
-            emptyDescription="No incidents recorded. Counts stay honest — empty is not healthy."
+            emptyTitle="Aucun incident"
+            emptyDescription="Aucun incident enregistré. Les chiffres restent honnêtes — vide ne veut pas dire sain."
           >
             <DenseTable
-              headers={["Number", "Title", "Severity", "Status", "Major", "Detected", "Actions"]}
+              headers={["Nombre", "Titre", "Gravité", "Statut", "Majeur", "Détecté", "Actions"]}
               testId="ops-incidents-table"
             >
               {incidents.items.map((i) => (
@@ -1470,7 +1469,7 @@ export function EdgeOperationsModule() {
                   <td className="px-3 py-2">
                     <Badge tone={statusTone(i.status)}>{i.status}</Badge>
                   </td>
-                  <td className="px-3 py-2">{i.isMajor ? "Yes" : "No"}</td>
+                  <td className="px-3 py-2">{i.isMajor ? "Oui" : "Non"}</td>
                   <td className="px-3 py-2 text-[var(--text-muted)]">
                     {formatWhen(i.detectedAt)}
                   </td>
@@ -1482,7 +1481,7 @@ export function EdgeOperationsModule() {
                         variant="ghost"
                         onClick={() => openIncident(i.id)}
                       >
-                        Open
+                        Ouvrir
                       </Button>
                       {canIncidentsManage && canAckIncident(i.status) ? (
                         <Button
@@ -1499,7 +1498,7 @@ export function EdgeOperationsModule() {
                             )
                           }
                         >
-                          Acknowledge
+                          Prendre en compte
                         </Button>
                       ) : null}
                       {canIncidentsApprove && !i.isMajor ? (
@@ -1516,7 +1515,7 @@ export function EdgeOperationsModule() {
                             )
                           }
                         >
-                          Declare major
+                          Déclarer majeur
                         </Button>
                       ) : null}
                     </div>
@@ -1533,17 +1532,17 @@ export function EdgeOperationsModule() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="type-sm font-medium">
-                  Incident detail{" "}
+                  Détail de l’incident{" "}
                   <span className="font-mono text-[var(--text-muted)]">
                     {selectedIncidentId.slice(0, 8)}…
                   </span>
                 </h3>
                 <Button type="button" size="sm" variant="ghost" onClick={clearIncident}>
-                  Close
+                  Clôturer
                 </Button>
               </div>
               {incidentDetailQ.isLoading ? (
-                <EdgeLoadingState label="Loading incident…" />
+                <EdgeLoadingState label="Chargement de l’incident…" />
               ) : incidentDetailQ.isError ? (
                 <EdgeErrorState
                   error={incidentDetailQ.error}
@@ -1552,15 +1551,15 @@ export function EdgeOperationsModule() {
               ) : incidentDetailQ.data ? (
                 <dl className="grid gap-2 type-sm md:grid-cols-2">
                   <div>
-                    <dt className="text-[var(--text-muted)]">Number</dt>
+                    <dt className="text-[var(--text-muted)]">Nombre</dt>
                     <dd>{incidentDetailQ.data.incidentNumber}</dd>
                   </div>
                   <div>
-                    <dt className="text-[var(--text-muted)]">Title</dt>
+                    <dt className="text-[var(--text-muted)]">Titre</dt>
                     <dd className="font-medium">{incidentDetailQ.data.title}</dd>
                   </div>
                   <div>
-                    <dt className="text-[var(--text-muted)]">Severity</dt>
+                    <dt className="text-[var(--text-muted)]">Gravité</dt>
                     <dd>
                       <Badge tone={statusTone(incidentDetailQ.data.severity)}>
                         {incidentDetailQ.data.severity}
@@ -1568,7 +1567,7 @@ export function EdgeOperationsModule() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[var(--text-muted)]">Status</dt>
+                    <dt className="text-[var(--text-muted)]">Statut</dt>
                     <dd>
                       <Badge tone={statusTone(incidentDetailQ.data.status)}>
                         {incidentDetailQ.data.status}
@@ -1576,11 +1575,11 @@ export function EdgeOperationsModule() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[var(--text-muted)]">Major</dt>
-                    <dd>{incidentDetailQ.data.isMajor ? "Yes" : "No"}</dd>
+                    <dt className="text-[var(--text-muted)]">Majeur</dt>
+                    <dd>{incidentDetailQ.data.isMajor ? "Oui" : "Non"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[var(--text-muted)]">Detected</dt>
+                    <dt className="text-[var(--text-muted)]">Détecté</dt>
                     <dd>{formatWhen(incidentDetailQ.data.detectedAt)}</dd>
                   </div>
                   <div className="md:col-span-2">
@@ -1590,23 +1589,22 @@ export function EdgeOperationsModule() {
                     </dd>
                   </div>
                   <div className="md:col-span-2">
-                    <dt className="text-[var(--text-muted)]">Resolution</dt>
+                    <dt className="text-[var(--text-muted)]">Résolution</dt>
                     <dd className="whitespace-pre-wrap">
                       {incidentDetailQ.data.resolutionSummary?.trim() || "—"}
                     </dd>
                   </div>
                 </dl>
               ) : (
-                <EdgeEmptyState title="Incident not found" />
+                <EdgeEmptyState title="Incident introuvable" />
               )}
             </div>
           ) : null}
 
           <div className="space-y-2" data-testid="ops-major-incidents">
-            <h3 className="type-sm font-medium">Major incidents</h3>
+            <h3 className="type-sm font-medium">Incidents majeurs</h3>
             <p className="type-xs text-[var(--text-muted)]">
-              Dedicated list from <code>GET /operations/major-incidents</code> — not a
-              client-side filter of the table above.
+              Liste dédiée issue de <code>GET /operations/major-incidents</code> — pas un filtre côté client du tableau ci-dessus.
             </p>
             <QueryShell
               loading={majorIncidentsQ.isLoading}
@@ -1614,11 +1612,11 @@ export function EdgeOperationsModule() {
               empty={
                 !majorIncidentsQ.isLoading && majorIncidents.items.length === 0
               }
-              emptyTitle="No major incidents"
-              emptyDescription="No declared major incidents. Empty here is good."
+              emptyTitle="Aucun incident majeur"
+              emptyDescription="Aucun incident majeur déclaré. Vide, ici, est une bonne nouvelle."
             >
               <DenseTable
-                headers={["Number", "Title", "Severity", "Status", "Detected", "Actions"]}
+                headers={["Nombre", "Titre", "Gravité", "Statut", "Détecté", "Actions"]}
                 testId="ops-major-incidents-table"
               >
                 {majorIncidents.items.map((i) => (
@@ -1643,7 +1641,7 @@ export function EdgeOperationsModule() {
                         variant="ghost"
                         onClick={() => openIncident(i.id)}
                       >
-                        Open
+                        Ouvrir
                       </Button>
                     </td>
                   </tr>
@@ -1654,26 +1652,26 @@ export function EdgeOperationsModule() {
 
           {canIncidentsManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create incident</h3>
+              <h3 className="type-sm font-medium">Créer un incident</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="incident title"
+                  aria-label="titre de l’incident"
                   value={incidentForm.title}
                   onChange={(e) => setIncidentForm((f) => ({ ...f, title: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="severity"
-                  aria-label="incident severity"
+                  aria-label="gravité de l’incident"
                   value={incidentForm.severity}
                   onChange={(e) => setIncidentForm((f) => ({ ...f, severity: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="category"
-                  aria-label="incident category"
+                  aria-label="catégorie de l’incident"
                   value={incidentForm.category}
                   onChange={(e) => setIncidentForm((f) => ({ ...f, category: e.target.value }))}
                 />
@@ -1683,7 +1681,7 @@ export function EdgeOperationsModule() {
                 disabled={createIncident.isPending || incidentForm.title.trim().length < 2}
                 onClick={() => createIncident.mutate()}
               >
-                Create incident
+                Créer un incident
               </Button>
             </div>
           ) : null}
@@ -1696,11 +1694,11 @@ export function EdgeOperationsModule() {
             loading={problemsQ.isLoading}
             error={problemsQ.isError ? problemsQ.error : null}
             empty={!problemsQ.isLoading && problems.items.length === 0}
-            emptyTitle="No problems"
-            emptyDescription="No problem records. Root cause stays unconfirmed until reviewed."
+            emptyTitle="Aucun problème"
+            emptyDescription="Aucun problème enregistré. La cause racine reste non confirmée tant qu’elle n’est pas revue."
           >
             <DenseTable
-              headers={["Number", "Title", "Status", "Priority", "RCA confirmed"]}
+              headers={["Nombre", "Titre", "Statut", "Priorité", "Cause racine confirmée"]}
               testId="ops-problems-table"
             >
               {problems.items.map((p) => (
@@ -1711,7 +1709,7 @@ export function EdgeOperationsModule() {
                     <Badge tone={statusTone(p.status)}>{p.status}</Badge>
                   </td>
                   <td className="px-3 py-2">{p.priority}</td>
-                  <td className="px-3 py-2">{p.rootCauseConfirmed ? "Yes" : "No"}</td>
+                  <td className="px-3 py-2">{p.rootCauseConfirmed ? "Oui" : "Non"}</td>
                 </tr>
               ))}
             </DenseTable>
@@ -1719,19 +1717,19 @@ export function EdgeOperationsModule() {
 
           {canProblemsManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create problem</h3>
+              <h3 className="type-sm font-medium">Créer un problème</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="problem title"
+                  aria-label="titre du problème"
                   value={problemForm.title}
                   onChange={(e) => setProblemForm((f) => ({ ...f, title: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="priority"
-                  aria-label="problem priority"
+                  aria-label="priorité du problème"
                   value={problemForm.priority}
                   onChange={(e) => setProblemForm((f) => ({ ...f, priority: e.target.value }))}
                 />
@@ -1741,7 +1739,7 @@ export function EdgeOperationsModule() {
                 disabled={createProblem.isPending || problemForm.title.trim().length < 2}
                 onClick={() => createProblem.mutate()}
               >
-                Create problem
+                Créer un problème
               </Button>
             </div>
           ) : null}
@@ -1754,11 +1752,11 @@ export function EdgeOperationsModule() {
             loading={changesQ.isLoading}
             error={changesQ.isError ? changesQ.error : null}
             empty={!changesQ.isLoading && changes.items.length === 0}
-            emptyTitle="No change requests"
-            emptyDescription="No change drafts or approvals on record."
+            emptyTitle="Aucune demande de changement"
+            emptyDescription="Aucun brouillon ni approbation de changement enregistré."
           >
             <DenseTable
-              headers={["Number", "Title", "Type", "Status", "Risk", "Actions"]}
+              headers={["Nombre", "Titre", "Type", "Statut", "Risque", "Actions"]}
               testId="ops-changes-table"
             >
               {changes.items.map((c) => (
@@ -1788,7 +1786,7 @@ export function EdgeOperationsModule() {
                             )
                           }
                         >
-                          Submit
+                          Soumettre
                         </Button>
                       ) : null}
                       {canChangesApprove && canApproveRejectChange(c.status) ? (
@@ -1806,7 +1804,7 @@ export function EdgeOperationsModule() {
                               )
                             }
                           >
-                            Approve
+                            Approuver
                           </Button>
                           <Button
                             type="button"
@@ -1816,13 +1814,13 @@ export function EdgeOperationsModule() {
                             onClick={() =>
                               void runRowAction(c.id, () =>
                                 edgeApi.rejectChange(c.id, {
-                                  reason: "Rejected from console",
+                                  reason: "Rejeté depuis la console",
                                   expectedVersion: c.version,
                                 }),
                               )
                             }
                           >
-                            Reject
+                            Rejeter
                           </Button>
                         </>
                       ) : null}
@@ -1836,12 +1834,12 @@ export function EdgeOperationsModule() {
 
           {canChangesManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Draft change</h3>
+              <h3 className="type-sm font-medium">Brouillon de changement</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="change title"
+                  aria-label="titre du changement"
                   value={changeForm.title}
                   onChange={(e) => setChangeForm((f) => ({ ...f, title: e.target.value }))}
                 />
@@ -1865,7 +1863,7 @@ export function EdgeOperationsModule() {
                 disabled={createChange.isPending || changeForm.title.trim().length < 2}
                 onClick={() => createChange.mutate()}
               >
-                Create draft change
+                Créer un brouillon de changement
               </Button>
             </div>
           ) : null}
@@ -1875,23 +1873,23 @@ export function EdgeOperationsModule() {
       {activeTab === "releases" && canReleasesRead ? (
         <section className="space-y-4" data-testid="ops-releases">
           <p className="type-xs text-[var(--text-muted)]">
-            Release registry from API only. DEPLOYED is never shown without recorded evidence.
+            Registre des mises en production issu de l’API uniquement. DEPLOYED n’est jamais affiché sans preuve enregistrée.
           </p>
           <QueryShell
             loading={releasesQ.isLoading}
             error={releasesQ.isError ? releasesQ.error : null}
             empty={!releasesQ.isLoading && releases.items.length === 0}
-            emptyTitle="No releases"
-            emptyDescription="No release registry records. Status stays as returned by the API."
+            emptyTitle="Aucune mise en production"
+            emptyDescription="Aucune mise en production au registre. Le statut reste celui renvoyé par l’API."
           >
             <DenseTable
               headers={[
-                "Number",
+                "Nombre",
                 "Version",
-                "Status",
-                "Env",
-                "Health gate",
-                "Deployed",
+                "Statut",
+                "Env.",
+                "Contrôle de santé",
+                "Déployé",
                 "Actions",
               ]}
               testId="ops-releases-table"
@@ -1930,7 +1928,7 @@ export function EdgeOperationsModule() {
                           )
                         }
                       >
-                        Mark scheduled
+                        Marquer comme planifié
                       </Button>
                     ) : (
                       "—"
@@ -1943,19 +1941,19 @@ export function EdgeOperationsModule() {
 
           {canReleasesManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create release</h3>
+              <h3 className="type-sm font-medium">Créer une mise en production</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="version"
-                  aria-label="release version"
+                  aria-label="version de la mise en production"
                   value={releaseForm.version}
                   onChange={(e) => setReleaseForm((f) => ({ ...f, version: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="environment"
-                  aria-label="release environment"
+                  aria-label="environnement de la mise en production"
                   value={releaseForm.environment}
                   onChange={(e) =>
                     setReleaseForm((f) => ({ ...f, environment: e.target.value }))
@@ -1963,8 +1961,8 @@ export function EdgeOperationsModule() {
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="buildRef (optional)"
-                  aria-label="release buildRef"
+                  placeholder="buildRef (facultatif)"
+                  aria-label="buildRef de la mise en production"
                   value={releaseForm.buildRef}
                   onChange={(e) => setReleaseForm((f) => ({ ...f, buildRef: e.target.value }))}
                 />
@@ -1974,7 +1972,7 @@ export function EdgeOperationsModule() {
                 disabled={createRelease.isPending || releaseForm.version.trim().length < 1}
                 onClick={() => createRelease.mutate()}
               >
-                Create release
+                Créer une mise en production
               </Button>
             </div>
           ) : null}
@@ -1984,23 +1982,23 @@ export function EdgeOperationsModule() {
       {activeTab === "notifications" && canNotificationsRead ? (
         <section className="space-y-4" data-testid="ops-notifications">
           <p className="type-xs text-[var(--text-muted)]">
-            Delivery status comes from the API. DELIVERED is never invented from QUEUED.
+            Le statut d’envoi provient de l’API. DELIVERED n’est jamais déduit de QUEUED.
           </p>
           <QueryShell
             loading={notificationsQ.isLoading}
             error={notificationsQ.isError ? notificationsQ.error : null}
             empty={!notificationsQ.isLoading && notifications.items.length === 0}
-            emptyTitle="No notification deliveries"
-            emptyDescription="No queued or delivered notification records."
+            emptyTitle="Aucun envoi de notification"
+            emptyDescription="Aucune notification en file ou envoyée."
           >
             <DenseTable
               headers={[
-                "Event",
-                "Channel",
+                "Événement",
+                "Canal",
                 "Destination",
-                "Status",
-                "Provider ref",
-                "Attempts",
+                "Statut",
+                "Réf. du fournisseur",
+                "Tentatives",
                 "Actions",
               ]}
               testId="ops-notifications-table"
@@ -2032,7 +2030,7 @@ export function EdgeOperationsModule() {
                           )
                         }
                       >
-                        Mark submitted
+                        Marquer comme soumis
                       </Button>
                     ) : (
                       "—"
@@ -2045,12 +2043,12 @@ export function EdgeOperationsModule() {
 
           {canNotificationsManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Queue notification</h3>
+              <h3 className="type-sm font-medium">Mettre une notification en file</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="eventType"
-                  aria-label="notification eventType"
+                  aria-label="eventType de la notification"
                   value={notificationForm.eventType}
                   onChange={(e) =>
                     setNotificationForm((f) => ({ ...f, eventType: e.target.value }))
@@ -2059,7 +2057,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="channel"
-                  aria-label="notification channel"
+                  aria-label="canal de notification"
                   value={notificationForm.channel}
                   onChange={(e) =>
                     setNotificationForm((f) => ({ ...f, channel: e.target.value }))
@@ -2068,7 +2066,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="destination"
-                  aria-label="notification destination"
+                  aria-label="destination de la notification"
                   value={notificationForm.destination}
                   onChange={(e) =>
                     setNotificationForm((f) => ({ ...f, destination: e.target.value }))
@@ -2085,7 +2083,7 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => recordNotification.mutate()}
               >
-                Queue notification
+                Mettre une notification en file
               </Button>
             </div>
           ) : null}
@@ -2098,11 +2096,11 @@ export function EdgeOperationsModule() {
             loading={maintQ.isLoading}
             error={maintQ.isError ? maintQ.error : null}
             empty={!maintQ.isLoading && maintenance.items.length === 0}
-            emptyTitle="No maintenance windows"
-            emptyDescription="No scheduled maintenance windows."
+            emptyTitle="Aucune fenêtre de maintenance"
+            emptyDescription="Aucune fenêtre de maintenance planifiée."
           >
             <DenseTable
-              headers={["Title", "Type", "Status", "Starts", "Ends"]}
+              headers={["Titre", "Type", "Statut", "Début", "Fin"]}
               testId="ops-maintenance-table"
             >
               {maintenance.items.map((m) => (
@@ -2123,19 +2121,19 @@ export function EdgeOperationsModule() {
 
           {canMaintManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Schedule maintenance</h3>
+              <h3 className="type-sm font-medium">Planifier une maintenance</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="maintenance title"
+                  aria-label="titre de la maintenance"
                   value={maintForm.title}
                   onChange={(e) => setMaintForm((f) => ({ ...f, title: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="reason"
-                  aria-label="maintenance reason"
+                  aria-label="motif de la maintenance"
                   value={maintForm.reason}
                   onChange={(e) => setMaintForm((f) => ({ ...f, reason: e.target.value }))}
                 />
@@ -2165,7 +2163,7 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => createMaint.mutate()}
               >
-                Schedule maintenance
+                Planifier une maintenance
               </Button>
             </div>
           ) : null}
@@ -2178,11 +2176,11 @@ export function EdgeOperationsModule() {
             loading={requestsQ.isLoading}
             error={requestsQ.isError ? requestsQ.error : null}
             empty={!requestsQ.isLoading && requests.items.length === 0}
-            emptyTitle="No service requests"
-            emptyDescription="No platform service requests."
+            emptyTitle="Aucune demande de service"
+            emptyDescription="Aucune demande de service de la plateforme."
           >
             <DenseTable
-              headers={["Number", "Title", "Category", "Status", "Priority"]}
+              headers={["Nombre", "Titre", "Catégorie", "Statut", "Priorité"]}
               testId="ops-requests-table"
             >
               {requests.items.map((r) => (
@@ -2201,26 +2199,26 @@ export function EdgeOperationsModule() {
 
           {canRequestsManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create service request</h3>
+              <h3 className="type-sm font-medium">Créer une demande de service</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="category"
-                  aria-label="request category"
+                  aria-label="catégorie de la demande"
                   value={requestForm.category}
                   onChange={(e) => setRequestForm((f) => ({ ...f, category: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="request title"
+                  aria-label="titre de la demande"
                   value={requestForm.title}
                   onChange={(e) => setRequestForm((f) => ({ ...f, title: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="description"
-                  aria-label="request description"
+                  aria-label="description de la demande"
                   value={requestForm.description}
                   onChange={(e) =>
                     setRequestForm((f) => ({ ...f, description: e.target.value }))
@@ -2229,7 +2227,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="priority"
-                  aria-label="request priority"
+                  aria-label="priorité de la demande"
                   value={requestForm.priority}
                   onChange={(e) => setRequestForm((f) => ({ ...f, priority: e.target.value }))}
                 />
@@ -2244,7 +2242,7 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => createRequest.mutate()}
               >
-                Create request
+                Créer la demande
               </Button>
             </div>
           ) : null}
@@ -2257,11 +2255,11 @@ export function EdgeOperationsModule() {
             loading={tasksQ.isLoading}
             error={tasksQ.isError ? tasksQ.error : null}
             empty={!tasksQ.isLoading && tasks.items.length === 0}
-            emptyTitle="No operational tasks"
-            emptyDescription="No tasks assigned."
+            emptyTitle="Aucune tâche opérationnelle"
+            emptyDescription="Aucune tâche affectée."
           >
             <DenseTable
-              headers={["Title", "Status", "Priority", "Assigned", "Due"]}
+              headers={["Titre", "Statut", "Priorité", "Affecté", "Échéance"]}
               testId="ops-tasks-table"
             >
               {tasks.items.map((t) => (
@@ -2282,19 +2280,19 @@ export function EdgeOperationsModule() {
 
           {canTasksManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create task</h3>
+              <h3 className="type-sm font-medium">Créer une tâche</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="task title"
+                  aria-label="titre de la tâche"
                   value={taskForm.title}
                   onChange={(e) => setTaskForm((f) => ({ ...f, title: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="priority"
-                  aria-label="task priority"
+                  aria-label="priorité de la tâche"
                   value={taskForm.priority}
                   onChange={(e) => setTaskForm((f) => ({ ...f, priority: e.target.value }))}
                 />
@@ -2304,7 +2302,7 @@ export function EdgeOperationsModule() {
                 disabled={createTask.isPending || taskForm.title.trim().length < 2}
                 onClick={() => createTask.mutate()}
               >
-                Create task
+                Créer une tâche
               </Button>
             </div>
           ) : null}
@@ -2317,11 +2315,11 @@ export function EdgeOperationsModule() {
             loading={oncallQ.isLoading}
             error={oncallQ.isError ? oncallQ.error : null}
             empty={!oncallQ.isLoading && oncall.items.length === 0}
-            emptyTitle="No on-call rotations"
-            emptyDescription="No rotations configured."
+            emptyTitle="Aucune rotation d’astreinte"
+            emptyDescription="Aucune rotation configurée."
           >
             <DenseTable
-              headers={["Team", "Primary", "Secondary", "Starts", "Ends"]}
+              headers={["Équipe", "Principal", "Secondaire", "Début", "Fin"]}
               testId="ops-oncall-table"
             >
               {oncall.items.map((r) => (
@@ -2346,16 +2344,16 @@ export function EdgeOperationsModule() {
         <section className="space-y-6" data-testid="ops-reliability">
           {canSloRead ? (
             <div className="space-y-3">
-              <h3 className="type-sm font-medium">SLO definitions</h3>
+              <h3 className="type-sm font-medium">Définitions de SLO</h3>
               <QueryShell
                 loading={sloQ.isLoading}
                 error={sloQ.isError ? sloQ.error : null}
                 empty={!sloQ.isLoading && slos.items.length === 0}
-                emptyTitle="No SLO definitions"
-                emptyDescription="No SLI/SLO definitions. Error budgets are not fabricated."
+                emptyTitle="Aucune définition de SLO"
+                emptyDescription="Aucun objectif de service défini pour l’instant : aucun budget d’erreur ne peut être calculé."
               >
                 <DenseTable
-                  headers={["Name", "SLI", "Target", "Window", "Status"]}
+                  headers={["Nom", "SLI", "Cible", "Fenêtre", "Statut"]}
                   testId="ops-slo-table"
                 >
                   {slos.items.map((s) => (
@@ -2376,16 +2374,16 @@ export function EdgeOperationsModule() {
 
           {canCapacityRead ? (
             <div className="space-y-3">
-              <h3 className="type-sm font-medium">Capacity measurements</h3>
+              <h3 className="type-sm font-medium">Mesures de capacité</h3>
               <QueryShell
                 loading={capacityQ.isLoading}
                 error={capacityQ.isError ? capacityQ.error : null}
                 empty={!capacityQ.isLoading && capacity.items.length === 0}
-                emptyTitle="No capacity measurements"
-                emptyDescription="No recorded capacity samples from trusted sources."
+                emptyTitle="Aucune mesure de capacité"
+                emptyDescription="Aucun échantillon de capacité enregistré depuis une source de confiance."
               >
                 <DenseTable
-                  headers={["Metric", "Value", "Unit", "Source", "Observed"]}
+                  headers={["Métrique", "Valeur", "Unité", "Source", "Observé"]}
                   testId="ops-capacity-table"
                 >
                   {capacity.items.map((c) => (
@@ -2412,15 +2410,15 @@ export function EdgeOperationsModule() {
             <div className="grid max-w-2xl gap-3 md:grid-cols-2">
               <div>
                 <label className="type-xs text-[var(--text-muted)]" htmlFor="p9-recovery-evidence">
-                  Evidence ref (required to verify)
+                  Réf. de la preuve (obligatoire pour vérifier)
                 </label>
                 <input
                   id="p9-recovery-evidence"
                   className={fieldControlClass}
                   value={recoveryEvidenceRef}
                   onChange={(e) => setRecoveryEvidenceRef(e.target.value)}
-                  placeholder="external evidence reference"
-                  aria-label="recovery evidence ref"
+                  placeholder="référence de la preuve externe"
+                  aria-label="réf. de la preuve de reprise"
                 />
               </div>
               <div>
@@ -2428,7 +2426,7 @@ export function EdgeOperationsModule() {
                   className="type-xs text-[var(--text-muted)]"
                   htmlFor="p9-recovery-evidence-kind"
                 >
-                  Evidence kind
+                  Nature de la preuve
                 </label>
                 <Select
                   id="p9-recovery-evidence-kind"
@@ -2437,7 +2435,7 @@ export function EdgeOperationsModule() {
                   onChange={(e) =>
                     setRecoveryEvidenceKind(e.target.value as RecoveryEvidenceKind)
                   }
-                  aria-label="recovery evidence kind"
+                  aria-label="nature de la preuve de reprise"
                 >
                   {RECOVERY_EVIDENCE_KINDS.map((k) => (
                     <option key={k} value={k}>
@@ -2452,15 +2450,15 @@ export function EdgeOperationsModule() {
                     className="type-xs text-[var(--text-muted)]"
                     htmlFor="p9-recovery-justification"
                   >
-                    Justification (required for MANUAL_OVERRIDE)
+                    Justification (obligatoire pour MANUAL_OVERRIDE)
                   </label>
                   <input
                     id="p9-recovery-justification"
                     className={fieldControlClass}
                     value={recoveryEvidenceJustification}
                     onChange={(e) => setRecoveryEvidenceJustification(e.target.value)}
-                    placeholder="why manual override is warranted"
-                    aria-label="recovery evidence justification"
+                    placeholder="pourquoi une dérogation manuelle se justifie"
+                    aria-label="justification de la preuve de reprise"
                   />
                 </div>
               ) : null}
@@ -2470,17 +2468,17 @@ export function EdgeOperationsModule() {
             loading={recoveryQ.isLoading}
             error={recoveryQ.isError ? recoveryQ.error : null}
             empty={!recoveryQ.isLoading && recovery.items.length === 0}
-            emptyTitle="No recovery operations"
-            emptyDescription="No backup/restore/DR coordination records. VERIFIED requires evidenceKind + external evidence."
+            emptyTitle="Aucune opération de reprise"
+            emptyDescription="Aucun enregistrement de coordination sauvegarde/restauration/PRA. VERIFIED exige evidenceKind et une preuve externe."
           >
             <DenseTable
               headers={[
                 "Type",
-                "Status",
-                "Requester",
-                "Evidence",
-                "Kind",
-                "Created",
+                "Statut",
+                "Demandeur",
+                "Preuves",
+                "Nature",
+                "Créé",
                 "Actions",
               ]}
               testId="ops-recovery-table"
@@ -2521,7 +2519,7 @@ export function EdgeOperationsModule() {
                           )
                         }
                       >
-                        Verify
+                        Vérifier
                       </Button>
                     ) : (
                       "—"
@@ -2540,11 +2538,11 @@ export function EdgeOperationsModule() {
             loading={runbooksQ.isLoading}
             error={runbooksQ.isError ? runbooksQ.error : null}
             empty={!runbooksQ.isLoading && runbooks.items.length === 0}
-            emptyTitle="No runbooks"
-            emptyDescription="No runbook catalog entries."
+            emptyTitle="Aucune procédure"
+            emptyDescription="Aucune entrée au catalogue des procédures."
           >
             <DenseTable
-              headers={["Code", "Title", "Version", "Service"]}
+              headers={["Code", "Titre", "Version", "Service"]}
               testId="ops-runbooks-table"
             >
               {runbooks.items.map((r) => (
@@ -2560,26 +2558,26 @@ export function EdgeOperationsModule() {
 
           {canRunbooksManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create runbook</h3>
+              <h3 className="type-sm font-medium">Créer une procédure</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="code"
-                  aria-label="runbook code"
+                  aria-label="code de la procédure"
                   value={runbookForm.code}
                   onChange={(e) => setRunbookForm((f) => ({ ...f, code: e.target.value }))}
                 />
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="runbook title"
+                  aria-label="titre de la procédure"
                   value={runbookForm.title}
                   onChange={(e) => setRunbookForm((f) => ({ ...f, title: e.target.value }))}
                 />
                 <textarea
                   className={`${fieldControlClass} md:col-span-2`}
                   placeholder="body"
-                  aria-label="runbook body"
+                  aria-label="contenu de la procédure"
                   rows={3}
                   value={runbookForm.body}
                   onChange={(e) => setRunbookForm((f) => ({ ...f, body: e.target.value }))}
@@ -2595,7 +2593,7 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => createRunbook.mutate()}
               >
-                Create runbook
+                Créer une procédure
               </Button>
             </div>
           ) : null}
@@ -2608,11 +2606,11 @@ export function EdgeOperationsModule() {
             loading={statusQ.isLoading}
             error={statusQ.isError ? statusQ.error : null}
             empty={!statusQ.isLoading && statusComponents.items.length === 0}
-            emptyTitle="No status components"
-            emptyDescription="Public status defaults to UNKNOWN until published with SoD approval."
+            emptyTitle="Aucun composant de statut"
+            emptyDescription="Le statut public vaut UNKNOWN par défaut jusqu’à sa publication avec séparation des tâches."
           >
             <DenseTable
-              headers={["Code", "Name", "Public status", "Updated"]}
+              headers={["Code", "Nom", "Statut public", "Mis à jour"]}
               testId="ops-status-table"
             >
               {statusComponents.items.map((c) => (
@@ -2631,19 +2629,19 @@ export function EdgeOperationsModule() {
           </QueryShell>
 
           <div className="space-y-2" data-testid="ops-status-pages">
-            <h3 className="type-sm font-medium">Status pages</h3>
+            <h3 className="type-sm font-medium">Pages de statut</h3>
             <p className="type-xs text-[var(--text-muted)]">
-              Dedicated <code>GET /operations/status-pages</code> (alias surface).
+              Dédié <code>GET /operations/status-pages</code> (alias d’affichage).
             </p>
             <QueryShell
               loading={statusPagesQ.isLoading}
               error={statusPagesQ.isError ? statusPagesQ.error : null}
               empty={!statusPagesQ.isLoading && statusPages.items.length === 0}
-              emptyTitle="No status pages"
-              emptyDescription="No public status pages registered yet."
+              emptyTitle="Aucune page de statut"
+              emptyDescription="Aucune page de statut publique enregistrée pour l’instant."
             >
               <DenseTable
-                headers={["Code", "Name", "Public status", "Updated"]}
+                headers={["Code", "Nom", "Statut public", "Mis à jour"]}
                 testId="ops-status-pages-table"
               >
                 {statusPages.items.map((c) => (
@@ -2666,7 +2664,7 @@ export function EdgeOperationsModule() {
 
           {canStatusPublish ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Publish status update</h3>
+              <h3 className="type-sm font-medium">Publier une mise à jour de statut</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
@@ -2698,7 +2696,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="message"
-                  aria-label="status message"
+                  aria-label="message de statut"
                   value={statusForm.message}
                   onChange={(e) => setStatusForm((f) => ({ ...f, message: e.target.value }))}
                 />
@@ -2713,26 +2711,26 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => publishStatus.mutate()}
               >
-                Publish status
+                Publier le statut
               </Button>
-              <h3 className="type-sm font-medium pt-2">Approve publication (SoD)</h3>
+              <h3 className="type-sm font-medium pt-2">Approuver la publication (séparation des tâches)</h3>
               <p className="type-xs text-[var(--text-muted)]">
                 {recentPublicationIds.length
-                  ? "Select a recent publication from this session, or paste an id."
-                  : "Publish status above to capture an id here, or paste a publication UUID."}
+                  ? "Sélectionnez une publication récente de cette session, ou collez un ID."
+                  : "Publiez le statut ci-dessus pour récupérer un ID ici, ou collez l’UUID d’une publication."}
               </p>
               <div className="flex flex-wrap gap-2">
                 {/* no list API for status publications — session-captured ids + UUID fallback */}
                 <ListOrUuidField
-                  aria-label="status publication id"
+                  aria-label="ID de publication du statut"
                   value={approvePublicationId}
                   onChange={setApprovePublicationId}
                   options={recentPublicationIds.map((pid) => ({
                     id: pid,
                     label: pid,
                   }))}
-                  placeholder="Select recent publication…"
-                  fallbackPlaceholder="publication id (UUID)"
+                  placeholder="Sélectionner une publication récente…"
+                  fallbackPlaceholder="ID de publication (UUID)"
                 />
                 <Button
                   type="button"
@@ -2742,7 +2740,7 @@ export function EdgeOperationsModule() {
                   }
                   onClick={() => approveStatus.mutate()}
                 >
-                  Approve publication
+                  Approuver la publication
                 </Button>
               </div>
             </div>
@@ -2753,16 +2751,16 @@ export function EdgeOperationsModule() {
       {activeTab === "risks" && canRisksRead ? (
         <section className="space-y-6" data-testid="ops-risks">
           <div className="space-y-3">
-            <h3 className="type-sm font-medium">Operational risks</h3>
+            <h3 className="type-sm font-medium">Risques opérationnels</h3>
             <QueryShell
               loading={risksQ.isLoading}
               error={risksQ.isError ? risksQ.error : null}
               empty={!risksQ.isLoading && risks.items.length === 0}
-              emptyTitle="No operational risks"
-              emptyDescription="No risk register entries."
+              emptyTitle="Aucun risque opérationnel"
+              emptyDescription="Aucune entrée au registre des risques."
             >
               <DenseTable
-                headers={["Title", "Category", "Status", "Probability", "Impact"]}
+                headers={["Titre", "Catégorie", "Statut", "Probabilité", "Impact"]}
                 testId="ops-risks-table"
               >
                 {risks.items.map((r) => (
@@ -2780,19 +2778,19 @@ export function EdgeOperationsModule() {
             </QueryShell>
             {canRisksManage ? (
               <div className="space-y-3 border-t border-[var(--border)] pt-4">
-                <h3 className="type-sm font-medium">Create operational risk</h3>
+                <h3 className="type-sm font-medium">Créer un risque opérationnel</h3>
                 <div className="grid gap-3 md:grid-cols-2">
                   <input
                     className={fieldControlClass}
                     placeholder="title"
-                    aria-label="risk title"
+                    aria-label="titre du risque"
                     value={riskForm.title}
                     onChange={(e) => setRiskForm((f) => ({ ...f, title: e.target.value }))}
                   />
                   <input
                     className={fieldControlClass}
                     placeholder="category"
-                    aria-label="risk category"
+                    aria-label="catégorie du risque"
                     value={riskForm.category}
                     onChange={(e) => setRiskForm((f) => ({ ...f, category: e.target.value }))}
                   />
@@ -2806,7 +2804,7 @@ export function EdgeOperationsModule() {
                   }
                   onClick={() => createRisk.mutate()}
                 >
-                  Create risk
+                  Créer un risque
                 </Button>
               </div>
             ) : null}
@@ -2817,11 +2815,11 @@ export function EdgeOperationsModule() {
               loading={exceptionsQ.isLoading}
               error={exceptionsQ.isError ? exceptionsQ.error : null}
               empty={!exceptionsQ.isLoading && exceptions.items.length === 0}
-              emptyTitle="No operational exceptions"
-              emptyDescription="No active or expired exceptions."
+              emptyTitle="Aucune exception opérationnelle"
+              emptyDescription="Aucune exception active ou expirée."
             >
               <DenseTable
-                headers={["Title", "Status", "Owner", "Expires"]}
+                headers={["Titre", "Statut", "Responsable", "Expire le"]}
                 testId="ops-exceptions-table"
               >
                 {exceptions.items.map((e) => (
@@ -2840,12 +2838,12 @@ export function EdgeOperationsModule() {
             </QueryShell>
             {canRisksManage ? (
               <div className="space-y-3 border-t border-[var(--border)] pt-4">
-                <h3 className="type-sm font-medium">Create exception</h3>
+                <h3 className="type-sm font-medium">Créer une exception</h3>
                 <div className="grid gap-3 md:grid-cols-2">
                   <input
                     className={fieldControlClass}
                     placeholder="title"
-                    aria-label="exception title"
+                    aria-label="titre de l’exception"
                     value={exceptionForm.title}
                     onChange={(e) =>
                       setExceptionForm((f) => ({ ...f, title: e.target.value }))
@@ -2854,7 +2852,7 @@ export function EdgeOperationsModule() {
                   <input
                     className={fieldControlClass}
                     placeholder="scope"
-                    aria-label="exception scope"
+                    aria-label="périmètre de l’exception"
                     value={exceptionForm.scope}
                     onChange={(e) =>
                       setExceptionForm((f) => ({ ...f, scope: e.target.value }))
@@ -2863,7 +2861,7 @@ export function EdgeOperationsModule() {
                   <input
                     className={fieldControlClass}
                     placeholder="justification"
-                    aria-label="exception justification"
+                    aria-label="justification de l’exception"
                     value={exceptionForm.justification}
                     onChange={(e) =>
                       setExceptionForm((f) => ({ ...f, justification: e.target.value }))
@@ -2872,7 +2870,7 @@ export function EdgeOperationsModule() {
                   <input
                     className={fieldControlClass}
                     type="datetime-local"
-                    aria-label="exception expiresAt"
+                    aria-label="expiresAt de l’exception"
                     value={exceptionForm.expiresAt}
                     onChange={(e) =>
                       setExceptionForm((f) => ({ ...f, expiresAt: e.target.value }))
@@ -2890,7 +2888,7 @@ export function EdgeOperationsModule() {
                   }
                   onClick={() => createException.mutate()}
                 >
-                  Create exception
+                  Créer une exception
                 </Button>
               </div>
             ) : null}
@@ -2904,11 +2902,11 @@ export function EdgeOperationsModule() {
             loading={automationsQ.isLoading}
             error={automationsQ.isError ? automationsQ.error : null}
             empty={!automationsQ.isLoading && automations.items.length === 0}
-            emptyTitle="No automations"
-            emptyDescription="No automation definitions. Destructive automations require SoD approval before execution — no silent runs."
+            emptyTitle="Aucune automatisation"
+            emptyDescription="Aucune définition d’automatisation. Les automatisations destructrices exigent une approbation avec séparation des tâches avant exécution — aucune exécution silencieuse."
           >
             <DenseTable
-              headers={["Code", "Title", "Trigger", "Status", "Destructive"]}
+              headers={["Code", "Titre", "Déclencheur", "Statut", "Destructif"]}
               testId="ops-automations-table"
             >
               {automations.items.map((a) => (
@@ -2919,7 +2917,7 @@ export function EdgeOperationsModule() {
                   <td className="px-3 py-2">
                     <Badge tone={statusTone(a.status)}>{a.status}</Badge>
                   </td>
-                  <td className="px-3 py-2">{a.destructive ? "Yes" : "No"}</td>
+                  <td className="px-3 py-2">{a.destructive ? "Oui" : "Non"}</td>
                 </tr>
               ))}
             </DenseTable>
@@ -2927,12 +2925,12 @@ export function EdgeOperationsModule() {
 
           {canAutomationManage ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-4">
-              <h3 className="type-sm font-medium">Create automation</h3>
+              <h3 className="type-sm font-medium">Créer une automatisation</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <input
                   className={fieldControlClass}
                   placeholder="code"
-                  aria-label="automation code"
+                  aria-label="code de l’automatisation"
                   value={automationForm.code}
                   onChange={(e) =>
                     setAutomationForm((f) => ({ ...f, code: e.target.value }))
@@ -2941,7 +2939,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="title"
-                  aria-label="automation title"
+                  aria-label="titre de l’automatisation"
                   value={automationForm.title}
                   onChange={(e) =>
                     setAutomationForm((f) => ({ ...f, title: e.target.value }))
@@ -2950,7 +2948,7 @@ export function EdgeOperationsModule() {
                 <input
                   className={fieldControlClass}
                   placeholder="triggerType"
-                  aria-label="automation triggerType"
+                  aria-label="triggerType de l’automatisation"
                   value={automationForm.triggerType}
                   onChange={(e) =>
                     setAutomationForm((f) => ({ ...f, triggerType: e.target.value }))
@@ -2967,7 +2965,7 @@ export function EdgeOperationsModule() {
                 }
                 onClick={() => createAutomation.mutate()}
               >
-                Create automation
+                Créer une automatisation
               </Button>
             </div>
           ) : null}

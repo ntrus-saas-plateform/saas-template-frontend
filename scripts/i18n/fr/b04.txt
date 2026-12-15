@@ -1,0 +1,399 @@
+1680|Vous n’avez pas la permission d’accéder au contrôle des verticales.
+1681|Contrôles de préparation, enregistrements d’activation et historique
+1682|Préparation technique et activation
+1683|Préparation technique et activation | Console Edge
+1684|Dérive / manquant / inattendu / UNKNOWN. Un délai dépassé ≠ supprimé. Correction automatique seulement si éligible + politique + réversible — sinon approbation. Pas de suppression aveugle. Migration 109 (108 = P8).
+1685|Rapprochement et gouvernance | Console Edge
+1686|Rapprochement et gouvernance opérationnelle
+1687|Disponible à partir du
+1688|Rétrocompatible
+1689|Backend métier
+1690|Le résumé des changements et les dates de disponibilité sont modifiables tant que la version est un brouillon.
+1691|Évaluation de compatibilité
+1692|Référence de connectivité
+1693|Classification des données
+1694|Détails du brouillon
+1695|Modifier le brouillon
+1696|Modifier la version brouillon
+1697|Évalué le
+1698|Évalué par
+1699|Évaluation
+1700|Compatible avec les versions futures
+1701|Zone géographique
+1702|Immuable après publication
+1703|Transition de cycle de vie
+1704|Charger les valeurs actuelles
+1705|Permission manquante
+1706|Aucune ressource du registre ne correspond à cet identifiant.
+1707|Introuvable
+1708|Seules les versions brouillon sont modifiables. Les dates sont enregistrées en UTC.
+1709|Version du profil
+1710|Références et motifs
+1711|Statut dans le registre
+1712|Canal de diffusion
+1713|Règles appliquées
+1714|Environnement d’exécution
+1715|Enregistrer les modifications
+1716|Enregistrer le brouillon
+1717|Réf. de configuration sécurisée
+1718|Classification de sécurité
+1719|Le support doit se terminer après la mise à disposition de la version.
+1720|Cette version n’est plus un brouillon : ses détails sont verrouillés.
+1721|Transitions non prises en charge
+1722|Section du registre inconnue
+1723|Section inconnue
+1724|Mettre à jour
+1725|Mise à jour non prise en charge
+1726|Utilisez les onglets de gestion du registre pour ouvrir une ressource valide.
+1727|ID de la verticale
+1728|Catégorie de verticale
+1729|← Gestion du registre
+1730|Rattachez des environnements d’exécution à une plateforme enregistrée.
+1732|Référence
+1733|Certification
+1734|Résumé des changements
+1735|L’évaluation de compatibilité nécessite platform:registry_compatibility:evaluate
+1736|Modèle de connectivité
+1737|Code du contrat
+1738|Contrat…
+1739|Créer
+1740|Créez une entrée de registre liée à une verticale.
+1741|Créez un contrat de contrôle entre une verticale et une plateforme.
+1742|Créer un contrat de contrôle
+1743|Créer une plateforme
+1744|Créer un environnement d’exécution
+1745|Créer une version technique
+1746|Créer une entrée au registre des verticales
+1748|Les profils de déploiement sont gérés par la plateforme. Ouvrez un profil pour modifier ses métadonnées ou appliquer des transitions de cycle de vie.
+1749|Gestion de l’écosystème · Registre P7.2
+1750|Environnements
+1751|Évaluer la compatibilité
+1752|Évalué
+1753|Interdit
+1755|Immuable
+1757|Les transitions de cycle de vie et les mutations apparaîtront ici.
+1758|Chargement des contrats…
+1759|Chargement des environnements…
+1760|Chargement des évaluations…
+1761|Chargement des plateformes…
+1762|Chargement des profils…
+1763|Chargement de l’espace registre…
+1764|Chargement des versions…
+1765|Chargement des verticales…
+1766|Aucun contrat de contrôle
+1767|Aucun profil de déploiement
+1768|Aucun environnement
+1769|Aucune évaluation pour l’instant
+1770|Aucune plateforme
+1771|Aucun profil n’est configuré dans le plan de contrôle.
+1772|Aucun historique de registre
+1773|Aucune version technique
+1774|Aucune entrée au registre des verticales
+1775|Plateformes
+1776|Profil…
+1777|Provisionnable
+1778|Publiez une version technique pour cette entrée du registre des verticales.
+1779|Motifs
+1780|Enregistrez une plateforme avant de rattacher des environnements.
+1781|La gestion du registre nécessite l’accès à au moins une zone du registre.
+1782|Code du registre
+1783|Espace registre
+1784|Lancez une évaluation de compatibilité pour enregistrer un résultat déterministe.
+1785|Exécution
+1787|Version du schéma
+1788|Configuration sécurisée
+1789|Réf. de configuration sécurisée (référence opaque uniquement)
+1790|Sélectionnez une plateforme.
+1791|Sélectionner une verticale
+1792|Sélectionnez une entrée du registre des verticales et une version technique.
+1793|Fin du support
+1794|Pile cible
+1795|Version technique (ex. 1.2.0)
+1796|Les versions techniques sont rattachées à une entrée du registre des verticales.
+1797|Registres des verticales, plateformes, environnements d’exécution, profils de déploiement et contrats de contrôle. L’évaluation de compatibilité est déterministe — aucun succès simulé.
+1798|Verticales
+1799|Domaines d’un locataire
+1800|Domaines d’un locataire | Console Edge
+1801|Provisionnement d’un locataire
+1802|Provisionnement d’un locataire | Console Edge
+1803|Exécutions de provisionnement | Console Edge
+1804|Motif de l’action
+1805|Les tentatives apparaissent lorsque les workers exécutent les étapes.
+1806|Réf. métier
+1807|Motif de l’annulation :
+1808|Causalité
+1809|Points de reprise
+1810|Les points de reprise sont enregistrés lorsque les handlers émettent des points de récupération durables.
+1811|L’historique de compensation apparaît lorsque la saga est annulée.
+1812|Terminé
+1813|Étape en cours
+1814|Échéance
+1815|Graphe de la définition
+1816|Diagnostics
+1817|Erreur
+1818|Chronologie d’exécution
+1819|Échec
+1820|Handler
+1821|Idempotence
+1822|Instantané d’entrée (masqué)
+1823|Instance introuvable
+1824|Intégrité
+1825|Bail
+1826|Chargement des tentatives…
+1827|Chargement des points de reprise…
+1828|Chargement de la compensation…
+1829|Chargement des étapes…
+1830|Chargement de l’instance de workflow…
+1831|Aucune tentative
+1832|Aucun point de reprise
+1833|Aucune compensation
+1834|Aucun historique pour l’instant
+1835|Aucune étape
+1836|Actions de l’opérateur
+1837|Ordre
+1838|Références P7.1 / P7.3
+1839|Mettre en pause
+1840|Mis en pause depuis la console
+1841|Motif de la pause ou de l’annulation (recommandé)
+1842|Reprise et intervention
+1843|Reprendre
+1844|Relancer
+1845|Relance prévue le
+1846|Détails d’échec sûrs
+1847|N°
+1848|Démarrer
+1849|Démarré
+1850|Étapes
+1851|Les étapes sont créées lorsque l’instance est préparée pour l’exécution.
+1852|Cet ID de workflow n’a renvoyé aucun enregistrement.
+1853|Les entrées de chronologie apparaissent au fil des transitions de l’instance.
+1854|Instance de workflow
+1855|Le détail d’une instance de workflow nécessite platform:workflow:read.
+1856|Approuvé par
+1857|Créé par
+1858|Le détail d’une définition nécessite platform:workflow_definition:read.
+1859|Définition introuvable
+1860|Déprécier
+1861|Dépréciée depuis le détail
+1862|Domaine
+1863|Graphe (modèle brouillon)
+1864|Chargement de la définition…
+1865|Publiée
+1866|Le détail de l’instantané est figé sur les instances publiées. Le modèle brouillon de la console n’utilise que des handlers noop.
+1867|Cet ID de définition n’a renvoyé aucun enregistrement.
+1868|Opérations de workflow
+1869|lecture seule / immuable
+1870|Affecter
+1871|Responsable
+1872|Responsable pour
+1873|Compensation
+1874|Créez une définition brouillon pour commencer.
+1875|Créer une définition brouillon
+1876|Baux en cours
+1877|Tableau de bord
+1878|Lettre morte
+1879|Motif de la décision (obligatoire pour rejeter)
+1880|Version de la déf.
+1881|Code de la définition
+1882|Description de la définition
+1883|Domaine de la définition
+1884|Nom de la définition
+1885|Définitions
+1886|Dépréciée depuis la console
+1887|Graphe de dépendances du brouillon
+1888|Échéance
+1890|Instances
+1891|Dernier signal de vie
+1892|Expiration du bail
+1893|Chargement de l’activité…
+1894|Chargement du tableau de bord…
+1895|Chargement des définitions…
+1896|Chargement des instances…
+1897|Chargement des baux…
+1898|Chargement des tâches…
+1899|Chargement des workers…
+1900|Aucune action
+1901|Aucun bail actif
+1902|Aucune étape réservée par un worker parmi les instances RUNNING récentes.
+1903|Aucune définition
+1904|Aucune tâche humaine ne correspond aux filtres actuels.
+1905|Aucune instance
+1906|Aucune instance ni historique pour l’instant. Créez une définition publiée et démarrez une instance le moment venu.
+1907|Aucune tâche en attente
+1908|Aucun worker n’a encore envoyé de signal de vie. Les baux d’étapes actifs apparaissent ci-dessous lorsqu’ils sont réservés.
+1909|Aucun worker enregistré
+1910|Aucune activité de workflow
+1911|Aucune instance de workflow ne correspond aux filtres actuels.
+1912|Motif pour
+1913|Activité récente
+1914|Rejeter
+1915|Le rejet exige un motif.
+1916|Relance en attente
+1917|En cours
+1918|Rechercher des définitions
+1919|Rechercher des instances
+1920|Rechercher des tâches
+1921|Rechercher des workers
+1922|État
+1923|Tâche
+1924|Tâches
+1925|Délai dépassé
+1926|Utilise uniquement noop:checkpoint → noop:approve (pas de handlers P7.5+).
+1927|En attente d’approbation
+1928|Worker
+1929|ID du worker
+1930|La liste des workers n’est pas disponible. La propriété des baux des étapes en cours est affichée ci-dessous lorsqu’elle existe.
+1931|Registre des workers indisponible
+1932|Workers
+1933|Les opérations de workflow nécessitent platform:workflow:read, platform:workflow_definition:read ou platform:workflow_task:read.
+1934|Définitions de workflow, instances en cours, tâches en attente d’une personne et workers.
+1935|Espace workflows
+1936|lecture seule
+1937|Contexte (masqué)
+1938|Motif de la décision
+1939|Tâche humaine
+1940|Instructions
+1941|Chargement de la tâche…
+1942|Permission requise
+1943|Actions de la tâche
+1944|Le détail d’une tâche nécessite platform:workflow_task:read.
+1945|Tâche introuvable
+1946|Cet ID de tâche n’a renvoyé aucun enregistrement.
+1947|Évaluer la verticale
+1948|L’évaluation a échoué
+1949|Impossible de charger les évaluations
+1950|À traiter
+1951|UUID facultatif pour forcer le profil lorsque vous le connaissez déjà.
+1952|Facultatif. Utilise la politique de publication standard des verticales si vide.
+1953|ID du profil
+1954|UUID du profil (facultatif)
+1955|Code du profil
+1956|Évaluations récentes
+1957|Nécessite platform:readiness:evaluate.
+1958|Résultat :
+1959|Lancez une évaluation sur une version de verticale pour voir les résultats ici.
+1960|Politique de publication standard des verticales
+1961|Deux évaluations distinctes : (1) la version de la verticale
+1962|La verticale et la version sont obligatoires.
+1963|Préparation de la verticale
+1964|Préparation verticale × marché
+1965|et (2)
+1966|préparation à la publication
+1967|avec des blocages obligatoires. La provenance de la dimension marché est gérée dans
+1968|Revenu récurrent, rétention, assurance du revenu et commissions
+1969|Revenus | Console Edge
+1970|Devis accepté
+1971|L’action a échoué
+1972|Activités
+1973|Ajouter un concurrent
+1974|Ajouter un contact
+1975|L’ajout du contact a échoué
+1976|Ajouter une note au compte
+1977|Ajouter un contact à l’opportunité
+1978|Ajouter un risque
+1979|ID de l’évaluation
+1980|Évaluations
+1981|Rattachez un contact CRM à cette opportunité.
+1982|Motif du changement
+1983|Clôturer
+1984|La clôture a échoué
+1985|Clôturer l’opportunité
+1986|Étape de clôture…
+1987|Nom du concurrent
+1988|Concurrents
+1989|Terminer
+1990|ID du contact
+1991|Créer une évaluation
+1992|La création de l’évaluation a échoué
+1993|Créer une offre
+1994|Créer une proposition
+1995|La création de la proposition a échoué
+1996|Créer une révision
+1997|Situation actuelle
+1998|Objectifs du client
+2000|Décrivez la situation actuelle
+2001|Pourcentage de remise
+2004|Contrat signé
+2007|Langue
+2008|Description de la ligne
+2009|Rattachez des contacts CRM à cette opportunité avec un rôle dans le comité d’achat.
+2010|Devis lié
+2011|Chargement de l’espace…
+2012|Changer d’étape
+2013|Aucune activité
+2014|Aucune évaluation
+2015|Aucun concurrent
+2016|Aucune configuration d’offre
+2017|Aucune offre
+2018|Aucune étape de pipeline chargée — transitions indisponibles tant que l’API du tableau ne renvoie pas les étapes.
+2019|Aucune proposition
+2020|Aucun devis
+2021|Aucun risque consigné
+2022|La note a échoué
+2023|Objectifs
+2024|Configurations d’offre
+2025|Plan de l’offre
+2026|Verticale de l’offre
+2027|Offres
+2028|Offres (liste API)
+2029|Opportunité
+2030|Contacts de l’opportunité
+2031|ID de plan facultatif
+2032|Code de modèle facultatif
+2035|Contact principal de l’opportunité
+2036|Titre de la proposition
+2037|Propositions
+2038|Devis
+2039|ID du devis
+2040|La révision du devis a échoué
+2041|Devis
+2042|Motif (facultatif)
+2043|Rouvrir
+2044|Motif de la réouverture
+2045|Réviser le devis
+2046|Ligne révisée
+2047|Code du risque
+2048|Risques
+2049|Risques et concurrents
+2050|Rôle dans l’opportunité
+2051|Enregistrer la note
+2052|Sélectionner un contact
+2053|Sélectionner un devis
+2054|Sélectionner un devis (facultatif)
+2055|Sélectionner une étape…
+2056|Sélectionner une verticale
+2057|Adéquation de la solution
+2058|Changement d’étape
+2060|Étape cible
+2061|Code du modèle
+2062|Impossible de charger l’opportunité.
+2063|Utilise les étapes gagné/perdu du pipeline — le serveur vérifie les conditions de devis/contrat lorsqu’elles sont configurées.
+2064|Pourquoi rouvrir ?
+2065|Pourquoi réviser ce devis ?
+2070|· pondéré
+2071|← Console des ventes
+2072|· offre
+2075|Accepter
+2076|Niveau d’accès
+2077|ID du compte
+2078|ID du compte (facultatif)
+2079|Nom du compte
+2080|Relation entre comptes
+2081|Comptes, pipeline, devis, deal desk, contrats, commandes et passage au provisionnement.
+2082|Ajouter une relation entre comptes
+2083|Ajouter un membre
+2084|L’ajout du membre a échoué
+2085|Ajouter une note
+2086|Ajouter une relation
+2087|Ajouter une tâche
+2088|Ajouter un membre à l’équipe
+2089|ID de l’administrateur
+2090|ID de l’avenant à exécuter
+2091|Résumé de l’avenant
+2092|Montants et justification
+2093|Vérifier l’accès
+2094|Affectez un administrateur à une équipe commerciale, avec un territoire facultatif.
+2095|Au moins une question est obligatoire
+2096|BANT
+2097|Étapes de lancement :
+2098|Budget indicatif

@@ -72,7 +72,7 @@ export default function EdgeAuditPage() {
   const rows = useMemo(() => asAuditRows(query.data), [query.data]);
 
   if (!allowed) {
-    return <EdgeForbiddenState description="Requires audit:read." />;
+    return <EdgeForbiddenState description="Nécessite audit:read." />;
   }
 
   return (
@@ -82,10 +82,10 @@ export default function EdgeAuditPage() {
         title="Audit"
         description={
           activeVerticalId
-            ? "Security and administration events filtered to the confirmed active vertical."
-            : "Security and administration events from the Edge control plane (cross-vertical when no workspace is active)."
+            ? "Événements de sécurité et d’administration filtrés sur la verticale active confirmée."
+            : "Événements de sécurité et d’administration du plan de contrôle Edge (toutes verticales si aucun espace de travail n’est actif)."
         }
-        status={<StatusBadge tone="neutral" label="Read-only" />}
+        status={<StatusBadge tone="neutral" label="Lecture seule" />}
         actions={
           query.isSuccess && rows.length > 0 ? (
             <Button
@@ -94,28 +94,28 @@ export default function EdgeAuditPage() {
               size="sm"
               onClick={() => exportAuditCsv(rows)}
             >
-              Export CSV
+              Exporter le CSV
             </Button>
           ) : null
         }
       />
 
-      {query.isLoading ? <EdgeLoadingState label="Loading audit events…" /> : null}
+      {query.isLoading ? <EdgeLoadingState label="Chargement des événements d’audit…" /> : null}
       {query.isError ? (
         <EdgeErrorState
-          title="Audit unavailable"
+          title="Audit indisponible"
           description={
             query.error instanceof Error
               ? query.error.message
-              : "Failed to load audit events"
+              : "Impossible de charger les événements d’audit"
           }
           onRetry={() => void query.refetch()}
         />
       ) : null}
       {query.isSuccess && rows.length === 0 ? (
         <EdgeEmptyState
-          title="No audit events"
-          description="Edge audit events will show up as administrators take actions. Nothing is invented client-side."
+          title="Aucun événement d’audit"
+          description="Les événements d’audit Edge apparaîtront au fil des actions des administrateurs. Rien n’est inventé côté client."
         />
       ) : null}
       {query.isSuccess && rows.length > 0 ? (

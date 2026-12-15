@@ -18,21 +18,21 @@ describe("EdgeContextModeBanner", () => {
       chromeMode: "workspace",
       activeVerticalId: "v1",
       activeWorkspace: {
-        vertical: { id: "v1", displayName: "Pharmacy", code: "PHARM" },
+        vertical: { id: "v1", displayName: "Pharmacie", code: "PHARM" },
       },
       workspaces: [],
       exitWorkspace,
       isContextSwitching: false,
       permissions: ["workspace:switch"],
     };
-    render(<EdgeContextModeBanner domainLabel="Billing" />);
+    render(<EdgeContextModeBanner domainLabel="Facturation" />);
     expect(screen.getByTestId("edge-context-mode-banner")).toHaveAttribute(
       "data-mode",
       "workspace",
     );
-    expect(screen.getByText(/Workspace management/i)).toBeTruthy();
-    expect(screen.getByText(/Pharmacy/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Exit to Global/i })).toBeTruthy();
+    expect(screen.getByText(/Gestion de l’espace/i)).toBeTruthy();
+    expect(screen.getByText(/Pharmacie/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Revenir au global/i })).toBeTruthy();
   });
 
   it("shows platform supervision when global", () => {
@@ -45,12 +45,12 @@ describe("EdgeContextModeBanner", () => {
       isContextSwitching: false,
       permissions: [],
     };
-    render(<EdgeContextModeBanner domainLabel="Billing" />);
+    render(<EdgeContextModeBanner domainLabel="Facturation" />);
     expect(screen.getByTestId("edge-context-mode-banner")).toHaveAttribute(
       "data-mode",
       "global",
     );
-    expect(screen.getByText(/Platform supervision/i)).toBeTruthy();
+    expect(screen.getByText(/Supervision de la plateforme/i)).toBeTruthy();
   });
 
   it("forceMode=global overrides workspace chrome", () => {
@@ -58,7 +58,7 @@ describe("EdgeContextModeBanner", () => {
       chromeMode: "workspace",
       activeVerticalId: "v1",
       activeWorkspace: {
-        vertical: { id: "v1", displayName: "Pharmacy" },
+        vertical: { id: "v1", displayName: "Pharmacie" },
       },
       workspaces: [],
       exitWorkspace,
@@ -66,7 +66,7 @@ describe("EdgeContextModeBanner", () => {
       permissions: ["workspace:switch"],
     };
     render(
-      <EdgeContextModeBanner domainLabel="Platform security" forceMode="global" />,
+      <EdgeContextModeBanner domainLabel="Sécurité de la plateforme" forceMode="global" />,
     );
     expect(screen.getByTestId("edge-context-mode-banner")).toHaveAttribute(
       "data-mode",

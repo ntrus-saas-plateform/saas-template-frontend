@@ -63,7 +63,7 @@ type TabId =
 const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   {
     id: "products",
-    label: "Verticals",
+    label: "Verticales",
     permissions: ["platform:product_registry:read"],
   },
   {
@@ -73,27 +73,27 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   },
   {
     id: "platforms",
-    label: "Platforms",
+    label: "Plateformes",
     permissions: ["platform:product_platforms:read"],
   },
   {
     id: "environments",
-    label: "Environments",
+    label: "Environnements",
     permissions: ["platform:runtime_environments:read"],
   },
   {
     id: "profiles",
-    label: "Profiles",
+    label: "Profils",
     permissions: ["platform:deployment_profiles:read"],
   },
   {
     id: "contracts",
-    label: "Contracts",
+    label: "Contrats",
     permissions: ["platform:product_control_contracts:read"],
   },
   {
     id: "compatibility",
-    label: "Compatibility",
+    label: "Compatibilité",
     permissions: [
       "platform:registry_compatibility:evaluate",
       "platform:product_registry:read",
@@ -101,7 +101,7 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permissions: ["platform:registry_history:read"],
   },
 ];
@@ -109,10 +109,10 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
 const REGISTRY_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const REGISTRY_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Verticals", itemIds: ["products", "versions"] },
-  { title: "Runtime", itemIds: ["platforms", "environments", "profiles"] },
+  { title: "Verticales", itemIds: ["products", "versions"] },
+  { title: "Exécution", itemIds: ["platforms", "environments", "profiles"] },
   {
-    title: "Governance",
+    title: "Gouvernance",
     itemIds: ["contracts", "compatibility", "history"],
   },
 ];
@@ -121,7 +121,7 @@ const LIMIT = 20;
 
 export default function RegistryManagementPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading registry studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace registre…" />}>
       <RegistryManagementStudio />
     </Suspense>
   );
@@ -538,7 +538,7 @@ function RegistryManagementStudio() {
   if (platformLoading) return <EdgeLoadingState />;
   if (!canReadAny) {
     return (
-      <EdgeForbiddenState description="Registry Management requires access to at least one registry area." />
+      <EdgeForbiddenState description="La gestion du registre nécessite l’accès à au moins une zone du registre." />
     );
   }
 
@@ -578,15 +578,15 @@ function RegistryManagementStudio() {
 
   return (
     <EdgeStudioShell
-      title="Registry studio"
-      description="Vertical, platform, runtime environment, deployment profile, and control-contract registries. Compatibility evaluation is deterministic — no mock success paths."
+      title="Espace registre"
+      description="Registres des verticales, plateformes, environnements d’exécution, profils de déploiement et contrats de contrôle. L’évaluation de compatibilité est déterministe — aucun succès simulé."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => switchTab(id as TabId)}
       className="p-[var(--space-4)] md:p-[var(--space-6)]"
       actions={
         <p className="type-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-          Ecosystem Management · P7.2 Registry
+          Gestion de l’écosystème · Registre P7.2
         </p>
       }
     >
@@ -612,9 +612,9 @@ function RegistryManagementStudio() {
                   setOffset(0);
                   setVersionProductId(e.target.value);
                 }}
-                aria-label="Vertical registry"
+                aria-label="Registre des verticales"
               >
-                <option value="">Select vertical…</option>
+                <option value="">Sélectionner une verticale…</option>
                 {registryProducts.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.code} — {p.name}
@@ -756,10 +756,10 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={productOpen}
           onOpenChange={setProductOpen}
-          title="Create vertical registry entry"
+          title="Créer une entrée au registre des verticales"
           onSubmit={() => createProduct.mutate()}
           submitting={createProduct.isPending}
-          submitLabel="Create"
+          submitLabel="Créer"
           error={formError}
           size="md"
           testId="create-product-registry-entry-form"
@@ -768,12 +768,13 @@ function RegistryManagementStudio() {
             <Select
               className={fieldControlClass}
               required
+              aria-label="Verticale"
               value={productForm.productId}
               onChange={(e) =>
                 setProductForm({ ...productForm, productId: e.target.value })
               }
             >
-              <option value="">Select vertical…</option>
+              <option value="">Sélectionner une verticale…</option>
               {catalogProducts.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code} — {p.name}
@@ -783,7 +784,7 @@ function RegistryManagementStudio() {
             <input
               className={fieldControlClass}
               required
-              placeholder="Registry code"
+              placeholder="Code du registre"
               value={productForm.code}
               onChange={(e) =>
                 setProductForm({ ...productForm, code: e.target.value })
@@ -792,7 +793,7 @@ function RegistryManagementStudio() {
             <input
               className={fieldControlClass}
               required
-              placeholder="Name"
+              placeholder="Nom"
               value={productForm.name}
               onChange={(e) =>
                 setProductForm({ ...productForm, name: e.target.value })
@@ -814,10 +815,10 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={versionOpen}
           onOpenChange={setVersionOpen}
-          title="Create technical version"
+          title="Créer une version technique"
           onSubmit={() => createVersion.mutate()}
           submitting={createVersion.isPending}
-          submitLabel="Create version"
+          submitLabel="Créer la version"
           error={formError}
           size="md"
           testId="create-technical-version-form"
@@ -826,7 +827,7 @@ function RegistryManagementStudio() {
             <input
               className={fieldControlClass}
               required
-              placeholder="Technical version (e.g. 1.2.0)"
+              placeholder="Version technique (ex. 1.2.0)"
               value={versionForm.technicalVersion}
               onChange={(e) =>
                 setVersionForm({
@@ -854,7 +855,7 @@ function RegistryManagementStudio() {
             </Select>
             <input
               className={fieldControlClass}
-              placeholder="Change summary"
+              placeholder="Résumé des changements"
               value={versionForm.changeSummary}
               onChange={(e) =>
                 setVersionForm({
@@ -871,17 +872,17 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={platformOpen}
           onOpenChange={setPlatformOpen}
-          title="Create platform"
+          title="Créer une plateforme"
           onSubmit={() => createPlatform.mutate()}
           submitting={createPlatform.isPending}
-          submitLabel="Create"
+          submitLabel="Créer"
           error={formError}
           size="md"
           testId="create-platform-form"
           validateStep={(index) => {
             if (index !== 0) return true;
             if (!platformForm.code.trim() || !platformForm.name.trim()) {
-              return "Code and name are required.";
+              return "Le code et le nom sont obligatoires.";
             }
             return true;
           }}
@@ -903,7 +904,7 @@ function RegistryManagementStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Name"
+                    placeholder="Nom"
                     value={platformForm.name}
                     onChange={(e) =>
                       setPlatformForm({
@@ -949,7 +950,7 @@ function RegistryManagementStudio() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Secure config ref (opaque handle only)"
+                    placeholder="Réf. de configuration sécurisée (référence opaque uniquement)"
                     value={platformForm.secureConfigRef}
                     onChange={(e) =>
                       setPlatformForm({
@@ -969,22 +970,22 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={envOpen}
           onOpenChange={setEnvOpen}
-          title="Create runtime environment"
+          title="Créer un environnement d’exécution"
           onSubmit={() => createEnvironment.mutate()}
           submitting={createEnvironment.isPending}
-          submitLabel="Create"
+          submitLabel="Créer"
           error={formError}
           size="md"
           testId="create-runtime-environment-form"
           validateStep={(index) => {
             if (index !== 0) return true;
-            if (!envForm.platformId) return "Select a platform.";
+            if (!envForm.platformId) return "Sélectionnez une plateforme.";
             return true;
           }}
           steps={[
             {
               id: "platform",
-              label: "Platform",
+              label: "Plateforme",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <Select
@@ -995,7 +996,7 @@ function RegistryManagementStudio() {
                       setEnvForm({ ...envForm, platformId: e.target.value })
                     }
                   >
-                    <option value="">Platform…</option>
+                    <option value="">Plateforme…</option>
                     {platforms.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -1023,7 +1024,7 @@ function RegistryManagementStudio() {
             },
             {
               id: "identity",
-              label: "Identity",
+              label: "Identité",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <input
@@ -1038,7 +1039,7 @@ function RegistryManagementStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Name"
+                    placeholder="Nom"
                     value={envForm.name}
                     onChange={(e) =>
                       setEnvForm({ ...envForm, name: e.target.value })
@@ -1046,7 +1047,7 @@ function RegistryManagementStudio() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Region"
+                    placeholder="Région"
                     value={envForm.region}
                     onChange={(e) =>
                       setEnvForm({ ...envForm, region: e.target.value })
@@ -1063,17 +1064,17 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={contractOpen}
           onOpenChange={setContractOpen}
-          title="Create control contract"
+          title="Créer un contrat de contrôle"
           onSubmit={() => createContract.mutate()}
           submitting={createContract.isPending}
-          submitLabel="Create"
+          submitLabel="Créer"
           error={formError}
           size="md"
           testId="create-control-contract-form"
           validateStep={(index) => {
             if (index !== 0) return true;
             if (!contractForm.productId || !contractForm.platformId) {
-              return "Vertical and platform are required.";
+              return "La verticale et la plateforme sont obligatoires.";
             }
             return true;
           }}
@@ -1094,7 +1095,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Select vertical…</option>
+                    <option value="">Sélectionner une verticale…</option>
                     {catalogProducts.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -1112,7 +1113,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Platform…</option>
+                    <option value="">Plateforme…</option>
                     {platforms.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -1124,13 +1125,13 @@ function RegistryManagementStudio() {
             },
             {
               id: "definition",
-              label: "Definition",
+              label: "Définition",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Contract code"
+                    placeholder="Code du contrat"
                     value={contractForm.contractCode}
                     onChange={(e) =>
                       setContractForm({
@@ -1142,7 +1143,7 @@ function RegistryManagementStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Contract version"
+                    placeholder="Version du contrat"
                     value={contractForm.contractVersion}
                     onChange={(e) =>
                       setContractForm({
@@ -1154,7 +1155,7 @@ function RegistryManagementStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Schema version"
+                    placeholder="Version du schéma"
                     value={contractForm.schemaVersion}
                     onChange={(e) =>
                       setContractForm({
@@ -1166,7 +1167,7 @@ function RegistryManagementStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Connectivity model"
+                    placeholder="Modèle de connectivité"
                     value={contractForm.connectivityModel}
                     onChange={(e) =>
                       setContractForm({
@@ -1186,10 +1187,10 @@ function RegistryManagementStudio() {
         <EdgeFormModal
           open={compatOpen}
           onOpenChange={setCompatOpen}
-          title="Evaluate compatibility"
+          title="Évaluer la compatibilité"
           onSubmit={() => evaluateCompat.mutate()}
           submitting={evaluateCompat.isPending}
-          submitLabel="Evaluate"
+          submitLabel="Évaluer"
           error={formError}
           size="md"
           testId="evaluate-compatibility-form"
@@ -1199,14 +1200,14 @@ function RegistryManagementStudio() {
               !compatForm.productRegistryId ||
               !compatForm.technicalVersionId
             ) {
-              return "Select a vertical registry and technical version.";
+              return "Sélectionnez une entrée du registre des verticales et une version technique.";
             }
             return true;
           }}
           steps={[
             {
               id: "baseline",
-              label: "Baseline",
+              label: "Référence",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <Select
@@ -1221,7 +1222,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Vertical registry…</option>
+                    <option value="">Registre des verticales…</option>
                     {registryProducts.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -1239,7 +1240,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Technical version…</option>
+                    <option value="">Version technique…</option>
                     {unwrapRegistryList<ProductTechnicalVersion>(
                       compatVersionsQuery.data,
                     ).items.map((v) => (
@@ -1253,7 +1254,7 @@ function RegistryManagementStudio() {
             },
             {
               id: "target",
-              label: "Target stack",
+              label: "Pile cible",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <Select
@@ -1267,7 +1268,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Platform…</option>
+                    <option value="">Plateforme…</option>
                     {platforms.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code}
@@ -1285,7 +1286,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Environment…</option>
+                    <option value="">Environnement…</option>
                     {unwrapRegistryList<RuntimeEnvironment>(
                       environmentsQuery.data,
                     ).items.map((e) => (
@@ -1305,7 +1306,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Profile…</option>
+                    <option value="">Profil…</option>
                     {unwrapRegistryList<DeploymentProfile>(
                       profilesQuery.data,
                     ).items.map((p) => (
@@ -1325,7 +1326,7 @@ function RegistryManagementStudio() {
                       })
                     }
                   >
-                    <option value="">Contract…</option>
+                    <option value="">Contrat…</option>
                     {unwrapRegistryList<ProductControlContract>(
                       contractsQuery.data,
                     ).items.map((c) => (
@@ -1363,7 +1364,7 @@ function ProductsTab({
       {canManage ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
-            Create vertical registry entry
+            Créer une entrée au registre des verticales
           </p>
           <div className="md:col-span-2">
             <Button
@@ -1371,14 +1372,14 @@ function ProductsTab({
               onClick={onCreateOpen}
               data-testid="create-product-registry-entry-open"
             >
-              Create vertical registry entry
+              Créer une entrée au registre des verticales
             </Button>
           </div>
         </div>
       ) : null}
 
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading verticals…" />
+        <EdgeLoadingState label="Chargement des verticales…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1386,20 +1387,20 @@ function ProductsTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No vertical registry entries"
-          description="Create a registry entry linked to a vertical."
+          title="Aucune entrée au registre des verticales"
+          description="Créez une entrée de registre liée à une verticale."
         />
       ) : (
         <>
           <RegistryTableShell
             headers={[
               "Code",
-              "Name",
-              "Vertical",
-              "Status",
+              "Nom",
+              "Verticale",
+              "Statut",
               "Certification",
-              "Provisionable",
-              "Updated",
+              "Provisionnable",
+              "Mis à jour",
             ]}
           >
             {list.items.map((row) => (
@@ -1426,7 +1427,7 @@ function ProductsTab({
                   <RegistryStatusBadge status={row.certificationStatus} />
                 </td>
                 <td className="px-3 py-2">
-                  {row.provisionable ? "Yes" : "No"}
+                  {row.provisionable ? "Oui" : "Non"}
                 </td>
                 <td className="px-3 py-2 type-xs text-[var(--text-secondary)]">
                   {formatRegistryDate(row.updatedAt)}
@@ -1464,8 +1465,8 @@ function VersionsTab({
   if (!productId) {
     return (
       <EdgeEmptyState
-        title="Select a vertical"
-        description="Technical versions are scoped to a vertical registry entry."
+        title="Sélectionner une verticale"
+        description="Les versions techniques sont rattachées à une entrée du registre des verticales."
       />
     );
   }
@@ -1475,7 +1476,7 @@ function VersionsTab({
       {canManage ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-3">
           <p className="type-sm font-semibold md:col-span-3">
-            Create technical version
+            Créer une version technique
           </p>
           <div className="md:col-span-3">
             <Button
@@ -1483,13 +1484,13 @@ function VersionsTab({
               onClick={onCreateOpen}
               data-testid="create-technical-version-open"
             >
-              Create technical version
+              Créer une version technique
             </Button>
           </div>
         </div>
       ) : null}
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading versions…" />
+        <EdgeLoadingState label="Chargement des versions…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1497,13 +1498,13 @@ function VersionsTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No technical versions"
-          description="Publish a technical version for this vertical registry."
+          title="Aucune version technique"
+          description="Publiez une version technique pour cette entrée du registre des verticales."
         />
       ) : (
         <>
           <RegistryTableShell
-            headers={["Version", "Channel", "Status", "Support ends", "Updated"]}
+            headers={["Version", "Canal", "Statut", "Fin du support", "Mis à jour"]}
           >
             {list.items.map((row) => (
               <tr
@@ -1561,20 +1562,20 @@ function PlatformsTab({
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
-          <p className="type-sm font-semibold md:col-span-2">Create platform</p>
+          <p className="type-sm font-semibold md:col-span-2">Créer une plateforme</p>
           <div className="md:col-span-2">
             <Button
               size="sm"
               onClick={onCreateOpen}
               data-testid="create-platform-open"
             >
-              Create platform
+              Créer une plateforme
             </Button>
           </div>
         </div>
       ) : null}
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading platforms…" />
+        <EdgeLoadingState label="Chargement des plateformes…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1582,20 +1583,20 @@ function PlatformsTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No platforms"
-          description="Register a platform before binding environments."
+          title="Aucune plateforme"
+          description="Enregistrez une plateforme avant de rattacher des environnements."
         />
       ) : (
         <>
           <RegistryTableShell
             headers={[
               "Code",
-              "Name",
+              "Nom",
               "Type",
-              "Status",
+              "Statut",
               "Certification",
-              "Secure config",
-              "Updated",
+              "Configuration sécurisée",
+              "Mis à jour",
             ]}
           >
             {list.items.map((row) => (
@@ -1659,7 +1660,7 @@ function EnvironmentsTab({
       {canManage ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
-            Create runtime environment
+            Créer un environnement d’exécution
           </p>
           <div className="md:col-span-2">
             <Button
@@ -1667,13 +1668,13 @@ function EnvironmentsTab({
               onClick={onCreateOpen}
               data-testid="create-runtime-environment-open"
             >
-              Create runtime environment
+              Créer un environnement d’exécution
             </Button>
           </div>
         </div>
       ) : null}
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading environments…" />
+        <EdgeLoadingState label="Chargement des environnements…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1681,13 +1682,13 @@ function EnvironmentsTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No environments"
-          description="Attach runtime environments to a registered platform."
+          title="Aucun environnement"
+          description="Rattachez des environnements d’exécution à une plateforme enregistrée."
         />
       ) : (
         <>
           <RegistryTableShell
-            headers={["Code", "Name", "Type", "Platform", "Status", "Region"]}
+            headers={["Code", "Nom", "Type", "Plateforme", "Statut", "Région"]}
           >
             {list.items.map((row) => (
               <tr
@@ -1742,12 +1743,11 @@ function ProfilesTab({
     <section className="space-y-[var(--space-4)]">
       {canManage ? (
         <p className="type-sm text-[var(--text-secondary)]">
-          Deployment profiles are managed by the platform. Open a profile to
-          update metadata or apply lifecycle transitions.
+          Les profils de déploiement sont gérés par la plateforme. Ouvrez un profil pour modifier ses métadonnées ou appliquer des transitions de cycle de vie.
         </p>
       ) : null}
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading profiles…" />
+        <EdgeLoadingState label="Chargement des profils…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1755,17 +1755,17 @@ function ProfilesTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No deployment profiles"
-          description="No profiles are configured in the control plane."
+          title="Aucun profil de déploiement"
+          description="Aucun profil n’est configuré dans le plan de contrôle."
         />
       ) : (
         <>
           <RegistryTableShell
             headers={[
               "Code",
-              "Name",
+              "Nom",
               "Isolation",
-              "Status",
+              "Statut",
               "Certification",
               "Version",
             ]}
@@ -1826,7 +1826,7 @@ function ContractsTab({
       {canManage ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
-            Create control contract
+            Créer un contrat de contrôle
           </p>
           <div className="md:col-span-2">
             <Button
@@ -1834,13 +1834,13 @@ function ContractsTab({
               onClick={onCreateOpen}
               data-testid="create-control-contract-open"
             >
-              Create control contract
+              Créer un contrat de contrôle
             </Button>
           </div>
         </div>
       ) : null}
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading contracts…" />
+        <EdgeLoadingState label="Chargement des contrats…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -1848,8 +1848,8 @@ function ContractsTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No control contracts"
-          description="Create a vertical control contract between a vertical and platform."
+          title="Aucun contrat de contrôle"
+          description="Créez un contrat de contrôle entre une verticale et une plateforme."
         />
       ) : (
         <>
@@ -1857,10 +1857,10 @@ function ContractsTab({
             headers={[
               "Code",
               "Version",
-              "Vertical",
-              "Platform",
-              "Status",
-              "Immutable",
+              "Verticale",
+              "Plateforme",
+              "Statut",
+              "Immuable",
             ]}
           >
             {list.items.map((row) => (
@@ -1886,7 +1886,7 @@ function ContractsTab({
                 <td className="px-3 py-2">
                   <RegistryStatusBadge status={row.contractStatus} />
                 </td>
-                <td className="px-3 py-2">{row.immutable ? "Yes" : "No"}</td>
+                <td className="px-3 py-2">{row.immutable ? "Oui" : "Non"}</td>
               </tr>
             ))}
           </RegistryTableShell>
@@ -1921,7 +1921,7 @@ function CompatibilityTab({
       {canEvaluate ? (
         <div className="grid gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)] md:grid-cols-2">
           <p className="type-sm font-semibold md:col-span-2">
-            Evaluate compatibility
+            Évaluer la compatibilité
           </p>
           <div className="md:col-span-2">
             <Button
@@ -1929,34 +1929,34 @@ function CompatibilityTab({
               onClick={onCreateOpen}
               data-testid="evaluate-compatibility-open"
             >
-              Evaluate compatibility
+              Évaluer la compatibilité
             </Button>
           </div>
         </div>
       ) : (
-        <EdgeForbiddenState description="Compatibility evaluation requires platform:registry_compatibility:evaluate" />
+        <EdgeForbiddenState description="L’évaluation de compatibilité nécessite platform:registry_compatibility:evaluate" />
       )}
 
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading evaluations…" />
+        <EdgeLoadingState label="Chargement des évaluations…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={
             query.error instanceof EdgeApiError && query.error.status === 403
-              ? "Forbidden"
+              ? "Interdit"
               : registryErrMessage(query.error)
           }
           onRetry={() => void query.refetch()}
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No evaluations yet"
-          description="Run a compatibility evaluation to persist a deterministic result."
+          title="Aucune évaluation pour l’instant"
+          description="Lancez une évaluation de compatibilité pour enregistrer un résultat déterministe."
         />
       ) : (
         <>
           <RegistryTableShell
-            headers={["Result", "Vertical", "Platform", "Reasons", "Evaluated"]}
+            headers={["Résultat", "Verticale", "Plateforme", "Motifs", "Évalué"]}
           >
             {list.items.map((row) => (
               <tr
@@ -2011,7 +2011,7 @@ function HistoryTab({
   return (
     <section className="space-y-[var(--space-4)]">
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading history…" />
+        <EdgeLoadingState label="Chargement de l’historique…" />
       ) : query.isError ? (
         <EdgeErrorState
           description={registryErrMessage(query.error)}
@@ -2019,19 +2019,19 @@ function HistoryTab({
         />
       ) : list.items.length === 0 ? (
         <EdgeEmptyState
-          title="No registry history"
-          description="Lifecycle transitions and mutations will appear here."
+          title="Aucun historique de registre"
+          description="Les transitions de cycle de vie et les mutations apparaîtront ici."
         />
       ) : (
         <>
           <RegistryTableShell
             headers={[
-              "When",
-              "Resource",
+              "Quand",
+              "Ressource",
               "Action",
-              "From → To",
-              "Actor",
-              "Reason",
+              "De → Vers",
+              "Acteur",
+              "Motif",
             ]}
           >
             {list.items.map((row) => (

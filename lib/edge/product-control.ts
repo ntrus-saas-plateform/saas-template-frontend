@@ -36,7 +36,7 @@ export function unwrapProductControlList<T>(payload: unknown): {
 /** Never render opaque secure refs / secrets in clear — placeholder only. */
 export function redactSecretRef(value: string | null | undefined): string {
   if (value == null || value === "") return "—";
-  return "•••••••• (ref present)";
+  return "•••••••• (réf. présente)";
 }
 
 export function redactProductControlMetadata(
@@ -64,7 +64,7 @@ export function redactProductControlMetadata(
 }
 
 export function productControlErrMessage(err: unknown): string {
-  return err instanceof Error ? err.message : "Request failed";
+  return err instanceof Error ? err.message : "La requête a échoué";
 }
 
 export function productControlStatusTone(status: string): BadgeTone {

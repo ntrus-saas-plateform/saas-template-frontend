@@ -1,0 +1,291 @@
+## edge-workspace-dashboard.tsx
+5040|Loading workspace overview…
+5041|No active workspace
+5042|No commercial overview permissions for this workspace role.
+5043|Open applications
+5044|Queue stats Unavailable
+5045|Requests (this vertical):
+5046|Runtime & health
+5047|Sales accounts
+5048|Scoped to
+5049|Select a vertical from the switcher to open its management workspace. The console will not invent an active context.
+5050|This vertical only
+5051|Vertical workspace — manage this vertical’s customers, commercial lifecycle, tenants, billing and operations. Not a tenant switcher.
+5052|Workspace id:
+5053|Workspace runtime:
+5054|Workspace session required
+5055|· Incidents:
+## workspace-switcher.tsx
+5056|Currently in global console
+5057|Dot = vertical lifecycle · probe = workspace runtime (not platform)
+5058|Filter verticals…
+5059|Leave workspace session
+5060|Lifecycle ·
+5061|Manage verticals
+5062|No matching verticals
+5063|No workspace
+5064|Platform / Global
+5065|Requires workspace:switch
+5066|Select vertical workspace
+5067|Syncing…
+5068|Validating…
+## back-link.tsx
+5069|Retour
+## breadcrumb.tsx
+5070|Fil d'Ariane
+## button.tsx
+5071|Button
+## confirm-dialog.tsx
+5072|Supprimer
+## data-table.tsx
+5073|Loading table
+5074|No results
+5075|Nothing matches the current filters.
+5076|Select row
+5077|sticky top-0 z-10 backdrop-blur
+## date-field.tsx
+5078|Aujourd'hui
+5079|Clear
+5080|Clear date
+5081|Dim
+5082|Effacer
+5083|Fri
+5084|Jeu
+5085|Lun
+5086|Mar
+5087|Mer
+5088|Mois suivant
+5089|Mon
+5090|Next month
+5091|Pick a date
+5092|Previous month
+5093|Sam
+5094|Sat
+5095|Sun
+5096|Thu
+5097|Today
+5098|Tue
+5099|Ven
+5100|Wed
+5101|cursor-not-allowed opacity-30
+## dialog.tsx
+5102|button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])
+5103|input, textarea, select, [role='combobox']
+## file-upload.tsx
+5104|Choose file
+## filter-bar.tsx
+5105|Remove filter
+## money-value.tsx
+5106|No amount
+## pagination.tsx
+5107|First page
+5108|Last page
+5109|Lignes par page
+5110|Next page
+5111|Page
+5112|Page suivante
+5113|Previous page
+5114|Rows per page
+## phone-field.tsx
+5115|All countries
+5116|Country calling code
+5117|Country or code…
+5118|Frequent
+5119|Indicatif pays
+5120|Pays ou indicatif…
+5121|Phone number
+5122|Rechercher un pays
+5123|Search country
+## select.tsx
+5124|cursor-not-allowed opacity-40
+## commercial-ecosystem.ts
+5125|) — not recognized revenue
+5126|Open pipeline (
+5127|Open pipeline — not recognized revenue
+## customers.ts
+5128|Active customer
+5129|Archived
+5130|Business organization
+5131|Corporate group
+5132|Distribution partner
+5133|Existing commercial account
+5134|Franchise group
+5135|Holding
+5136|Merged
+5137|Prospect organization
+5138|Qualified
+5139|Reseller
+5140|Strategic account
+5141|Subsidiary
+## g11-readiness.ts
+5142|Beta
+5143|Commercially AVAILABLE — G11 legal gate not recorded
+5144|Controlled rollout
+5145|G11 PASS (legal gate recorded)
+5146|G11 unknown
+## global-dashboard.ts
+5147|open incident
+5148|Major degradation
+5149|Partial availability
+5150|Status unknown
+## infrastructure.ts
+5151|Unexpected infrastructure error
+## nav-registry.ts
+5152|Activation readiness
+5153|Activation readiness, certification, reconciliation and evidence.
+5154|Add a product to the catalog
+5155|Administrators, roles, groups and their permissions.
+5156|Assure
+5157|Attract
+5158|Bill & collect
+5159|Build
+5160|Business Backend registry
+5161|Business backends
+5162|Commercial accounts and their contacts (a customer is not a tenant).
+5163|Commercial accounts — not tenants
+5164|Commercial markets and market taxonomy (segments/profiles)
+5165|Connectivity agents
+5166|Corporate site CMS (adge-site) - not Marketing GTM
+5167|Create a vertical
+5168|Create products and connect the business backends that serve them.
+5169|Cross-vertical tenant directory
+5170|Cross-workspace workflows, actions, approvals and exceptions
+5171|Customer account
+5172|Customers & growth
+5173|Decide who can do what, keep access reviewed and every action traceable.
+5174|Define what the platform offers: verticals, products, the markets they are sold in and the business backends that run them.
+5175|End-to-end tenant provisioning, stage by stage
+5176|Every tenant across verticals, with its status and history.
+5177|Follow each customer from account to subscription, invoice, payment and recognised revenue.
+5178|Follow each run stage by stage and attach domains.
+5179|Global Commercial Supervision Center — portfolio, offers, pipeline handoffs
+5180|Global Ecosystem Command Center
+5181|Go-to-market
+5182|Identity realms
+5183|Infrastructure & DB
+5184|Infrastructure & databases
+5185|Infrastructure, placement, identity realms, agents and workflows.
+5186|Invoices, payments, settlements and reconciliation.
+5187|Keycloak topology
+5188|Launch
+5189|Live design system lab
+5190|Manage global industry sectors and reusable business profiles
+5191|Measure
+5192|Model
+5193|Model the products technically, run the infrastructure they need and prove each environment is correct.
+5194|Onboard the tenant and move it through its lifecycle.
+5195|Open markets and check what blocks publication.
+5196|Operate
+5197|Organise the offer into verticals, sectors and business profiles.
+5198|Package the offer, publish it and turn interest into won deals.
+5199|Placement & Capacity
+5200|Placement & capacity
+5201|Plans & offers
+5202|Plans, prices and offers for each product and market.
+5203|Platform Governance
+5204|Platform Operations
+5205|Platform operations center
+5206|Product controls
+5207|Product registry
+5208|Products
+5209|Protect
+5210|Provisioning & tenant lifecycle dashboard
+5211|Provisioning dashboard
+5212|Provisioning request queue
+5213|Provisioning runs
+5214|Provisioning · Activation
+5215|Provisioning · Control
+5216|Provisioning · Infra
+5217|Publication readiness
+5218|Publication readiness and Vertical × Market assessments
+5219|Publish the website and run marketing campaigns.
+5220|Qualify leads and move opportunities through the pipeline.
+5221|Recurring revenue, forecasts, targets and commissions.
+5222|Register a SaaS commercial account (not a tenant)
+5223|Register a tenant in tenant management
+5224|Revenue intelligence (read)
+5225|Review and approve provisioning requests.
+5226|Run
+5227|Sales oversight
+5228|Site
+5229|Subscribe
+5230|Subscriptions, renewals and approvals.
+5231|Take a tenant from request to a running, activated environment, then manage it over its life.
+5232|Technical registry, control contracts, configuration and experience.
+5233|Tenant Ecosystem
+5234|Tenant directory
+5235|Tenant domains
+5236|Tenant runs
+5237|Tenant subdomains and custom domains
+5238|Tenants & delivery
+5239|The audit trail of every administrative action.
+5240|Trace
+5241|Unknown Edge nav item:
+5242|Vertical catalog and lifecycle governance
+5243|Vertical lifecycle studio
+5244|WS · Admin
+5245|WS · Commercial
+5246|WS · Customers & growth
+5247|WS · Tenants & delivery
+5248|Workspace dashboard
+5249|Workspace-scoped work queues and approvals
+5250|alerts health status incidents
+5251|bb registry
+5252|cms corporate website pages nav content publish
+5253|commercial market geography taxonomy segment
+5254|control plane handshake
+5255|crm customers accounts
+5256|crm customers accounts contacts
+5257|dashboard overview home portfolio ecosystem command
+5258|hub flow overview
+5259|industry sector business profile classification grouping
+5260|industry workspace vertical
+5261|plans offers pricing
+5262|plans renewals
+5263|publication readiness evaluation blockers vertical market
+5264|tokens theme components
+5265|workflow action approval exception notification
+5266|workflow action approval exception notification activity tasks
+## placement.ts
+5267|•••••••• (ref present)
+## route-crumbs.ts
+5268|Areas
+5269|Console
+5270|Decisions
+5271|Portal
+5272|Workspaces
+## work-hub.ts
+5273|Acquisition → offer → subscription → billing → tenant → provisioning → readiness → activation.
+5274|Customer → Activation
+5275|Customer/tenant context → subscription + financial/security gates → domain operations.
+5276|Execution started
+5277|Failed job → inspect → retry eligibility → authorized recovery → reconcile.
+5278|Open Action Center
+5279|Open Activity
+5280|Open Approval Center
+5281|Open Exception Center
+5282|Open Journeys
+5283|Open Notifications
+5284|Open Workflow Center
+5285|P7 History
+5286|P7 Prov
+5287|P7 Step
+5288|Provisioning recovery
+5289|Related provisioning request
+5290|Related subscription
+5291|Renewal
+5292|Renewal detection → commercial conditions → billing → subscription renew → entitlements.
+5293|Requested change → approvals → entitlements → billing → provisioning/config sync.
+5294|Step
+5295|Subscription change
+5296|Suspension / reactivation
+5297|Workflow completed
+5298|Workflow instance created
+5299|alerts notifications inbox
+5300|approvals decide governance
+5301|audit activity events
+5302|exceptions recovery incidents
+5303|journey activation renewal recovery
+5304|tasks actions assign
+5305|work hub overview coordination
+5306|workflow instances stages dlq

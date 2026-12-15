@@ -124,13 +124,13 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
       <button
         type="button"
         className="absolute inset-0 bg-[var(--overlay)]"
-        aria-label="Close search"
+        aria-label="Fermer la recherche"
         onClick={() => onOpenChange(false)}
       />
       <div className="relative mx-auto mt-[12vh] w-full max-w-xl px-4">
         <Command
           className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] elevation-2"
-          label="Edge command menu"
+          label="Menu de commandes Edge"
           shouldFilter
         >
           <div className="flex items-center gap-2 border-b border-[var(--border)] px-3">
@@ -138,21 +138,21 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
             <Command.Input
               value={search}
               onValueChange={setSearch}
-              placeholder="Jump to page, vertical, or action…"
+              placeholder="Aller à une page, une verticale ou une action…"
               className="h-12 w-full bg-transparent type-sm outline-none placeholder:text-[var(--text-muted)]"
               autoFocus
             />
-            <kbd className="hidden rounded-md border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] sm:inline">
+            <kbd className="hidden rounded-md border border-[var(--border)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] sm:inline">
               Esc
             </kbd>
           </div>
           <Command.List className="max-h-[min(24rem,50vh)] overflow-y-auto p-2">
             <Command.Empty className="px-3 py-6 text-center type-sm text-[var(--text-muted)]">
-              No matches.
+              Aucun résultat.
             </Command.Empty>
 
             {createActions.length > 0 ? (
-              <Command.Group heading="Create" className={groupClass}>
+              <Command.Group heading="Créer" className={groupClass}>
                 {createActions.map((action) => (
                   <Command.Item
                     key={action.id}
@@ -171,7 +171,7 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
                     <Plus className="size-4 shrink-0 text-[var(--text-muted)]" />
                     <span className="min-w-0 flex-1 truncate">
                       <span className="block truncate">
-                        New {action.label.toLowerCase()}
+                        Nouveau {action.label.toLowerCase()}
                       </span>
                       {action.description ? (
                         <span className="block truncate type-xs text-[var(--text-muted)]">
@@ -184,7 +184,7 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
               </Command.Group>
             ) : null}
 
-            <Command.Group heading="Work Hub" className={groupClass}>
+            <Command.Group heading="Centre de tâches" className={groupClass}>
               {WORK_HUB_COMMAND_SHORTCUTS.map((item) => (
                 <Command.Item
                   key={item.id}
@@ -199,7 +199,7 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
             </Command.Group>
 
             {chromeMode === "workspace" && canExit ? (
-              <Command.Group heading="Context" className={groupClass}>
+              <Command.Group heading="Contexte" className={groupClass}>
                 <Command.Item
                   value="exit workspace platform global console"
                   className={itemClass}
@@ -208,9 +208,9 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
                     run(() => {
                       void exitWorkspace().catch((err: unknown) => {
                         toast.push({
-                          title: "Could not exit workspace",
+                          title: "Impossible de quitter l’espace",
                           description:
-                            err instanceof Error ? err.message : "Try again",
+                            err instanceof Error ? err.message : "Réessayer",
                           tone: "danger",
                         });
                       });
@@ -219,14 +219,14 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
                 >
                   <LayoutGrid className="size-4 shrink-0 text-[var(--text-muted)]" />
                   <span className="min-w-0 flex-1 truncate">
-                    Exit to Platform / Global
+                    Revenir à la plateforme / global
                   </span>
                 </Command.Item>
               </Command.Group>
             ) : null}
 
             {workspaces.length > 0 ? (
-              <Command.Group heading="Verticals" className={groupClass}>
+              <Command.Group heading="Verticales" className={groupClass}>
                 {workspaces.map((ws) => {
                   const label =
                     ws.vertical.displayName ??
@@ -249,11 +249,11 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
                           void switchWorkspace(ws.vertical.id).catch(
                             (err: unknown) => {
                               toast.push({
-                                title: "Could not switch workspace",
+                                title: "Impossible de changer d’espace",
                                 description:
                                   err instanceof Error
                                     ? err.message
-                                    : "Try again",
+                                    : "Réessayer",
                                 tone: "danger",
                               });
                             },
@@ -265,7 +265,7 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
                       <span className="min-w-0 flex-1 truncate">{label}</span>
                       {selected ? (
                         <span className="type-xs text-[var(--primary)]">
-                          Active
+                          Actif
                         </span>
                       ) : null}
                     </Command.Item>
@@ -308,16 +308,16 @@ export function EdgeCommandMenu({ open, onOpenChange }: EdgeCommandMenuProps) {
           </Command.List>
           <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-3 py-2 type-xs text-[var(--text-muted)]">
             <span className="flex items-center gap-2">
-              <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px]">
+              <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[11px]">
                 ↑↓
               </kbd>
-              navigate
-              <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px]">
+              naviguer
+              <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[11px]">
                 ↵
               </kbd>
-              open
+              ouvrir
             </span>
-            <span className="font-mono text-[10px]">{modKey}K to toggle</span>
+            <span className="font-mono text-[11px]">{modKey}K pour afficher ou masquer</span>
           </div>
         </Command>
       </div>

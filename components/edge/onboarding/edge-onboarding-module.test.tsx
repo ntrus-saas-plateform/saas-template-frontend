@@ -181,14 +181,14 @@ describe("EdgeOnboardingModule (P7.12 console)", () => {
   it("shows the forbidden state without platform:onboarding:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders onboarding module when permitted without inventing CLOSED", async () => {
     renderModule();
     expect(await screen.findByTestId("ob-module")).toBeTruthy();
     expect(
-      await screen.findByLabelText("Choisir un parcours onboarding"),
+      await screen.findByLabelText("Choisir un parcours d’intégration"),
     ).toBeTruthy();
     expect(listOnboardingJourneys).toHaveBeenCalled();
     expect(screen.queryByTestId("ob-journey-status")).toBeNull();
@@ -198,7 +198,7 @@ describe("EdgeOnboardingModule (P7.12 console)", () => {
   it("shows journey detail with API status only and start/advance controls", async () => {
     renderModule();
     fireEvent.click(
-      await screen.findByLabelText("Choisir un parcours onboarding"),
+      await screen.findByLabelText("Choisir un parcours d’intégration"),
     );
     const option = await screen.findByRole("option", {
       name: /tenant-1 — IN_PROGRESS/,

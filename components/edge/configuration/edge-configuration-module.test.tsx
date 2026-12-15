@@ -1,3 +1,4 @@
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -21,11 +22,9 @@ const createConfigurationBundle = vi.fn();
 const publishConfigurationBundle = vi.fn();
 const assignTenantConfiguration = vi.fn();
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge",
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ pathname: "/edge" }),
+);
 vi.mock("@/lib/api/edge", () => ({
   EdgeApiError: class EdgeApiError extends Error {
     status: number;
@@ -173,6 +172,7 @@ function renderModule() {
 
 describe("EdgeConfigurationModule (P7.8 console)", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = [...ALL_PERMS];
@@ -213,7 +213,7 @@ describe("EdgeConfigurationModule (P7.8 console)", () => {
   it("shows the forbidden state without platform:configuration:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders schemas list when permitted", async () => {
@@ -229,8 +229,8 @@ describe("EdgeConfigurationModule (P7.8 console)", () => {
       (p) => p !== "platform:configuration:deploy",
     );
     renderModule();
-    fireEvent.click(await screen.findByRole("button", { name: "Tenant Assignments" }));
-    fireEvent.click(await screen.findByLabelText("Choisir un assignment"));
+    openSection("assignments");
+    fireEvent.click(await screen.findByLabelText("Choisir une affectation"));
     const option = await screen.findByRole("option", {
       name: /tenant-1 — ASSIGNED/,
     });

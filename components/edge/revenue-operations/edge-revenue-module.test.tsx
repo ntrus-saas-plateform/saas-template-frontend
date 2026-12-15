@@ -198,7 +198,7 @@ describe("EdgeRevenueModule", () => {
   it("shows EdgeEmptyState when overview is UNAVAILABLE (never invents numbers)", async () => {
     renderModule();
     expect(await screen.findByTestId("edge-revenue-module")).toBeInTheDocument();
-    expect(await screen.findByText(/No measured revenue snapshots/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Aucun instantané de revenu mesuré/i)).toBeInTheDocument();
     expect(screen.getByText(/values not invented/i)).toBeInTheDocument();
   });
 
@@ -262,7 +262,7 @@ describe("EdgeRevenueModule", () => {
     renderModule();
     await screen.findByTestId("edge-revenue-module");
     navigateToSection("retention");
-    expect(await screen.findByText(/Retention unavailable/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Rétention indisponible/i)).toBeInTheDocument();
     expect(screen.getByText(/not invented/i)).toBeInTheDocument();
   });
 });

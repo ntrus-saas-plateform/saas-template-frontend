@@ -38,10 +38,10 @@ export function PlacementPagination({
         disabled={offset <= 0}
         onClick={() => onOffsetChange(Math.max(0, offset - limit))}
       >
-        Previous
+        Page précédente
       </Button>
       <span className="type-xs text-[var(--text-muted)]">
-        {from}–{to} of {total}
+        {from}–{to} sur {total}
       </span>
       <Button
         type="button"
@@ -49,7 +49,7 @@ export function PlacementPagination({
         disabled={offset + limit >= total}
         onClick={() => onOffsetChange(offset + limit)}
       >
-        Next
+        Page suivante
       </Button>
     </div>
   );
@@ -90,7 +90,7 @@ export function PlacementFilters({
   statusOptions,
   onQChange,
   onStatusChange,
-  searchLabel = "Search placement",
+  searchLabel = "Rechercher dans le placement",
   extra,
 }: {
   q: string;
@@ -105,7 +105,7 @@ export function PlacementFilters({
     <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:flex-wrap">
       <input
         className={fieldControlClass}
-        placeholder="Search…"
+        placeholder="Rechercher…"
         value={q}
         onChange={(e) => onQChange(e.target.value)}
         aria-label={searchLabel}
@@ -114,9 +114,9 @@ export function PlacementFilters({
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
-        aria-label="Filter by status"
+        aria-label="Filtrer par statut"
       >
-        <option value="">All statuses</option>
+        <option value="">Tous les statuts</option>
         {statusOptions.map((s) => (
           <option key={s} value={s}>
             {s}
@@ -187,11 +187,11 @@ export function CapacityMeter({
     allocatedCapacity,
   });
   return (
-    <div className="space-y-1" aria-label={label ?? "Capacity utilization"}>
+    <div className="space-y-1" aria-label={label ?? "Utilisation de la capacité"}>
       <div className="flex items-center justify-between type-xs text-[var(--text-muted)]">
-        <span>{label ?? "Utilization"}</span>
+        <span>{label ?? "Utilisation"}</span>
         <span>
-          {pct}% · avail {availableCapacity}/{totalCapacity}
+          {pct}% · dispo. {availableCapacity}/{totalCapacity}
         </span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]">
@@ -233,7 +233,7 @@ export function formatPlacementDate(value: string | null | undefined): string {
 }
 
 export function PlacementLoading({ label }: { label?: string }) {
-  return <EdgeLoadingState label={label ?? "Loading placement…"} />;
+  return <EdgeLoadingState label={label ?? "Chargement du placement…"} />;
 }
 
 export function PlacementEmpty({

@@ -1,5 +1,6 @@
 "use client";
 
+import { clearBootstrapCache } from "@/lib/edge/bootstrap-cache";
 import {
   createContext,
   useCallback,
@@ -126,6 +127,8 @@ export function EdgeSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    // The next person on this tab must not see the previous administrator's console, even briefly.
+    clearBootstrapCache();
     try {
       const logoutUrl = await edgeApi.logout();
       // Full navigation required after HttpOnly session destroy (may be Keycloak URL).

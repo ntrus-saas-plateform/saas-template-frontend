@@ -1,3 +1,4 @@
+import { chooseOption } from "@/test/choose-option";
 /** @vitest-environment jsdom */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -20,9 +21,9 @@ describe("registry shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByText("1–20 of 45")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("1–20 sur 45")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page précédente" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Page suivante" }));
     expect(onOffsetChange).toHaveBeenCalledWith(20);
 
     rerender(
@@ -33,8 +34,8 @@ describe("registry shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(screen.getByRole("button", { name: "Page suivante" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Page précédente" }));
     expect(onOffsetChange).toHaveBeenCalledWith(20);
   });
 
@@ -50,13 +51,11 @@ describe("registry shared UI", () => {
         onStatusChange={onStatusChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Search registry"), {
+    fireEvent.change(screen.getByLabelText("Rechercher dans le registre"), {
       target: { value: "crm" },
     });
     expect(onQChange).toHaveBeenCalledWith("crm");
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "DEPRECATED" },
-    });
+    chooseOption("Filtrer par statut", "DEPRECATED");
     expect(onStatusChange).toHaveBeenCalledWith("DEPRECATED");
   });
 
@@ -82,19 +81,19 @@ describe("registry shared UI", () => {
         onSubmit={onSubmit}
       />,
     );
-    expect(screen.getByLabelText("Target status")).toBeTruthy();
+    expect(screen.getByLabelText("Statut cible")).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "Apply transition" }),
+      screen.getByRole("button", { name: "Appliquer la transition" }),
     ).toBeDisabled();
-    expect(screen.getByPlaceholderText("Reason (required)")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Motif (obligatoire)")).toBeTruthy();
   });
 
   it("never exposes raw secureConfigRef values via redaction helper", () => {
     expect(redactSecureConfigRef("vault://secret/prod-db-password")).toBe(
-      "•••••••• (ref present)",
+      "•••••••• (réf. présente)",
     );
     expect(redactSecureConfigRef("token=super-secret")).toBe(
-      "•••••••• (ref present)",
+      "•••••••• (réf. présente)",
     );
   });
 });

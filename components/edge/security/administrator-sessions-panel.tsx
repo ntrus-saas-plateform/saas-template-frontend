@@ -25,7 +25,7 @@ type RevocationTarget =
 function errMessage(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function formatDateTime(value?: string | null): string {
@@ -90,7 +90,7 @@ export function AdministratorSessionsPanel({
     },
     onSuccess: async (revokedCount) => {
       setMessage(
-        `${revokedCount} workspace session${revokedCount === 1 ? "" : "s"} revoked.`,
+        `${revokedCount} session d’espace${revokedCount === 1 ? "" : "s"} revoked.`,
       );
       setRevokeError(null);
       setTarget(null);
@@ -126,21 +126,21 @@ export function AdministratorSessionsPanel({
     () => [
       {
         id: "vertical",
-        header: "Vertical / membership",
+        header: "Verticale / appartenance",
         cell: (session) => (
           <span className="block min-w-44">
             <span className="block font-medium">
               {verticalNames.get(session.verticalId) ?? session.verticalId}
             </span>
             <span className="type-xs text-[var(--text-muted)]">
-              Membership {session.membershipId}
+              Appartenance {session.membershipId}
             </span>
           </span>
         ),
       },
       {
         id: "status",
-        header: "Status",
+        header: "Statut",
         cell: (session) => {
           const label = isSessionActive(session)
             ? "ACTIVE"
@@ -158,17 +158,17 @@ export function AdministratorSessionsPanel({
       },
       {
         id: "created",
-        header: "Created",
+        header: "Créé",
         cell: (session) => formatDateTime(session.createdAt),
       },
       {
         id: "renewed",
-        header: "Last renewed",
+        header: "Dernier renouvellement",
         cell: (session) => formatDateTime(session.lastRenewedAt),
       },
       {
         id: "expires",
-        header: "Expires",
+        header: "Expire le",
         cell: (session) => formatDateTime(session.expiresAt),
       },
       {
@@ -186,7 +186,7 @@ export function AdministratorSessionsPanel({
                 openRevocation({ type: "session", sessionId: session.id })
               }
             >
-              Revoke
+              Révoquer
             </Button>
           ) : (
             <span className="type-xs text-[var(--text-muted)]">—</span>
@@ -198,15 +198,15 @@ export function AdministratorSessionsPanel({
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires security:sessions:read." />
+      <EdgeForbiddenState description="Nécessite security:sessions:read." />
     );
   }
 
   const targetDescription =
     target?.type === "all"
-      ? `Revoke all ${target.count} active workspace sessions for this administrator.`
+      ? `Tout révoquer ${target.count} sessions d’espace actives pour cet administrateur.`
       : target?.type === "session"
-        ? `Revoke workspace session ${target.sessionId}.`
+        ? `Révoquer la session d’espace ${target.sessionId}.`
         : "";
 
   return (
@@ -227,21 +227,21 @@ export function AdministratorSessionsPanel({
         <DataTable<EdgeWorkspaceSession>
           columns={columns}
           rows={sessionsQuery.data}
-          directoryTitle="Workspace sessions"
-          directoryDescription="Inspect and revoke this administrator's active vertical sessions."
+          directoryTitle="Sessions d’espace"
+          directoryDescription="Examinez et révoquez les sessions de verticale actives de cet administrateur."
           summary={[
             <div
               key="active"
               className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]"
             >
-              <p className="type-xs text-[var(--text-muted)]">Active sessions</p>
+              <p className="type-xs text-[var(--text-muted)]">Sessions actives</p>
               <p className="mt-1 type-lg font-semibold">{activeSessions.length}</p>
             </div>,
             <div
               key="revoked"
               className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]"
             >
-              <p className="type-xs text-[var(--text-muted)]">Revoked</p>
+              <p className="type-xs text-[var(--text-muted)]">Révoquée</p>
               <p className="mt-1 type-lg font-semibold">
                 {
                   sessionsQuery.data.filter(
@@ -256,7 +256,7 @@ export function AdministratorSessionsPanel({
               key="expired"
               className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]"
             >
-              <p className="type-xs text-[var(--text-muted)]">Expired</p>
+              <p className="type-xs text-[var(--text-muted)]">Expirée</p>
               <p className="mt-1 type-lg font-semibold">
                 {
                   sessionsQuery.data.filter(
@@ -282,14 +282,14 @@ export function AdministratorSessionsPanel({
                   })
                 }
               >
-                Revoke all active
+                Révoquer toutes les actives
               </Button>
             ) : null
           }
           empty={
             <EdgeEmptyState
-              title="No workspace sessions"
-              description="Sessions created when this administrator enters a vertical will appear here."
+              title="Aucune session d’espace"
+              description="Les sessions créées lorsque cet administrateur entre dans une verticale apparaîtront ici."
             />
           }
           onRefresh={() => void sessionsQuery.refetch()}
@@ -309,12 +309,12 @@ export function AdministratorSessionsPanel({
             setRevokeError(null);
           }
         }}
-        title="Confirm session revocation"
+        title="Confirmer la révocation de la session"
         description={targetDescription}
         onSubmit={() => {
           if (!target) return;
           if (confirmation !== "REVOKE") {
-            setRevokeError('Type "REVOKE" to confirm this action.');
+            setRevokeError('Saisissez « REVOKE » pour confirmer cette action.');
             return;
           }
           revokeMutation.mutate({
@@ -323,11 +323,11 @@ export function AdministratorSessionsPanel({
           });
         }}
         submitting={revokeMutation.isPending}
-        submitLabel="Revoke session"
+        submitLabel="Révoquer la session"
         error={revokeError}
         size="sm"
       >
-        <Field label="Reason for revocation" required>
+        <Field label="Motif de la révocation" required>
           <Input
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -335,7 +335,7 @@ export function AdministratorSessionsPanel({
             required
           />
         </Field>
-        <Field label='Type "REVOKE" to confirm' required>
+        <Field label='Saisissez « REVOKE » pour confirmer' required>
           <Input
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}
@@ -344,10 +344,9 @@ export function AdministratorSessionsPanel({
           />
         </Field>
         <div className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--danger)]/30 bg-[var(--danger-soft)] p-[var(--space-3)]">
-          <Badge tone="danger">Irreversible</Badge>
+          <Badge tone="danger">Irréversible</Badge>
           <p className="type-xs text-[var(--text-secondary)]">
-            The administrator will need to enter the vertical again to create a
-            new workspace session.
+            L’administrateur devra entrer à nouveau dans la verticale pour créer une nouvelle session d’espace.
           </p>
         </div>
       </EdgeFormModal>

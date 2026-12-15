@@ -48,17 +48,17 @@ const MASKED = "••••••••";
 type TabId = "schemas" | "templates" | "bundles" | "assignments" | "history";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "schemas", label: "Schemas", permission: "platform:configuration:read" },
-  { id: "templates", label: "Templates", permission: "platform:configuration:read" },
+  { id: "schemas", label: "Schémas", permission: "platform:configuration:read" },
+  { id: "templates", label: "Modèles", permission: "platform:configuration:read" },
   { id: "bundles", label: "Bundles", permission: "platform:configuration:read" },
   {
     id: "assignments",
-    label: "Tenant Assignments",
+    label: "Affectations aux locataires",
     permission: "platform:configuration:read",
   },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:configuration:history:read",
   },
 ];
@@ -66,8 +66,8 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const CFG_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const CFG_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Registry", itemIds: ["schemas", "templates", "bundles"] },
-  { title: "Tenants", itemIds: ["assignments"] },
+  { title: "Registre", itemIds: ["schemas", "templates", "bundles"] },
+  { title: "Locataires", itemIds: ["assignments"] },
   { title: "Audit", itemIds: ["history"] },
 ];
 
@@ -135,7 +135,7 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function EdgeConfigurationModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading configuration studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace configuration…" />}>
       <EdgeConfigurationStudio />
     </Suspense>
   );
@@ -425,9 +425,9 @@ function EdgeConfigurationStudio() {
 
   return (
     <EdgeStudioShell
-      title="Configuration studio"
+      title="Espace configuration"
       domainLabel="Configuration"
-      description="Schemas, templates, bundles and tenant assignments — secrets never rendered."
+      description="Schémas, modèles, bundles et affectations aux locataires. Les secrets ne sont jamais affichés."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -456,7 +456,7 @@ function EdgeConfigurationStudio() {
 
               {canManage ? (
                 <Card>
-                  <CardHeader title="Nouveau schema de configuration" />
+                  <CardHeader title="Nouveau schéma de configuration" />
                   <CardBody>
                     <Button
                       type="button"
@@ -484,7 +484,7 @@ function EdgeConfigurationStudio() {
                         <th className="py-2 pr-3 font-medium">Nom</th>
                         <th className="py-2 pr-3 font-medium">Version</th>
                         <th className="py-2 pr-3 font-medium">Statut</th>
-                        <th className="py-2 pr-3 font-medium">Checksum</th>
+                        <th className="py-2 pr-3 font-medium">Somme de contrôle</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -526,13 +526,13 @@ function EdgeConfigurationStudio() {
             <div className="flex flex-col gap-[var(--space-4)]">
               <div className="flex items-center justify-between">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {templates.total} template(s)
+                  {templates.total} modèle(s)
                 </p>
               </div>
 
               {canManage ? (
                 <Card>
-                  <CardHeader title="Nouveau template" />
+                  <CardHeader title="Nouveau modèle" />
                   <CardBody>
                     <Button
                       type="button"
@@ -665,19 +665,19 @@ function EdgeConfigurationStudio() {
           ) : assignments.items.length === 0 ? (
             <EdgeEmptyState
               title="Aucun assignment"
-              description="Assignez un bundle publié à un tenant (P7.1 provisioning request requis)."
+              description="Affectez un bundle publié à un locataire qui a une demande de provisionnement."
             />
           ) : (
             <div className="flex flex-col gap-[var(--space-4)]">
               <Select
                 value={selectedAssignmentId}
                 onChange={(e) => setSelectedAssignmentId(e.target.value)}
-                aria-label="Choisir un assignment"
+                aria-label="Choisir une affectation"
               >
-                <option value="">Choisir un assignment</option>
+                <option value="">Choisir une affectation</option>
                 {assignments.items.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.tenantId} — {a.assignmentStatus} — drift {a.driftStatus}
+                    {a.tenantId} — {a.assignmentStatus} — dérive {a.driftStatus}
                   </option>
                 ))}
               </Select>
@@ -701,10 +701,10 @@ function EdgeConfigurationStudio() {
                       {selectedAssignment.assignmentStatus}
                     </Badge>
                     <Badge tone={statusTone(String(selectedAssignment.driftStatus))}>
-                      Drift: {selectedAssignment.driftStatus}
+                      Dérive : {selectedAssignment.driftStatus}
                     </Badge>
                     <Badge tone="info">
-                      Entitlement v{selectedAssignment.entitlementVersion ?? "—"}
+                      Droits v{selectedAssignment.entitlementVersion ?? "—"}
                     </Badge>
                     <span className="type-sm text-[var(--text-muted)]">
                       Bundle {selectedAssignment.bundleId.slice(0, 8)}… v
@@ -714,15 +714,15 @@ function EdgeConfigurationStudio() {
 
                   <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
                     <div>
-                      <dt className="text-[var(--text-muted)]">Tenant</dt>
+                      <dt className="text-[var(--text-muted)]">Locataire</dt>
                       <dd>{selectedAssignment.tenantId}</dd>
                     </div>
                     <div>
-                      <dt className="text-[var(--text-muted)]">Vertical</dt>
+                      <dt className="text-[var(--text-muted)]">Verticale</dt>
                       <dd>{selectedAssignment.productId}</dd>
                     </div>
                     <div>
-                      <dt className="text-[var(--text-muted)]">Snapshot ref</dt>
+                      <dt className="text-[var(--text-muted)]">Réf. de l’instantané</dt>
                       <dd>{selectedAssignment.entitlementSnapshotRef ?? "—"}</dd>
                     </div>
                     <div>
@@ -747,7 +747,7 @@ function EdgeConfigurationStudio() {
                         disabled={deploy.isPending}
                         onClick={() => confirmDeploy(selectedAssignment.id)}
                       >
-                        Deploy
+                        Déployer
                       </Button>
                     ) : null}
                     {canRollback ? (
@@ -758,7 +758,7 @@ function EdgeConfigurationStudio() {
                         disabled={rollback.isPending}
                         onClick={() => confirmRollback(selectedAssignment.id)}
                       >
-                        Rollback
+                        Restaurer
                       </Button>
                     ) : null}
                     {canEntitlementReconcile ? (
@@ -769,13 +769,13 @@ function EdgeConfigurationStudio() {
                         disabled={reconcile.isPending}
                         onClick={() => reconcile.mutate(selectedAssignment.id)}
                       >
-                        Reconcile entitlements
+                        Rapprocher les droits
                       </Button>
                     ) : null}
                   </div>
 
                   <Card>
-                    <CardHeader title="Applied config (redacted)" />
+                    <CardHeader title="Configuration appliquée (masquée)" />
                     <CardBody>
                       <pre
                         className="max-h-48 overflow-auto rounded bg-[var(--surface-muted)] p-3 type-xs"
@@ -793,7 +793,7 @@ function EdgeConfigurationStudio() {
                   {canEntitlementRead ? (
                     <Card>
                       <CardHeader
-                        title={`Entitlement deployments (${entitlements.total})`}
+                        title={`Déploiements de droits (${entitlements.total})`}
                       />
                       <CardBody>
                         {entitlements.items.length === 0 ? (
@@ -841,7 +841,7 @@ function EdgeConfigurationStudio() {
               onChange={(e) => setHistoryAssignmentId(e.target.value)}
               aria-label="Choisir un assignment pour l'historique"
             >
-              <option value="">Choisir un assignment</option>
+              <option value="">Choisir une affectation</option>
               {assignments.items.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.tenantId} — {a.assignmentStatus}
@@ -852,14 +852,14 @@ function EdgeConfigurationStudio() {
             {!historyAssignmentId ? (
               <EdgeEmptyState
                 title="Sélectionnez un assignment"
-                description="Runs de déploiement et evidence P7.1."
+                description="Exécutions de déploiement et leurs preuves."
               />
             ) : runsQ.isLoading || evidenceQ.isLoading ? (
-              <EdgeLoadingState label="Chargement de l'historique..." />
+              <EdgeLoadingState label="Chargement de l’historique…" />
             ) : (
               <>
                 <Card>
-                  <CardHeader title={`Deployment runs (${runs.total})`} />
+                  <CardHeader title={`Exécutions de déploiement (${runs.total})`} />
                   <CardBody>
                     {runs.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">Aucun run.</p>
@@ -891,7 +891,7 @@ function EdgeConfigurationStudio() {
                 </Card>
 
                 <Card>
-                  <CardHeader title={`Evidence (${evidence.total})`} />
+                  <CardHeader title={`Preuves (${evidence.total})`} />
                   <CardBody>
                     {evidence.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -941,7 +941,7 @@ function EdgeConfigurationStudio() {
         <EdgeFormModal
           open={schemaFormOpen}
           onOpenChange={setSchemaFormOpen}
-          title="Nouveau schema de configuration"
+          title="Nouveau schéma de configuration"
           onSubmit={onCreateSchema}
           submitting={createSchema.isPending}
           submitLabel="Créer"
@@ -955,7 +955,7 @@ function EdgeConfigurationStudio() {
             onChange={(e) =>
               setSchemaForm((f) => ({ ...f, code: e.target.value }))
             }
-            aria-label="Code schema"
+            aria-label="Code du schéma"
           />
           <input
             className={fieldControlClass}
@@ -965,7 +965,7 @@ function EdgeConfigurationStudio() {
             onChange={(e) =>
               setSchemaForm((f) => ({ ...f, name: e.target.value }))
             }
-            aria-label="Nom schema"
+            aria-label="Nom du schéma"
           />
           <textarea
             className={`${fieldControlClass} md:col-span-2 min-h-[120px] font-mono type-sm`}
@@ -976,14 +976,14 @@ function EdgeConfigurationStudio() {
                 schemaJson: e.target.value,
               }))
             }
-            aria-label="JSON Schema"
+            aria-label="Schéma JSON"
           />
         </EdgeFormModal>
 
         <EdgeFormModal
           open={templateFormOpen}
           onOpenChange={setTemplateFormOpen}
-          title="Nouveau template"
+          title="Nouveau modèle"
           onSubmit={onCreateTemplate}
           submitting={createTemplate.isPending}
           submitLabel="Créer"
@@ -997,7 +997,7 @@ function EdgeConfigurationStudio() {
             onChange={(e) =>
               setTemplateForm((f) => ({ ...f, code: e.target.value }))
             }
-            aria-label="Code template"
+            aria-label="Code du modèle"
           />
           <input
             className={fieldControlClass}
@@ -1007,7 +1007,7 @@ function EdgeConfigurationStudio() {
             onChange={(e) =>
               setTemplateForm((f) => ({ ...f, name: e.target.value }))
             }
-            aria-label="Nom template"
+            aria-label="Nom du modèle"
           />
           <Select
             value={templateForm.schemaId}
@@ -1017,10 +1017,10 @@ function EdgeConfigurationStudio() {
                 schemaId: e.target.value,
               }))
             }
-            aria-label="Schema"
+            aria-label="Schéma"
             required
           >
-            <option value="">Schema</option>
+            <option value="">Schéma</option>
             {schemas.items.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.code} (v{s.schemaVersion})
@@ -1036,7 +1036,7 @@ function EdgeConfigurationStudio() {
                 draftPayload: e.target.value,
               }))
             }
-            aria-label="Draft payload JSON"
+            aria-label="Charge utile brouillon (JSON)"
           />
         </EdgeFormModal>
 
@@ -1057,7 +1057,7 @@ function EdgeConfigurationStudio() {
             onChange={(e) =>
               setBundleForm((f) => ({ ...f, code: e.target.value }))
             }
-            aria-label="Code bundle"
+            aria-label="Code du bundle"
           />
           <input
             className={fieldControlClass}
@@ -1067,7 +1067,7 @@ function EdgeConfigurationStudio() {
             onChange={(e) =>
               setBundleForm((f) => ({ ...f, name: e.target.value }))
             }
-            aria-label="Nom bundle"
+            aria-label="Nom du bundle"
           />
           <Select
             value={bundleForm.templateId}
@@ -1077,10 +1077,10 @@ function EdgeConfigurationStudio() {
                 templateId: e.target.value,
               }))
             }
-            aria-label="Template"
+            aria-label="Modèle"
             required
           >
-            <option value="">Template</option>
+            <option value="">Modèle</option>
             {templates.items.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.code} (v{t.latestVersion})
@@ -1089,7 +1089,7 @@ function EdgeConfigurationStudio() {
           </Select>
           <input
             className={fieldControlClass}
-            placeholder="Version template"
+            placeholder="Version du modèle"
             value={bundleForm.templateVersion}
             onChange={(e) =>
               setBundleForm((f) => ({
@@ -1097,7 +1097,7 @@ function EdgeConfigurationStudio() {
                 templateVersion: e.target.value,
               }))
             }
-            aria-label="Version template"
+            aria-label="Version du modèle"
           />
         </EdgeFormModal>
       </EdgePermissionGate>

@@ -36,19 +36,19 @@ const PERMISSION = "platform:provisioning_requests:read";
 /** Labels + grouping for the backend indicator keys. */
 const INDICATOR_LABELS: Record<string, { label: string; hint: string }> = {
   registeredTenants: { label: "Product Tenants enregistrés", hint: "Tous états du cycle de vie" },
-  activeTenants: { label: "Tenants actifs", hint: "Cycle de vie ACTIVE" },
+  activeTenants: { label: "Locataires actifs", hint: "Cycle de vie ACTIVE" },
   pendingRequests: { label: "Demandes en attente", hint: "Demandes P7 non encore acceptées" },
-  provisioningInProgress: { label: "Provisioning en cours", hint: "Workflows non terminaux" },
-  provisioningSucceeded: { label: "Activations confirmées", hint: "Records d'activation ACTIVE" },
+  provisioningInProgress: { label: "Provisionnement en cours", hint: "Workflows non terminés" },
+  provisioningSucceeded: { label: "Activations confirmées", hint: "Enregistrements d’activation ACTIVE" },
   provisioningFailed: { label: "Workflows en échec", hint: "FAILED, TIMED_OUT, COMPENSATION_FAILED" },
   requestsFailed: { label: "Demandes refusées ou en échec", hint: "REJECTED, FAILED" },
-  suspendedTenants: { label: "Tenants suspendus", hint: "SUSPENDING, SUSPENDED" },
+  suspendedTenants: { label: "Locataires suspendus", hint: "SUSPENDING, SUSPENDED" },
   gracePeriodTenants: { label: "Période de grâce", hint: "Donnée commerciale P5/P6" },
   decommissioningTenants: { label: "En décommission", hint: "ARCHIVING, DEPROVISIONING" },
   workflowsBlocked: { label: "Workflows bloqués", hint: "PAUSED, WAITING_APPROVAL" },
   workflowsNeedIntervention: { label: "Intervention requise", hint: "REQUIRES_INTERVENTION" },
   openHumanTasks: { label: "Tâches humaines ouvertes", hint: "OPEN, ASSIGNED, IN_PROGRESS" },
-  openDeadLetters: { label: "Messages en dead-letter", hint: "Non résolus" },
+  openDeadLetters: { label: "Messages en lettre morte", hint: "Non résolus" },
   authorizationsAtRisk: { label: "Autorisations P5 révoquées / expirées", hint: "Liées à une demande non terminée" },
   backendsUnavailable: { label: "Backends produits indisponibles", hint: "DEGRADED, UNAVAILABLE, QUARANTINED" },
   capacityShortfalls: { label: "Placements sans capacité", hint: "NO_CAPACITY, NO_COMPATIBLE_TARGET, REQUIRES_REVIEW" },
@@ -59,7 +59,7 @@ const INDICATOR_LABELS: Record<string, { label: string; hint: string }> = {
 
 const GROUPS: { title: string; keys: string[] }[] = [
   {
-    title: "Parc de tenants",
+    title: "Parc de locataires",
     keys: ["registeredTenants", "activeTenants", "suspendedTenants", "gracePeriodTenants", "decommissioningTenants"],
   },
   {
@@ -86,7 +86,7 @@ const PERIODS = [
 const SLOTS = [
   { value: "", label: "Tous les environnements" },
   { value: "PROD", label: "Production" },
-  { value: "STAGING", label: "Staging" },
+  { value: "STAGING", label: "Préproduction" },
   { value: "DR", label: "Reprise (DR)" },
   { value: "TEMP_TEST", label: "Test temporaire" },
 ];
@@ -267,7 +267,7 @@ function OverviewContent() {
         <EdgeLoadingState label="Chargement de la vue d'ensemble…" />
       ) : overview.isError ? (
         <EdgeErrorState
-          title="Vue d'ensemble indisponible"
+          title="Vue d’ensemble indisponible"
           error={overview.error}
           onRetry={() => overview.refetch()}
         />

@@ -155,7 +155,7 @@ describe("EdgeAgentsModule (P7.14 console)", () => {
   it("shows the forbidden state without platform:agents:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders agents module when permitted without inventing ACTIVE", async () => {
@@ -169,7 +169,7 @@ describe("EdgeAgentsModule (P7.14 console)", () => {
 
   it("shows agent detail with outbound_only and PENDING status from API", async () => {
     renderModule();
-    fireEvent.click(await screen.findByLabelText("Choisir l'agent pc-agent-01"));
+    fireEvent.click(await screen.findByLabelText("Choisir l’agent pc-agent-01"));
 
     expect(await screen.findByTestId("agents-detail")).toBeTruthy();
     const status = screen.getByTestId("agents-status").textContent?.trim();

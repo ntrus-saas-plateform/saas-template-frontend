@@ -37,7 +37,7 @@ const UP_REPORT = {
     {
       id: "v1",
       code: "PHARMACY",
-      displayName: "Pharmacy",
+      displayName: "Pharmacie",
       lifecycleStatus: "ACTIVE",
       reachable: true,
       state: "ACTIVE",

@@ -1,0 +1,421 @@
+## page.tsx
+1260|Cancel this request…
+1261|Cancellation
+1262|Cancellation failed
+1263|Cancels the P7 request only. Does not revoke the P5 authorization, refund, or destroy technical resources.
+1264|Confirm cancellation
+1265|Issuer
+1266|Justification (required)
+1267|Key ID
+1268|Last transition
+1269|Loading authorization…
+1270|Missing provisioning read permission
+1271|No authorization summary
+1272|No history entries
+1273|No provisioning request matches this identifier.
+1274|Not a technical ACTIVE tenant
+1275|Open tenant →
+1276|Payload digest
+1277|Revocation
+1278|Subscription workspace →
+1279|This request has no linked authorization row.
+1280|Transitions will appear here as the request evolves.
+1281|Verification
+1282|Verified authorization (no secrets)
+1283|Vertical tenant
+1284|— (not provisioned)
+1285|← Provisioning requests
+1286|A request appears here once its subscription is authorized.
+1287|ACCEPTED
+1288|Accepted
+1289|Account ID…
+1290|All slots
+1291|Auth ver.
+1292|Authorization queue
+1293|Authorized requests to create a tenant. An accepted request is not yet a live tenant: follow it in Tenant runs.
+1294|CANCELLED
+1295|Cancelled
+1296|DR
+1297|Environment slot
+1298|FAILED
+1299|Filter by status
+1300|Loading stats…
+1301|No provisioning requests
+1302|PROD
+1303|Provisioning Ops
+1304|Provisioning requests
+1305|Provisioning requests require platform:provisioning_requests:read
+1306|REJECTED
+1307|REQUESTED
+1308|Received
+1309|Rejected
+1310|STAGING
+1311|Slot
+1312|Slot:
+1313|Subscription:
+1314|TEMP_TEST
+1315|Vertical:
+1316|Connectivity Agents
+1317|Connectivity Agents | Edge Console
+1318|Algorithm
+1319|Candidates
+1320|Compat
+1321|Decided at
+1322|Decision
+1323|Decision detail requires platform:placement:read.
+1324|Decision not found
+1325|Eligible
+1326|Evaluation snapshots
+1327|Failures
+1328|Full ID
+1329|Loading candidates…
+1330|Loading decision…
+1331|No
+1332|No candidates
+1333|No placement decision exists for this id.
+1334|Placement decision
+1335|Platform
+1336|Policy evaluation
+1337|Policy version
+1338|Rank
+1339|Registry / evaluation snapshot
+1340|Rejection
+1341|Request
+1342|Score
+1343|Selected environment
+1344|This decision has no stored candidate evaluations.
+1345|Yes
+1346|← Placement & Capacity
+1347|Action
+1348|Algorithm version
+1349|All reservation statuses
+1350|Allocated
+1351|Available
+1352|CPU requirement
+1353|Cancel
+1354|Cancelled from console
+1355|Capacity
+1356|Capacity environment
+1357|Capacity platform
+1358|Commercial identity comes from the provisioning authorization view. Do not supply a free-form tenant-id.
+1359|Confirm
+1360|Control contract
+1361|Control contract…
+1362|Count
+1363|Create a policy to drive hard constraints and scoring weights.
+1364|Create a request from the Requests tab once a provisioning authorization is ready.
+1365|Create a request linked to an accepted provisioning authorization and registry refs.
+1366|Create placement policy
+1367|Create placement request
+1368|Create policy
+1369|Create request
+1370|Declare inventory before evaluating placement holds.
+1371|Deployment model
+1372|Deployment profile
+1373|Deployment profile…
+1374|Ecosystem Management · P7.3 Placement
+1375|Environment type
+1376|Environment…
+1377|Evaluate a placement request to produce a decision record.
+1378|Evaluate placement requests against registry snapshots and live capacity inventory. Confirm holds capacity; no free-form tenant-id auth substitute.
+1379|Expires
+1380|Filter inventory / reservations by status
+1381|Filter reservations by status
+1382|Freshness
+1383|From → To
+1384|Idempotency key
+1385|Inventory
+1386|Inventory rows
+1387|Loading decisions…
+1388|Loading inventory…
+1389|Loading overview…
+1390|Loading requests…
+1391|Loading reservations…
+1392|Memory requirement
+1393|No capacity
+1394|No capacity inventory
+1395|No decisions yet
+1396|No inventory rows
+1397|No placement policies
+1398|No placement requests
+1399|No reservations
+1400|Placement
+1401|Placement & Capacity requires platform:placement:read, platform:capacity:read, or platform:placement_policy:read.
+1402|Placement & capacity studio
+1403|Platform / Env
+1404|Platform and environment are required.
+1405|Platform…
+1406|Policy code
+1407|Policy name
+1408|Policy status
+1409|Preferred platform
+1410|Preferred platform (optional)…
+1411|Provisioning
+1412|Provisioning request ID
+1413|Provisioning request ID (UUID)
+1414|Provisioning request is required.
+1415|Quantities
+1416|Recent decisions
+1417|Release
+1418|Released from console
+1419|Requested region (optional)
+1420|Requests
+1421|Requires review
+1422|Reservations
+1423|Reserved
+1424|Resource
+1425|Resource type
+1426|Save inventory
+1427|Search capacity
+1428|Search placement requests
+1429|Search policies
+1430|Select a vertical, technical version, contract and deployment profile.
+1431|Select provisioning request…
+1432|Status counts
+1433|Successful evaluations create HELD reservations until confirm or cancel.
+1434|Technical version
+1435|Technical version…
+1436|Total
+1437|Total capacity
+1438|Total requests
+1439|Unit
+1440|Updated
+1441|Upsert capacity inventory
+1442|Upsert capacity inventory for a platform environment before placing.
+1443|Utilization
+1444|Utilization summary
+1445|Valid until
+1446|Versioning
+1447|Vertical registry
+1448|Vertical registry…
+1449|When
+1450|until
+1451|Account / Subscription
+1452|Cancel reason
+1453|Cancelled from detail
+1454|Cancelling…
+1455|Capacity requirements
+1456|Confirm placement
+1457|Confirming…
+1458|Decision ID
+1459|Decision panel
+1460|Eligible candidates (
+1461|Excluded / hard failures (
+1462|Failures / reason
+1463|Loading placement request…
+1464|No decision yet
+1465|No eligible candidates in this evaluation.
+1466|No excluded candidates.
+1467|Placement request
+1468|Placement request detail requires platform:placement:read.
+1469|Provisioning request
+1470|Region
+1471|Registry snapshot refs
+1472|Request not found
+1473|Reservation
+1474|Run Evaluate to produce a placement decision and candidate scores.
+1475|Scoring breakdown
+1476|Selected contract
+1477|Selected platform
+1478|Selected profile
+1479|This placement request id returned no record.
+1480|Evidence pack assemble / certify / revoke via P7.4. Cannot CERTIFY if required evidence is MISSING or FAILED. Revoke clears CERTIFIED. p714_agents optional for Shared SaaS. Migration 111.
+1481|Production Certification
+1482|Production Certification | Edge Console
+1483|Configuration & Entitlements
+1484|Configuration & Entitlements | Edge Console
+1485|Tenant configuration, assignments and entitlement deployment
+1486|Evidence Viewer
+1487|Evidence Viewer | Edge Console
+1488|Experience profiles, applications, tenant assignments and domains
+1489|Vertical Experience
+1490|Vertical Experience | Edge Console
+1491|Connectivity
+1492|Credential ref
+1493|Database resource
+1494|Engine
+1495|History
+1496|Isolation
+1497|Least privilege
+1498|No (default)
+1499|Not verified
+1500|Public endpoint
+1501|Rotate credentials
+1502|TLS required
+1503|Tenant
+1504|Verify
+1505|Annuler
+1506|Assignment
+1507|Authorization ID
+1508|Backup
+1509|Backup & Restore
+1510|Confirmer
+1511|Conn
+1512|Create backup
+1513|Create resource plan
+1514|Credential
+1515|DB Ready
+1516|Database
+1517|Databases
+1518|Deprovision
+1519|Drift
+1520|Engines
+1521|Failed
+1522|Filter plans
+1523|Fingerprint
+1524|Health
+1525|Infrastructure studio
+1526|Kind
+1527|No database resources
+1528|No infrastructure resources
+1529|No providers registered
+1530|No resource plans
+1531|No resources to back up
+1532|Placement decision ID
+1533|Providers
+1534|Reconcile
+1535|References
+1536|Regions
+1537|Reservation ID
+1538|Resource Plans
+1539|Resource plans, tenant databases, backups and drift checks. Secrets are never shown.
+1540|Resources
+1541|Select tenant
+1542|Tenant ID (UUID)
+1543|Tenant, vertical and provider are required.
+1544|Validate
+1545|Vertical (registry)
+1546|Backups
+1547|Deletion protection
+1548|Disabled
+1549|Infrastructure resource
+1550|Last reconciliation
+1551|No backups
+1552|Provider resource
+1553|· integrity=
+1554|Keycloak Topology Provisioning
+1555|Keycloak Topology Provisioning | Edge Console
+1556|Keycloak servers and realm topologies
+1557|Suspend, resume or remove tenant environments
+1558|Tenant Technical Lifecycle
+1559|Tenant Technical Lifecycle | Edge Console
+1560|Onboarding Operations
+1561|Onboarding Operations | Edge Console
+1562|Provisioning Overview | Edge Console
+1563|Provisioning and lifecycle of customer tenants
+1564|. Control mutations are blocked.
+1565|API version
+1566|Actor
+1567|Attempts
+1568|Auth profile
+1569|Base URL
+1570|Checked
+1571|Contract
+1572|Contract fingerprint
+1573|Contract version
+1574|Declared
+1575|Discover capabilities
+1576|Discover contract
+1577|Discovered
+1578|Endpoint
+1579|Endpoint exchanges
+1580|Endpoint not found
+1581|Exchanges
+1582|Exchanges appear after control operations against this endpoint.
+1583|Handshake
+1584|Handshake error
+1585|Handshake status
+1586|Health & handshake
+1587|Health check
+1588|Health checks
+1589|Health status
+1590|Identity fingerprint
+1591|Last handshake
+1592|Last health check
+1593|Latency
+1594|Lifecycle actions will appear in this audit trail.
+1595|Loading endpoint studio...
+1596|Loading endpoint…
+1597|Loading exchanges…
+1598|Loading history…
+1599|Metadata (redacted)
+1600|Negotiated contracts
+1601|No exchanges
+1602|No health checks
+1603|No history
+1604|No negotiated contracts
+1605|Operation
+1606|Operations
+1607|Quarantine
+1608|Quarantine reason
+1609|Quarantined from console
+1610|Recent exchanges
+1611|Recent health checks
+1612|Registration source
+1613|Result
+1614|Run Discover capabilities to list the vertical's declared capabilities.
+1615|Run Discover contract to capture a compatibility snapshot.
+1616|Run a health check to record connectivity results.
+1617|This Vertical Control endpoint ID returned no record.
+1618|This endpoint is
+1619|You do not have permission to access this vertical control endpoint.
+1620|Control exchange
+1621|Correlation
+1622|Correlation ID
+1623|Diagnostics (redacted)
+1624|Duration
+1625|Error class
+1626|Exchange
+1627|Exchange not found
+1628|HTTP status
+1629|Loading exchange studio...
+1630|Loading exchange…
+1631|Payloads
+1632|Reconciling…
+1633|Request ID
+1634|Request digest
+1635|Request payload (redacted)
+1636|Requested
+1637|Responded
+1638|Response digest
+1639|Response payload (redacted)
+1640|Retry eligible
+1641|This control exchange id returned no record.
+1642|Workflow
+1643|You do not have permission to access this vertical control exchange.
+1644|BB · Vertical Control studio
+1645|Bound
+1646|Code, base URL and contract version are required.
+1647|Control exchanges will appear here after handshake, discover or health operations.
+1648|Control plane
+1649|Control the business backends: endpoints, connection checks, exchanges and credentials. Secrets are never shown.
+1650|Create endpoint
+1651|Credential bindings appear when endpoints are registered with a credential reference.
+1652|Credential reference
+1653|Credential reference (opaque)
+1654|Credentials
+1655|Degraded / unavailable
+1656|Endpoint code
+1657|Endpoints
+1658|Environment (optional)…
+1659|Failed exchanges
+1660|Loading credentials…
+1661|Loading endpoints…
+1662|No Vertical Control endpoints match the current filters.
+1663|No credential bindings
+1664|No endpoints
+1665|Only opaque credential references are shown. Secret material is never returned by the API.
+1666|Quarantined / revoked
+1667|Recent endpoints
+1668|Reconciliation required
+1669|Refreshing…
+1670|Register
+1671|Register a Vertical Control endpoint to begin integration.
+1672|Register endpoint
+1673|Search credentials
+1674|Search endpoints
+1675|Search exchanges
+1676|Security
+1677|Select a vertical from the registry
+1678|Select product, platform and environment from the registry. Use an opaque credential reference — never paste secrets.
+1679|Vertical and platform are required.

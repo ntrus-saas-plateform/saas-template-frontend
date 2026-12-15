@@ -26,7 +26,7 @@ function unwrap<T>(payload: unknown): T | undefined {
 }
 
 function errMessage(err: unknown): string {
-  return err instanceof Error ? err.message : "Request failed";
+  return err instanceof Error ? err.message : "La requête a échoué";
 }
 
 type RequestDetail = {
@@ -124,7 +124,7 @@ export default function ProvisioningRequestDetailPage() {
   if (platformLoading) return <EdgeLoadingState />;
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Missing provisioning read permission" />
+      <EdgeForbiddenState description="Permission de lecture du provisionnement manquante" />
     );
   }
 
@@ -148,7 +148,7 @@ export default function ProvisioningRequestDetailPage() {
           href="/edge/provisioning-requests"
           className="type-sm text-[var(--primary)] underline-offset-2 hover:underline"
         >
-          ← Provisioning requests
+          ← Demandes de provisionnement
         </Link>
       </div>
 
@@ -161,8 +161,8 @@ export default function ProvisioningRequestDetailPage() {
         />
       ) : !request ? (
         <EdgeEmptyState
-          title="Request not found"
-          description="No provisioning request matches this identifier."
+          title="Demande introuvable"
+          description="Aucune demande de provisionnement ne correspond à cet identifiant."
         />
       ) : (
         <>
@@ -173,7 +173,7 @@ export default function ProvisioningRequestDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge>{request.requestStatus}</Badge>
               <span className="type-xs text-[var(--text-muted)]">
-                Not a technical ACTIVE tenant
+                Pas un locataire technique ACTIVE
               </span>
             </div>
             <p className="flex flex-wrap gap-x-4 gap-y-1 type-sm">
@@ -182,7 +182,7 @@ export default function ProvisioningRequestDetailPage() {
                   href={`/edge/subscriptions/${encodeURIComponent(request.subscriptionId)}`}
                   className="text-[var(--primary)] underline-offset-2 hover:underline"
                 >
-                  Subscription workspace →
+                  Espace de l’abonnement →
                 </Link>
               ) : null}
               {request.productTenantId ? (
@@ -190,40 +190,40 @@ export default function ProvisioningRequestDetailPage() {
                   href={`/edge/tenants/${encodeURIComponent(request.productTenantId)}`}
                   className="text-[var(--primary)] underline-offset-2 hover:underline"
                 >
-                  Open tenant →
+                  Ouvrir le locataire →
                 </Link>
               ) : null}
             </p>
           </header>
 
           <section className="grid gap-[var(--space-4)] md:grid-cols-2">
-            <InfoCard title="Request">
-              <Row label="Request ID" value={request.id} mono />
-              <Row label="Operation" value={request.operation} />
-              <Row label="Environment slot" value={request.environmentSlot} />
-              <Row label="Correlation ID" value={request.correlationId} mono />
-              <Row label="Idempotency key" value={request.idempotencyKey} mono />
+            <InfoCard title="Demande">
+              <Row label="ID de la demande" value={request.id} mono />
+              <Row label="Opération" value={request.operation} />
+              <Row label="Emplacement d’environnement" value={request.environmentSlot} />
+              <Row label="ID de corrélation" value={request.correlationId} mono />
+              <Row label="Clé d’idempotence" value={request.idempotencyKey} mono />
               <Row
-                label="Received"
+                label="Reçue"
                 value={new Date(request.receivedAt).toLocaleString()}
               />
               <Row
-                label="Last transition"
+                label="Dernière transition"
                 value={new Date(request.lastTransitionAt).toLocaleString()}
               />
               {request.rejectionReasonCode ? (
-                <Row label="Rejection" value={request.rejectionReasonCode} />
+                <Row label="Rejet" value={request.rejectionReasonCode} />
               ) : null}
               {request.cancellationReason ? (
-                <Row label="Cancellation" value={request.cancellationReason} />
+                <Row label="Annulation" value={request.cancellationReason} />
               ) : null}
             </InfoCard>
 
-            <InfoCard title="References">
-              <Row label="Account" value={request.accountId} mono />
-              <Row label="Vertical" value={request.productId} mono />
+            <InfoCard title="Références">
+              <Row label="Compte" value={request.accountId} mono />
+              <Row label="Verticale" value={request.productId} mono />
               <Row
-                label="Subscription"
+                label="Abonnement"
                 value={request.subscriptionId}
                 mono
                 href={
@@ -233,8 +233,8 @@ export default function ProvisioningRequestDetailPage() {
                 }
               />
               <Row
-                label="Vertical tenant"
-                value={request.productTenantId ?? "— (not provisioned)"}
+                label="Locataire de la verticale"
+                value={request.productTenantId ?? "— (non provisionné)"}
                 mono={Boolean(request.productTenantId)}
                 href={
                   request.productTenantId
@@ -242,9 +242,9 @@ export default function ProvisioningRequestDetailPage() {
                     : undefined
                 }
               />
-              <Row label="Authorization ID" value={request.authorizationId} mono />
+              <Row label="ID de l’autorisation" value={request.authorizationId} mono />
               <Row
-                label="Authorization version"
+                label="Version des autorisations"
                 value={String(request.authorizationVersion)}
               />
             </InfoCard>
@@ -252,48 +252,48 @@ export default function ProvisioningRequestDetailPage() {
 
           {canAuth ? (
             <section className="space-y-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Authorization summary</h2>
+              <h2 className="type-md font-semibold">Résumé des autorisations</h2>
               {authQuery.isLoading ? (
-                <EdgeLoadingState label="Loading authorization…" />
+                <EdgeLoadingState label="Chargement de l’autorisation…" />
               ) : authQuery.isError ? (
                 <EdgeErrorState
                   description={errMessage(authQuery.error)}
                   onRetry={() => void authQuery.refetch()}
                 />
               ) : authorization ? (
-                <InfoCard title="Verified authorization (no secrets)">
+                <InfoCard title="Autorisation vérifiée (sans secret)">
                   <Row
-                    label="Verification"
+                    label="Vérification"
                     value={String(authorization.verificationStatus ?? "—")}
                   />
                   <Row
-                    label="Auth status"
+                    label="État d’authentification"
                     value={String(authorization.authorizationStatus ?? "—")}
                   />
                   <Row
-                    label="Revocation"
+                    label="Révocation"
                     value={String(authorization.revocationStatus ?? "—")}
                   />
-                  <Row label="Issuer" value={String(authorization.issuer ?? "—")} />
+                  <Row label="Émetteur" value={String(authorization.issuer ?? "—")} />
                   <Row
                     label="Audience"
                     value={String(authorization.audience ?? "—")}
                   />
-                  <Row label="Key ID" value={String(authorization.keyId ?? "—")} mono />
+                  <Row label="ID de clé" value={String(authorization.keyId ?? "—")} mono />
                   <Row
-                    label="Algorithm"
+                    label="Algorithme"
                     value={String(authorization.signatureAlgorithm ?? "—")}
                   />
                   <Row
-                    label="Payload digest"
+                    label="Empreinte de la charge utile"
                     value={String(authorization.payloadDigest ?? "—")}
                     mono
                   />
                 </InfoCard>
               ) : (
                 <EdgeEmptyState
-                  title="No authorization summary"
-                  description="This request has no linked authorization row."
+                  title="Aucun résumé d’autorisation"
+                  description="Cette demande n’a aucune autorisation liée."
                 />
               )}
             </section>
@@ -301,9 +301,9 @@ export default function ProvisioningRequestDetailPage() {
 
           {canHistory ? (
             <section className="space-y-[var(--space-3)]">
-              <h2 className="type-md font-semibold">History</h2>
+              <h2 className="type-md font-semibold">Historique</h2>
               {historyQuery.isLoading ? (
-                <EdgeLoadingState label="Loading history…" />
+                <EdgeLoadingState label="Chargement de l’historique…" />
               ) : historyQuery.isError ? (
                 <EdgeErrorState
                   description={errMessage(historyQuery.error)}
@@ -311,8 +311,8 @@ export default function ProvisioningRequestDetailPage() {
                 />
               ) : history.length === 0 ? (
                 <EdgeEmptyState
-                  title="No history entries"
-                  description="Transitions will appear here as the request evolves."
+                  title="Aucune entrée d’historique"
+                  description="Les transitions apparaîtront ici au fil de l’évolution de la demande."
                 />
               ) : (
                 <ol className="space-y-2 border-l border-[var(--border)] pl-4">
@@ -337,21 +337,20 @@ export default function ProvisioningRequestDetailPage() {
           (request.requestStatus === "REQUESTED" ||
             request.requestStatus === "ACCEPTED") ? (
             <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-              <h2 className="type-md font-semibold">Cancel request</h2>
+              <h2 className="type-md font-semibold">Annuler la demande</h2>
               <p className="type-sm text-[var(--text-secondary)]">
-                Cancels the P7 request only. Does not revoke the P5 authorization,
-                refund, or destroy technical resources.
+                Annule uniquement la demande P7. Ne révoque pas l’autorisation P5, ne rembourse pas et ne détruit aucune ressource technique.
               </p>
               {!confirmOpen ? (
                 <Button type="button" variant="outline" onClick={() => setConfirmOpen(true)}>
-                  Cancel this request…
+                  Annuler cette demande…
                 </Button>
               ) : (
                 <div className="space-y-[var(--space-3)]">
                   <textarea
                     className={fieldControlClass}
                     rows={3}
-                    placeholder="Justification (required)"
+                    placeholder="Justification (obligatoire)"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />
@@ -359,7 +358,7 @@ export default function ProvisioningRequestDetailPage() {
                     <p className="type-sm text-[var(--danger)]">
                       {cancelMutation.error instanceof EdgeApiError
                         ? cancelMutation.error.message
-                        : "Cancellation failed"}
+                        : "L’annulation a échoué"}
                     </p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
@@ -368,14 +367,14 @@ export default function ProvisioningRequestDetailPage() {
                       disabled={!reason.trim() || cancelMutation.isPending}
                       onClick={() => cancelMutation.mutate()}
                     >
-                      Confirm cancellation
+                      Confirmer l’annulation
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       onClick={() => setConfirmOpen(false)}
                     >
-                      Back
+                      Retour
                     </Button>
                   </div>
                 </div>

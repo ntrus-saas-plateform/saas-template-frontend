@@ -112,7 +112,7 @@ function unwrapAlertItems(raw: unknown): Array<{
     .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => ({
       id: String(x.id ?? ""),
-      title: String(x.title ?? "Alert"),
+      title: String(x.title ?? "Alerte"),
       severity: String(x.severity ?? "INFO"),
       incidentId:
         typeof x.incidentId === "string" && x.incidentId
@@ -137,14 +137,14 @@ function healthTone(
 } {
   if (opts?.loading) {
     return {
-      label: "Checking…",
+      label: "Vérification…",
       className: "text-[var(--text-muted)]",
       dot: "bg-[var(--text-muted)]",
     };
   }
   if (opts?.error || !overview) {
     return {
-      label: "Systems",
+      label: "Systèmes",
       className: "text-[var(--text-muted)]",
       dot: "bg-[var(--text-muted)]",
     };
@@ -158,7 +158,7 @@ function healthTone(
     openIncidents > 2
   ) {
     return {
-      label: "Degraded",
+      label: "Dégradé",
       className: "text-[var(--danger)]",
       dot: "bg-[var(--danger)]",
     };
@@ -169,13 +169,13 @@ function healthTone(
     openIncidents > 0
   ) {
     return {
-      label: active ? `${active} active alert${active > 1 ? "s" : ""}` : "Partial",
+      label: active ? `${active} alerte active${active > 1 ? "s" : ""}` : "Partiel",
       className: "text-[var(--warning)]",
       dot: "bg-[var(--warning)]",
     };
   }
   return {
-    label: "All systems nominal",
+    label: "Tous les systèmes sont opérationnels",
     className: "text-[var(--success)]",
     dot: "bg-[var(--success)]",
   };
@@ -287,12 +287,12 @@ export function EdgeTopBar({
     [pathname, chromeMode, verticalLabel],
   );
   const displayName =
-    auth.user?.name ?? me?.displayName ?? auth.user?.email ?? "Administrator";
+    auth.user?.name ?? me?.displayName ?? auth.user?.email ?? "Administrateur";
   const email = auth.user?.email ?? me?.email ?? null;
   const envLabelRaw = process.env.NEXT_PUBLIC_EDGE_ENV_LABEL?.trim() || "";
   const envLabel =
     envLabelRaw ||
-    (process.env.NODE_ENV === "production" ? "Prod" : "Dev");
+    (process.env.NODE_ENV === "production" ? "Prod." : "Dév.");
   const envVerified = Boolean(envLabelRaw);
   const envIsProd =
     envLabel.toLowerCase() === "prod" ||
@@ -335,22 +335,22 @@ export function EdgeTopBar({
                     variant="ghost"
                     size="icon-sm"
                     className="size-8 text-[var(--text-secondary)]"
-                    aria-label="Open navigation"
+                    aria-label="Ouvrir la navigation"
                     onClick={onOpenMobileNav}
                   >
                     <Menu className="size-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">Open navigation</TooltipContent>
+                <TooltipContent side="bottom">Ouvrir la navigation</TooltipContent>
               </Tooltip>
             </div>
 
             <Link
               href="/edge"
               className="hidden items-center gap-2 rounded-[var(--radius-sm)] px-1 py-0.5 sm:flex md:hidden"
-              aria-label="Okapi Edge home"
+              aria-label="Accueil Okapi Edge"
             >
-              <span className="flex size-7 items-center justify-center rounded-md bg-[var(--primary)] text-[10px] font-bold tracking-tight text-[var(--on-primary)]">
+              <span className="flex size-7 items-center justify-center rounded-md bg-[var(--primary)] text-[11px] font-bold tracking-tight text-[var(--on-primary)]">
                 OE
               </span>
             </Link>
@@ -359,27 +359,13 @@ export function EdgeTopBar({
               align="start"
               className="h-8 max-w-[9.5rem] min-w-0 border-[var(--border)] bg-[var(--bg-surface)] px-2 shadow-none sm:max-w-[14rem] md:max-w-[16rem]"
             />
-            <span
-              className={cn(
-                "hidden h-6 shrink-0 items-center rounded-md border px-2 type-xs font-semibold tracking-wide md:inline-flex",
-                chromeMode === "workspace"
-                  ? "border-[color-mix(in_oklab,var(--primary)_35%,var(--border))] bg-[var(--primary-soft)] text-[var(--primary)]"
-                  : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]",
-              )}
-              title={
-                chromeMode === "workspace"
-                  ? "Active vertical workspace"
-                  : "Global ecosystem console"
-              }
-            >
-              {chromeMode === "workspace" ? "Workspace" : "Global"}
-            </span>
+            {/* The switcher already names the scope (Global console / the vertical): no second badge. */}
             {isContextSwitching ? (
               <span
                 className="hidden type-xs text-[var(--text-muted)] sm:inline"
                 aria-live="polite"
               >
-                Switching…
+                Changement…
               </span>
             ) : null}
 
@@ -405,9 +391,9 @@ export function EdgeTopBar({
           >
             <Search className="size-3.5 shrink-0 opacity-70 transition-opacity group-hover:opacity-100" />
             <span className="flex-1 truncate">
-              Search pages, verticals, actions…
+              Rechercher des pages, verticales, actions…
             </span>
-            <kbd className="hidden items-center gap-0.5 rounded border border-[var(--border)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] lg:inline-flex">
+            <kbd className="hidden items-center gap-0.5 rounded border border-[var(--border)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] lg:inline-flex">
               {modKey}K
             </kbd>
           </button>
@@ -422,20 +408,20 @@ export function EdgeTopBar({
                       variant="outline"
                       size="icon-sm"
                       className="size-8 border-[var(--border)]"
-                      aria-label="Create"
+                      aria-label="Créer"
                     >
                       <Plus className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">Create</TooltipContent>
+                <TooltipContent side="bottom">Créer</TooltipContent>
               </Tooltip>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Create</DropdownMenuLabel>
+                <DropdownMenuLabel>Créer</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {createActions.length === 0 ? (
                   <div className="px-3 py-3 type-sm text-[var(--text-muted)]">
-                    No create permissions for this administrator.
+                    Aucune permission de création pour cet administrateur.
                   </div>
                 ) : (
                   createActions.map((action) => {
@@ -462,7 +448,7 @@ export function EdgeTopBar({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => setCmdOpen(true)}>
                   <Search className="size-4" />
-                  Jump anywhere
+                  Aller n’importe où
                   <span className="ml-auto font-mono type-xs text-[var(--text-muted)]">
                     {modKey}K
                   </span>
@@ -471,7 +457,7 @@ export function EdgeTopBar({
             </DropdownMenu>
 
             <HeaderIconButton
-              label="Search"
+              label="Rechercher"
               className="md:hidden"
               onClick={() => setCmdOpen(true)}
             >
@@ -489,8 +475,8 @@ export function EdgeTopBar({
               )}
               title={
                 envVerified
-                  ? `Runtime environment · ${envLabel}`
-                  : `Environment inferred (${envLabel}) — set NEXT_PUBLIC_EDGE_ENV_LABEL`
+                  ? `Environnement d’exécution · ${envLabel}`
+                  : `Environnement déduit (${envLabel}) — définissez NEXT_PUBLIC_EDGE_ENV_LABEL`
               }
             >
               {envLabel}
@@ -510,8 +496,8 @@ export function EdgeTopBar({
                     href="/edge/operations"
                     aria-label={
                       chromeMode === "workspace"
-                        ? "Workspace operations status"
-                        : "Platform operations status"
+                        ? "État des opérations de l’espace"
+                        : "État des opérations de la plateforme"
                     }
                   >
                     <span
@@ -532,15 +518,15 @@ export function EdgeTopBar({
               </TooltipTrigger>
               <TooltipContent side="bottom">
                 {healthQ.isError
-                  ? "Could not load operations health"
+                  ? "Impossible de charger l’état des opérations"
                   : chromeMode === "workspace"
-                    ? `Workspace-scoped health · ${health.label}`
-                    : `Platform health · ${health.label}`}
+                    ? `Santé limitée à l’espace · ${health.label}`
+                    : `Santé de la plateforme · ${health.label}`}
               </TooltipContent>
             </Tooltip>
 
-            <HeaderIconButton label="Work Hub" asChild>
-              <Link href="/edge/work" aria-label="Open Work Hub">
+            <HeaderIconButton label="Centre de tâches" asChild>
+              <Link href="/edge/work" aria-label="Ouvrir le centre de tâches">
                 <Inbox className="size-4" />
               </Link>
             </HeaderIconButton>
@@ -557,7 +543,7 @@ export function EdgeTopBar({
                     >
                       <Bell className="size-4" />
                       {alertCount > 0 ? (
-                        <span className="absolute right-1 top-1 flex size-3.5 items-center justify-center rounded-full bg-[var(--danger)] text-[8px] font-bold text-white">
+                        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[11px] leading-none font-bold text-white">
                           {alertCount > 9 ? "9+" : alertCount}
                         </span>
                       ) : null}
@@ -571,20 +557,20 @@ export function EdgeTopBar({
                 className="w-[min(22rem,calc(100vw-1.5rem))]"
               >
                 <DropdownMenuLabel className="flex items-center justify-between gap-2">
-                  <span>Inbox</span>
+                  <span>Boîte de réception</span>
                   <span className="flex items-center gap-2 font-normal">
                     <Link
                       href="/edge/work?section=notifications"
                       className="text-[var(--primary)] hover:underline"
                     >
-                      Work Hub
+                      Centre de tâches
                     </Link>
                     {canAlerts ? (
                       <Link
                         href="/edge/operations"
                         className="text-[var(--primary)] hover:underline"
                       >
-                        Operations
+                        Opérations
                       </Link>
                     ) : null}
                   </span>
@@ -592,22 +578,22 @@ export function EdgeTopBar({
                 <DropdownMenuSeparator />
                 {!canAlerts ? (
                   <div className="px-3 py-4 type-sm text-[var(--text-muted)]">
-                    No alert permission for this administrator.
+                    Aucune permission sur les alertes pour cet administrateur.
                   </div>
                 ) : alertsQ.isLoading ? (
                   <div className="px-3 py-4 type-sm text-[var(--text-muted)]">
-                    Loading alerts…
+                    Chargement des alertes…
                   </div>
                 ) : alerts.length === 0 ? (
                   <div className="flex flex-col items-start gap-2 px-3 py-4">
                     <p className="type-sm text-[var(--text-muted)]">
-                      No open operational alerts.
+                      Aucune alerte opérationnelle ouverte.
                     </p>
                     <Link
                       href="/edge/operations"
                       className="type-sm font-medium text-[var(--primary)] hover:underline"
                     >
-                      Open operations console
+                      Ouvrir la console des opérations
                     </Link>
                   </div>
                 ) : (
@@ -632,7 +618,7 @@ export function EdgeTopBar({
                           </span>
                           <span className="truncate type-xs text-[var(--text-muted)]">
                             {a.severity}
-                            {a.incidentId ? " · linked incident" : ""}
+                            {a.incidentId ? " · incident lié" : ""}
                             {a.lastSeenAt
                               ? ` · ${new Date(a.lastSeenAt).toLocaleString()}`
                               : ""}
@@ -653,39 +639,39 @@ export function EdgeTopBar({
                       variant="ghost"
                       size="icon-sm"
                       className="size-8 text-[var(--text-secondary)]"
-                      aria-label="Help and resources"
+                      aria-label="Aide et ressources"
                     >
                       <CircleHelp className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">Help</TooltipContent>
+                <TooltipContent side="bottom">Aide</TooltipContent>
               </Tooltip>
               <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel>Resources</DropdownMenuLabel>
+                <DropdownMenuLabel>Ressources</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/edge/design-system">
                     <Sparkles className="size-4" />
-                    Design System lab
+                    Atelier du système de design
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/edge/provisioning/product-controls">
                     <Cable className="size-4" />
-                    BB Vertical Control
+                    Contrôle des verticales BB
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/edge/backends">
                     <ServerCog className="size-4" />
-                    Business Backends
+                    Backends métier
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/edge/security">
                     <Shield className="size-4" />
-                    Security
+                    Sécurité
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -700,7 +686,7 @@ export function EdgeTopBar({
                 ) : (
                   <DropdownMenuItem disabled>
                     <BookOpen className="size-4" />
-                    Docs unavailable
+                    Documentation indisponible
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
@@ -710,7 +696,7 @@ export function EdgeTopBar({
                   }}
                 >
                   <Keyboard className="size-4" />
-                  Keyboard shortcuts
+                  Raccourcis clavier
                   <span className="ml-auto font-mono type-xs text-[var(--text-muted)]">
                     {modKey}K
                   </span>
@@ -729,9 +715,9 @@ export function EdgeTopBar({
                   variant="ghost"
                   size="sm"
                   className="h-8 gap-2 rounded-full px-1 sm:pl-1 sm:pr-2.5"
-                  aria-label="Account menu"
+                  aria-label="Menu du compte"
                 >
-                  <span className="flex size-7 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[10px] font-semibold text-[var(--primary)] ring-1 ring-[var(--border)]">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[11px] font-semibold text-[var(--primary)] ring-1 ring-[var(--border)]">
                     {userInitials(displayName, email)}
                   </span>
                   <span className="hidden max-w-[8rem] truncate type-sm font-medium xl:inline">
@@ -771,10 +757,10 @@ export function EdgeTopBar({
                         permissions.some((p) =>
                           p.includes("SUPER_ADMIN"),
                         )
-                          ? "Platform super admin"
+                          ? "Super-administrateur de la plateforme"
                           : permissions.length
                             ? `${permissions.length} permissions`
-                            : "Edge administrator"}
+                            : "Administrateur Edge"}
                         {verticalLabel ? ` · ${verticalLabel}` : ""}
                       </span>
                     </div>
@@ -784,19 +770,19 @@ export function EdgeTopBar({
                 <DropdownMenuItem asChild>
                   <Link href="/edge/administrators">
                     <UserRound className="size-4" />
-                    Administrators
+                    Administrateurs
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/edge/security">
                     <Settings2 className="size-4" />
-                    Security settings
+                    Paramètres de sécurité
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/edge/audit">
                     <Shield className="size-4" />
-                    Audit log
+                    Journal d’audit
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -805,7 +791,7 @@ export function EdgeTopBar({
                   }}
                 >
                   <Search className="size-4" />
-                  Command menu
+                  Menu de commandes
                   <span className="ml-auto font-mono type-xs text-[var(--text-muted)]">
                     {modKey}K
                   </span>
@@ -817,7 +803,7 @@ export function EdgeTopBar({
                   }}
                 >
                   <LogOut className="size-4" />
-                  Sign out
+                  Se déconnecter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

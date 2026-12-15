@@ -158,7 +158,7 @@ export default function PlacementRequestDetailPage() {
   const cancel = useMutation({
     mutationFn: () =>
       placementApi.cancelRequest(id, {
-        reason: cancelReason.trim() || "Cancelled from detail",
+        reason: cancelReason.trim() || "Annulé depuis le détail",
       }),
     onSuccess: async () => {
       setActionError(null);
@@ -170,11 +170,11 @@ export default function PlacementRequestDetailPage() {
   if (platformLoading) return <PlacementLoading />;
   if (!canRead) {
     return (
-      <PlacementForbidden description="Placement request detail requires platform:placement:read." />
+      <PlacementForbidden description="Le détail de la demande de placement nécessite platform:placement:read." />
     );
   }
   if (requestQuery.isLoading) {
-    return <PlacementLoading label="Loading placement request…" />;
+    return <PlacementLoading label="Chargement de la demande de placement…" />;
   }
   if (requestQuery.isError) {
     return (
@@ -189,8 +189,8 @@ export default function PlacementRequestDetailPage() {
   if (!request) {
     return (
       <PlacementEmpty
-        title="Request not found"
-        description="This placement request id returned no record."
+        title="Demande introuvable"
+        description="Cet ID de demande de placement n’a renvoyé aucun enregistrement."
       />
     );
   }
@@ -213,10 +213,10 @@ export default function PlacementRequestDetailPage() {
           href="/edge/provisioning/capacity"
           className="type-xs text-[var(--primary)] underline-offset-2 hover:underline"
         >
-          ← Placement & Capacity
+          ← Placement et capacité
         </Link>
         <p className="type-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-          Placement request
+          Demande de placement
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="type-xl font-semibold font-mono">
@@ -233,37 +233,37 @@ export default function PlacementRequestDetailPage() {
       ) : null}
 
       <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
-        <PlacementInfoCard title="Request">
-          <PlacementRow label="Full ID" value={request.id} mono />
+        <PlacementInfoCard title="Demande">
+          <PlacementRow label="ID complet" value={request.id} mono />
           <PlacementRow
-            label="Provisioning request"
+            label="Demande de provisionnement"
             value={request.provisioningRequestId}
             mono
           />
           <PlacementRow
-            label="Authorization"
+            label="Autorisation"
             value={`${shortId(request.authorizationId)} v${request.authorizationVersion}`}
             mono
           />
           <PlacementRow
-            label="Account / Subscription"
+            label="Compte / Abonnement"
             value={`${shortId(request.accountId)} / ${shortId(request.subscriptionId)}`}
             mono
           />
           <PlacementRow
-            label="Environment type"
+            label="Type d’environnement"
             value={request.requestedEnvironmentType}
           />
           <PlacementRow
-            label="Deployment model"
+            label="Modèle de déploiement"
             value={request.requestedDeploymentModel}
           />
           <PlacementRow
-            label="Region"
+            label="Région"
             value={request.requestedRegion ?? "—"}
           />
           <PlacementRow
-            label="Capacity requirements"
+            label="Besoins en capacité"
             value={
               <pre className="whitespace-pre-wrap font-mono type-xs">
                 {JSON.stringify(request.capacityRequirements ?? {}, null, 2)}
@@ -271,7 +271,7 @@ export default function PlacementRequestDetailPage() {
             }
           />
           <PlacementRow
-            label="Metadata"
+            label="Métadonnées"
             value={
               <pre className="whitespace-pre-wrap font-mono type-xs">
                 {JSON.stringify(
@@ -283,12 +283,12 @@ export default function PlacementRequestDetailPage() {
             }
           />
           <PlacementRow
-            label="Updated"
+            label="Mis à jour"
             value={formatPlacementDate(request.updatedAt)}
           />
         </PlacementInfoCard>
 
-        <PlacementInfoCard title="Registry snapshot refs">
+        <PlacementInfoCard title="Références d’instantané du registre">
           {Object.entries(registrySnapshot).map(([k, v]) => (
             <PlacementRow key={k} label={k} value={v ?? "—"} mono />
           ))}
@@ -302,7 +302,7 @@ export default function PlacementRequestDetailPage() {
             disabled={evaluate.isPending}
             onClick={() => evaluate.mutate()}
           >
-            {evaluate.isPending ? "Evaluating…" : "Evaluate"}
+            {evaluate.isPending ? "Évaluation…" : "Évaluer"}
           </Button>
         ) : null}
         {canConfirm ? (
@@ -312,17 +312,17 @@ export default function PlacementRequestDetailPage() {
             disabled={confirm.isPending || !decision}
             onClick={() => confirm.mutate()}
           >
-            {confirm.isPending ? "Confirming…" : "Confirm placement"}
+            {confirm.isPending ? "Confirmation…" : "Confirmer le placement"}
           </Button>
         ) : null}
         {canCancel ? (
           <div className="flex flex-wrap items-center gap-2">
             <input
               className={fieldControlClass}
-              placeholder="Cancel reason"
+              placeholder="Motif de l’annulation"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              aria-label="Cancel reason"
+              aria-label="Motif de l’annulation"
             />
             <Button
               type="button"
@@ -330,26 +330,26 @@ export default function PlacementRequestDetailPage() {
               disabled={cancel.isPending}
               onClick={() => cancel.mutate()}
             >
-              {cancel.isPending ? "Cancelling…" : "Cancel"}
+              {cancel.isPending ? "Annulation…" : "Annuler"}
             </Button>
           </div>
         ) : null}
       </div>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Decision panel</h2>
+        <h2 className="type-md font-semibold">Panneau de décision</h2>
         {!decision && !decisionQuery.isLoading ? (
           <PlacementEmpty
-            title="No decision yet"
-            description="Run Evaluate to produce a placement decision and candidate scores."
+            title="Aucune décision pour l’instant"
+            description="Lancez l’évaluation pour produire une décision de placement et les scores des candidats."
           />
         ) : decisionQuery.isLoading && !decision ? (
-          <PlacementLoading label="Loading decision…" />
+          <PlacementLoading label="Chargement de la décision…" />
         ) : decision ? (
           <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
-            <PlacementInfoCard title="Decision">
+            <PlacementInfoCard title="Décision">
               <PlacementRow
-                label="Decision ID"
+                label="ID de la décision"
                 value={
                   <Link
                     href={`/edge/provisioning/capacity/decisions/${decision.id}`}
@@ -361,11 +361,11 @@ export default function PlacementRequestDetailPage() {
                 mono
               />
               <PlacementRow
-                label="Status"
+                label="Statut"
                 value={<PlacementStatusBadge status={decision.decisionStatus} />}
               />
               <PlacementRow
-                label="Policy version"
+                label="Version de la politique"
                 value={
                   decision.policyVersion != null
                     ? `v${decision.policyVersion} (${shortId(decision.policyId)})`
@@ -373,26 +373,26 @@ export default function PlacementRequestDetailPage() {
                 }
               />
               <PlacementRow
-                label="Algorithm"
+                label="Algorithme"
                 value={`${decision.algorithmName}@${decision.algorithmVersion}`}
               />
               <PlacementRow
-                label="Selected platform"
+                label="Plateforme sélectionnée"
                 value={shortId(decision.selectedPlatformId)}
                 mono
               />
               <PlacementRow
-                label="Selected environment"
+                label="Environnement sélectionné"
                 value={shortId(decision.selectedEnvironmentId)}
                 mono
               />
               <PlacementRow
-                label="Selected profile"
+                label="Profil sélectionné"
                 value={shortId(decision.selectedProfileId)}
                 mono
               />
               <PlacementRow
-                label="Selected contract"
+                label="Contrat sélectionné"
                 value={
                   decision.selectedContractId
                     ? `${shortId(decision.selectedContractId)}@${decision.selectedContractVersion ?? "?"}`
@@ -401,16 +401,16 @@ export default function PlacementRequestDetailPage() {
                 mono
               />
               <PlacementRow
-                label="Reservation"
+                label="Réservation"
                 value={shortId(decision.capacityReservationId)}
                 mono
               />
               <PlacementRow
-                label="Rejection"
+                label="Rejet"
                 value={decision.rejectionSummary ?? "—"}
               />
               <PlacementRow
-                label="Scoring breakdown"
+                label="Détail du scoring"
                 value={
                   <pre className="whitespace-pre-wrap font-mono type-xs">
                     {JSON.stringify(
@@ -425,21 +425,21 @@ export default function PlacementRequestDetailPage() {
 
             <div className="space-y-[var(--space-3)]">
               <h3 className="type-sm font-semibold">
-                Eligible candidates ({eligible.length})
+                Candidats éligibles ({eligible.length})
               </h3>
               {eligible.length === 0 ? (
                 <p className="type-sm text-[var(--text-muted)]">
-                  No eligible candidates in this evaluation.
+                  Aucun candidat éligible dans cette évaluation.
                 </p>
               ) : (
                 <CandidateTable rows={eligible} />
               )}
               <h3 className="type-sm font-semibold">
-                Excluded / hard failures ({excluded.length})
+                Exclus / échecs bloquants ({excluded.length})
               </h3>
               {excluded.length === 0 ? (
                 <p className="type-sm text-[var(--text-muted)]">
-                  No excluded candidates.
+                  Aucun candidat exclu.
                 </p>
               ) : (
                 <CandidateTable rows={excluded} showFailures />
@@ -462,12 +462,12 @@ function CandidateTable({
   return (
     <PlacementTableShell
       headers={[
-        "Rank",
-        "Platform",
-        "Environment",
+        "Rang",
+        "Plateforme",
+        "Environnement",
         "Score",
-        "Compat",
-        showFailures ? "Failures / reason" : "Status",
+        "Compat.",
+        showFailures ? "Échecs / motif" : "Statut",
       ]}
     >
       {rows.map((c) => (

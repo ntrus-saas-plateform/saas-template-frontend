@@ -100,30 +100,30 @@ describe("EdgeRoleStudio", () => {
   it("shows CRUD and status controls for custom roles, but protects system roles", async () => {
     renderStudio();
 
-    expect(await screen.findByRole("button", { name: "Create role" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Créer le rôle" })).toBeEnabled();
     expect(
-      screen.getAllByRole("button", { name: "Edit Support analyst" }).every((button) => !button.hasAttribute("disabled")),
+      screen.getAllByRole("button", { name: "Modifier Support analyst" }).every((button) => !button.hasAttribute("disabled")),
     ).toBe(true);
     expect(
-      screen.getAllByRole("switch", { name: "Deactivate Support analyst" }).every((control) => !control.hasAttribute("disabled")),
+      screen.getAllByRole("switch", { name: "Désactiver Support analyst" }).every((control) => !control.hasAttribute("disabled")),
     ).toBe(true);
     expect(
-      screen.getAllByRole("button", { name: /^(View|Edit|Delete) Support analyst$/ }).every(
+      screen.getAllByRole("button", { name: /^(Voir|Modifier|Supprimer) Support analyst$/ }).every(
         (button) => button.textContent === "",
       ),
     ).toBe(true);
     expect(
-      screen.getAllByRole("button", { name: "Delete Support analyst" }).every((button) => !button.hasAttribute("disabled")),
+      screen.getAllByRole("button", { name: "Supprimer Support analyst" }).every((button) => !button.hasAttribute("disabled")),
     ).toBe(true);
 
     expect(
-      screen.getAllByRole("button", { name: "Edit Edge Platform Super Admin" }).every((button) => button.hasAttribute("disabled")),
+      screen.getAllByRole("button", { name: "Modifier Edge Platform Super Admin" }).every((button) => button.hasAttribute("disabled")),
     ).toBe(true);
     expect(
-      screen.getAllByRole("switch", { name: "Deactivate Edge Platform Super Admin" }).every((control) => control.hasAttribute("disabled")),
+      screen.getAllByRole("switch", { name: "Désactiver Edge Platform Super Admin" }).every((control) => control.hasAttribute("disabled")),
     ).toBe(true);
     expect(
-      screen.getAllByRole("button", { name: "Delete Edge Platform Super Admin" }).every((button) => button.hasAttribute("disabled")),
+      screen.getAllByRole("button", { name: "Supprimer Edge Platform Super Admin" }).every((button) => button.hasAttribute("disabled")),
     ).toBe(true);
   });
 
@@ -137,7 +137,7 @@ describe("EdgeRoleStudio", () => {
     );
 
     renderStudio();
-    fireEvent.click((await screen.findAllByRole("switch", { name: "Deactivate Support analyst" }))[0]);
+    fireEvent.click((await screen.findAllByRole("switch", { name: "Désactiver Support analyst" }))[0]);
 
     await waitFor(() => {
       expect(api.updateEdgeRole).toHaveBeenCalledWith("custom-role", {
@@ -146,7 +146,7 @@ describe("EdgeRoleStudio", () => {
       });
     });
     expect(
-      (await screen.findAllByRole("switch", { name: "Activate Support analyst" })).every((control) => !control.hasAttribute("disabled")),
+      (await screen.findAllByRole("switch", { name: "Activer Support analyst" })).every((control) => !control.hasAttribute("disabled")),
     ).toBe(true);
   });
 
@@ -161,7 +161,7 @@ describe("EdgeRoleStudio", () => {
 
     renderStudio();
     fireEvent.click((await screen.findAllByRole("checkbox", { name: "Sélectionner custom-role" }))[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Deactivate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => {
       expect(api.updateEdgeRole).toHaveBeenCalledWith("custom-role", {
@@ -169,7 +169,7 @@ describe("EdgeRoleStudio", () => {
         isActive: false,
       });
     });
-    expect(await screen.findAllByRole("switch", { name: "Activate Support analyst" })).toHaveLength(2);
+    expect(await screen.findAllByRole("switch", { name: "Activer Support analyst" })).toHaveLength(2);
     await waitFor(() => {
       expect(screen.queryByRole("toolbar", { name: "Actions groupées" })).not.toBeInTheDocument();
     });
@@ -178,10 +178,10 @@ describe("EdgeRoleStudio", () => {
   it("confirms bulk deletion of selected custom roles only", async () => {
     renderStudio();
     fireEvent.click((await screen.findAllByRole("checkbox", { name: "Sélectionner custom-role" }))[0]);
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
 
-    expect(await screen.findByRole("dialog", { name: "Delete custom role?" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Delete role" }));
+    expect(await screen.findByRole("dialog", { name: "Supprimer le rôle personnalisé ?" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer le rôle" }));
 
     await waitFor(() => {
       expect(api.deleteEdgeRole).toHaveBeenCalledWith("custom-role");
@@ -196,24 +196,24 @@ describe("EdgeRoleStudio", () => {
     });
     renderStudio();
 
-    fireEvent.click(await screen.findByRole("button", { name: "Filter by role type" }));
-    fireEvent.click(await screen.findByRole("option", { name: "Custom" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Filtrer par type de rôle" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Personnalisé" }));
 
-    expect(await screen.findByText("Showing 1 of 2. System roles are protected.")).toBeInTheDocument();
+    expect(await screen.findByText("Affichage de 1 sur 2. Les rôles système sont protégés.")).toBeInTheDocument();
     expect(screen.getAllByText("Support analyst").length).toBeGreaterThan(0);
     expect(screen.queryByText("Edge Platform Super Admin")).not.toBeInTheDocument();
   });
 
   it("opens custom-role creation in a modal", async () => {
     renderStudio();
-    fireEvent.click(await screen.findByRole("button", { name: "Create role" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Créer le rôle" }));
 
-    expect(await screen.findByRole("dialog", { name: "Create custom role" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Créer un rôle personnalisé" })).toBeInTheDocument();
   });
 
   it("adds and removes every assignable permission in a module as a group", async () => {
     renderStudio();
-    fireEvent.click(await screen.findByRole("button", { name: "Create role" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Créer le rôle" }));
 
     const permissionLabel = screen.getByText("Read the platform overview");
     const permissionCode = screen.getByText("platform:overview:read");
@@ -223,26 +223,26 @@ describe("EdgeRoleStudio", () => {
     ).toBeTruthy();
 
     const selectAll = await screen.findByRole("checkbox", {
-      name: "Select all platform permissions",
+      name: "Tout sélectionner les permissions platform",
     });
     expect(selectAll).not.toBeChecked();
     fireEvent.click(selectAll);
 
     expect(selectAll).toBeChecked();
-    expect(screen.getByText("2 selected · only permissions you hold are assignable")).toBeInTheDocument();
+    expect(screen.getByText("2 sélectionnées · seules les permissions que vous détenez sont attribuables")).toBeInTheDocument();
     expect(screen.queryByText("platform:internal:manage")).not.toBeInTheDocument();
 
     fireEvent.click(selectAll);
     expect(selectAll).not.toBeChecked();
-    expect(screen.getByText("0 selected · only permissions you hold are assignable")).toBeInTheDocument();
+    expect(screen.getByText("0 sélectionnées · seules les permissions que vous détenez sont attribuables")).toBeInTheDocument();
   });
 
   it("groups assigned role permissions by module in role details", async () => {
     renderStudio();
-    fireEvent.click((await screen.findAllByRole("button", { name: "View Support analyst" }))[0]);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Voir Support analyst" }))[0]);
 
     const dialog = await screen.findByRole("dialog", { name: "Support analyst" });
-    expect(dialog).toHaveTextContent("Assigned permissions");
+    expect(dialog).toHaveTextContent("Permissions attribuées");
     expect(dialog).toHaveTextContent("platform");
     expect(dialog).toHaveTextContent("Read the platform overview");
     const details = within(dialog);

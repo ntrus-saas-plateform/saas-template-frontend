@@ -22,7 +22,7 @@ const PAGE_SIZE = 20;
 function messageFor(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function formatDate(value: string | null): string {
@@ -65,7 +65,7 @@ export function AdministratorInvitationsPanel() {
     mutationFn: (id: string) => edgeApi.resendAdministratorInvitation(id),
     onSuccess: async () => {
       setErrorMessage(null);
-      setSuccessMessage("Invitation resent. The previous invitation link is no longer valid.");
+      setSuccessMessage("Invitation renvoyée. Le lien de l’invitation précédente n’est plus valide.");
       await refresh();
     },
     onError: (error) => {
@@ -78,7 +78,7 @@ export function AdministratorInvitationsPanel() {
     mutationFn: (id: string) => edgeApi.revokeAdministratorInvitation(id),
     onSuccess: async () => {
       setErrorMessage(null);
-      setSuccessMessage("Invitation revoked.");
+      setSuccessMessage("Invitation révoquée.");
       setRevokeTarget(null);
       await refresh();
     },
@@ -92,33 +92,33 @@ export function AdministratorInvitationsPanel() {
     () => [
       {
         id: "email",
-        header: "Invitee",
+        header: "Invité",
         cell: (invitation) => (
           <span className="block min-w-44">
             <span className="block font-medium">{invitation.email}</span>
             <span className="type-xs text-[var(--text-muted)]">
-              Invited {formatDate(invitation.createdAt)}
+              Invité {formatDate(invitation.createdAt)}
             </span>
           </span>
         ),
       },
       {
         id: "status",
-        header: "Status",
+        header: "Statut",
         cell: (invitation) => <Badge>{invitation.status}</Badge>,
       },
       {
         id: "access",
-        header: "Initial access",
+        header: "Accès initial",
         cell: (invitation) => (
           <span className="block min-w-36">
             <span className="block">
               {invitation.roleCodes.length
                 ? invitation.roleCodes.join(", ")
-                : "No roles"}
+                : "Aucun rôle"}
             </span>
             <span className="type-xs text-[var(--text-muted)]">
-              {invitation.verticalIds.length} vertical
+              {invitation.verticalIds.length} verticale
               {invitation.verticalIds.length === 1 ? "" : "s"}
             </span>
           </span>
@@ -126,7 +126,7 @@ export function AdministratorInvitationsPanel() {
       },
       {
         id: "delivery",
-        header: "Delivery",
+        header: "Envoi",
         cell: (invitation) => (
           <span className="block">
             {invitation.deliveryStatus ?? "—"}
@@ -140,7 +140,7 @@ export function AdministratorInvitationsPanel() {
       },
       {
         id: "expires",
-        header: "Expires",
+        header: "Expire le",
         cell: (invitation) => formatDate(invitation.expiresAt),
       },
       {
@@ -162,7 +162,7 @@ export function AdministratorInvitationsPanel() {
                   resendMutation.mutate(invitation.id);
                 }}
               >
-                Resend
+                Renvoyer
               </Button>
               <Button
                 type="button"
@@ -175,7 +175,7 @@ export function AdministratorInvitationsPanel() {
                   setRevokeTarget(invitation);
                 }}
               >
-                Revoke
+                Révoquer
               </Button>
             </div>
           ) : (
@@ -199,7 +199,7 @@ export function AdministratorInvitationsPanel() {
         </p>
       ) : null}
       <label className="flex max-w-xs flex-col gap-1">
-        <span className="type-xs text-[var(--text-muted)]">Invitation status</span>
+        <span className="type-xs text-[var(--text-muted)]">Statut de l’invitation</span>
         <Select
           value={status}
           onChange={(event) => {
@@ -207,12 +207,12 @@ export function AdministratorInvitationsPanel() {
             setPage(1);
           }}
         >
-          <option value="">All invitations</option>
-          <option value="PENDING">Pending</option>
-          <option value="ACCEPTED">Accepted</option>
-          <option value="EXPIRED">Expired</option>
-          <option value="REVOKED">Revoked</option>
-          <option value="CANCELLED">Cancelled</option>
+          <option value="">Toutes les invitations</option>
+          <option value="PENDING">En attente</option>
+          <option value="ACCEPTED">Acceptée</option>
+          <option value="EXPIRED">Expirée</option>
+          <option value="REVOKED">Révoquée</option>
+          <option value="CANCELLED">Annulée</option>
         </Select>
       </label>
 
@@ -225,16 +225,16 @@ export function AdministratorInvitationsPanel() {
       ) : null}
       {invitationsQuery.isSuccess && invitationsQuery.data.items.length === 0 ? (
         <EdgeEmptyState
-          title="No invitations"
-          description="Invitations matching this status will appear here."
+          title="Aucune invitation"
+          description="Les invitations ayant ce statut apparaîtront ici."
         />
       ) : null}
       {invitationsQuery.isSuccess && invitationsQuery.data.items.length > 0 ? (
         <DataTable<EdgeAdministratorInvitation>
           columns={columns}
           rows={invitationsQuery.data.items}
-          directoryTitle="Administrator invitations"
-          directoryDescription="Track onboarding delivery, initial access, expiry, and invitation actions."
+          directoryTitle="Invitations d’administrateurs"
+          directoryDescription="Suivez l’envoi des invitations, l’accès initial, l’expiration et les actions sur les invitations."
           pagination={{
             page,
             pageSize: PAGE_SIZE,
@@ -255,22 +255,22 @@ export function AdministratorInvitationsPanel() {
         onOpenChange={(open) => {
           if (!revokeMutation.isPending && !open) setRevokeTarget(null);
         }}
-        title="Revoke administrator invitation"
+        title="Révoquer l’invitation de l’administrateur"
         description={
           revokeTarget
-            ? `Revoke the invitation for ${revokeTarget.email}? The invite link will stop working and the provisioned identity will be disabled.`
+            ? `Révoquer l’invitation de ${revokeTarget.email} ? Le lien d’invitation ne fonctionnera plus et l’identité provisionnée sera désactivée.`
             : ""
         }
         onSubmit={() => {
           if (revokeTarget) revokeMutation.mutate(revokeTarget.id);
         }}
         submitting={revokeMutation.isPending}
-        submitLabel="Revoke invitation"
+        submitLabel="Révoquer l’invitation"
         error={errorMessage ?? undefined}
         size="sm"
       >
         <p className="type-sm text-[var(--text-secondary)]">
-          This action is recorded in the Edge audit trail.
+          Cette action est enregistrée dans la piste d’audit Edge.
         </p>
       </EdgeFormModal>
     </section>

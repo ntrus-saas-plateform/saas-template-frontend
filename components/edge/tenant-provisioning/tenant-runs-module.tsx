@@ -19,7 +19,7 @@ const PAGE_SIZE = 50;
 const FILTERS = [
   { value: "", label: "Tous les états" },
   { value: "RUNNING", label: "En cours d'exécution" },
-  { value: "WAITING", label: "En attente d'un workflow" },
+  { value: "WAITING", label: "En attente d’un workflow" },
   { value: "FAILED", label: "En échec" },
   { value: "SUCCEEDED", label: "Provisionnés" },
   { value: "CANCELLED", label: "Annulés" },
@@ -51,7 +51,7 @@ function RunsContent() {
       {runs.isLoading ? (
         <EdgeLoadingState label="Chargement des provisionings…" />
       ) : runs.isError ? (
-        <EdgeErrorState title="Provisionings indisponibles" error={runs.error} onRetry={() => runs.refetch()} />
+        <EdgeErrorState title="Provisionnements indisponibles" error={runs.error} onRetry={() => runs.refetch()} />
       ) : items.length === 0 ? (
         <EdgeEmptyState
           title="Aucun provisioning"
@@ -62,7 +62,7 @@ function RunsContent() {
           <table className="w-full type-sm">
             <thead className="text-left type-xs text-[var(--text-secondary)]">
               <tr>
-                {["Product Tenant", "État", "Étape", "Progression", "Démarré"].map((h) => (
+                {["Locataire produit", "État", "Étape", "Progression", "Démarré"].map((h) => (
                   <th key={h} scope="col" className="px-3 py-2 font-medium">
                     {h}
                   </th>

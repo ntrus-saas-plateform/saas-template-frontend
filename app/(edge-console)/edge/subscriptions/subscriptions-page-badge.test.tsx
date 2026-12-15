@@ -82,7 +82,7 @@ describe("subscriptions page adapter badge smoke", () => {
         <EdgeSubscriptionsPage />
       </QueryClientProvider>,
     );
-    expect(screen.getByText("Subscriptions studio")).toBeTruthy();
+    expect(screen.getByText("Espace abonnements")).toBeTruthy();
     expect(await screen.findByText("LIVE")).toBeTruthy();
   });
 });

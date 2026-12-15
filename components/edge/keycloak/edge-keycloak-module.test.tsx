@@ -14,9 +14,14 @@ const discoverKeycloakCapabilities = vi.fn();
 const reconcileKeycloakTopology = vi.fn();
 const deprovisionKeycloakTopology = vi.fn();
 
+/** Sections are opened from the sidebar, which sets `?section=`. */
+let currentSearch = new URLSearchParams();
+const openSection = (id: string) => {
+  currentSearch = new URLSearchParams({ section: id });
+};
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => currentSearch,
   usePathname: () => "/edge",
 }));
 vi.mock("@/lib/api/edge", () => ({
@@ -250,6 +255,7 @@ function renderModule() {
 describe("EdgeKeycloakModule (P7.7 console)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    currentSearch = new URLSearchParams();
     platformState.isLoading = false;
     platformState.permissions = [...ALL_PERMS];
     listKeycloakProviders.mockResolvedValue({
@@ -287,19 +293,19 @@ describe("EdgeKeycloakModule (P7.7 console)", () => {
     renderModule();
     expect(await screen.findByText("Prod Keycloak")).toBeTruthy();
     // Only the opaque ref semantics are shown, never a secret.
-    expect(screen.getByText("Credential en Vault")).toBeTruthy();
+    expect(screen.getByText("Identifiant dans Vault")).toBeTruthy();
     expect(screen.queryByDisplayValue(/EdgeAdmin|secret/i)).toBeNull();
   });
 
   it("shows the forbidden state without platform:keycloak:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("lists topologies and opens the detail panel with masked client secret", async () => {
+    openSection("topologies");
     renderModule();
-    fireEvent.click(await screen.findByRole("button", { name: "Topologies" }));
     await pickTopology(/tenant-1 — DEDICATED_REALM — READY/);
     expect(await screen.findByTestId("kc-topology-detail")).toBeTruthy();
     expect(await screen.findByText(/tenant-1-realm/)).toBeTruthy();
@@ -312,8 +318,8 @@ describe("EdgeKeycloakModule (P7.7 console)", () => {
   });
 
   it("renders health checks and evidence from the detail payload", async () => {
+    openSection("topologies");
     renderModule();
-    fireEvent.click(await screen.findByRole("button", { name: "Topologies" }));
     await pickTopology(/tenant-1 — DEDICATED_REALM — READY/);
     expect(await screen.findByText("OIDC_DISCOVERY")).toBeTruthy();
     expect(await screen.findByText("create_realm")).toBeTruthy();
@@ -323,14 +329,23 @@ describe("EdgeKeycloakModule (P7.7 console)", () => {
     platformState.permissions = ALL_PERMS.filter(
       (p) => p !== "platform:keycloak:history:read",
     );
+    openSection("history");
     renderModule();
-    expect(await screen.findByRole("button", { name: "Serveurs Keycloak" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Historique" })).toBeNull();
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByLabelText("Choisir une topologie pour l'historique")).toBeNull();
+  });
+
+  it("opens the history section with history:read", async () => {
+    openSection("history");
+    renderModule();
+    expect(
+      await screen.findByLabelText("Choisir une topologie pour l'historique"),
+    ).toBeTruthy();
   });
 
   it("sends reconcile only after explicit user action", async () => {
+    openSection("topologies");
     renderModule();
-    fireEvent.click(await screen.findByRole("button", { name: "Topologies" }));
     await pickTopology(/tenant-1 — DEDICATED_REALM — READY/);
     await screen.findByTestId("kc-reconcile");
     expect(reconcileKeycloakTopology).not.toHaveBeenCalled();
@@ -350,7 +365,7 @@ describe("EdgeKeycloakModule (P7.7 console)", () => {
 
     fireEvent.click(screen.getByTestId("kc-register-open"));
     expect(await screen.findByTestId("kc-register-form")).toBeTruthy();
-    expect(screen.getByLabelText("Provider ID")).toBeTruthy();
+    expect(screen.getByLabelText("ID du fournisseur")).toBeTruthy();
     expect(screen.getByText("Étape 1 / 2")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Suivant" })).toBeTruthy();
   });

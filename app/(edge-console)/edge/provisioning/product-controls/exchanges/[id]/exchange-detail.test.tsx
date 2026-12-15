@@ -1,3 +1,4 @@
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -17,11 +18,9 @@ vi.mock("next/link", () => ({
   }) => <a href={href}>{children}</a>,
 }));
 
-vi.mock("next/navigation", () => ({
-  useParams: () => ({ id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" }),
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ params: { id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" } }),
+);
 
 vi.mock("@/lib/api/edge", () => ({
   EdgeApiError: class EdgeApiError extends Error {
@@ -108,6 +107,7 @@ function renderPage() {
 
 describe("ProductControlExchangeDetailPage", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = ["platform:product_control:read"];
@@ -119,7 +119,7 @@ describe("ProductControlExchangeDetailPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      await screen.findByText(/platform:product_control:read/),
+      await screen.findByText(/n’avez pas la permission/i),
     ).toBeTruthy();
   });
 
@@ -130,7 +130,7 @@ describe("ProductControlExchangeDetailPage", () => {
     expect(screen.getByText("SUCCEEDED")).toBeTruthy();
     expect(screen.queryByText("should-not-leak")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Payloads" }));
+    openSection("payloads");
     expect(await screen.findByText(/"region": "eu"/)).toBeTruthy();
     expect(screen.queryByText("should-not-leak")).toBeNull();
   });
@@ -148,7 +148,7 @@ describe("ProductControlExchangeDetailPage", () => {
       },
     });
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Reconcile" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Rapprocher" }));
     await waitFor(() => {
       expect(reconcileProductControlExchange).toHaveBeenCalledWith(
         "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",

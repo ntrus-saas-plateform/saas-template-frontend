@@ -1,0 +1,440 @@
+## edge-product-market-readiness-panel.tsx
+3780|Loading vertical-market assessments…
+3781|No vertical-market assessments
+3782|Select a vertical and market, then evaluate. Mandatory market dimensions (regulatory, localization, currency) require assessments with sourceRef.
+3783|Select an assessment to inspect checks and transitions.
+3784|Warnings
+3785|You do not have permission to view vertical-market readiness.
+3786|result=
+3787|· row v
+## profile-architecture-editor.tsx
+3788|offline, barcode, push
+3789|sales\ninventory\ncompliance
+## edge-onboarding-module.tsx
+3790|Advance
+3791|Aha completion:
+3792|Aha moments (registry)
+3793|CS / Aha
+3794|Chargement Aha...
+3795|Choisir un parcours
+3796|Choisir un parcours onboarding
+3797|Churn risk
+3798|Create a journey for an activated tenant.
+3799|Customer success
+3800|Event code
+3801|Expansion (quote path only)
+3802|Expansion signals
+3803|Handover ref
+3804|Health score
+3805|Ingest event
+3806|Ingestion adoption (BB → Edge)
+3807|L&apos;approbation humaine ne contourne pas P7.1 — revalidation obligatoire.
+3808|Loading onboarding studio…
+3809|Nouveau parcours (depuis Activation ACTIVE)
+3810|Nouveau template DRAFT
+3811|Onboarding runs and their evidence.
+3812|Onboarding studio
+3813|Onboarding templates, customer journeys and success signals.
+3814|Restaurant
+3815|Retail Pharmacy
+3816|Runs (
+3817|Start, advance, approve or close a journey through its workflow.
+3818|Steps (
+3819|Template ID
+3820|Template description
+3821|Template name
+3822|Tâches humaines ouvertes
+3823|UUID subscription
+3824|Wholesale
+3825|parcours onboarding
+3826|templateId (optionnel, PUBLISHED)
+## shared.tsx
+3827|% · avail
+3828|Capacity utilization
+3829|Loading placement…
+3830|Search placement
+3831|Search…
+## edge-operations-module.tsx
+3832|· major
+3833|(alias surface).
+3834|Alerts total:
+3835|Analytics unavailable
+3836|Approve publication
+3837|Approve publication (SoD)
+3838|Assigned
+3839|Automation
+3840|Availability:
+3841|CONNECTED is never assumed — only recorded after an UP probe against a configured source.
+3842|Capacity measurements
+3843|Catalog services:
+3844|Catalog:
+3845|Changes & releases
+3846|Changes open:
+3847|Computed
+3848|Create automation
+3849|Create draft change
+3850|Create exception
+3851|Create incident
+3852|Create operational risk
+3853|Create problem
+3854|Create release
+3855|Create risk
+3856|Create runbook
+3857|Create service request
+3858|Create task
+3859|Declare major
+3860|Dedicated
+3861|Dedicated list from
+3862|Delivery status comes from the API. DELIVERED is never invented from QUEUED.
+3863|Deployed
+3864|Destination
+3865|Detected
+3866|Draft change
+3867|Ends
+3868|Env
+3869|Evidence kind
+3870|Evidence ref (required to verify)
+3871|First seen
+3872|GET /operations/major-incidents
+3873|GET /operations/status-pages
+3874|Health gate
+3875|Impact
+3876|Incident detail
+3877|Incident not found
+3878|Incidents
+3879|Incidents & problems
+3880|Incidents open:
+3881|Ingest alert
+3882|Justification (required for MANUAL_OVERRIDE)
+3883|Loading incident…
+3884|Maintenance
+3885|Maintenance scheduled:
+3886|Major
+3887|Major incidents
+3888|Mark scheduled
+3889|Mark submitted
+3890|Metric
+3891|Missing platform:operations:* or platform:service_catalog:* permissions
+3892|Monitoring integrations
+3893|Monitoring probes
+3894|No SLO definitions
+3895|No active or expired exceptions.
+3896|No alerts
+3897|No automation definitions. Destructive automations require SoD approval before execution — no silent runs.
+3898|No automations
+3899|No backup/restore/DR coordination records. VERIFIED requires evidenceKind + external evidence.
+3900|No capacity measurements
+3901|No change drafts or approvals on record.
+3902|No declared major incidents. Empty here is good.
+3903|No incidents
+3904|No incidents recorded. Counts stay honest — empty is not healthy.
+3905|No maintenance windows
+3906|No major incidents
+3907|No monitoring probe results recorded yet.
+3908|No notification deliveries
+3909|No on-call rotations
+3910|No operational alerts ingested yet. Live provider health remains UNAVAILABLE until configured.
+3911|No operational exceptions
+3912|No operational risks
+3913|No operational tasks
+3914|No platform service requests.
+3915|No platform services registered
+3916|No probe results
+3917|No problem records. Root cause stays unconfirmed until reviewed.
+3918|No problems
+3919|No public status pages registered yet.
+3920|No queued or delivered notification records.
+3921|No recorded capacity samples from trusted sources.
+3922|No recovery operations
+3923|No release registry records. Status stays as returned by the API.
+3924|No releases
+3925|No risk register entries.
+3926|No rotations configured.
+3927|No runbook catalog entries.
+3928|No runbooks
+3929|No scheduled maintenance windows.
+3930|No service objectives defined yet, so no error budget can be computed.
+3931|No service requests
+3932|No status components
+3933|No status pages
+3934|No tasks assigned.
+3935|None configured
+3936|Observation
+3937|Observed
+3938|On-call
+3939|Operational risks
+3940|Operations access required
+3941|Operations overview
+3942|Operations studio
+3943|Outcome
+3944|Probability
+3945|Problems
+3946|Provider ref
+3947|Public status
+3948|Public status defaults to UNKNOWN until published with SoD approval.
+3949|Publish status
+3950|Publish status above to capture an id here, or paste a publication UUID.
+3951|Publish status update
+3952|Queue notification
+3953|RCA confirmed
+3954|Record probe
+3955|Recovery
+3956|Register configured Edge services. Observation status stays honest (UNKNOWN never becomes healthy silently).
+3957|Register configured service
+3958|Register service
+3959|Rejected from console
+3960|Release registry from API only. DEPLOYED is never shown without recorded evidence.
+3961|Releases
+3962|Reliability
+3963|Resolution
+3964|Risk
+3965|Runbooks
+3966|Runbooks & on-call
+3967|SLO definitions
+3968|Schedule maintenance
+3969|Search services
+3970|Select a recent publication from this session, or paste an id.
+3971|Select recent publication…
+3972|Select service (source)
+3973|Service
+3974|Service health
+3975|Services
+3976|Services, incidents, changes, status page and runbooks of the platform.
+3977|Starts
+3978|Status pages
+3979|Trigger
+3980|Value
+3981|Window
+3982|alert title
+3983|automation code
+3984|automation title
+3985|automation triggerType
+3986|buildRef (optional)
+3987|change title
+3988|code, name…
+3989|exception expiresAt
+3990|exception justification
+3991|exception scope
+3992|exception title
+3993|external evidence reference
+3994|incident category
+3995|incident severity
+3996|incident title
+3997|latencyMs (optional)
+3998|maintenance reason
+3999|maintenance title
+4000|notification channel
+4001|notification destination
+4002|notification eventType
+4003|outcome (UP/DOWN/…)
+4004|probe latencyMs
+4005|probe outcome
+4006|probe sourceId
+4007|problem priority
+4008|problem title
+4009|publication id (UUID)
+4010|recovery evidence justification
+4011|recovery evidence kind
+4012|recovery evidence ref
+4013|release buildRef
+4014|release environment
+4015|release version
+4016|request category
+4017|request description
+4018|request priority
+4019|request title
+4020|risk category
+4021|risk title
+4022|runbook body
+4023|runbook code
+4024|runbook title
+4025|sourceId (UUID)
+4026|status message
+4027|status publication id
+4028|task priority
+4029|task title
+4030|why manual override is warranted
+4031|— not a client-side filter of the table above.
+## shared.tsx
+4032|Loading vertical control…
+4033|Search vertical control
+## context.tsx
+4034|ProductWorkspaceContext is missing
+## document-actions.tsx
+4035|remarque(s), sans blocage
+4036|Abandonner
+4037|Approuver
+4038|Brouillon
+4039|En ligne, version
+4040|En relecture
+4041|Enregistrement…
+4042|Envoyer en relecture
+4043|Programmer
+4044|Publier maintenant
+4045|Renvoyer
+## fields.tsx
+4046|Adresse
+4047|Ajouter
+4048|Autre adresse
+4049|Choisir
+4050|Choisir :
+4051|Demander un tarif
+4052|Descendre
+4053|Langue de saisie
+4054|Monter
+4055|Page :
+4056|Remplacer
+4057|Retirer
+4058|Supprimer
+4059|Vide
+## forms-panel.tsx
+4060|, obligatoire
+4061|, sous condition
+4062|Brouillon, version
+4063|Demande de souscription
+4064|Descendre
+4065|Formulaire
+4066|Formulaire en ligne
+4067|Hors ligne
+4068|Introduction
+4069|Monter
+4070|Nom interne
+4071|Nouveau formulaire
+4072|Nouvelle question
+4073|Supprimer :
+## identity-panel.tsx
+4074|, nuancier
+4075|Accent
+4076|Angles
+4077|Bouton
+4078|Couleur principale
+4079|Diagonales
+4080|Direction artistique
+4081|Doux
+4082|Droits
+4083|Fond de page
+4084|Georgia, serif
+4085|Grille
+4086|Image de couverture
+4087|Logo
+4088|Moderne
+4089|Motif d’ouverture
+4090|Nom public
+4091|Ondes
+4092|Points
+4093|Propre au produit
+4094|Ronds
+4095|Signature
+4096|Surface douce
+4097|Technique
+4098|Texte
+4099|Typographie
+## labels.ts
+4100|Accepter
+4101|Anglais
+4102|Choix multiples
+4103|Choix unique
+4104|Demande de devis
+4105|Devis
+4106|E-mail
+4107|En examen
+4108|Entreprise
+4109|Fond sombre
+4110|Illustration
+4111|Nombre
+4112|Normal
+4113|Nouvelle
+4114|Pays
+4115|Photographie
+4116|Prendre en examen
+4117|Prise de contact
+4118|Qualification en cours
+4119|Refuser
+4120|Souscription directe
+4121|Souscription en ligne ouverte
+4122|Souscrite
+4123|Swahili
+4124|Texte court
+4125|Texte long
+## media-panel.tsx
+4126|Ajouter un visuel
+4127|Droits d’utilisation
+4128|Format
+4129|Image
+4130|Image de cet appareil
+4131|Image trop lourde
+4132|Origine
+## overview-panels.tsx
+4133|1 heure
+4134|24 heures
+4135|3 jours
+4136|Catalogue
+4137|Catalogue commercial
+4138|Formulaires
+4139|Formulaires de demande
+4140|Formule
+4141|Langue
+4142|Manquant
+4143|Mode de vente
+4144|Page
+4145|Produits techniques
+4146|Sans prix officiel
+4147|Toutes
+4148|Voir comme un client
+## pages-panel.tsx
+4149|Afficher
+4150|Archiver
+4151|Copie de
+4152|Disposition
+4153|Dupliquer
+4154|Espacement
+4155|Image de partage
+4156|Masquer
+4157|Partir de
+4158|Sections
+4159|Ton
+## product-workspace-module.tsx
+4160|Chargement…
+4161|Choisissez un produit
+4162|Commercialisation
+4163|Demandes clients
+4164|Espace produit
+4165|Journal
+4166|Mise en ligne
+4167|Produit
+4168|Publication
+4169|Vue d’ensemble
+## publishing-panel.tsx
+4170|remise en ligne
+4171|, version
+4172|Ancienne version remise en ligne
+4173|Brouillon :
+4174|Historique :
+4175|Identique au brouillon
+4176|Remettre en ligne
+4177|Version
+4178|Version :
+## question-editor.tsx
+4179|Afficher cette question
+4180|Aide (facultative)
+4181|Maximum
+4182|Minimum
+4183|Oui
+4184|Question
+4185|Selon :
+4186|Toujours
+4187|Toujours afficher
+## requests-panel.tsx
+4188|Demande
+4189|Dernier message :
+4190|Message ou motif
+4191|Non
+4192|Nouveau lien de suivi
+4193|Organisation
+## settings-panel.tsx
+4194|Adresse publique
+4195|Langues
+4196|Modes de vente
+4197|Modifier l’adresse
+4198|Retirer
+4199|Suspendre

@@ -52,6 +52,10 @@ export type EdgeNavItemDef = {
   description?: string;
   requiredAnyPermissions?: string[];
   hrefForVertical?: (verticalId: string) => string;
+  /** Step of the domain flow this entry belongs to (sidebar sub-heading). */
+  subgroup?: string;
+  /** Domain hub entry (the group title link). */
+  hub?: boolean;
 };
 
 export type EdgeNavGroupDef = {
@@ -60,36 +64,39 @@ export type EdgeNavGroupDef = {
   items: EdgeNavItemDef[];
 };
 
-/** Global Console navigation — enterprise IA (verified routes only). */
-export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
+/**
+ * Item catalogue: every global console page, defined once. The sidebar is
+ * generated from EDGE_DOMAINS below, never from this list directly.
+ */
+const NAV_ITEM_SOURCE: EdgeNavGroupDef[] = [
   {
-    title: "Overview",
+    title: "Vue d’ensemble",
     items: [
       {
         id: "portfolio",
         href: "/edge",
-        label: "Overview",
+        label: "Vue d’ensemble",
         icon: LayoutDashboard,
-        group: "Ecosystem",
+        group: "Écosystème",
         scope: "global",
         command: true,
-        description: "Global Ecosystem Command Center",
-        keywords: "dashboard overview home portfolio ecosystem command",
+        description: "Centre de pilotage de l’écosystème",
+        keywords: "tableau de bord vue d’ensemble accueil portefeuille écosystème dashboard overview home",
       },
     ],
   },
   {
-    title: "Verticals & Markets",
+    title: "Verticales et marchés",
     items: [
       {
         id: "catalog",
         href: "/edge/catalog",
-        label: "Vertical catalog",
+        label: "Catalogue des verticales",
         icon: Package,
-        group: "Verticals & Markets",
+        group: "Verticales et marchés",
         scope: "global",
         command: true,
-        description: "Vertical catalog and lifecycle governance",
+        description: "Catalogue des verticales et gouvernance du cycle de vie",
         requiredAnyPermissions: [
           "platform:products:read",
           "platform:products:create",
@@ -98,13 +105,13 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "verticals",
         href: "/edge/verticals",
-        label: "Verticals studio",
+        label: "Espace verticales",
         icon: Building2,
-        group: "Verticals & Markets",
+        group: "Verticales et marchés",
         scope: "global",
         command: true,
-        keywords: "industry workspace vertical",
-        description: "Vertical lifecycle studio",
+        keywords: "secteur espace verticale industry workspace vertical",
+        description: "Espace cycle de vie des verticales",
         requiredAnyPermissions: [
           "platform:verticals:read",
           "platform:verticals:create",
@@ -113,14 +120,14 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "markets",
         href: "/edge/markets",
-        label: "Markets",
+        label: "Marchés",
         icon: Store,
-        group: "Verticals & Markets",
+        group: "Verticales et marchés",
         scope: "global",
         command: true,
-        keywords: "commercial market geography taxonomy segment",
+        keywords: "marché commercial géographie taxonomie segment market",
         description:
-          "Commercial markets and market taxonomy (segments/profiles)",
+          "Marchés commerciaux et taxonomie des marchés (segments/profils)",
         requiredAnyPermissions: [
           "platform:commercial:markets:read",
           "platform:taxonomy:read",
@@ -129,13 +136,13 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "industry-classification",
         href: "/edge/classification",
-        label: "Sectors & profiles",
+        label: "Secteurs et profils",
         icon: Tags,
-        group: "Verticals & Markets",
+        group: "Verticales et marchés",
         scope: "global",
         command: true,
-        keywords: "industry sector business profile classification grouping",
-        description: "Manage global industry sectors and reusable business profiles",
+        keywords: "secteur industrie profil métier classification regroupement industry sector",
+        description: "Gérez les secteurs d’activité globaux et les profils métier réutilisables",
         requiredAnyPermissions: [
           "platform:taxonomy:read",
           "platform:profiles:manage",
@@ -145,14 +152,14 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "market-readiness",
         href: "/edge/readiness",
-        label: "Readiness",
+        label: "Préparation",
         icon: CheckCircle2,
-        group: "Verticals & Markets",
+        group: "Verticales et marchés",
         scope: "global",
         command: true,
-        keywords: "publication readiness evaluation blockers vertical market",
+        keywords: "préparation publication évaluation blocages verticale marché readiness",
         description:
-          "Publication readiness and Vertical × Market assessments",
+          "Préparation à la publication et évaluations verticale × marché",
         requiredAnyPermissions: [
           "platform:readiness:evaluate",
           "platform:product_market:read",
@@ -162,13 +169,13 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "backends",
         href: "/edge/backends",
-        label: "Business Backends",
+        label: "Backends métier",
         icon: ServerCog,
-        group: "Verticals & Markets",
+        group: "Verticales et marchés",
         scope: "global",
         command: true,
-        keywords: "bb registry",
-        description: "Business Backend registry",
+        keywords: "registre bb registry",
+        description: "Registre des backends métier",
         requiredAnyPermissions: [
           "platform:backends:read",
           "platform:backends:manage",
@@ -184,12 +191,12 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/commercial",
         label: "Commercial",
         icon: Tags,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
-        keywords: "plans offers pricing",
+        keywords: "plans offres tarifs prix pricing offers",
         description:
-          "Global Commercial Supervision Center — portfolio, offers, pipeline handoffs",
+          "Centre de supervision commerciale globale — portefeuille, offres, passations du pipeline",
         requiredAnyPermissions: [
           "platform:commercial:catalog:read",
           "platform:commercial:plans:read",
@@ -201,7 +208,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/marketing",
         label: "Marketing",
         icon: Megaphone,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
         requiredAnyPermissions: [
@@ -214,11 +221,11 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/site",
         label: "Site",
         icon: Globe,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
-        keywords: "cms corporate website pages nav content publish",
-        description: "Corporate site CMS (adge-site) - not Marketing GTM",
+        keywords: "cms site entreprise pages navigation contenu publier corporate website publish",
+        description: "CMS du site d’entreprise (adge-site) — pas le marketing",
         requiredAnyPermissions: [
           "platform:site:read",
           "platform:site:manage",
@@ -228,12 +235,12 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "sales",
         href: "/edge/sales",
-        label: "Sales",
+        label: "Ventes",
         icon: Handshake,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
-        description: "Sales oversight",
+        description: "Supervision des ventes",
         requiredAnyPermissions: [
           "platform:sales:analytics:read",
           "platform:sales:accounts:read",
@@ -245,7 +252,7 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/acquisition",
         label: "Acquisition",
         icon: ShoppingBag,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
         requiredAnyPermissions: [
@@ -256,12 +263,12 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "subscriptions",
         href: "/edge/subscriptions",
-        label: "Subscriptions",
+        label: "Abonnements",
         icon: RefreshCw,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
-        keywords: "plans renewals",
+        keywords: "plans renouvellements renewals",
         requiredAnyPermissions: [
           "platform:subscriptions:read",
           "platform:subscriptions:read_analytics",
@@ -270,9 +277,9 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "billing",
         href: "/edge/billing",
-        label: "Billing",
+        label: "Facturation",
         icon: CreditCard,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
         requiredAnyPermissions: [
@@ -284,12 +291,12 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "revenue",
         href: "/edge/revenue",
-        label: "Revenue",
+        label: "Revenus",
         icon: TrendingUp,
-        group: "Commercial Ecosystem",
+        group: "Écosystème commercial",
         scope: "global",
         command: true,
-        description: "Revenue intelligence (read)",
+        description: "Analyse des revenus (lecture)",
         requiredAnyPermissions: [
           "platform:revenue:read",
           "platform:business:read",
@@ -298,17 +305,17 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Tenants",
+    title: "Locataires",
     items: [
       {
         id: "tenants",
         href: "/edge/tenants",
-        label: "Tenant Management",
+        label: "Locataires",
         icon: Building2,
-        group: "Tenant Ecosystem",
+        group: "Écosystème des locataires",
         scope: "global",
         command: true,
-        description: "Cross-vertical tenant directory",
+        description: "Annuaire des locataires, toutes verticales",
         requiredAnyPermissions: [
           "platform:tenant_management:search",
           "platform:tenant_management:analytics:read",
@@ -318,20 +325,20 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Operations",
+    title: "Opérations",
     items: [
       {
         id: "work-hub",
         href: "/edge/work",
-        label: "Work Hub",
+        label: "Centre de tâches",
         icon: Inbox,
-        group: "Platform Operations",
+        group: "Opérations de la plateforme",
         scope: "global",
         command: true,
         keywords:
-          "workflow action approval exception notification activity tasks",
+          "workflow action approbation exception notification activité tâches activity tasks",
         description:
-          "Cross-workspace workflows, actions, approvals and exceptions",
+          "Workflows, actions, approbations et exceptions inter-espaces",
         requiredAnyPermissions: [
           "platform:workflow:read",
           "platform:workflow_task:read",
@@ -351,13 +358,13 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "operations",
         href: "/edge/operations",
-        label: "Operations",
+        label: "Opérations",
         icon: Activity,
-        group: "Platform Operations",
+        group: "Opérations de la plateforme",
         scope: "global",
         command: true,
-        keywords: "alerts health status incidents",
-        description: "Platform operations center",
+        keywords: "alertes santé statut incidents alerts health status",
+        description: "Centre des opérations de la plateforme",
         requiredAnyPermissions: [
           "platform:operations:overview:read",
           "platform:service_catalog:read",
@@ -367,68 +374,68 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "provisioning-ops",
         href: "/edge/provisioning-requests",
-        label: "Provisioning Ops",
+        label: "Demandes de provisionnement",
         icon: ServerCog,
-        group: "Platform Operations",
+        group: "Opérations de la plateforme",
         scope: "global",
         command: true,
-        description: "Provisioning request queue",
+        description: "File des demandes de provisionnement",
         requiredAnyPermissions: ["platform:provisioning_requests:read"],
       },
     ],
   },
   {
-    title: "Provisioning",
+    title: "Provisionnement",
     icon: Boxes,
     items: [
       {
         id: "prov-overview",
         href: "/edge/provisioning",
-        label: "Overview",
+        label: "Vue d’ensemble",
         icon: LayoutDashboard,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
         command: true,
-        description: "Provisioning & tenant lifecycle dashboard",
+        description: "Tableau de bord du provisionnement et du cycle de vie des locataires",
         requiredAnyPermissions: ["platform:provisioning_requests:read"],
       },
       {
         id: "prov-tenant-runs",
         href: "/edge/provisioning/tenant-runs",
-        label: "Tenant runs",
+        label: "Exécutions des locataires",
         icon: ServerCog,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
         command: true,
-        description: "End-to-end tenant provisioning, stage by stage",
+        description: "Provisionnement des locataires de bout en bout, étape par étape",
         requiredAnyPermissions: ["platform:tenant_provisioning:read"],
       },
       {
         id: "prov-tenant-domains",
         href: "/edge/provisioning/tenant-domains",
-        label: "Tenant domains",
+        label: "Domaines des locataires",
         icon: Globe,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
         command: true,
-        description: "Tenant subdomains and custom domains",
+        description: "Sous-domaines et domaines personnalisés des locataires",
         requiredAnyPermissions: ["platform:tenant_domains:read"],
       },
       {
         id: "prov-registry",
         href: "/edge/provisioning/registry",
-        label: "Registry",
+        label: "Registre",
         icon: Boxes,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
         command: true,
       },
       {
         id: "prov-capacity",
         href: "/edge/provisioning/capacity",
-        label: "Placement & Capacity",
+        label: "Placement et capacité",
         icon: Gauge,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
       },
       {
@@ -436,18 +443,18 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/provisioning/workflows",
         label: "Workflows",
         icon: Workflow,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
       },
       {
         id: "prov-bb",
         href: "/edge/provisioning/product-controls",
-        label: "BB · Vertical Control",
+        label: "BB · Contrôle des verticales",
         icon: Cable,
-        group: "Provisioning · Control",
+        group: "Provisionnement · Contrôle",
         scope: "global",
         command: true,
-        keywords: "control plane handshake",
+        keywords: "plan de contrôle poignée de main control plane handshake",
       },
     ],
   },
@@ -458,9 +465,9 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "prov-infra",
         href: "/edge/provisioning/infrastructure",
-        label: "Infrastructure & DB",
+        label: "Infra et BD",
         icon: ServerCog,
-        group: "Provisioning · Infra",
+        group: "Provisionnement · Infra",
         scope: "global",
       },
       {
@@ -468,23 +475,23 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/provisioning/configuration",
         label: "Configuration",
         icon: SlidersHorizontal,
-        group: "Provisioning · Infra",
+        group: "Provisionnement · Infra",
         scope: "global",
       },
       {
         id: "prov-experience",
         href: "/edge/provisioning/experience",
-        label: "Experience",
+        label: "Expérience",
         icon: Sparkles,
-        group: "Provisioning · Infra",
+        group: "Provisionnement · Infra",
         scope: "global",
       },
       {
         id: "prov-keycloak",
         href: "/edge/provisioning/keycloak",
-        label: "Keycloak topology",
+        label: "Topologie Keycloak",
         icon: Shield,
-        group: "Provisioning · Infra",
+        group: "Provisionnement · Infra",
         scope: "global",
         requiredAnyPermissions: [
           "platform:keycloak:read",
@@ -500,41 +507,41 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "prov-readiness",
         href: "/edge/provisioning/readiness",
-        label: "Readiness",
+        label: "Préparation",
         icon: CheckCircle2,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
       {
         id: "prov-lifecycle",
         href: "/edge/provisioning/lifecycle",
-        label: "Lifecycle",
+        label: "Cycle de vie",
         icon: Repeat,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
       {
         id: "prov-onboarding",
         href: "/edge/provisioning/onboarding",
-        label: "Onboarding",
+        label: "Intégration",
         icon: Rocket,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
       {
         id: "prov-recon",
         href: "/edge/provisioning/reconciliation",
-        label: "Reconciliation",
+        label: "Rapprochement",
         icon: Scale,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
       {
         id: "prov-agents",
         href: "/edge/provisioning/agents",
-        label: "Connectivity Agents",
+        label: "Agents de connectivité",
         icon: Bot,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
       {
@@ -542,29 +549,29 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/provisioning/certification",
         label: "Certification",
         icon: Award,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
       {
         id: "prov-evidence",
         href: "/edge/provisioning/evidence",
-        label: "Evidence Viewer",
+        label: "Visionneuse de preuves",
         icon: FileSearch,
-        group: "Provisioning · Activation",
+        group: "Provisionnement · Activation",
         scope: "global",
       },
     ],
   },
   {
-    title: "Governance",
+    title: "Gouvernance",
     icon: Shield,
     items: [
       {
         id: "administrators",
         href: "/edge/administrators",
-        label: "Administrators",
+        label: "Administrateurs",
         icon: Users,
-        group: "Platform Governance",
+        group: "Gouvernance de la plateforme",
         scope: "global",
         command: true,
         requiredAnyPermissions: ["platform:administrators:read"],
@@ -572,19 +579,19 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "security",
         href: "/edge/security",
-        label: "Security",
+        label: "Sécurité",
         icon: Shield,
-        group: "Platform Governance",
+        group: "Gouvernance de la plateforme",
         scope: "global",
         command: true,
-        description: "Platform security",
+        description: "Sécurité de la plateforme",
       },
       {
         id: "audit",
         href: "/edge/audit",
         label: "Audit",
         icon: ClipboardList,
-        group: "Platform Governance",
+        group: "Gouvernance de la plateforme",
         scope: "global",
         command: true,
         requiredAnyPermissions: ["audit:read"],
@@ -592,17 +599,330 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "design-system",
         href: "/edge/design-system",
-        label: "Design System",
+        label: "Système de design",
         icon: Sparkles,
-        group: "Platform Governance",
+        group: "Gouvernance de la plateforme",
         scope: "global",
         command: true,
-        description: "Live design system lab",
-        keywords: "tokens theme components",
+        description: "Atelier du système de design",
+        keywords: "jetons thème composants tokens theme components",
       },
     ],
   },
 ];
+
+
+const NAV_ITEM_BY_ID = new Map(
+  NAV_ITEM_SOURCE.flatMap((g) => g.items).map((item) => [item.id, item]),
+);
+
+function navItem(
+  id: string,
+  overrides: Partial<EdgeNavItemDef> = {},
+): EdgeNavItemDef {
+  const base = NAV_ITEM_BY_ID.get(id);
+  if (!base) throw new Error(`Élément de navigation Edge inconnu : ${id}`);
+  return { ...base, ...overrides };
+}
+
+export type EdgeDomainStep = {
+  title: string;
+  description: string;
+  items: EdgeNavItemDef[];
+};
+
+export type EdgeDomainDef = {
+  id: string;
+  title: string;
+  icon: EdgeNavIcon;
+  summary: string;
+  steps: EdgeDomainStep[];
+  /** Show step titles as sub-headings in the sidebar (large domains). */
+  stepsInNav?: boolean;
+};
+
+/**
+ * Management domains — one place per responsibility, each a flow from start
+ * to finish. A page belongs to exactly one domain.
+ */
+export const EDGE_DOMAINS: EdgeDomainDef[] = [
+  {
+    id: "portfolio",
+    title: "Portefeuille",
+    icon: Package,
+    summary:
+      "Définissez ce que la plateforme propose : verticales, produits, marchés où ils sont vendus et backends métier qui les font tourner.",
+    steps: [
+      {
+        title: "Structure",
+        description: "Organisez l’offre en verticales, secteurs et profils métier.",
+        items: [
+          navItem("verticals", { label: "Verticales" }),
+          navItem("industry-classification", { label: "Secteurs et profils" }),
+        ],
+      },
+      {
+        title: "Construire",
+        description: "Créez les produits et connectez les backends métier qui les servent.",
+        items: [
+          navItem("catalog", { label: "Produits" }),
+          navItem("backends", { label: "Backends métier" }),
+        ],
+      },
+      {
+        title: "Lancer",
+        description: "Ouvrez des marchés et vérifiez ce qui bloque la publication.",
+        items: [
+          navItem("markets", { label: "Marchés" }),
+          navItem("market-readiness", { label: "Préparation à la publication" }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "go-to-market",
+    title: "Mise sur le marché",
+    icon: Megaphone,
+    summary:
+      "Packagez l’offre, publiez-la et transformez l’intérêt en affaires gagnées.",
+    steps: [
+      {
+        title: "Offre",
+        description: "Plans, prix et offres pour chaque produit et marché.",
+        items: [navItem("commercial", { label: "Plans et offres" })],
+      },
+      {
+        title: "Attirer",
+        description: "Publiez le site web et menez les campagnes marketing.",
+        items: [
+          navItem("site", { label: "Site web" }),
+          navItem("marketing", { label: "Marketing" }),
+        ],
+      },
+      {
+        title: "Convertir",
+        description: "Qualifiez les prospects et faites avancer les opportunités dans le pipeline.",
+        items: [
+          navItem("acquisition", { label: "Acquisition" }),
+          navItem("sales", { label: "Ventes" }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "customers",
+    title: "Clients",
+    icon: CreditCard,
+    summary:
+      "Suivez chaque client du compte à l’abonnement, à la facture, au paiement et au revenu reconnu.",
+    steps: [
+      {
+        title: "Comptes",
+        description: "Comptes commerciaux et leurs contacts (un client n’est pas un locataire).",
+        items: [
+          {
+            id: "customers",
+            href: "/edge/customers",
+            label: "Comptes",
+            icon: Handshake,
+            group: "Clients",
+            scope: "global",
+            command: true,
+            keywords: "crm clients comptes contacts customers accounts",
+            description: "Comptes commerciaux — pas des locataires",
+            requiredAnyPermissions: [
+              "platform:sales:accounts:read",
+              "platform:sales:accounts:create",
+              "platform:sales:analytics:read",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Souscrire",
+        description: "Abonnements, renouvellements et approbations.",
+        items: [navItem("subscriptions", { label: "Abonnements" })],
+      },
+      {
+        title: "Facturer et encaisser",
+        description: "Factures, paiements, règlements et rapprochement.",
+        items: [navItem("billing", { label: "Facturation" })],
+      },
+      {
+        title: "Mesurer",
+        description: "Revenu récurrent, prévisions, objectifs et commissions.",
+        items: [navItem("revenue", { label: "Revenus" })],
+      },
+    ],
+  },
+  {
+    id: "delivery",
+    title: "Locataires",
+    icon: Building2,
+    summary:
+      "Menez un locataire de la demande à un environnement activé et en service, puis gérez-le tout au long de sa vie.",
+    steps: [
+      {
+        title: "Demande",
+        description: "Examinez et approuvez les demandes de provisionnement.",
+        items: [
+          navItem("provisioning-ops", {
+            label: "Demandes de provisionnement",
+            icon: Inbox,
+          }),
+        ],
+      },
+      {
+        title: "Provisionner",
+        description: "Suivez chaque exécution étape par étape et rattachez les domaines.",
+        items: [
+          navItem("prov-overview", { label: "Tableau de bord du provisionnement" }),
+          navItem("prov-tenant-runs", { label: "Exécutions de provisionnement" }),
+          navItem("prov-tenant-domains", { label: "Domaines" }),
+        ],
+      },
+      {
+        title: "Activer",
+        description: "Intégrez le locataire et faites-le avancer dans son cycle de vie.",
+        items: [
+          navItem("prov-onboarding", { label: "Intégration" }),
+          navItem("prov-lifecycle", { label: "Cycle de vie" }),
+        ],
+      },
+      {
+        title: "Exploiter",
+        description: "Tous les locataires de toutes les verticales, avec leur statut et leur historique.",
+        items: [navItem("tenants", { label: "Annuaire des locataires" })],
+      },
+    ],
+  },
+  {
+    id: "platform",
+    title: "Plateforme",
+    icon: ServerCog,
+    stepsInNav: true,
+    summary:
+      "Modélisez techniquement les produits, faites tourner l’infrastructure nécessaire et prouvez que chaque environnement est correct.",
+    steps: [
+      {
+        title: "Modéliser",
+        description: "Registre technique, contrats de contrôle, configuration et expérience.",
+        items: [
+          navItem("prov-registry", { label: "Registre des produits" }),
+          navItem("prov-bb", { label: "Contrôles produit" }),
+          navItem("prov-config", { label: "Configuration" }),
+          navItem("prov-experience", { label: "Expérience" }),
+        ],
+      },
+      {
+        title: "Exécuter",
+        description: "Infrastructure, placement, realms d’identité, agents et workflows.",
+        items: [
+          navItem("prov-infra", { label: "Infrastructure et bases de données" }),
+          navItem("prov-capacity", { label: "Placement et capacité" }),
+          navItem("prov-keycloak", { label: "Realms d’identité" }),
+          navItem("prov-agents", { label: "Agents de connectivité" }),
+          navItem("prov-workflows", { label: "Workflows" }),
+        ],
+      },
+      {
+        title: "Garantir",
+        description: "Préparation à l’activation, certification, rapprochement et preuves.",
+        items: [
+          navItem("prov-readiness", { label: "Préparation à l’activation" }),
+          navItem("prov-cert", { label: "Certification" }),
+          navItem("prov-recon", { label: "Rapprochement" }),
+          navItem("prov-evidence", { label: "Preuves" }),
+        ],
+      },
+      {
+        title: "Surveiller",
+        description: "Santé, alertes, incidents et niveaux de service.",
+        items: [navItem("operations", { label: "Centre des opérations" })],
+      },
+    ],
+  },
+  {
+    id: "governance",
+    title: "Gouvernance",
+    icon: Shield,
+    summary:
+      "Décidez qui peut faire quoi, faites revoir les accès et tracez chaque action.",
+    steps: [
+      {
+        title: "Accès",
+        description: "Administrateurs, rôles, groupes et leurs permissions.",
+        items: [navItem("administrators", { label: "Administrateurs" })],
+      },
+      {
+        title: "Protéger",
+        description: "Sessions, délégations, accès privilégiés et revues d’accès.",
+        items: [navItem("security", { label: "Sécurité" })],
+      },
+      {
+        title: "Tracer",
+        description: "La piste d’audit de chaque action d’administration.",
+        items: [navItem("audit", { label: "Audit" })],
+      },
+    ],
+  },
+];
+
+export function edgeDomainHref(domainId: string): string {
+  return `/edge/hubs/${domainId}`;
+}
+
+export function findEdgeDomain(domainId: string): EdgeDomainDef | null {
+  return EDGE_DOMAINS.find((d) => d.id === domainId) ?? null;
+}
+
+/** All items of a domain, in flow order. */
+export function edgeDomainItems(domain: EdgeDomainDef): EdgeNavItemDef[] {
+  return domain.steps.flatMap((step) => step.items);
+}
+
+function domainHubItem(domain: EdgeDomainDef): EdgeNavItemDef {
+  const items = edgeDomainItems(domain);
+  const ungated = items.some((i) => !i.requiredAnyPermissions?.length);
+  return {
+    id: `hub-${domain.id}`,
+    href: edgeDomainHref(domain.id),
+    label: domain.title,
+    icon: domain.icon,
+    group: domain.title,
+    scope: "global",
+    command: true,
+    hub: true,
+    description: domain.summary,
+    keywords: `hub parcours vue d’ensemble flow overview ${domain.title.toLowerCase()}`,
+    requiredAnyPermissions: ungated
+      ? undefined
+      : [...new Set(items.flatMap((i) => i.requiredAnyPermissions ?? []))],
+  };
+}
+
+/** Global Console navigation — generated from the domains (verified routes only). */
+export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
+  { title: "Vue d’ensemble", items: [navItem("portfolio", { label: "Vue d’ensemble" })] },
+  { title: "Centre de tâches", items: [navItem("work-hub", { label: "Centre de tâches" })] },
+  ...EDGE_DOMAINS.map((domain) => ({
+    title: domain.title,
+    icon: domain.icon,
+    items: [
+      domainHubItem(domain),
+      ...domain.steps.flatMap((step) =>
+        step.items.map((item) => ({
+          ...item,
+          group: domain.title,
+          subgroup: domain.stepsInNav ? step.title : undefined,
+        })),
+      ),
+    ],
+  })),
+];
+
+/** Reachable from the command menu only, not from the sidebar. */
+const COMMAND_ONLY_ITEMS: EdgeNavItemDef[] = [navItem("design-system")];
 
 /**
  * Workspace management groups — confirmed active vertical only.
@@ -610,42 +930,55 @@ export const EDGE_NAV_GROUPS: EdgeNavGroupDef[] = [
  */
 export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
   {
-    title: "Workspace",
+    title: "Espace de travail",
     items: [
       {
         id: "ws-overview",
         href: "/edge/workspace",
-        label: "Overview",
+        label: "Vue d’ensemble",
         icon: LayoutDashboard,
-        group: "Workspace",
+        group: "Espace de travail",
         scope: "workspace",
         command: true,
-        description: "Workspace dashboard",
+        description: "Tableau de bord de l’espace",
+      },
+      {
+        id: "ws-product-space",
+        href: "/edge/workspace/product",
+        label: "Espace produit",
+        icon: Sparkles,
+        group: "Espace de travail",
+        scope: "workspace",
+        command: true,
+        keywords:
+          "produit identité marque pages site contenu média seo publication website branding",
+        description: "Identité, site web, médias et publication de ce produit",
+        requiredAnyPermissions: ["platform:product_workspace:read"],
       },
       {
         id: "ws-products",
         href: "/edge/workspace",
-        label: "Vertical",
+        label: "Verticale",
         icon: Package,
-        group: "Workspace",
+        group: "Espace de travail",
         scope: "workspace",
         hrefForVertical: (id) => `/edge/verticals/${id}/products`,
       },
     ],
   },
   {
-    title: "Customers & growth",
+    title: "Clients et croissance",
     items: [
       {
         id: "ws-customers",
         href: "/edge/customers",
-        label: "Customers & accounts",
+        label: "Clients et comptes",
         icon: Handshake,
-        group: "WS · Customers & growth",
+        group: "ES · Clients et croissance",
         scope: "workspace",
         command: true,
-        keywords: "crm customers accounts",
-        description: "Commercial accounts — not tenants",
+        keywords: "crm clients comptes customers accounts",
+        description: "Comptes commerciaux — pas des locataires",
         requiredAnyPermissions: [
           "platform:sales:accounts:read",
           "platform:sales:accounts:create",
@@ -657,7 +990,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/acquisition",
         label: "Acquisition",
         icon: ShoppingBag,
-        group: "WS · Customers & growth",
+        group: "ES · Clients et croissance",
         scope: "workspace",
         command: true,
         requiredAnyPermissions: [
@@ -668,9 +1001,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-sales",
         href: "/edge/sales?section=pipeline",
-        label: "Sales pipeline",
+        label: "Pipeline commercial",
         icon: Store,
-        group: "WS · Customers & growth",
+        group: "ES · Clients et croissance",
         scope: "workspace",
         requiredAnyPermissions: [
           "platform:sales:analytics:read",
@@ -686,9 +1019,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-commercial",
         href: "/edge/commercial",
-        label: "Plans & offers",
+        label: "Plans et offres",
         icon: Tags,
-        group: "WS · Commercial",
+        group: "ES · Commercial",
         scope: "workspace",
         requiredAnyPermissions: [
           "platform:commercial:catalog:read",
@@ -699,9 +1032,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-subscriptions",
         href: "/edge/subscriptions",
-        label: "Subscriptions",
+        label: "Abonnements",
         icon: RefreshCw,
-        group: "WS · Commercial",
+        group: "ES · Commercial",
         scope: "workspace",
         command: true,
         requiredAnyPermissions: [
@@ -712,9 +1045,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-billing",
         href: "/edge/billing",
-        label: "Billing",
+        label: "Facturation",
         icon: CreditCard,
-        group: "WS · Commercial",
+        group: "ES · Commercial",
         scope: "workspace",
         command: true,
         requiredAnyPermissions: [
@@ -726,9 +1059,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-revenue",
         href: "/edge/revenue",
-        label: "Revenue",
+        label: "Revenus",
         icon: TrendingUp,
-        group: "WS · Commercial",
+        group: "ES · Commercial",
         scope: "workspace",
         requiredAnyPermissions: [
           "platform:revenue:read",
@@ -738,14 +1071,14 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
     ],
   },
   {
-    title: "Tenants & delivery",
+    title: "Locataires",
     items: [
       {
         id: "ws-tenants",
         href: "/edge/tenants",
-        label: "Tenants",
+        label: "Locataires",
         icon: Building2,
-        group: "WS · Tenants & delivery",
+        group: "ES · Locataires et livraison",
         scope: "workspace",
         command: true,
         requiredAnyPermissions: [
@@ -757,9 +1090,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-provisioning",
         href: "/edge/provisioning-requests",
-        label: "Provisioning",
+        label: "Provisionnement",
         icon: ClipboardList,
-        group: "WS · Tenants & delivery",
+        group: "ES · Locataires et livraison",
         scope: "workspace",
         command: true,
         requiredAnyPermissions: ["platform:provisioning_requests:read"],
@@ -767,9 +1100,9 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-operations",
         href: "/edge/operations",
-        label: "Operations",
+        label: "Opérations",
         icon: Activity,
-        group: "WS · Tenants & delivery",
+        group: "ES · Locataires et livraison",
         scope: "workspace",
         command: true,
         requiredAnyPermissions: [
@@ -781,13 +1114,13 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
       {
         id: "ws-work-hub",
         href: "/edge/work",
-        label: "Work Hub",
+        label: "Centre de tâches",
         icon: Inbox,
-        group: "WS · Tenants & delivery",
+        group: "ES · Locataires et livraison",
         scope: "workspace",
         command: true,
-        keywords: "workflow action approval exception notification",
-        description: "Workspace-scoped work queues and approvals",
+        keywords: "workflow action approbation exception notification",
+        description: "Files de travail et approbations de l’espace",
         requiredAnyPermissions: [
           "platform:workflow:read",
           "platform:workflow_task:read",
@@ -814,7 +1147,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/workspace/configuration",
         label: "Configuration",
         icon: Settings2,
-        group: "WS · Admin",
+        group: "ES · Admin.",
         scope: "workspace",
         command: true,
       },
@@ -823,7 +1156,7 @@ export const EDGE_WORKSPACE_GROUPS: EdgeNavGroupDef[] = [
         href: "/edge/workspace/administration",
         label: "Administration",
         icon: Users,
-        group: "WS · Admin",
+        group: "ES · Admin.",
         scope: "workspace",
         command: true,
       },
@@ -860,9 +1193,11 @@ export function isNavHrefActive(
   const path = navPathname(href);
   if (path === "/edge") return pathname === "/edge";
   if (path === "/edge/workspace") {
+    // A page with its own entry must not light up the overview as well.
     return (
       pathname === "/edge/workspace" ||
-      pathname.startsWith("/edge/workspace/")
+      (pathname.startsWith("/edge/workspace/") &&
+        !pathname.startsWith("/edge/workspace/product"))
     );
   }
   const pathMatches =
@@ -897,43 +1232,44 @@ export type EdgeCreateAction = {
 
 export const EDGE_CREATE_ACTIONS: EdgeCreateAction[] = [
   {
-    id: "create-product",
-    label: "Vertical",
+    id: "create-vertical",
+    label: "Verticale",
     href: "/edge/verticals?create=1",
     requiredAnyPermissions: ["platform:verticals:create"],
     scope: "global",
-    description: "Create a vertical",
+    description: "Créer une verticale",
   },
   {
-    id: "create-vertical",
-    label: "Vertical",
+    id: "create-product",
+    label: "Produit",
     href: (vid) =>
       vid ? `/edge/catalog/new?verticalId=${vid}` : "/edge/catalog/new",
     requiredAnyPermissions: ["platform:products:create"],
     scope: "both",
+    description: "Ajouter un produit au catalogue",
   },
   {
     id: "create-backend",
-    label: "Business Backend",
+    label: "Backend métier",
     href: "/edge/backends",
     requiredAnyPermissions: ["platform:backends:manage"],
     scope: "global",
   },
   {
     id: "create-tenant",
-    label: "Tenant",
+    label: "Locataire",
     href: "/edge/tenants",
     requiredAnyPermissions: ["platform:tenant_management:register"],
     scope: "both",
-    description: "Register a tenant in tenant management",
+    description: "Enregistrer un locataire dans la gestion des locataires",
   },
   {
     id: "create-customer",
-    label: "Customer account",
+    label: "Compte client",
     href: "/edge/customers",
     requiredAnyPermissions: ["platform:sales:accounts:create"],
     scope: "both",
-    description: "Register a SaaS commercial account (not a tenant)",
+    description: "Enregistrer un compte commercial SaaS (pas un locataire)",
   },
 ];
 
@@ -950,6 +1286,7 @@ export function resolveNavHref(
 export function edgeCommandNavItems(): EdgeNavItemDef[] {
   return [
     ...EDGE_NAV_GROUPS.flatMap((g) => g.items),
+    ...COMMAND_ONLY_ITEMS,
     ...EDGE_WORKSPACE_NAV,
   ].filter((i) => i.command);
 }

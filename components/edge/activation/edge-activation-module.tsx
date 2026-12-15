@@ -45,17 +45,17 @@ type TabId = "evaluations" | "records" | "history";
 const TABS: { id: TabId; label: string; permission: string }[] = [
   {
     id: "evaluations",
-    label: "Evaluations",
+    label: "Évaluations",
     permission: "platform:activation:read",
   },
   {
     id: "records",
-    label: "Records",
+    label: "Enregistrements",
     permission: "platform:activation:read",
   },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:activation:history:read",
   },
 ];
@@ -63,7 +63,7 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const ACT_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const ACT_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Readiness", itemIds: ["evaluations", "records"] },
+  { title: "Préparation", itemIds: ["evaluations", "records"] },
   { title: "Audit", itemIds: ["history"] },
 ];
 
@@ -114,7 +114,7 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function EdgeActivationModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading activation studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace activation…" />}>
       <EdgeActivationStudio />
     </Suspense>
   );
@@ -327,7 +327,7 @@ function EdgeActivationStudio() {
     if (
       typeof window !== "undefined" &&
       !window.confirm(
-        "Relancer l'évaluation liée à ce record d'activation via P7.4 ?",
+        "Relancer l’évaluation de préparation de cet enregistrement d’activation ?",
       )
     ) {
       return;
@@ -339,7 +339,7 @@ function EdgeActivationStudio() {
     if (
       typeof window !== "undefined" &&
       !window.confirm(
-        "Lancer l'activation technique (fail-closed) via P7.4 ? Ceci n'active PAS l'abonnement commercial.",
+        "Démarrer l’activation technique ? Elle s’arrête au premier contrôle en échec et n’active pas l’abonnement.",
       )
     ) {
       return;
@@ -356,9 +356,9 @@ function EdgeActivationStudio() {
 
   return (
     <EdgeStudioShell
-      title="Activation studio"
+      title="Espace activation"
       domainLabel="Activation"
-      description="Technical readiness & activation via P7.4 — never invents ACTIVE. Technical ≠ commercial."
+      description="Contrôles de préparation et activation technique des locataires. L’activation technique n’active pas l’abonnement."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -408,7 +408,7 @@ function EdgeActivationStudio() {
               {evaluations.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucune évaluation"
-                  description="Créez une évaluation liée à une provisioning request P7.1."
+                  description="Créez une évaluation pour une demande de provisionnement."
                 />
               ) : (
                 <>
@@ -428,7 +428,7 @@ function EdgeActivationStudio() {
                   {!selectedEvaluationId ? (
                     <EdgeEmptyState
                       title="Sélectionnez une évaluation"
-                      description="Statut, checks et lancement evaluate via P7.4."
+                      description="Statut et contrôles ; lancez une évaluation depuis ici."
                     />
                   ) : evaluationDetailQ.isLoading ? (
                     <EdgeLoadingState label="Chargement du détail..." />
@@ -459,16 +459,16 @@ function EdgeActivationStudio() {
 
                       <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
                         <div>
-                          <dt className="text-[var(--text-muted)]">Tenant</dt>
+                          <dt className="text-[var(--text-muted)]">Locataire</dt>
                           <dd>{selectedEvaluation.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Vertical</dt>
+                          <dt className="text-[var(--text-muted)]">Verticale</dt>
                           <dd>{selectedEvaluation.productId}</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Provisioning request
+                            Demande de provisionnement
                           </dt>
                           <dd>
                             {selectedEvaluation.provisioningRequestId}
@@ -507,12 +507,12 @@ function EdgeActivationStudio() {
                             confirmEvaluateEvaluation(selectedEvaluation.id)
                           }
                         >
-                          Evaluate
+                          Évaluer
                         </Button>
                       ) : null}
 
                       <Card>
-                        <CardHeader title={`Checks (${checks.length})`} />
+                        <CardHeader title={`Contrôles (${checks.length})`} />
                         <CardBody>
                           {checks.length === 0 ? (
                             <p className="type-sm text-[var(--text-muted)]">
@@ -538,7 +538,7 @@ function EdgeActivationStudio() {
                                   <Badge tone="info">{c.checkPhase}</Badge>
                                   {c.required ? (
                                     <span className="text-[var(--text-muted)]">
-                                      required
+                                      obligatoire
                                     </span>
                                   ) : null}
                                   <span className="text-[var(--text-muted)]">
@@ -569,13 +569,13 @@ function EdgeActivationStudio() {
             <div className="flex flex-col gap-[var(--space-4)]">
               <div className="flex items-center justify-between">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {records.total} record(s) d&apos;activation
+                  {records.total} enregistrement(s) d’activation
                 </p>
               </div>
 
               {canActivate ? (
                 <Card>
-                  <CardHeader title="Nouveau record d'activation" />
+                  <CardHeader title="Nouvel enregistrement d’activation" />
                   <CardBody>
                     <Button
                       size="sm"
@@ -594,16 +594,16 @@ function EdgeActivationStudio() {
               {records.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun record"
-                  description="Créez un record lié à une provisioning request P7.1 (n'active pas)."
+                  description="Créez un enregistrement d’activation pour une demande de provisionnement. Rien n’est encore activé."
                 />
               ) : (
                 <>
                   <Select
                     value={selectedRecordId}
                     onChange={(e) => setSelectedRecordId(e.target.value)}
-                    aria-label="Choisir un record"
+                    aria-label="Choisir un enregistrement"
                   >
-                    <option value="">Choisir un record</option>
+                    <option value="">Choisir un enregistrement</option>
                     {records.items.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.tenantId} — {r.activationStatus}
@@ -614,7 +614,7 @@ function EdgeActivationStudio() {
                   {!selectedRecordId ? (
                     <EdgeEmptyState
                       title="Sélectionnez un record"
-                      description="Statut API uniquement — Activate lance le workflow fail-closed."
+                      description="Activer lance le workflow d’activation ; il s’arrête au premier contrôle en échec."
                     />
                   ) : recordDetailQ.isLoading ? (
                     <EdgeLoadingState label="Chargement du détail..." />
@@ -646,16 +646,16 @@ function EdgeActivationStudio() {
 
                       <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
                         <div>
-                          <dt className="text-[var(--text-muted)]">Tenant</dt>
+                          <dt className="text-[var(--text-muted)]">Locataire</dt>
                           <dd>{selectedRecord.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Vertical</dt>
+                          <dt className="text-[var(--text-muted)]">Verticale</dt>
                           <dd>{selectedRecord.productId}</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Provisioning request
+                            Demande de provisionnement
                           </dt>
                           <dd>{selectedRecord.provisioningRequestId}</dd>
                         </div>
@@ -692,7 +692,7 @@ function EdgeActivationStudio() {
                               confirmEvaluateRecord(selectedRecord.id)
                             }
                           >
-                            Evaluate
+                            Évaluer
                           </Button>
                         ) : null}
                         {canActivate ? (
@@ -702,7 +702,7 @@ function EdgeActivationStudio() {
                             disabled={activateRecord.isPending}
                             onClick={() => confirmActivate(selectedRecord.id)}
                           >
-                            Activate
+                            Activer
                           </Button>
                         ) : null}
                       </div>
@@ -729,7 +729,7 @@ function EdgeActivationStudio() {
               onChange={(e) => setHistoryRecordId(e.target.value)}
               aria-label="Choisir un record pour l'historique"
             >
-              <option value="">Choisir un record</option>
+              <option value="">Choisir un enregistrement</option>
               {records.items.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.tenantId} — {r.activationStatus}
@@ -740,14 +740,14 @@ function EdgeActivationStudio() {
             {!historyRecordId ? (
               <EdgeEmptyState
                 title="Sélectionnez un record"
-                description="Runs d'activation et evidence P7.10."
+                description="Exécutions d’activation et leurs preuves."
               />
             ) : runsQ.isLoading || evidenceQ.isLoading ? (
-              <EdgeLoadingState label="Chargement de l'historique..." />
+              <EdgeLoadingState label="Chargement de l’historique…" />
             ) : (
               <>
                 <Card>
-                  <CardHeader title={`Activation runs (${runs.total})`} />
+                  <CardHeader title={`Exécutions d’activation (${runs.total})`} />
                   <CardBody>
                     {runs.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -778,7 +778,7 @@ function EdgeActivationStudio() {
                 </Card>
 
                 <Card>
-                  <CardHeader title={`Evidence (${evidence.total})`} />
+                  <CardHeader title={`Preuves (${evidence.total})`} />
                   <CardBody>
                     {evidence.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -856,11 +856,11 @@ function EdgeActivationStudio() {
                         tenantId: e.target.value,
                       }))
                     }
-                    aria-label="Tenant ID"
+                    aria-label="ID du locataire"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Vertical ID"
+                    placeholder="ID de la verticale"
                     required
                     value={evalForm.productId}
                     onChange={(e) =>
@@ -869,11 +869,11 @@ function EdgeActivationStudio() {
                         productId: e.target.value,
                       }))
                     }
-                    aria-label="Vertical ID"
+                    aria-label="ID de la verticale"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="provisioningRequestId (P7.1)"
+                    placeholder="Demande de provisionnement"
                     required
                     value={evalForm.provisioningRequestId}
                     onChange={(e) =>
@@ -882,7 +882,7 @@ function EdgeActivationStudio() {
                         provisioningRequestId: e.target.value,
                       }))
                     }
-                    aria-label="Provisioning request ID"
+                    aria-label="ID de la demande de provisionnement"
                   />
                 </div>
               ),
@@ -894,7 +894,7 @@ function EdgeActivationStudio() {
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <input
                     className={fieldControlClass}
-                    placeholder="subscriptionId (optionnel)"
+                    placeholder="subscriptionId (facultatif)"
                     value={evalForm.subscriptionId}
                     onChange={(e) =>
                       setEvalForm((f) => ({
@@ -902,11 +902,11 @@ function EdgeActivationStudio() {
                         subscriptionId: e.target.value,
                       }))
                     }
-                    aria-label="Subscription ID"
+                    aria-label="ID de l’abonnement"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="accountId (optionnel)"
+                    placeholder="accountId (facultatif)"
                     value={evalForm.accountId}
                     onChange={(e) =>
                       setEvalForm((f) => ({
@@ -914,7 +914,7 @@ function EdgeActivationStudio() {
                         accountId: e.target.value,
                       }))
                     }
-                    aria-label="Account ID"
+                    aria-label="ID du compte"
                   />
                 </div>
               ),
@@ -927,7 +927,7 @@ function EdgeActivationStudio() {
         <EdgeFormModal
           open={recordFormOpen}
           onOpenChange={setRecordFormOpen}
-          title="Nouveau record d'activation"
+          title="Nouvel enregistrement d’activation"
           onSubmit={onCreateRecord}
           submitting={createRecord.isPending}
           submitLabel="Créer"
@@ -952,11 +952,11 @@ function EdgeActivationStudio() {
                         tenantId: e.target.value,
                       }))
                     }
-                    aria-label="Tenant ID"
+                    aria-label="ID du locataire"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Vertical ID"
+                    placeholder="ID de la verticale"
                     required
                     value={recordForm.productId}
                     onChange={(e) =>
@@ -965,11 +965,11 @@ function EdgeActivationStudio() {
                         productId: e.target.value,
                       }))
                     }
-                    aria-label="Vertical ID"
+                    aria-label="ID de la verticale"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="provisioningRequestId (P7.1)"
+                    placeholder="Demande de provisionnement"
                     required
                     value={recordForm.provisioningRequestId}
                     onChange={(e) =>
@@ -978,7 +978,7 @@ function EdgeActivationStudio() {
                         provisioningRequestId: e.target.value,
                       }))
                     }
-                    aria-label="Provisioning request ID"
+                    aria-label="ID de la demande de provisionnement"
                   />
                 </div>
               ),
@@ -1007,7 +1007,7 @@ function EdgeActivationStudio() {
                   </Select>
                   <input
                     className={fieldControlClass}
-                    placeholder="subscriptionId (optionnel)"
+                    placeholder="subscriptionId (facultatif)"
                     value={recordForm.subscriptionId}
                     onChange={(e) =>
                       setRecordForm((f) => ({
@@ -1015,11 +1015,11 @@ function EdgeActivationStudio() {
                         subscriptionId: e.target.value,
                       }))
                     }
-                    aria-label="Subscription ID"
+                    aria-label="ID de l’abonnement"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="accountId (optionnel)"
+                    placeholder="accountId (facultatif)"
                     value={recordForm.accountId}
                     onChange={(e) =>
                       setRecordForm((f) => ({
@@ -1027,7 +1027,7 @@ function EdgeActivationStudio() {
                         accountId: e.target.value,
                       }))
                     }
-                    aria-label="Account ID"
+                    aria-label="ID du compte"
                   />
                 </div>
               ),

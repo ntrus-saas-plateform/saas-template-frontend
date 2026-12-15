@@ -45,35 +45,35 @@ type Section =
   | "leads";
 
 const SECTIONS: { id: Section; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "settings", label: "Settings" },
+  { id: "overview", label: "Vue d’ensemble" },
+  { id: "settings", label: "Paramètres" },
   { id: "navigation", label: "Navigation" },
   { id: "pages", label: "Pages" },
-  { id: "products", label: "Verticals" },
-  { id: "industries", label: "Industries" },
+  { id: "products", label: "Verticales" },
+  { id: "industries", label: "Secteurs" },
   { id: "segments", label: "Segments" },
   { id: "solutions", label: "Solutions" },
-  { id: "capabilities", label: "Capabilities" },
-  { id: "pricing", label: "Pricing" },
-  { id: "resources", label: "Resources" },
-  { id: "media", label: "Media" },
-  { id: "partners", label: "Partners" },
+  { id: "capabilities", label: "Capacités" },
+  { id: "pricing", label: "Tarification" },
+  { id: "resources", label: "Ressources" },
+  { id: "media", label: "Médias" },
+  { id: "partners", label: "Partenaires" },
   { id: "newsletter", label: "Newsletter" },
-  { id: "leads", label: "Leads" },
+  { id: "leads", label: "Prospects" },
 ];
 
 const SECTION_IDS = SECTIONS.map((s) => s.id) as Section[];
 
 const STUDIO_GROUPS: { title: string; itemIds: Section[] }[] = [
-  { title: "Overview", itemIds: ["overview", "settings"] },
+  { title: "Vue d’ensemble", itemIds: ["overview", "settings"] },
   { title: "Structure", itemIds: ["navigation", "pages"] },
   {
-    title: "Catalog",
+    title: "Catalogue",
     itemIds: ["products", "industries", "segments", "solutions", "capabilities"],
   },
   { title: "Commercial", itemIds: ["pricing"] },
-  { title: "Content", itemIds: ["resources", "media", "partners"] },
-  { title: "Inbound", itemIds: ["newsletter", "leads"] },
+  { title: "Contenu", itemIds: ["resources", "media", "partners"] },
+  { title: "Entrants", itemIds: ["newsletter", "leads"] },
 ];
 
 type SiteRow = Record<string, unknown> & {
@@ -178,15 +178,15 @@ const ENTITY_BY_SECTION: Partial<Record<Section, EntityCfg>> = {
 const LEAD_STATUSES = ["new", "reviewed", "routed", "spam", "archived"] as const;
 const WORKFLOW = ["in_review", "approved", "published"] as const;
 const WORKFLOW_LABELS: Record<(typeof WORKFLOW)[number], string> = {
-  in_review: "Submit review",
-  approved: "Approve",
-  published: "Publish",
+  in_review: "Soumettre à revue",
+  approved: "Approuver",
+  published: "Publier",
 };
 
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function asRows(data: unknown): SiteRow[] {
@@ -207,11 +207,11 @@ function parseJsonObject(raw: string, label: string): Record<string, unknown> {
   try {
     const parsed = JSON.parse(trimmed) as unknown;
     if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error(`${label} must be a JSON object`);
+      throw new Error(`${label} doit être un objet JSON`);
     }
     return parsed as Record<string, unknown>;
   } catch (e) {
-    if (e instanceof SyntaxError) throw new Error(`${label} must be valid JSON`);
+    if (e instanceof SyntaxError) throw new Error(`${label} doit être un JSON valide`);
     throw e;
   }
 }
@@ -264,7 +264,7 @@ function WorkflowButtons({
 
 export default function EdgeSitePage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading site studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace site…" />}>
       <EdgeSiteStudio />
     </Suspense>
   );
@@ -444,12 +444,12 @@ function EdgeSiteStudio() {
         try {
           const parsed = JSON.parse(settingsSocial.trim() || "[]") as unknown;
           if (!Array.isArray(parsed)) {
-            throw new Error("Social links must be a JSON array");
+            throw new Error("Les liens sociaux doivent être un tableau JSON");
           }
           socialLinks = parsed;
         } catch (e) {
           if (e instanceof SyntaxError) {
-            throw new Error("Social links must be valid JSON");
+            throw new Error("Les liens sociaux doivent être un JSON valide");
           }
           throw e;
         }
@@ -467,7 +467,7 @@ function EdgeSiteStudio() {
         return edgeApi.site.upsertMedia({
           code: mediaCode.trim(),
           url: mediaUrl.trim(),
-          alt: parseJsonObject(mediaAlt, "Alt"),
+          alt: parseJsonObject(mediaAlt, "Texte alternatif"),
           productSlug: mediaProductSlug.trim() || null,
           slot: mediaSlot.trim() || null,
           verified: mediaVerified,
@@ -476,19 +476,19 @@ function EdgeSiteStudio() {
       if (section === "pricing" && pricingSlug.trim() && !selectedKey) {
         return edgeApi.site.upsertPricingCopy(
           pricingSlug.trim(),
-          parseJsonObject(editorText, "Pricing copy"),
+          parseJsonObject(editorText, "Textes des tarifs"),
         );
       }
-      if (!entityCfg) throw new Error("Nothing to save in this section");
-      return entityCfg.upsert(parseJsonObject(editorText, "Entity JSON"));
+      if (!entityCfg) throw new Error("Rien à enregistrer dans cette section");
+      return entityCfg.upsert(parseJsonObject(editorText, "Entité (JSON)"));
     },
-    onSuccess: () => noteOk("Saved"),
+    onSuccess: () => noteOk("Enregistré"),
     onError: noteErr,
   });
 
   const transitionMutation = useMutation({
     mutationFn: async (status: string) => {
-      if (!entityCfg || !selectedKey) throw new Error("Select an item first");
+      if (!entityCfg || !selectedKey) throw new Error("Sélectionnez d’abord un élément");
       const row = listQuery.data?.find((r) => entityCfg.keyOf(r) === selectedKey);
       return edgeApi.site.transition(
         entityCfg.entityType,
@@ -496,14 +496,14 @@ function EdgeSiteStudio() {
         status,
       );
     },
-    onSuccess: (_d, status) => noteOk(`Transitioned to ${status}`),
+    onSuccess: (_d, status) => noteOk(`Passé à ${status}`),
     onError: noteErr,
   });
 
   const leadMutation = useMutation({
     mutationFn: async (input: { id: string; status: string }) =>
       edgeApi.site.updateLeadStatus(input.id, input.status),
-    onSuccess: () => noteOk("Lead updated"),
+    onSuccess: () => noteOk("Prospect mis à jour"),
     onError: noteErr,
   });
 
@@ -515,14 +515,14 @@ function EdgeSiteStudio() {
     onSuccess: () => {
       setSelectedKey(null);
       setEditorText("");
-      noteOk("Deleted");
+      noteOk("Supprimé");
     },
     onError: noteErr,
   });
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires platform:site:read (or manage/publish)." />
+      <EdgeForbiddenState description="Nécessite platform:site:read (ou manage/publish)." />
     );
   }
 
@@ -540,12 +540,12 @@ function EdgeSiteStudio() {
 
   return (
     <EdgeStudioShell
-      title="Site studio"
-      description="Corporate site CMS for adge-site — not Marketing GTM. Edit JSON copy and run the publication workflow."
+      title="Espace site"
+      description="CMS du site institutionnel adge-site — pas le marketing. Modifiez les textes JSON et lancez le circuit de publication."
       groups={studioGroups}
       section={section}
       onSectionChange={(id) => setSection(id as Section)}
-      domainLabel="Site CMS"
+      domainLabel="CMS du site"
       actions={
         <>
           {msg ? (
@@ -564,11 +564,10 @@ function EdgeSiteStudio() {
       {section === "overview" ? (
         <section className="space-y-[var(--space-4)]">
           <p className="type-sm text-[var(--text-secondary)]">
-            Corporate site CMS for adge-site — not Marketing GTM. Counts come
-            from live Site APIs only.
+            CMS du site institutionnel adge-site — pas le marketing. Les chiffres proviennent uniquement des API du site en direct.
           </p>
           {overviewCounts.isLoading ? (
-            <EdgeLoadingState label="Loading counts…" />
+            <EdgeLoadingState label="Chargement des chiffres…" />
           ) : overviewCounts.isError ? (
             <EdgeErrorState
               description={errMessage(overviewCounts.error)}
@@ -579,10 +578,10 @@ function EdgeSiteStudio() {
               {(
                 [
                   ["Pages", overviewCounts.data?.pages],
-                  ["Verticals", overviewCounts.data?.products],
-                  ["Nav", overviewCounts.data?.nav],
-                  ["Media", overviewCounts.data?.media],
-                  ["Leads", overviewCounts.data?.leads],
+                  ["Verticales", overviewCounts.data?.products],
+                  ["Nav.", overviewCounts.data?.nav],
+                  ["Médias", overviewCounts.data?.media],
+                  ["Prospects", overviewCounts.data?.leads],
                 ] as const
               ).map(([label, value]) => (
                 <div key={label}>
@@ -593,12 +592,9 @@ function EdgeSiteStudio() {
             </div>
           )}
           <div className="space-y-[var(--space-2)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-3)]">
-            <p className="type-sm font-medium">Locales (en / fr / sw)</p>
+            <p className="type-sm font-medium">Langues (en / fr / sw)</p>
             <p className="type-xs text-[var(--text-muted)]">
-              Entity copy is Localized JSON. English is required; French and
-              Kiswahili are optional until coverage is complete. Edit Localized
-              fields in each section editor — gaps are editorial, not runtime
-              errors (site falls back to EN).
+              Les textes des entités sont du JSON localisé. L’anglais est obligatoire ; le français et le kiswahili sont facultatifs tant que la couverture n’est pas complète. Modifiez les champs localisés dans l’éditeur de chaque section — les manques sont éditoriaux, pas des erreurs d’exécution (le site se replie sur l’anglais).
             </p>
           </div>
         </section>
@@ -607,7 +603,7 @@ function EdgeSiteStudio() {
       {section === "settings" ? (
         <section className="max-w-2xl space-y-[var(--space-4)]">
           {settingsQuery.isLoading ? (
-            <EdgeLoadingState label="Loading settings…" />
+            <EdgeLoadingState label="Chargement des paramètres…" />
           ) : settingsQuery.isError ? (
             <EdgeErrorState
               description={errMessage(settingsQuery.error)}
@@ -616,7 +612,7 @@ function EdgeSiteStudio() {
           ) : (
             <>
               <div className="flex items-center gap-[var(--space-2)]">
-                <span className="type-sm text-[var(--text-muted)]">Status</span>
+                <span className="type-sm text-[var(--text-muted)]">Statut</span>
                 <Badge
                   variant={statusTone(
                     settingsQuery.data?.publicationStatus as string | undefined,
@@ -627,7 +623,7 @@ function EdgeSiteStudio() {
               </div>
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Locales (comma-separated)
+                  Langues (séparées par des virgules)
                 </span>
                 <Input
                   className={fieldControlClass}
@@ -637,7 +633,7 @@ function EdgeSiteStudio() {
               </label>
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Contact JSON
+                  Contact (JSON)
                 </span>
                 <Textarea
                   className={`${fieldControlClass} min-h-28 font-mono type-xs`}
@@ -647,7 +643,7 @@ function EdgeSiteStudio() {
               </label>
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Social links JSON array
+                  Tableau JSON des liens sociaux
                 </span>
                 <Textarea
                   className={`${fieldControlClass} min-h-28 font-mono type-xs`}
@@ -662,7 +658,7 @@ function EdgeSiteStudio() {
                     onClick={() => saveMutation.mutate()}
                     disabled={saveMutation.isPending}
                   >
-                    Save settings
+                    Enregistrer les paramètres
                   </Button>
                   {canPublish && settingsQuery.data?.id ? (
                     <WorkflowButtons
@@ -674,7 +670,7 @@ function EdgeSiteStudio() {
                             String(settingsQuery.data!.id),
                             status,
                           )
-                          .then(() => noteOk(`Transitioned to ${status}`))
+                          .then(() => noteOk(`Passé à ${status}`))
                           .catch(noteErr);
                       }}
                     />
@@ -705,7 +701,7 @@ function EdgeSiteStudio() {
 
         <section className="space-y-[var(--space-3)]">
           {listQuery.isLoading ? (
-            <EdgeLoadingState label="Loading leads…" />
+            <EdgeLoadingState label="Chargement des prospects…" />
           ) : listQuery.isError ? (
             <EdgeErrorState
               description={errMessage(listQuery.error)}
@@ -713,18 +709,18 @@ function EdgeSiteStudio() {
             />
           ) : rows.length === 0 ? (
             <EdgeEmptyState
-              title="No leads"
-              description="Site inbound leads will appear here."
+              title="Aucun prospect"
+              description="Les prospects entrants du site apparaîtront ici."
             />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left type-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                    <th className="py-2 pr-3 font-medium">Email</th>
-                    <th className="py-2 pr-3 font-medium">Intent</th>
-                    <th className="py-2 pr-3 font-medium">Vertical</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
+                    <th className="py-2 pr-3 font-medium">E-mail</th>
+                    <th className="py-2 pr-3 font-medium">Intention</th>
+                    <th className="py-2 pr-3 font-medium">Verticale</th>
+                    <th className="py-2 pr-3 font-medium">Statut</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -749,7 +745,7 @@ function EdgeSiteStudio() {
                               status: e.target.value,
                             })
                           }
-                          aria-label={`Lead status ${String(lead.email ?? "")}`}
+                          aria-label={`Statut du prospect ${String(lead.email ?? "")}`}
                         >
                           {LEAD_STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -773,7 +769,7 @@ function EdgeSiteStudio() {
             <div className="flex flex-wrap items-end gap-[var(--space-2)]">
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Pricing vertical slug
+                  Slug de la verticale (tarifs)
                 </span>
                 <Input
                   className={fieldControlClass}
@@ -795,13 +791,13 @@ function EdgeSiteStudio() {
                       setEditorText(
                         pretty(data ?? { productSlug: slug, copy: {} }),
                       );
-                      setMsg(`Loaded pricing for ${slug}`);
+                      setMsg(`Tarifs chargés pour ${slug}`);
                       setErr(null);
                     })
                     .catch(noteErr);
                 }}
               >
-                Load pricing
+                Charger les tarifs
               </Button>
             </div>
           ) : null}
@@ -825,7 +821,7 @@ function EdgeSiteStudio() {
                 />
               </label>
               <label className="block space-y-1 sm:col-span-2">
-                <span className="type-xs text-[var(--text-muted)]">Alt JSON</span>
+                <span className="type-xs text-[var(--text-muted)]">Texte alternatif (JSON)</span>
                 <Textarea
                   className={`${fieldControlClass} min-h-20 font-mono type-xs`}
                   value={mediaAlt}
@@ -834,7 +830,7 @@ function EdgeSiteStudio() {
               </label>
               <label className="block space-y-1">
                 <span className="type-xs text-[var(--text-muted)]">
-                  Vertical slug
+                  Slug de la verticale
                 </span>
                 <Input
                   className={fieldControlClass}
@@ -843,7 +839,7 @@ function EdgeSiteStudio() {
                 />
               </label>
               <label className="block space-y-1">
-                <span className="type-xs text-[var(--text-muted)]">Slot</span>
+                <span className="type-xs text-[var(--text-muted)]">Emplacement</span>
                 <Input
                   className={fieldControlClass}
                   value={mediaSlot}
@@ -854,7 +850,7 @@ function EdgeSiteStudio() {
                 checked={mediaVerified}
                 onChange={(e) => setMediaVerified(e.target.checked)}
               >
-                Verified
+                Vérifié
               </Checkbox>
               <div className="sm:col-span-2">
                 <Button
@@ -865,7 +861,7 @@ function EdgeSiteStudio() {
                   }}
                   disabled={saveMutation.isPending || !mediaCode || !mediaUrl}
                 >
-                  Create / upsert media
+                  Créer ou mettre à jour un média
                 </Button>
               </div>
               <div className="sm:col-span-2">
@@ -873,7 +869,7 @@ function EdgeSiteStudio() {
                   canManage={canMedia}
                   onUploaded={(url) => {
                     setMediaUrl(url);
-                    setMsg(`R2 upload ready: ${url}`);
+                    setMsg(`Téléversement R2 prêt : ${url}`);
                     setErr(null);
                   }}
                 />
@@ -882,7 +878,7 @@ function EdgeSiteStudio() {
           ) : null}
 
           {listQuery.isLoading ? (
-            <EdgeLoadingState label="Loading…" />
+            <EdgeLoadingState label="Chargement…" />
           ) : listQuery.isError ? (
             <EdgeErrorState
               description={errMessage(listQuery.error)}
@@ -893,8 +889,8 @@ function EdgeSiteStudio() {
               master={
                 rows.length === 0 ? (
                   <EdgeEmptyState
-                    title="No items"
-                    description="Create a record or paste JSON and save it."
+                    title="Aucun élément"
+                    description="Créez un enregistrement ou collez du JSON, puis enregistrez."
                   />
                 ) : (
                   <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)]">
@@ -932,14 +928,13 @@ function EdgeSiteStudio() {
               detail={
                 <div className="space-y-[var(--space-3)]">
                   <p className="type-xs text-[var(--text-muted)]">
-                    JSON editor — Save upserts the object; workflow buttons
-                    transition publication status.
+                    Éditeur JSON — Enregistrer crée ou met à jour l’objet ; les boutons du circuit changent le statut de publication.
                   </p>
                   <Textarea
                     className={`${fieldControlClass} min-h-64 font-mono type-xs`}
                     value={editorText}
                     onChange={(e) => setEditorText(e.target.value)}
-                    aria-label="Entity JSON"
+                    aria-label="Entité (JSON)"
                   />
                   <div className="flex flex-wrap gap-[var(--space-2)]">
                     {(canManage || (section === "media" && canMedia)) && (
@@ -948,7 +943,7 @@ function EdgeSiteStudio() {
                         onClick={() => saveMutation.mutate()}
                         disabled={saveMutation.isPending || !editorText.trim()}
                       >
-                        Save
+                        Enregistrer
                       </Button>
                     )}
                     {canPublish && selectedKey ? (
@@ -971,7 +966,7 @@ function EdgeSiteStudio() {
                         }
                         disabled={deleteMutation.isPending}
                       >
-                        Delete
+                        Supprimer
                       </Button>
                     ) : null}
                     {section === "navigation" && canManage && selected?.id ? (
@@ -986,7 +981,7 @@ function EdgeSiteStudio() {
                         }
                         disabled={deleteMutation.isPending}
                       >
-                        Delete
+                        Supprimer
                       </Button>
                     ) : null}
                   </div>

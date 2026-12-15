@@ -120,18 +120,18 @@ const SECTION_GROUPS: StudioSectionGroup[] = [
   {
     title: "Coordination",
     items: [
-      { id: "overview", label: "Overview" },
-      { id: "journeys", label: "Journeys" },
+      { id: "overview", label: "Vue d’ensemble" },
+      { id: "journeys", label: "Parcours" },
       { id: "workflows", label: "Workflows" },
-      { id: "actions", label: "Action Center" },
-      { id: "approvals", label: "Approvals" },
+      { id: "actions", label: "Centre d’actions" },
+      { id: "approvals", label: "Approbations" },
     ],
   },
   {
-    title: "Signals",
+    title: "Signaux",
     items: [
       { id: "exceptions", label: "Exceptions" },
-      { id: "activity", label: "Activity" },
+      { id: "activity", label: "Activité" },
       { id: "notifications", label: "Notifications" },
     ],
   },
@@ -163,7 +163,7 @@ function CountTile({
     >
       <p className="type-xs text-[var(--text-secondary)]">{label}</p>
       <p className="type-lg font-semibold tabular-nums text-[var(--text-primary)]">
-        {unavailable ? "Unavailable" : value == null ? "—" : value}
+        {unavailable ? "Indisponible" : value == null ? "—" : value}
       </p>
     </div>
   );
@@ -237,21 +237,21 @@ function WorkFilters({
       className="flex flex-wrap items-end gap-[var(--space-2)]"
       data-testid={testId}
       role="search"
-      aria-label="Filter work items"
+      aria-label="Filtrer les éléments de travail"
     >
       <label htmlFor={searchId} className="type-xs text-[var(--text-secondary)]">
-        Search
+        Rechercher
         <input
           id={searchId}
           className={cn(fieldControlClass, "mt-1 min-w-[12rem]")}
           value={q}
           onChange={(e) => onQ(e.target.value)}
-          placeholder="Filter visible rows…"
+          placeholder="Filtrer les lignes visibles…"
           autoComplete="off"
         />
       </label>
       <label htmlFor={statusId} className="type-xs text-[var(--text-secondary)]">
-        Status
+        Statut
         <Select
           id={statusId}
           className={cn(fieldControlClass, "mt-1")}
@@ -270,7 +270,7 @@ function WorkFilters({
           htmlFor={createdId}
           className="type-xs text-[var(--text-secondary)]"
         >
-          Created after
+          Créé après le
           <input
             id={createdId}
             type="date"
@@ -293,8 +293,8 @@ function StageRail({ steps }: { steps: WorkflowStepRecord[] }) {
   if (!steps.length) {
     return (
       <EdgeEmptyState
-        title="No steps returned"
-        description="Authoritative step list is empty for this instance."
+        title="Aucune étape renvoyée"
+        description="La liste d’étapes de référence est vide pour cette instance."
       />
     );
   }
@@ -317,7 +317,7 @@ function StageRail({ steps }: { steps: WorkflowStepRecord[] }) {
               <StatusBadge status={String(s.status)} />
               <span className="font-mono type-xs">{s.stepKey}</span>
               <span className="type-xs text-[var(--text-secondary)]">
-                {s.stepType} · attempts {s.attemptCount}/{s.maxAttempts}
+                {s.stepType} · tentatives {s.attemptCount}/{s.maxAttempts}
               </span>
               {s.errorClass ? (
                 <span className="type-xs text-[var(--danger)]">{s.errorClass}</span>
@@ -789,7 +789,7 @@ export function EdgeWorkHub() {
             reason: input.reason?.trim() || undefined,
           })
         : edgeApi.rejectWorkflowTask(input.id, {
-            reason: input.reason?.trim() || "Rejected from Work Hub",
+            reason: input.reason?.trim() || "Rejeté depuis le centre de tâches",
           }),
     onSuccess: async () => {
       setActingId(null);
@@ -820,12 +820,12 @@ export function EdgeWorkHub() {
       if (target.kind === "subscription") {
         if (!input.approve) {
           throw new Error(
-            "Reject is only supported for change-request approvals — open the subscription record.",
+            "Le rejet n’est possible que pour les approbations de demandes de changement — ouvrez la fiche de l’abonnement.",
           );
         }
         return edgeApi.approveSubscription(target.subscriptionId);
       }
-      throw new Error("Approval row lacks subscription/change identifiers");
+      throw new Error("La ligne d’approbation n’a pas d’identifiant d’abonnement ou de changement");
     },
     onSuccess: async () => {
       setActingId(null);
@@ -841,7 +841,7 @@ export function EdgeWorkHub() {
       input.approve
         ? edgeApi.approveChange(input.id)
         : edgeApi.rejectChange(input.id, {
-            reason: decisionNotes.trim() || "Rejected from Work Hub",
+            reason: decisionNotes.trim() || "Rejeté depuis le centre de tâches",
           }),
     onSuccess: async () => {
       setActingId(null);
@@ -959,7 +959,7 @@ export function EdgeWorkHub() {
   if (!anyAccess) {
     return (
       <div className="ds-page">
-        <EdgeForbiddenState description="No permission to view cross-workspace work queues." />
+        <EdgeForbiddenState description="Aucune permission pour consulter les files de travail inter-espaces." />
       </div>
     );
   }
@@ -967,19 +967,19 @@ export function EdgeWorkHub() {
   return (
     <div className="ds-page" data-testid="edge-work-hub">
       <EdgeStudioShell
-        title="Work Hub"
-        description="Cross-workspace workflows, actions, approvals, exceptions and signals — authoritative domain sources only."
-        domainLabel="Work Hub"
+        title="Centre de tâches"
+        description="Tout ce qui vous attend dans les verticales : approbations, actions, exceptions et alertes."
+        domainLabel="Centre de tâches"
         groups={SECTION_GROUPS}
         section={section}
         onSectionChange={(id) => setSection(id as WorkHubSection)}
         actions={
           <div className="flex flex-wrap gap-[var(--space-2)]">
             <Button asChild variant="outline" size="sm">
-              <Link href="/edge/provisioning/workflows">Workflow studio</Link>
+              <Link href="/edge/provisioning/workflows">Espace workflows</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link href="/edge/operations">Operations</Link>
+              <Link href="/edge/operations">Opérations</Link>
             </Button>
           </div>
         }
@@ -992,17 +992,16 @@ export function EdgeWorkHub() {
                 data-testid="work-switch-banner"
               >
                 <p className="type-sm font-medium">
-                  Workspace switch: {contextSwitchStatus}
+                  Changement d’espace : {contextSwitchStatus}
                 </p>
                 <p className="type-xs text-[var(--text-secondary)]">
-                  Cache invalidation runs during switch — Action Center reflects
-                  this client lifecycle (not a server task).
+                  L’invalidation du cache a lieu pendant le changement — le centre d’actions reflète ce cycle de vie côté client (pas une tâche serveur).
                 </p>
               </div>
             )}
             <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               <CountTile
-                label="Journeys"
+                label="Parcours"
                 value={WORK_JOURNEY_TEMPLATES.length}
                 href={workHubHref("journeys")}
               />
@@ -1013,7 +1012,7 @@ export function EdgeWorkHub() {
                 unavailable={canWorkflowRead && instancesQ.isError}
               />
               <CountTile
-                label="Open actions"
+                label="Actions ouvertes"
                 value={overviewCounts.actions}
                 href={workHubHref("actions")}
                 unavailable={
@@ -1022,7 +1021,7 @@ export function EdgeWorkHub() {
                 }
               />
               <CountTile
-                label="Approvals"
+                label="Approbations"
                 value={overviewCounts.approvals}
                 href={workHubHref("approvals")}
               />
@@ -1032,18 +1031,18 @@ export function EdgeWorkHub() {
                 href={workHubHref("exceptions")}
               />
               <CountTile
-                label="Alerts"
+                label="Alertes"
                 value={overviewCounts.alerts}
                 href={workHubHref("notifications")}
                 unavailable={canAlerts && alertsQ.isError}
               />
             </div>
             <p className="type-sm text-[var(--text-secondary)]">
-              Mode: <strong>{chromeMode}</strong>
+              Mode : <strong>{chromeMode}</strong>
               {activeVerticalId
-                ? ` · vertical ${shortId(activeVerticalId, 12)}`
-                : " · platform-wide dual-mode lists"}
-              . Domain ownership stays with P5–P12 — this hub only coordinates.
+                ? ` · verticale ${shortId(activeVerticalId, 12)}`
+                : " · listes en double mode sur toute la plateforme"}
+              . La responsabilité des domaines reste à P5–P12 — ce centre ne fait que coordonner.
             </p>
           </section>
         ) : null}
@@ -1056,12 +1055,10 @@ export function EdgeWorkHub() {
           >
             <div>
               <h2 id="work-journeys-heading" className="type-sm font-medium">
-                Cross-domain journeys
+                Parcours inter-domaines
               </h2>
               <p className="type-sm text-[var(--text-secondary)]">
-                Templates for monitoring end-to-end processes. Domain services
-                remain authoritative — this hub does not invent orchestration
-                state or fake completion.
+                Modèles de suivi des processus de bout en bout. Les services de domaine restent la référence — ce centre n’invente ni état d’orchestration ni achèvement.
               </p>
             </div>
             <ul className="grid gap-[var(--space-3)] md:grid-cols-2">
@@ -1081,11 +1078,11 @@ export function EdgeWorkHub() {
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button asChild size="sm">
-                      <Link href={j.monitorHref}>Monitor</Link>
+                      <Link href={j.monitorHref}>Surveiller</Link>
                     </Button>
                     {j.startHref ? (
                       <Button asChild size="sm" variant="outline">
-                        <Link href={j.startHref}>Open domain</Link>
+                        <Link href={j.startHref}>Ouvrir le domaine</Link>
                       </Button>
                     ) : null}
                   </div>
@@ -1098,22 +1095,22 @@ export function EdgeWorkHub() {
         {section === "workflows" ? (
           <section className="space-y-[var(--space-4)]" data-testid="work-workflows">
             {!canWorkflowRead ? (
-              <EdgeForbiddenState description="Requires platform:workflow:read." />
+              <EdgeForbiddenState description="Nécessite platform:workflow:read." />
             ) : (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="type-sm text-[var(--text-secondary)]">
-                    Authoritative P7 workflow engine
-                    {scope ? " · scoped by vertical" : " · platform-wide"}{" "}
+                    Moteur de workflow P7 de référence
+                    {scope ? " · limité par verticale" : " · toute la plateforme"}{" "}
                     ·{" "}
                     <Link
                       className="underline"
                       href="/edge/provisioning/workflows?section=instances"
                     >
-                      open studio
+                      ouvrir l’espace
                     </Link>
                   </p>
-                  <DomainChip label="P7 Workflow" />
+                  <DomainChip label="Workflow P7" />
                 </div>
                 <WorkFilters
                   q={filterQ}
@@ -1142,7 +1139,7 @@ export function EdgeWorkHub() {
                   testId="work-workflow-filters"
                 />
                 {instancesQ.isLoading ? (
-                  <EdgeLoadingState label="Loading workflow instances…" />
+                  <EdgeLoadingState label="Chargement des instances de workflow…" />
                 ) : instancesQ.isError ? (
                   <EdgeErrorState
                     error={instancesQ.error}
@@ -1150,18 +1147,18 @@ export function EdgeWorkHub() {
                   />
                 ) : filteredInstances.length === 0 ? (
                   <EdgeEmptyState
-                    title="No workflow instances"
-                    description="Nothing in the recent instance window for this scope/filter."
+                    title="Aucune instance de workflow"
+                    description="Rien dans la fenêtre d’instances récentes pour ce périmètre ou ce filtre."
                   />
                 ) : (
                   <RowTable
                     headers={[
                       "Instance",
                       "Type",
-                      "State",
-                      "Step",
-                      "Correlation",
-                      "Updated",
+                      "État",
+                      "Étape",
+                      "Corrélation",
+                      "Mis à jour",
                       "",
                     ]}
                   >
@@ -1198,13 +1195,13 @@ export function EdgeWorkHub() {
                                 )
                               }
                             >
-                              Stages
+                              Étapes
                             </Button>
                             <Button asChild variant="ghost" size="sm">
                               <Link
                                 href={`/edge/provisioning/workflows/${w.id}`}
                               >
-                                Open
+                                Ouvrir
                               </Link>
                             </Button>
                           </div>
@@ -1226,10 +1223,10 @@ export function EdgeWorkHub() {
                         setListOffset((o) => Math.max(0, o - PAGE_SIZE))
                       }
                     >
-                      Previous
+                      Précédent
                     </Button>
                     <span className="type-xs text-[var(--text-secondary)]">
-                      Offset {listOffset}
+                      Décalage {listOffset}
                     </span>
                     <Button
                       size="sm"
@@ -1237,7 +1234,7 @@ export function EdgeWorkHub() {
                       disabled={filteredInstances.length < PAGE_SIZE}
                       onClick={() => setListOffset((o) => o + PAGE_SIZE)}
                     >
-                      Next
+                      Suivant
                     </Button>
                   </div>
                 ) : null}
@@ -1246,11 +1243,11 @@ export function EdgeWorkHub() {
                     className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-3)]"
                     data-testid="work-workflow-inspector"
                     role="region"
-                    aria-label="Workflow journey inspector"
+                    aria-label="Inspecteur de parcours de workflow"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="type-sm font-medium">
-                        Journey · {shortId(inspectWorkflowId, 12)}
+                        Parcours · {shortId(inspectWorkflowId, 12)}
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {canRetryWorkflow &&
@@ -1265,7 +1262,7 @@ export function EdgeWorkHub() {
                               retryWorkflowMut.mutate(inspectWorkflowId)
                             }
                           >
-                            Retry (authorized)
+                            Relancer (autorisé)
                           </Button>
                         ) : null}
                         <Button
@@ -1273,23 +1270,23 @@ export function EdgeWorkHub() {
                           variant="outline"
                           onClick={() => setInspectWorkflowId(null)}
                         >
-                          Close
+                          Clôturer
                         </Button>
                       </div>
                     </div>
                     {inspectInstance ? (
                       <div className="space-y-1">
                         <p className="type-xs text-[var(--text-secondary)]">
-                          Correlation{" "}
+                          Corrélation{" "}
                           {shortId(inspectInstance.correlationId, 14)}
                           {inspectInstance.subscriptionId
-                            ? ` · subscription ${shortId(inspectInstance.subscriptionId)}`
+                            ? ` · abonnement ${shortId(inspectInstance.subscriptionId)}`
                             : ""}
                           {inspectInstance.provisioningRequestId
-                            ? ` · provisioning ${shortId(inspectInstance.provisioningRequestId)}`
+                            ? ` · provisionnement ${shortId(inspectInstance.provisioningRequestId)}`
                             : ""}
                           {inspectInstance.deadlineAt
-                            ? ` · deadline ${formatWhen(inspectInstance.deadlineAt)}`
+                            ? ` · échéance ${formatWhen(inspectInstance.deadlineAt)}`
                             : ""}
                         </p>
                         {summarizeExecutionContext(
@@ -1299,21 +1296,20 @@ export function EdgeWorkHub() {
                             className="type-xs text-[var(--text-secondary)]"
                             data-testid="work-execution-context"
                           >
-                            Execution context keys:{" "}
+                            Clés du contexte d’exécution :{" "}
                             {summarizeExecutionContext(
                               inspectInstance.executionContext,
                             ).join(", ")}{" "}
-                            (P7 snapshot — not a separate saga API)
+                            (instantané P7 — pas une API de saga distincte)
                           </p>
                         ) : null}
                       </div>
                     ) : null}
                     <p className="type-xs text-[var(--text-secondary)]">
-                      Stages + history from authoritative P7 APIs — no fabricated
-                      progress percentage.
+                      Étapes et historique issus des API P7 de référence — aucun pourcentage d’avancement inventé.
                     </p>
                     {inspectStepsQ.isLoading ? (
-                      <EdgeLoadingState label="Loading stages…" />
+                      <EdgeLoadingState label="Chargement des étapes…" />
                     ) : inspectStepsQ.isError ? (
                       <EdgeErrorState
                         error={inspectStepsQ.error}
@@ -1324,12 +1320,12 @@ export function EdgeWorkHub() {
                     )}
                     <div className="space-y-[var(--space-2)]">
                       <h4 className="type-sm font-medium">
-                        Correlation timeline
+                        Chronologie de corrélation
                       </h4>
                       {inspectHistoryQ.isLoading && inspectStepsQ.isLoading ? (
-                        <EdgeLoadingState label="Loading timeline…" />
+                        <EdgeLoadingState label="Chargement de la chronologie…" />
                       ) : journeyTimeline.length === 0 ? (
-                        <EdgeEmptyState title="No timeline events yet" />
+                        <EdgeEmptyState title="Aucun événement de chronologie pour l’instant" />
                       ) : (
                         <ol
                           className="space-y-[var(--space-2)] border-l border-[var(--border)] pl-[var(--space-3)]"
@@ -1365,30 +1361,29 @@ export function EdgeWorkHub() {
                       className="space-y-[var(--space-2)]"
                       data-testid="work-saga-inspect"
                       role="region"
-                      aria-label="Saga checkpoints and compensations"
+                      aria-label="Points de reprise et compensations de saga"
                     >
                       <h4 className="type-sm font-medium">
-                        Saga inspect (P7 checkpoints / compensations)
+                        Inspection de saga (points de reprise / compensations P7)
                       </h4>
                       <p className="type-xs text-[var(--text-secondary)]">
-                        Authoritative read of existing P7 saga artifacts — not a
-                        second orchestration engine.
+                        Lecture de référence des artefacts de saga P7 existants — pas un second moteur d’orchestration.
                       </p>
                       {inspectCheckpointsQ.isLoading ||
                       inspectCompensationsQ.isLoading ? (
-                        <EdgeLoadingState label="Loading saga artifacts…" />
+                        <EdgeLoadingState label="Chargement des artefacts de saga…" />
                       ) : (
                         <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                           <div>
                             <p className="type-xs font-medium mb-1">
-                              Checkpoints ({inspectCheckpoints.length})
+                              Points de reprise ({inspectCheckpoints.length})
                             </p>
                             {inspectCheckpoints.length === 0 ? (
-                              <EdgeEmptyState title="No checkpoints" />
+                              <EdgeEmptyState title="Aucun point de reprise" />
                             ) : (
                               <RowTable
-                                caption="Workflow checkpoints"
-                                headers={["Seq", "Step", "Created"]}
+                                caption="Points de reprise de workflow"
+                                headers={["N°", "Étape", "Créé"]}
                               >
                                 {inspectCheckpoints.slice(0, 12).map((c) => (
                                   <tr key={c.id}>
@@ -1411,11 +1406,11 @@ export function EdgeWorkHub() {
                               Compensations ({inspectCompensations.length})
                             </p>
                             {inspectCompensations.length === 0 ? (
-                              <EdgeEmptyState title="No compensations" />
+                              <EdgeEmptyState title="Aucune compensation" />
                             ) : (
                               <RowTable
-                                caption="Workflow compensations"
-                                headers={["Handler", "Status", "Order"]}
+                                caption="Compensations de workflow"
+                                headers={["Handler", "Statut", "Ordre"]}
                               >
                                 {inspectCompensations.slice(0, 12).map((c) => (
                                   <tr key={c.id}>
@@ -1452,15 +1447,15 @@ export function EdgeWorkHub() {
                 ) : null}
                 <div className="space-y-[var(--space-2)]">
                   <div className="flex items-center gap-2">
-                    <h3 className="type-sm font-medium">Dead letters</h3>
+                    <h3 className="type-sm font-medium">Lettres mortes</h3>
                     <DomainChip label="P7 DLQ" />
                   </div>
                   {deadLettersQ.isLoading ? (
-                    <EdgeLoadingState label="Loading dead letters…" />
+                    <EdgeLoadingState label="Chargement des lettres mortes…" />
                   ) : deadLetters.length === 0 ? (
-                    <EdgeEmptyState title="No dead letters" />
+                    <EdgeEmptyState title="Aucune lettre morte" />
                   ) : (
-                    <RowTable headers={["Id", "Status", "Detail"]}>
+                    <RowTable headers={["ID", "Statut", "Détail"]}>
                       {deadLetters.slice(0, 15).map((row, i) => {
                         const r = row as Record<string, unknown>;
                         return (
@@ -1512,16 +1507,16 @@ export function EdgeWorkHub() {
             <div
               className="flex flex-wrap gap-2"
               role="group"
-              aria-label="Assignment filter"
+              aria-label="Filtre d’affectation"
               data-testid="work-assignment-filter"
             >
               {(
                 [
-                  ["ALL", "All tasks"],
-                  ["MINE", "My tasks"],
-                  ["UNASSIGNED", "Unassigned"],
-                  ["TEAM", "Team assigned"],
-                  ["OVERDUE", "Overdue"],
+                  ["ALL", "Toutes les tâches"],
+                  ["MINE", "Mes tâches"],
+                  ["UNASSIGNED", "Non affecté"],
+                  ["TEAM", "Équipe affectée"],
+                  ["OVERDUE", "En retard"],
                 ] as const
               ).map(([id, label]) => (
                 <Button
@@ -1536,9 +1531,7 @@ export function EdgeWorkHub() {
               ))}
             </div>
             <p className="type-xs text-[var(--text-secondary)]">
-              Team queue uses P9 <code>assigned_team</code>. Formal on-call
-              escalation membership remains in Operations · On-call — not a
-              second escalation engine.
+              La file d’équipe utilise P9 <code>assigned_team</code>. L’appartenance formelle aux astreintes reste dans Opérations · Astreinte — pas un second moteur d’escalade.
             </p>
             {(isContextSwitching || contextSwitchStatus === "error") && (
               <div
@@ -1546,26 +1539,25 @@ export function EdgeWorkHub() {
                 data-testid="work-action-switch"
               >
                 <p className="type-sm font-medium">
-                  Client action · workspace switch ({contextSwitchStatus})
+                  Action client · changement d’espace ({contextSwitchStatus})
                 </p>
                 <p className="type-xs text-[var(--text-secondary)]">
-                  Not a persisted server task. Wait for synchronizing → idle, or
-                  retry from the workspace switcher on error.
+                  Pas une tâche serveur persistée. Attendez le passage de « synchronisation » à « inactif », ou réessayez depuis le sélecteur d’espace en cas d’erreur.
                 </p>
               </div>
             )}
             {!canOpsTasks && !canWorkflowTask ? (
-              <EdgeForbiddenState description="Requires ops or workflow task read." />
+              <EdgeForbiddenState description="Nécessite la lecture des tâches opérationnelles ou de workflow." />
             ) : (
               <>
                 <div className="space-y-[var(--space-2)]">
                   <div className="flex items-center gap-2">
-                    <h3 className="type-sm font-medium">Operational tasks</h3>
-                    <DomainChip label="P9 Ops" />
+                    <h3 className="type-sm font-medium">Tâches opérationnelles</h3>
+                    <DomainChip label="Opérations P9" />
                   </div>
                   {!canOpsTasks ? (
                     <p className="type-xs text-[var(--text-secondary)]">
-                      No ops task permission.
+                      Aucune permission sur les tâches opérationnelles.
                     </p>
                   ) : opsTasksQ.isLoading ? (
                     <EdgeLoadingState />
@@ -1575,16 +1567,16 @@ export function EdgeWorkHub() {
                       onRetry={() => void opsTasksQ.refetch()}
                     />
                   ) : openOpsTasks.length === 0 ? (
-                    <EdgeEmptyState title="No open operational tasks" />
+                    <EdgeEmptyState title="Aucune tâche opérationnelle ouverte" />
                   ) : (
                     <RowTable
                       headers={[
-                        "Title",
-                        "Status",
-                        "Priority",
-                        "Assignee",
-                        "Team",
-                        "Due",
+                        "Titre",
+                        "Statut",
+                        "Priorité",
+                        "Responsable",
+                        "Équipe",
+                        "Échéance",
                         "",
                       ]}
                     >
@@ -1600,7 +1592,7 @@ export function EdgeWorkHub() {
                             {t.priority ?? "—"}
                           </td>
                           <td className="px-[var(--space-3)] py-[var(--space-2)] type-xs">
-                            {t.assignedTo ?? "Unassigned"}
+                            {t.assignedTo ?? "Non affecté"}
                           </td>
                           <td className="px-[var(--space-3)] py-[var(--space-2)] type-xs">
                             {t.assignedTeam ?? "—"}
@@ -1611,7 +1603,7 @@ export function EdgeWorkHub() {
                           <td className="px-[var(--space-3)] py-[var(--space-2)]">
                             <Button asChild variant="ghost" size="sm">
                               <Link href="/edge/operations?section=tasks">
-                                Open
+                                Ouvrir
                               </Link>
                             </Button>
                           </td>
@@ -1622,12 +1614,12 @@ export function EdgeWorkHub() {
                 </div>
                 <div className="space-y-[var(--space-2)]">
                   <div className="flex items-center gap-2">
-                    <h3 className="type-sm font-medium">Workflow human tasks</h3>
-                    <DomainChip label="P7 Tasks" />
+                    <h3 className="type-sm font-medium">Tâches humaines de workflow</h3>
+                    <DomainChip label="Tâches P7" />
                   </div>
                   {!canWorkflowTask ? (
                     <p className="type-xs text-[var(--text-secondary)]">
-                      No workflow task permission.
+                      Aucune permission sur les tâches de workflow.
                     </p>
                   ) : workflowTasksQ.isLoading ? (
                     <EdgeLoadingState />
@@ -1637,10 +1629,10 @@ export function EdgeWorkHub() {
                       onRetry={() => void workflowTasksQ.refetch()}
                     />
                   ) : openWorkflowTasks.length === 0 ? (
-                    <EdgeEmptyState title="No open workflow tasks" />
+                    <EdgeEmptyState title="Aucune tâche de workflow ouverte" />
                   ) : (
                     <RowTable
-                      headers={["Task", "Type", "Status", "Assignee", "Due", ""]}
+                      headers={["Tâche", "Type", "Statut", "Responsable", "Échéance", ""]}
                     >
                       {openWorkflowTasks.map((t) => (
                         <tr key={t.id}>
@@ -1654,7 +1646,7 @@ export function EdgeWorkHub() {
                             <StatusBadge status={String(t.status)} />
                           </td>
                           <td className="px-[var(--space-3)] py-[var(--space-2)] type-xs">
-                            {t.assignee ?? "Unassigned"}
+                            {t.assignee ?? "Non affecté"}
                           </td>
                           <td className="px-[var(--space-3)] py-[var(--space-2)] type-xs">
                             {formatWhen(t.dueAt)}
@@ -1679,14 +1671,14 @@ export function EdgeWorkHub() {
                                     });
                                   }}
                                 >
-                                  Claim
+                                  Prendre
                                 </Button>
                               ) : null}
                               <Button asChild variant="ghost" size="sm">
                                 <Link
                                   href={`/edge/provisioning/workflows/tasks/${t.id}`}
                                 >
-                                  Open
+                                  Ouvrir
                                 </Link>
                               </Button>
                             </div>
@@ -1707,17 +1699,16 @@ export function EdgeWorkHub() {
         {section === "approvals" ? (
           <section className="space-y-[var(--space-4)]" data-testid="work-approvals">
             <p className="type-sm text-[var(--text-secondary)]">
-              Approval Center aggregates domain inboxes. Decisions call each
-              domain&apos;s authoritative API — no local-only approve.
+              Le centre d’approbation regroupe les boîtes de chaque domaine. Les décisions appellent l’API de référence de chaque domaine — aucune approbation purement locale.
             </p>
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Sales approvals</h3>
-                <DomainChip label="P4/P5 Sales" />
+                <h3 className="type-sm font-medium">Approbations commerciales</h3>
+                <DomainChip label="Ventes P4/P5" />
               </div>
               {!canSalesApprovals ? (
                 <p className="type-xs text-[var(--text-secondary)]">
-                  No sales approvals permission.
+                  Aucune permission sur les approbations commerciales.
                 </p>
               ) : salesApprovalsQ.isLoading ? (
                 <EdgeLoadingState />
@@ -1727,11 +1718,11 @@ export function EdgeWorkHub() {
                   onRetry={() => void salesApprovalsQ.refetch()}
                 />
               ) : salesApprovals.length === 0 ? (
-                <EdgeEmptyState title="No pending sales approvals" />
+                <EdgeEmptyState title="Aucune approbation commerciale en attente" />
               ) : (
                 <>
                   <label className="block type-xs text-[var(--text-secondary)]">
-                    Decision notes
+                    Notes de décision
                     <textarea
                       className="mt-1 w-full rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-2 type-sm"
                       rows={2}
@@ -1741,7 +1732,7 @@ export function EdgeWorkHub() {
                     />
                   </label>
                   <RowTable
-                    headers={["Id", "Subject", "Requester", "Created", ""]}
+                    headers={["ID", "Sujet", "Demandeur", "Créé", ""]}
                   >
                     {salesApprovals.map((a) => (
                       <tr key={a.id}>
@@ -1780,7 +1771,7 @@ export function EdgeWorkHub() {
                                 >
                                   {actingId === a.id && decideSales.isPending
                                     ? "…"
-                                    : "Approve"}
+                                    : "Approuver"}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -1794,7 +1785,7 @@ export function EdgeWorkHub() {
                                     });
                                   }}
                                 >
-                                  Reject
+                                  Rejeter
                                 </Button>
                               </>
                             ) : null}
@@ -1812,17 +1803,17 @@ export function EdgeWorkHub() {
 
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Workflow approval tasks</h3>
-                <DomainChip label="P7 Tasks" />
+                <h3 className="type-sm font-medium">Tâches d’approbation de workflow</h3>
+                <DomainChip label="Tâches P7" />
               </div>
               {!canWorkflowTask ? (
                 <p className="type-xs text-[var(--text-secondary)]">
-                  No workflow task permission.
+                  Aucune permission sur les tâches de workflow.
                 </p>
               ) : pendingApprovalTasks.length === 0 ? (
-                <EdgeEmptyState title="No pending workflow approvals" />
+                <EdgeEmptyState title="Aucune approbation de workflow en attente" />
               ) : (
-                <RowTable headers={["Task", "Permission", "Status", ""]}>
+                <RowTable headers={["Tâche", "Permission", "Statut", ""]}>
                   {pendingApprovalTasks.map((t) => (
                     <tr key={t.id}>
                       <td className="px-[var(--space-3)] py-[var(--space-2)] font-mono type-xs">
@@ -1840,7 +1831,7 @@ export function EdgeWorkHub() {
                             <Link
                               href={`/edge/provisioning/workflows/tasks/${t.id}`}
                             >
-                              Open
+                              Ouvrir
                             </Link>
                           </Button>
                           {canApproveWorkflowTask ? (
@@ -1857,7 +1848,7 @@ export function EdgeWorkHub() {
                                   });
                                 }}
                               >
-                                Approve
+                                Approuver
                               </Button>
                               <Button
                                 size="sm"
@@ -1872,7 +1863,7 @@ export function EdgeWorkHub() {
                                   });
                                 }}
                               >
-                                Reject
+                                Rejeter
                               </Button>
                             </>
                           ) : null}
@@ -1889,12 +1880,12 @@ export function EdgeWorkHub() {
 
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Subscription approvals</h3>
-                <DomainChip label="P5 Subscriptions" />
+                <h3 className="type-sm font-medium">Approbations d’abonnement</h3>
+                <DomainChip label="Abonnements P5" />
               </div>
               {!canSubApprovals ? (
                 <p className="type-xs text-[var(--text-secondary)]">
-                  No subscription approvals permission.
+                  Aucune permission sur les approbations d’abonnement.
                 </p>
               ) : subApprovalsQ.isLoading ? (
                 <EdgeLoadingState />
@@ -1904,10 +1895,10 @@ export function EdgeWorkHub() {
                   onRetry={() => void subApprovalsQ.refetch()}
                 />
               ) : subApprovals.length === 0 ? (
-                <EdgeEmptyState title="No subscription approvals returned" />
+                <EdgeEmptyState title="Aucune approbation d’abonnement renvoyée" />
               ) : (
                 <RowTable
-                  headers={["Id", "Type", "Subscription", "Change", "Status", ""]}
+                  headers={["ID", "Type", "Abonnement", "Changement", "Statut", ""]}
                 >
                   {subApprovals.slice(0, 20).map((r) => {
                     const target = resolveSubscriptionApprovalTarget(r);
@@ -1956,7 +1947,7 @@ export function EdgeWorkHub() {
                                     });
                                   }}
                                 >
-                                  Approve
+                                  Approuver
                                 </Button>
                                 {target.kind === "change" ? (
                                   <Button
@@ -1971,7 +1962,7 @@ export function EdgeWorkHub() {
                                       });
                                     }}
                                   >
-                                    Reject
+                                    Rejeter
                                   </Button>
                                 ) : null}
                               </>
@@ -1990,19 +1981,19 @@ export function EdgeWorkHub() {
 
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Ops change approvals</h3>
-                <DomainChip label="P9 Changes" />
+                <h3 className="type-sm font-medium">Approbations de changements opérationnels</h3>
+                <DomainChip label="Changements P9" />
               </div>
               {!canOpsChanges ? (
                 <p className="type-xs text-[var(--text-secondary)]">
-                  No operations changes permission.
+                  Aucune permission sur les changements opérationnels.
                 </p>
               ) : opsChangesQ.isLoading ? (
                 <EdgeLoadingState />
               ) : opsChanges.length === 0 ? (
-                <EdgeEmptyState title="No pending ops change approvals" />
+                <EdgeEmptyState title="Aucune approbation de changement opérationnel en attente" />
               ) : (
-                <RowTable headers={["Id", "Title", "Status", ""]}>
+                <RowTable headers={["ID", "Titre", "Statut", ""]}>
                   {opsChanges.map((c) => (
                     <tr key={c.id}>
                       <td className="px-[var(--space-3)] py-[var(--space-2)] font-mono type-xs">
@@ -2034,7 +2025,7 @@ export function EdgeWorkHub() {
                                   });
                                 }}
                               >
-                                Approve
+                                Approuver
                               </Button>
                               <Button
                                 size="sm"
@@ -2048,7 +2039,7 @@ export function EdgeWorkHub() {
                                   });
                                 }}
                               >
-                                Reject
+                                Rejeter
                               </Button>
                             </>
                           ) : null}
@@ -2068,8 +2059,7 @@ export function EdgeWorkHub() {
         {section === "exceptions" ? (
           <section className="space-y-[var(--space-4)]" data-testid="work-exceptions">
             <p className="type-sm text-[var(--text-secondary)]">
-              Exceptions stay owned by their domain. Closing UI rows does not
-              clear unresolved failures — use authoritative recovery operations.
+              Les exceptions restent la responsabilité de leur domaine. Fermer des lignes dans l’interface n’efface pas les échecs non résolus — utilisez les opérations de reprise de référence.
             </p>
             <div className="flex flex-wrap gap-2">
               {canFlagOpsExceptions ? (
@@ -2079,7 +2069,7 @@ export function EdgeWorkHub() {
                   disabled={flagExpiredOps.isPending}
                   onClick={() => flagExpiredOps.mutate()}
                 >
-                  Flag expired ops exceptions
+                  Signaler les exceptions opérationnelles expirées
                 </Button>
               ) : null}
               {canExpireTenantExceptions ? (
@@ -2089,7 +2079,7 @@ export function EdgeWorkHub() {
                   disabled={expireTenantExc.isPending}
                   onClick={() => expireTenantExc.mutate()}
                 >
-                  Expire due tenant exceptions
+                  Faire expirer les exceptions de locataire échues
                 </Button>
               ) : null}
             </div>
@@ -2100,19 +2090,19 @@ export function EdgeWorkHub() {
             )}
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Recovery operations</h3>
-                <DomainChip label="P9 Recovery" />
+                <h3 className="type-sm font-medium">Opérations de reprise</h3>
+                <DomainChip label="Reprise P9" />
               </div>
               {!canRecoveryRead ? (
-                <p className="type-xs text-[var(--text-secondary)]">No access</p>
+                <p className="type-xs text-[var(--text-secondary)]">Pas d’accès</p>
               ) : recoveryQ.isLoading ? (
                 <EdgeLoadingState />
               ) : recoveryOps.length === 0 ? (
-                <EdgeEmptyState title="No recovery operations in scope" />
+                <EdgeEmptyState title="Aucune opération de reprise dans ce périmètre" />
               ) : (
                 <RowTable
-                  caption="Recovery operations"
-                  headers={["Id", "Status", "Detail", ""]}
+                  caption="Opérations de reprise"
+                  headers={["ID", "Statut", "Détail", ""]}
                 >
                   {recoveryOps.slice(0, 20).map((r, i) => (
                     <tr key={String(r.id ?? i)}>
@@ -2128,7 +2118,7 @@ export function EdgeWorkHub() {
                       <td className="px-[var(--space-3)] py-[var(--space-2)]">
                         <Button asChild variant="ghost" size="sm">
                           <Link href="/edge/operations?section=recovery">
-                            Open
+                            Ouvrir
                           </Link>
                         </Button>
                       </td>
@@ -2139,11 +2129,11 @@ export function EdgeWorkHub() {
             </div>
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Operational exceptions</h3>
-                <DomainChip label="P9 Ops" />
+                <h3 className="type-sm font-medium">Exceptions opérationnelles</h3>
+                <DomainChip label="Opérations P9" />
               </div>
               {!canOpsExceptions ? (
-                <p className="type-xs text-[var(--text-secondary)]">No access</p>
+                <p className="type-xs text-[var(--text-secondary)]">Pas d’accès</p>
               ) : opsExceptionsQ.isLoading ? (
                 <EdgeLoadingState />
               ) : opsExceptionsQ.isError ? (
@@ -2153,9 +2143,9 @@ export function EdgeWorkHub() {
                 />
               ) : opsExceptions.filter((e) => isOpenWorkStatus(e.status))
                   .length === 0 ? (
-                <EdgeEmptyState title="No open operational exceptions" />
+                <EdgeEmptyState title="Aucune exception opérationnelle ouverte" />
               ) : (
-                <RowTable headers={["Title", "Status", "Owner", "Expires", ""]}>
+                <RowTable headers={["Titre", "Statut", "Responsable", "Expire le", ""]}>
                   {opsExceptions
                     .filter((e) => isOpenWorkStatus(e.status))
                     .map((e) => (
@@ -2175,7 +2165,7 @@ export function EdgeWorkHub() {
                         <td className="px-[var(--space-3)] py-[var(--space-2)]">
                           <Button asChild variant="ghost" size="sm">
                             <Link href="/edge/operations?section=risks">
-                              Open
+                              Ouvrir
                             </Link>
                           </Button>
                         </td>
@@ -2186,19 +2176,19 @@ export function EdgeWorkHub() {
             </div>
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Tenant exceptions</h3>
+                <h3 className="type-sm font-medium">Exceptions de locataire</h3>
                 <DomainChip label="P8 TM" />
               </div>
               {!canTenantExceptions ? (
-                <p className="type-xs text-[var(--text-secondary)]">No access</p>
+                <p className="type-xs text-[var(--text-secondary)]">Pas d’accès</p>
               ) : tenantExceptionsQ.isLoading ? (
                 <EdgeLoadingState />
               ) : tenantExceptions.filter((e) =>
                   isOpenWorkStatus(String(e.status)),
                 ).length === 0 ? (
-                <EdgeEmptyState title="No open tenant exceptions" />
+                <EdgeEmptyState title="Aucune exception de locataire ouverte" />
               ) : (
-                <RowTable headers={["Type", "Status", "Tenant", ""]}>
+                <RowTable headers={["Type", "Statut", "Locataire", ""]}>
                   {tenantExceptions
                     .filter((e) => isOpenWorkStatus(String(e.status)))
                     .map((e) => (
@@ -2215,7 +2205,7 @@ export function EdgeWorkHub() {
                         <td className="px-[var(--space-3)] py-[var(--space-2)]">
                           <Button asChild variant="ghost" size="sm">
                             <Link href="/edge/tenants?section=exceptions">
-                              Open
+                              Ouvrir
                             </Link>
                           </Button>
                         </td>
@@ -2228,20 +2218,20 @@ export function EdgeWorkHub() {
               <div className="space-y-[var(--space-2)]">
                 <div className="flex items-center gap-2">
                   <h3 className="type-sm font-medium">
-                    Billing reconciliation exceptions
+                    Exceptions de rapprochement de facturation
                   </h3>
-                  <DomainChip label="P6 Recon · platform" />
+                  <DomainChip label="Rapprochement P6 · plateforme" />
                 </div>
                 {!canRecon ? (
-                  <p className="type-xs text-[var(--text-secondary)]">No access</p>
+                  <p className="type-xs text-[var(--text-secondary)]">Pas d’accès</p>
                 ) : reconExceptionsQ.isLoading ? (
                   <EdgeLoadingState />
                 ) : reconExceptions.length === 0 ? (
-                  <EdgeEmptyState title="No open recon exceptions" />
+                  <EdgeEmptyState title="Aucune exception de rapprochement ouverte" />
                 ) : (
                   <RowTable
-                    caption="Billing reconciliation exceptions"
-                    headers={["Id", "Status", ""]}
+                    caption="Exceptions de rapprochement de facturation"
+                    headers={["ID", "Statut", ""]}
                   >
                     {reconExceptions.slice(0, 20).map((r, i) => {
                       const id = String(r.id ?? "");
@@ -2257,7 +2247,7 @@ export function EdgeWorkHub() {
                             <div className="flex flex-wrap gap-1">
                               <Button asChild variant="ghost" size="sm">
                                 <Link href="/edge/billing?section=reconciliation">
-                                  Open
+                                  Ouvrir
                                 </Link>
                               </Button>
                               {canResolveRecon && id ? (
@@ -2267,7 +2257,7 @@ export function EdgeWorkHub() {
                                   disabled={resolveReconExc.isPending}
                                   onClick={() => resolveReconExc.mutate(id)}
                                 >
-                                  Resolve
+                                  Résoudre
                                 </Button>
                               ) : null}
                             </div>
@@ -2283,8 +2273,7 @@ export function EdgeWorkHub() {
               </div>
             ) : (
               <p className="type-xs text-[var(--text-secondary)]">
-                Billing recon exceptions are platform-wide (no vertical column) —
-                switch to Global Console to inspect them.
+                Les exceptions de rapprochement de facturation couvrent toute la plateforme (sans colonne verticale) — passez à la console globale pour les examiner.
               </p>
             )}
           </section>
@@ -2293,15 +2282,14 @@ export function EdgeWorkHub() {
         {section === "activity" ? (
           <section className="space-y-[var(--space-4)]" data-testid="work-activity">
             <div className="flex items-center gap-2">
-              <h3 className="type-sm font-medium">Security audit events</h3>
-              <DomainChip label="P12 Audit" />
+              <h3 className="type-sm font-medium">Événements d’audit de sécurité</h3>
+              <DomainChip label="Audit P12" />
             </div>
             <p className="type-xs text-[var(--text-secondary)]">
-              Projection of security audit — not a complete business activity
-              ledger. Tenant activity remains on tenant detail records.
+              Projection de l’audit de sécurité — pas un registre complet de l’activité métier. L’activité des locataires reste sur leurs fiches détaillées.
             </p>
             {!canAudit ? (
-              <EdgeForbiddenState description="Requires audit:read." />
+              <EdgeForbiddenState description="Nécessite audit:read." />
             ) : auditQ.isLoading ? (
               <EdgeLoadingState />
             ) : auditQ.isError ? (
@@ -2310,9 +2298,9 @@ export function EdgeWorkHub() {
                 onRetry={() => void auditQ.refetch()}
               />
             ) : auditRows.length === 0 ? (
-              <EdgeEmptyState title="No audit events in scope" />
+              <EdgeEmptyState title="Aucun événement d’audit dans ce périmètre" />
             ) : (
-              <RowTable headers={["When", "Type", "Actor", ""]}>
+              <RowTable headers={["Quand", "Type", "Acteur", ""]}>
                 {auditRows.slice(0, 40).map((row, i) => (
                   <tr key={String(row.id ?? i)}>
                     <td className="px-[var(--space-3)] py-[var(--space-2)] type-xs">
@@ -2344,18 +2332,15 @@ export function EdgeWorkHub() {
             data-testid="work-notifications"
           >
             <p className="type-sm text-[var(--text-secondary)]">
-              Edge Notification Center uses operational alerts + delivery log
-              (P9). Acknowledge updates the ops alert lifecycle. Customer
-              accounts and identity inbox actions remain managed by the
-              applicable Business Backend, outside Edge administrator management.
+              Le centre de notifications Edge utilise les alertes opérationnelles et le journal d’envoi (P9). « Prendre en compte » met à jour le cycle de vie de l’alerte. Les comptes clients et les actions de la boîte d’identité restent gérés par le backend métier concerné, hors de la gestion des administrateurs Edge.
             </p>
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Operational alerts</h3>
-                <DomainChip label="P9 Alerts" />
+                <h3 className="type-sm font-medium">Alertes opérationnelles</h3>
+                <DomainChip label="Alertes P9" />
               </div>
               {!canAlerts ? (
-                <EdgeForbiddenState description="Requires platform:operations:alerts:read." />
+                <EdgeForbiddenState description="Nécessite platform:operations:alerts:read." />
               ) : alertsQ.isLoading ? (
                 <EdgeLoadingState />
               ) : alertsQ.isError ? (
@@ -2364,9 +2349,9 @@ export function EdgeWorkHub() {
                   onRetry={() => void alertsQ.refetch()}
                 />
               ) : alerts.length === 0 ? (
-                <EdgeEmptyState title="No open alerts in scope" />
+                <EdgeEmptyState title="Aucune alerte ouverte dans ce périmètre" />
               ) : (
-                <RowTable headers={["Title", "Severity", "Status", ""]}>
+                <RowTable headers={["Titre", "Gravité", "Statut", ""]}>
                   {alerts.map((a) => (
                     <tr key={a.id}>
                       <td className="px-[var(--space-3)] py-[var(--space-2)]">
@@ -2396,7 +2381,7 @@ export function EdgeWorkHub() {
                                 acknowledgeAlertMut.mutate(a.id);
                               }}
                             >
-                              Acknowledge
+                              Prendre en compte
                             </Button>
                           ) : null}
                           <Button asChild variant="ghost" size="sm">
@@ -2409,7 +2394,7 @@ export function EdgeWorkHub() {
                                 serviceId: a.serviceId,
                               })}
                             >
-                              Open
+                              Ouvrir
                             </Link>
                           </Button>
                         </div>
@@ -2424,15 +2409,14 @@ export function EdgeWorkHub() {
             </div>
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center gap-2">
-                <h3 className="type-sm font-medium">Notification deliveries</h3>
-                <DomainChip label="P9 Delivery" />
+                <h3 className="type-sm font-medium">Envois de notifications</h3>
+                <DomainChip label="Envois P9" />
               </div>
               <p className="type-xs text-[var(--text-secondary)]">
-                Delivery states come from the operations notification log —
-                created/queued/sent/failed as returned by the API.
+                Les états d’envoi proviennent du journal des notifications des opérations — créé/en file/envoyé/échoué tels que renvoyés par l’API.
               </p>
               {!canNotifDelivery ? (
-                <p className="type-xs text-[var(--text-secondary)]">No access</p>
+                <p className="type-xs text-[var(--text-secondary)]">Pas d’accès</p>
               ) : deliveriesQ.isLoading ? (
                 <EdgeLoadingState />
               ) : deliveriesQ.isError ? (
@@ -2441,9 +2425,9 @@ export function EdgeWorkHub() {
                   onRetry={() => void deliveriesQ.refetch()}
                 />
               ) : deliveries.length === 0 ? (
-                <EdgeEmptyState title="No delivery rows" />
+                <EdgeEmptyState title="Aucune ligne d’envoi" />
               ) : (
-                <RowTable headers={["Id", "Channel", "Status", ""]}>
+                <RowTable headers={["ID", "Canal", "Statut", ""]}>
                   {deliveries.slice(0, 25).map((d, i) => (
                     <tr key={String(d.id ?? i)}>
                       <td className="px-[var(--space-3)] py-[var(--space-2)] font-mono type-xs">
@@ -2458,7 +2442,7 @@ export function EdgeWorkHub() {
                       <td className="px-[var(--space-3)] py-[var(--space-2)]">
                         <Button asChild variant="ghost" size="sm">
                           <Link href="/edge/operations?section=notifications">
-                            Ops log
+                            Journal des opérations
                           </Link>
                         </Button>
                       </td>

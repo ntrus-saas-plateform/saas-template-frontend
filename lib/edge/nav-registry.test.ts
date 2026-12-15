@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  EDGE_DOMAINS,
   EDGE_NAV_GROUPS,
   EDGE_WORKSPACE_GROUPS,
+  edgeCommandNavItems,
+  edgeDomainHref,
+  navPathname,
   EDGE_WORKSPACE_NAV,
   filterCreateActions,
   isNavHrefActive,
@@ -10,30 +14,57 @@ import {
 } from "@/lib/edge/nav-registry";
 
 describe("nav-registry UX-01 IA", () => {
-  it("exposes distinct Global Console section titles", () => {
+  it("groups the global console into management domains", () => {
     const titles = EDGE_NAV_GROUPS.map((g) => g.title);
-    expect(titles).toEqual(
-      expect.arrayContaining([
-        "Ecosystem",
-        "Product & Market",
-        "Commercial Ecosystem",
-        "Tenant Ecosystem",
-        "Platform Operations",
-        "Platform Governance",
-      ]),
-    );
-    const gov = EDGE_NAV_GROUPS.find((g) => g.title === "Platform Governance");
-    expect(gov?.items.some((i) => i.id === "design-system")).toBe(true);
+    expect(titles).toEqual([
+      "Vue d’ensemble",
+      "Centre de tâches",
+      "Portefeuille",
+      "Mise sur le marché",
+      "Clients",
+      "Locataires",
+      "Plateforme",
+      "Gouvernance",
+    ]);
+    // Design system is a developer tool: command menu only, not the sidebar.
+    const sidebar = EDGE_NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id));
+    expect(sidebar).not.toContain("design-system");
+    expect(edgeCommandNavItems().some((i) => i.id === "design-system")).toBe(true);
   });
 
-  it("keeps provisioning hierarchical (not one flat mega-group)", () => {
-    const prov = EDGE_NAV_GROUPS.filter((g) =>
-      g.title.startsWith("Provisioning"),
+  it("places every page in exactly one domain (no scattered twins)", () => {
+    const routes = EDGE_DOMAINS.flatMap((d) =>
+      d.steps.flatMap((s) => s.items.map((i) => navPathname(i.href))),
     );
-    expect(prov.length).toBeGreaterThanOrEqual(3);
-    const hrefs = prov.flatMap((g) => g.items.map((i) => i.href));
-    expect(hrefs).toContain("/edge/provisioning/registry");
-    expect(hrefs).toContain("/edge/provisioning/readiness");
+    expect(new Set(routes).size).toBe(routes.length);
+    for (const route of [
+      "/edge/provisioning/registry",
+      "/edge/provisioning/readiness",
+      "/edge/readiness",
+      "/edge/customers",
+      "/edge/provisioning-requests",
+      "/edge/operations",
+    ]) {
+      expect(routes).toContain(route);
+    }
+  });
+
+  it("opens each domain from its hub, listed first in its group", () => {
+    for (const domain of EDGE_DOMAINS) {
+      const group = EDGE_NAV_GROUPS.find((g) => g.title === domain.title);
+      expect(group?.items[0]).toMatchObject({
+        hub: true,
+        label: domain.title,
+        href: edgeDomainHref(domain.id),
+      });
+      expect(domain.steps.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("orders platform pages by flow step", () => {
+    const platform = EDGE_NAV_GROUPS.find((g) => g.title === "Plateforme")!;
+    const steps = [...new Set(platform.items.map((i) => i.subgroup).filter(Boolean))];
+    expect(steps).toEqual(["Modéliser", "Exécuter", "Garantir", "Surveiller"]);
   });
 
   it("workspace nav resolves product href with vertical id", () => {
@@ -91,11 +122,11 @@ describe("nav-registry UX-01 IA", () => {
     const titles = EDGE_WORKSPACE_GROUPS.map((g) => g.title);
     expect(titles).toEqual(
       expect.arrayContaining([
-        "Workspace",
-        "WS · Customers & growth",
-        "WS · Commercial",
-        "WS · Tenants & delivery",
-        "WS · Admin",
+        "Espace de travail",
+        "Clients et croissance",
+        "Commercial",
+        "Locataires",
+        "Administration",
       ]),
     );
     expect(EDGE_WORKSPACE_NAV.some((i) => i.id === "ws-provisioning")).toBe(

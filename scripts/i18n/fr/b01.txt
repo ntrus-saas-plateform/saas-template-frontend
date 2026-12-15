@@ -1,0 +1,408 @@
+422|Enregistrer la fréquence
+423|Échéanciers et taxes
+424|Sélectionner un compte de facturation
+425|Sélectionner un compte commercial…
+426|Sélectionner une facture
+427|Sélectionner une facture (facultatif)
+428|Sélectionner une intention de paiement
+429|Sélectionner un abonnement
+430|Frais de mise en service
+431|Lancez un paiement. Seuls les paiements réussis comptent comme encaissés.
+432|Abonnement
+433|ID de l’abonnement
+434|Abonnements →
+435|Juridictions fiscales
+436|Indisponible
+437|Prix unitaire
+438|Créer ou mettre à jour la partie
+439|Annuler la facture
+440|Motif de l’annulation
+443|indisponible
+444|· Montant
+445|· Dû
+446|· Payé
+447|· Total
+448|· politique
+449|· par défaut
+450|Factures, paiements, avoirs et jetons de moyens de paiement du compte. Les intentions en attente ne sont jamais présentées comme encaissées.
+451|Portail de facturation
+452|Compte de facturation
+453|Les données de carte restent chez le prestataire de paiement ; Edge ne conserve que sa référence.
+454|Choisissez un compte de facturation
+455|Expérience de facturation client
+456|Les avoirs émis réduisent le solde sans inventer de remboursement.
+457|Les factures émises pour ce compte apparaîtront ici.
+458|Chargement du portail…
+459|Aucun moyen de paiement
+460|Aucun paiement
+461|Solde dû
+462|Moyens de paiement
+463|Moyens de paiement (tokenisés)
+464|Les données du portail concernent un seul compte de facturation.
+465|Échec du chargement du portail
+466|Sélectionner un compte…
+467|Les intentions réussies et en attente sont listées avec leur statut réel.
+468|· dû
+469|← Retour aux opérations de facturation
+470|. Les transitions sont imposées par la machine à états du backend — seules les cibles autorisées sont listées.
+471|Ajouter une liaison backend
+472|Ajouter une version
+473|Toutes / non précisé
+474|Appliquer la transition
+475|Application…
+476|Backend
+477|Backends
+478|Liez ce produit à un backend métier. Le pilotage des endpoints du BB se fait dans
+479|Type de liaison
+480|Capacités
+481|Capacité
+482|Classification
+483|Commercial
+484|Disponibilité commerciale
+485|Compatibilité
+486|Composition
+487|Créez une version avant d’évaluer la préparation ou de publier.
+488|Créer la liaison
+489|Créer la version
+490|Actuel :
+491|Version par défaut
+492|Modifier
+493|Modifier la verticale
+494|Évaluer
+495|Évaluez la préparation à la publication d’une version produit, puis consultez les résultats sur le tableau de préparation.
+496|Évaluation…
+497|Impossible de charger la verticale
+498|Préparation G11
+499|Justification
+500|Transition de cycle de vie appliquée.
+501|Chargement de l’espace verticale…
+502|Gérer les backends
+503|Associer une capacité
+504|Associez les capacités techniques pour que l’évaluation de préparation réussisse les contrôles de capacités requises.
+505|Slug marketing (démarrage)
+506|Aucune liaison backend
+507|Aucune association de capacité
+508|Aucune ligne de compatibilité
+509|Aucune transition possible depuis
+510|Aucune version
+511|Ouvrir le tableau de préparation
+512|Les fiches produit PreferApi utilisent metadata.marketingSlug
+513|Matrice de compatibilité du produit (PUT /products/:id/compatibilities).
+514|Version produit
+515|Publier
+516|Publier la version
+517|Publication…
+518|Préparation :
+519|Enregistrez une liaison backend métier PRIMARY avant publication lorsque le profil de préparation l’exige.
+520|Type de livraison
+521|Enregistrer la verticale
+522|Sélectionner
+523|Sélectionnez un backend.
+524|Sélectionnez une capacité.
+525|Sélectionnez une version de verticale à évaluer.
+526|Sélectionnez une version de verticale à publier.
+527|Sélectionner une version…
+528|Sélectionné
+529|Sélectionner…
+530|Description courte
+531|Statut et justification
+532|Cible
+533|ID de la cible
+534|L’ID de la cible est obligatoire.
+535|Statut cible
+536|Type de cible
+537|Statut technique
+538|UUID ou code
+539|Créez ou mettez à jour une cible (backend, contrat, plateforme) avant les étapes de publication qui l’exigent.
+540|Enregistrer la compatibilité
+541|Enregistrer l’association
+542|Version
+543|Publication de la version et de la verticale demandée.
+544|La version est obligatoire.
+545|Version passée à
+546|Versions
+547|Contrôle des verticales
+548|Détails de la verticale
+549|Type de verticale
+550|Verticale mise à jour.
+551|Version de la verticale publiée.
+552|Voir le profil technique
+553|Vous n’avez pas la permission de modifier le cycle de vie de cette verticale.
+554|Vous n’avez pas la permission de modifier cette verticale.
+555|Vous n’avez pas la permission de consulter cette verticale.
+556|toutes les versions
+557|Ouverture de l’espace verticale…
+558|Disponibles uniquement
+559|Créez une verticale ou ajustez le filtre de statut.
+560|Impossible de charger les verticales
+561|Filtrer par statut de verticale
+562|Catalogue global
+563|Pilotez et révisez les verticales. Chaque verticale est le périmètre d’identité métier ; son cycle de vie, sa configuration technique, ses marchés, sa préparation et ses backends se gèrent ici.
+564|Marchés
+565|Nouvelle verticale
+566|Aucune verticale
+567|Ouvrir
+568|Préparation
+569|Statut :
+570|Catalogue des verticales
+571|Espace verticales
+572|Vous n’avez pas la permission de consulter le catalogue des verticales.
+573|Facultatif, ex. NAICS
+574|Le statut est obligatoire.
+575|hors ligne, code-barres, gps
+577|doit être un tableau JSON
+578|doit être un objet JSON
+579|· droits accordés :
+580|· non satisfaits :
+581|— sélectionnez une verticale ci-dessus (ou entrez dans un espace de travail).
+582|: évalué
+583|Un pack regroupe des capacités d’une verticale en une offre vendable.
+584|Espace de travail de la verticale active
+585|Ajouter une entrée
+586|Ajouter une entrée de prix
+587|Ajouter une source
+588|Module complémentaire
+589|ID du module complémentaire
+590|Le module complémentaire et le plan sont obligatoires.
+591|Type de module complémentaire
+592|Modules complémentaires
+593|Les modules complémentaires appartiennent à une verticale et ne peuvent pas la dépasser.
+594|Méthode d’agrégation
+595|Fenêtre d’agrégation
+596|Niveau d’approbation requis
+597|Les matrices d’approbation restent vides tant que la gouvernance tarifaire ne les a pas définies.
+598|Matrice d’approbation
+599|Score d’attractivité
+600|Attributs
+601|Découverte, Évaluation, Décision
+602|Montant de base
+603|Plan de base
+604|Taxonomie de lancement
+605|Acheteur, Champion, Décideur économique
+606|Échec du chargement des comités d’achat
+607|Comités d’achat et parcours
+608|Capacité et quota
+609|Offre de capacité
+610|Offres du catalogue
+611|Vue catalogue
+612|Séparés par des virgules
+613|Libellés de rôles séparés par des virgules
+614|UUID de segments séparés par des virgules
+615|Noms d’étapes séparés par des virgules
+616|Séparés par des virgules, ex. livraison, analytique
+617|Écosystème commercial
+618|Identité commerciale et technique de cet espace de travail.
+619|Les cartes d’achat commerciales restent vides tant que le marketing de la verticale ne les a pas définies.
+620|Article commercial
+621|Code du comité
+622|Nom du comité
+623|Terminer le projet
+624|Terminé depuis la console
+625|Composants
+626|La configuration a échoué
+627|Configurateur
+628|Créer un ICP
+629|Créer un module complémentaire
+630|Créer un comité d’achat
+631|Créer un parcours de décision
+632|Créer une politique de remise
+633|Créer une politique d’éligibilité
+634|Créer un modèle entreprise
+635|Créer un marché
+636|Créer un pack
+637|Créer un persona
+638|Créer un plan
+639|Créer une grille tarifaire
+640|Créer un modèle de tarification
+641|Créer une unité de tarification
+642|Créer un pack de solutions
+643|Créer une métrique d’usage
+644|Créer une proposition de valeur
+645|La devise est obligatoire. Les montants sont en précision décimale — saisissez uniquement des décisions commerciales validées, jamais de tarifs inventés.
+646|Problème du client
+647|Chaîne décimale
+648|Chaîne décimale, ex. 15
+649|Pouvoir de décision
+650|Échec du parcours de décision
+651|Décision :
+652|Dédoublonnage
+653|Dédoublonnage requis
+654|Mode de déploiement
+655|Le profil de déploiement est requis pour la préparation. Entreprise se négocie — ce n’est pas automatiquement On-Premise.
+656|Calcul déterministe uniquement — ne crée ni facture ni abonnement.
+657|Contrôle d’éligibilité déterministe. N’accorde jamais de droits et ne crée pas d’abonnement.
+658|Règles d’éligibilité déterministes — n’inventez jamais de périmètres ni de modes de déploiement.
+659|Différenciation
+660|Politiques de remise
+661|Échec de la politique de remise
+662|Type de remise
+664|Modifier les métadonnées de démarrage du module
+665|Modifier les métadonnées de démarrage du pack
+666|Politiques d’éligibilité
+667|Vue catalogue vide
+669|Entrez dans un espace de travail ou sélectionnez une verticale.
+670|Saisissez uniquement des montants commerciaux validés — jamais de tarifs inventés.
+671|Entreprise
+672|Entreprise est un modèle commercial négocié — pas automatiquement On-Premise.
+673|Entrées et sources de prix
+674|Évaluer la configuration
+675|Résultat attendu
+676|Impossible d’ajouter l’entrée de prix
+677|Impossible de créer l’ICP
+678|Impossible de créer le module complémentaire
+679|Impossible de créer la politique d’éligibilité
+680|Impossible de créer le modèle entreprise
+681|Impossible de créer le marché
+682|Impossible de créer le pack
+683|Impossible de créer le persona
+684|Impossible de créer le plan
+685|Impossible de créer la grille tarifaire
+686|Impossible de créer l’unité de tarification
+687|Impossible de créer la proposition de valeur
+688|Impossible d’évaluer la préparation
+689|Impossible de lier le module au plan
+690|Impossible de lier la capacité
+691|Impossible de publier le module complémentaire
+692|Impossible de publier le modèle entreprise
+693|Impossible de publier le pack
+694|Alimenté uniquement par des décisions tarifaires approuvées.
+695|Score d’adéquation
+697|Les grilles tarifaires géographiques restent vides tant qu’aucune décision tarifaire locale n’est enregistrée.
+698|Périmètre géographique
+699|Méta de démarrage
+700|Assistant d’offre guidé
+701|Hypothèse
+702|ICP
+703|Les profils de clients idéaux sont propres à une verticale et versionnés.
+704|Type d’inclusion
+705|Niveau d’influence
+706|Non valide
+707|JSON des règles non valide
+708|JSON des scores non valide
+709|Type d’article
+710|Objet JSON, ex. {"allowedGeographicScopes":["EU"]}
+711|Objet JSON, ex. {"tier":"PREMIUM"}
+712|Objet JSON, ex. {"uptime":"99.9"}
+713|Code du parcours
+714|Nom du parcours
+715|Limites
+716|Lier le module
+717|Lier le module au plan
+718|Lier la capacité
+719|Lier au plan
+720|Capacités et quotas liés
+721|Liste les segments de marché, profils métier et modèles opérationnels à partir des données de marché publiées du plan de contrôle Edge.
+722|Chargement de l’espace commercial…
+724|Configuration manuelle
+725|Marché
+726|ID du marché
+727|ID du segment de marché
+728|Les marchés restent vides tant qu’aucune étude n’est enregistrée. Un TAM/SAM inconnu reste inconnu.
+729|Montant maximum
+730|Pourcentage maximum
+731|Intégré au scoring
+732|Métadonnées JSON (profileSlugs, slug, marketingCode…)
+733|Les métadonnées doivent être un JSON valide
+734|Méthodologie
+735|Code de la métrique
+736|Nom de la métrique
+737|Mode
+738|Code du modèle
+739|Nom du modèle
+740|Type de modèle
+741|NEEDS_RESEARCH (par défaut)
+742|NEEDS_RESEARCH rend la grille tarifaire non publiable tant que les prix ne sont pas étudiés (étape G11).
+743|Besoins
+744|Besoins et mode
+745|Conditions négociables
+746|Aucun ICP
+747|Aucun module complémentaire
+748|Aucun module complémentaire pour cette verticale.
+749|Aucune capacité liée pour l’instant.
+750|Aucun plan commercial
+751|Aucun comité ni parcours
+752|Aucune politique de remise
+753|Aucune politique d’éligibilité
+754|Aucun modèle entreprise
+755|Aucune entrée pour l’instant — la publication est bloquée tant qu’il n’y en a pas.
+756|Aucun marché pour l’instant
+757|Aucun modèle ni métrique d’usage
+758|Aucune offre ne correspond encore à ces filtres.
+759|Aucun persona
+760|Aucune grille tarifaire
+761|Aucune unité de tarification
+762|Aucun segment pour cette verticale
+763|Aucun pack de solutions
+764|Aucun abonnement créé
+765|Aucune proposition de valeur
+766|Conditions non négociables
+767|Aucun
+768|Limite numérique
+769|Limite numérique du quota
+771|Offre
+772|ID de l’offre
+773|L’offre et la capacité sont obligatoires.
+774|Type d’offre
+775|Échec de l’assistant d’offre
+776|Une vue unique des verticales, marchés, ventes, abonnements et facturation. Le pipeline est présenté à part du revenu.
+777|Modèles opérationnels
+778|Tableau JSON facultatif, ex. [{"maxPercent":10,"actorTier":"AE"}]
+779|Objet JSON facultatif, ex. {"baseFee":100,"includedUnits":10}
+780|Objet JSON facultatif, ex. {"companySize":"50-200"}
+781|Objet JSON facultatif, ex. {"painPoints":["inventory"]}
+782|Objet JSON facultatif, ex. {"priority":0.8}
+783|UUID facultatif de l’offre cible
+784|Segment de marché facultatif
+785|Réf. du responsable
+786|ID de capacité P1
+787|Pack
+788|Type de pack
+789|Pack :
+790|Packs
+791|Personas
+792|Les personas sont des modèles de rôle, pas des contacts CRM.
+793|Plan
+794|ID du plan
+795|Niveau du plan
+796|Plan :
+797|Plans
+798|Les plans sont propres à chaque verticale. La publication exige la préparation commerciale.
+799|Les politiques restent vides tant que la gouvernance du catalogue ne les a pas définies.
+800|Énoncé de positionnement
+801|Énoncés de positionnement liés à la verticale. Les affirmations chiffrées exigent des preuves.
+802|Aperçu
+803|Grille tarifaire
+804|La grille tarifaire, l’article commercial et le montant décimal sont obligatoires.
+805|Source de prix
+806|Tarification
+807|Échec du modèle de tarification
+808|Modèles de tarification et métriques d’usage
+809|Aperçu de la tarification
+810|Unité de tarification
+811|Unités de tarification
+812|Profil :
+813|Profils
+814|Code du projet
+815|Solution proposée
+816|Les affirmations en % exigent des preuves côté API
+818|Préparation
+819|Score de préparation
+820|Recommandation uniquement — n’accorde pas de droits et ne crée pas d’abonnement.
+821|Enregistrer le marché
+822|Nécessite les permissions du catalogue commercial.
+823|Étude
+824|Échec du projet d’étude
+825|Projets d’étude
+826|Question d’étude
+827|Résultat :
+828|Libellé du rôle
+829|Le libellé du rôle est obligatoire.
+830|Règles
+831|Les règles doivent être un objet JSON
+832|Lancer l’assistant
+833|Profil de SLA
+835|Enregistrer
+836|Périmètre
+837|Limité à la verticale active
+838|Évaluer le segment
+839|Scoring

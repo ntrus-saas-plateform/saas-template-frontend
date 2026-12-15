@@ -33,26 +33,26 @@ import { useEdgePlatform } from "@/providers/edge-platform-provider";
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 type TabId = "registry" | "create";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "registry", label: "Registry" },
-  { id: "create", label: "Register BB" },
+  { id: "registry", label: "Registre" },
+  { id: "create", label: "Enregistrer un BB" },
 ];
 
 const BB_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const BB_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Directory", itemIds: ["registry"] },
-  { title: "Onboarding", itemIds: ["create"] },
+  { title: "Annuaire", itemIds: ["registry"] },
+  { title: "Intégration", itemIds: ["create"] },
 ];
 
 export default function EdgeBackendsPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading backends studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace backends…" />}>
       <EdgeBackendsStudio />
     </Suspense>
   );
@@ -174,14 +174,14 @@ function EdgeBackendsStudio() {
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires platform:backends:read." />
+      <EdgeForbiddenState description="Nécessite platform:backends:read." />
     );
   }
 
   return (
     <EdgeStudioShell
-      title="Business Backends"
-      description="Registry of BB systems that Edge verticals can bind to. Registration ≠ connectivity ≠ compatibility evaluation. Live handshake/exchanges: Vertical Control."
+      title="Backends métier"
+      description="Backends métier auxquels les verticales peuvent se connecter. L’enregistrement ne connecte pas le backend : vérifiez la connectivité dans Contrôle des verticales."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -189,11 +189,11 @@ function EdgeBackendsStudio() {
       actions={
         <>
           <Button asChild variant="outline" size="sm">
-            <Link href="/edge/catalog">Catalog</Link>
+            <Link href="/edge/catalog">Catalogue</Link>
           </Button>
           <Button asChild size="sm">
             <Link href="/edge/provisioning/product-controls">
-              Product Control
+              Contrôle produit
             </Link>
           </Button>
         </>
@@ -210,9 +210,9 @@ function EdgeBackendsStudio() {
           ) : null}
           {query.isSuccess && !query.data.length ? (
             <EdgeEmptyState
-              title="No backends registered"
-              description="Register the Business Backend that Edge will provision tenants into."
-              actionLabel={canManage ? "Register BB" : undefined}
+              title="Aucun backend enregistré"
+              description="Enregistrez le backend métier dans lequel Edge provisionnera les locataires."
+              actionLabel={canManage ? "Enregistrer un BB" : undefined}
               onAction={canManage ? () => setTab("create") : undefined}
             />
           ) : null}
@@ -221,13 +221,13 @@ function EdgeBackendsStudio() {
               <FilterBar
                 search={search}
                 onSearchChange={setSearch}
-                searchPlaceholder="Search backends by name, code, type…"
+                searchPlaceholder="Rechercher des backends par nom, code, type…"
                 chips={[
                   ...(lifecycleFilter
                     ? [
                         {
                           id: "lifecycle",
-                          label: `Lifecycle: ${lifecycleFilter}`,
+                          label: `Cycle de vie : ${lifecycleFilter}`,
                           onRemove: () => setLifecycleFilter(null),
                         },
                       ]
@@ -249,9 +249,9 @@ function EdgeBackendsStudio() {
                       onChange={(e) =>
                         setLifecycleFilter(e.target.value || null)
                       }
-                      aria-label="Filter by lifecycle"
+                      aria-label="Filtrer par cycle de vie"
                     >
-                      <option value="">All lifecycles</option>
+                      <option value="">Tous les cycles de vie</option>
                       {lifecycleOptions.map((s) => (
                         <option key={s} value={s}>
                           {s}
@@ -263,9 +263,9 @@ function EdgeBackendsStudio() {
               />
               {filteredBackends.length === 0 ? (
                 <EdgeEmptyState
-                  title="No backends match filters"
-                  description="Clear search or lifecycle filter to see the full registry."
-                  actionLabel="Clear filters"
+                  title="Aucun backend ne correspond aux filtres"
+                  description="Effacez la recherche ou le filtre de cycle de vie pour voir tout le registre."
+                  actionLabel="Effacer les filtres"
                   onAction={() => {
                     setSearch("");
                     setLifecycleFilter(null);
@@ -307,7 +307,7 @@ function EdgeBackendsStudio() {
       {tab === "create" && canManage ? (
         <EdgePermissionGate permission="platform:backends:manage">
           <div className="max-w-xl space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-            <h2 className="type-md font-semibold">Register Business Backend</h2>
+            <h2 className="type-md font-semibold">Enregistrer un backend métier</h2>
             <Button
               size="sm"
               onClick={() => {
@@ -316,7 +316,7 @@ function EdgeBackendsStudio() {
               }}
               data-testid="backend-open"
             >
-              Register Business Backend
+              Enregistrer un backend métier
             </Button>
           </div>
         </EdgePermissionGate>
@@ -329,24 +329,24 @@ function EdgeBackendsStudio() {
         <EdgeFormModal
           open={registerOpen}
           onOpenChange={setRegisterOpen}
-          title="Register Business Backend"
+          title="Enregistrer un backend métier"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!code.trim() || !name.trim()) {
-              setFormError("Code and name are required.");
+              setFormError("Le code et le nom sont obligatoires.");
               return;
             }
             createMutation.mutate();
           }}
           submitting={createMutation.isPending}
-          submitLabel="Register backend"
+          submitLabel="Enregistrer le backend"
           error={formError}
           size="md"
           testId="backend-form"
           validateStep={(index) => {
             if (index !== 0) return true;
             if (!code.trim() || !name.trim()) {
-              return "Code and name are required.";
+              return "Le code et le nom sont obligatoires.";
             }
             return true;
           }}
@@ -364,11 +364,11 @@ function EdgeBackendsStudio() {
                       required
                     />
                   </Field>
-                  <Field label="Name" required>
+                  <Field label="Nom" required>
                     <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Okapi Business Backend"
+                      placeholder="Backend métier Okapi"
                       required
                     />
                   </Field>
@@ -390,10 +390,10 @@ function EdgeBackendsStudio() {
             },
             {
               id: "details",
-              label: "Details",
+              label: "Détails",
               content: (
                 <>
-                  <Field label="Lifecycle">
+                  <Field label="Cycle de vie">
                     <Select
                       value={lifecycleStatus}
                       onChange={(e) => setLifecycleStatus(e.target.value)}
@@ -405,8 +405,8 @@ function EdgeBackendsStudio() {
                     </Select>
                   </Field>
                   <Field
-                    label="Deployment modes"
-                    hint="Comma-separated (e.g. SHARED_SAAS, DEDICATED)"
+                    label="Modes de déploiement"
+                    hint="Séparés par des virgules (ex. SHARED_SAAS, DEDICATED)"
                   >
                     <Input
                       value={deploymentModes}
@@ -415,8 +415,8 @@ function EdgeBackendsStudio() {
                     />
                   </Field>
                   <Field
-                    label="Supported protocols"
-                    hint="Comma-separated (e.g. HTTPS, WEBHOOK, GRPC)"
+                    label="Protocoles pris en charge"
+                    hint="Séparés par des virgules (ex. HTTPS, WEBHOOK, GRPC)"
                   >
                     <Input
                       value={supportedProtocols}
@@ -425,8 +425,8 @@ function EdgeBackendsStudio() {
                     />
                   </Field>
                   <Field
-                    label="Supported API versions"
-                    hint="Comma-separated version tags"
+                    label="Versions d’API prises en charge"
+                    hint="Étiquettes de version séparées par des virgules"
                   >
                     <Input
                       value={supportedApiVersions}

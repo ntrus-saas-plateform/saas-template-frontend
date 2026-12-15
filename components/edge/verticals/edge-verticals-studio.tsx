@@ -40,7 +40,7 @@ import type { EdgeVertical } from "@/types/edge";
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function verticalLabel(v: EdgeVertical) {
@@ -164,8 +164,8 @@ function slugify(input: string) {
 }
 
 const LIST_TABS = [
-  { id: "registry", label: "Registry" },
-  { id: "create", label: "Create" },
+  { id: "registry", label: "Registre" },
+  { id: "create", label: "Créer" },
 ] as const;
 
 type ListTabId = (typeof LIST_TABS)[number]["id"];
@@ -173,13 +173,13 @@ type ListTabId = (typeof LIST_TABS)[number]["id"];
 const LIST_SECTION_IDS = LIST_TABS.map((t) => t.id) as ListTabId[];
 
 const LIST_STUDIO_GROUPS: { title: string; itemIds: ListTabId[] }[] = [
-  { title: "Registry", itemIds: ["registry"] },
-  { title: "Create", itemIds: ["create"] },
+  { title: "Registre", itemIds: ["registry"] },
+  { title: "Créer", itemIds: ["create"] },
 ];
 
 export function EdgeVerticalsListStudio() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading verticals studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace verticales…" />}>
       <EdgeVerticalsListInner />
     </Suspense>
   );
@@ -303,28 +303,28 @@ function EdgeVerticalsListInner() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:verticals:read." />
+      <EdgeForbiddenState description="Nécessite platform:verticals:read." />
     );
   }
 
   return (
     <EdgeStudioShell
-      title="Verticals studio"
-      description="Create, activate, and administer industry workspaces. Technical configuration and Business Backend control are managed in the vertical studio."
+      title="Espace verticales"
+      description="Créez, activez et administrez des espaces sectoriels. La configuration technique et le contrôle des backends métier se gèrent dans l’espace verticales."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as ListTabId)}
       actions={
         <div className="flex flex-wrap gap-[var(--space-2)]">
           <Button asChild variant="outline">
-            <Link href="/edge/catalog">Vertical catalog</Link>
+            <Link href="/edge/catalog">Catalogue des verticales</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/edge/backends">Backends (BB)</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/edge/provisioning/product-controls">
-              Vertical Control
+              Contrôle des verticales
             </Link>
           </Button>
         </div>
@@ -336,13 +336,13 @@ function EdgeVerticalsListInner() {
           <FilterBar
             search={search}
             onSearchChange={setSearch}
-            searchPlaceholder="Search code or name…"
+            searchPlaceholder="Rechercher par code ou nom…"
             chips={
               status
                 ? [
                     {
                       id: "status",
-                      label: `Status: ${status}`,
+                      label: `Statut : ${status}`,
                       onRemove: () => setStatus(""),
                     },
                   ]
@@ -362,9 +362,9 @@ function EdgeVerticalsListInner() {
                   className={`${fieldControlClass} max-w-[14rem]`}
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  aria-label="Filter verticals by status"
+                  aria-label="Filtrer les verticales par statut"
                 >
-                  <option value="">All statuses</option>
+                  <option value="">Tous les statuts</option>
                   {[
                     "DRAFT",
                     "CONFIGURING",
@@ -386,7 +386,7 @@ function EdgeVerticalsListInner() {
                   onClick={() => void query.refetch()}
                   disabled={query.isFetching}
                 >
-                  Refresh
+                  Actualiser
                 </Button>
               </>
             }
@@ -401,9 +401,9 @@ function EdgeVerticalsListInner() {
           ) : null}
           {query.isSuccess && !query.data.length ? (
             <EdgeEmptyState
-              title="No verticals"
-              description="Create a vertical to start administering industry workspaces."
-              actionLabel={canCreate ? "Create vertical" : undefined}
+              title="Aucune verticale"
+              description="Créez une verticale pour commencer à administrer des espaces sectoriels."
+              actionLabel={canCreate ? "Créer une verticale" : undefined}
               onAction={canCreate ? () => setTab("create") : undefined}
             />
           ) : null}
@@ -441,7 +441,7 @@ function EdgeVerticalsListInner() {
       {tab === "create" && canCreate ? (
         <div className="max-w-xl space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
           <h2 className="type-md font-semibold text-[var(--text-primary)]">
-            Create vertical
+            Créer une verticale
           </h2>
           <label className="block space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
@@ -460,7 +460,7 @@ function EdgeVerticalsListInner() {
           </label>
           <label className="block space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Display name
+              Nom affiché
             </span>
             <input
               className={fieldControlClass}
@@ -471,7 +471,7 @@ function EdgeVerticalsListInner() {
                   setSlug(slugify(e.target.value));
                 }
               }}
-              placeholder="Pharmacy"
+              placeholder="Pharmacie"
               required
             />
           </label>
@@ -534,7 +534,7 @@ function EdgeVerticalsListInner() {
             }}
             data-testid="vertical-create-open"
           >
-            Create vertical
+            Créer une verticale
           </Button>
         </div>
       ) : null}
@@ -543,17 +543,17 @@ function EdgeVerticalsListInner() {
         <EdgeFormModal
           open={createOpen}
           onOpenChange={setCreateOpen}
-          title="Create vertical"
+          title="Créer une verticale"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!code.trim() || !displayName.trim()) {
-              setFormError("Code and display name are required.");
+              setFormError("Le code et le nom affiché sont obligatoires.");
               return;
             }
             createMutation.mutate();
           }}
           submitting={createMutation.isPending}
-          submitLabel="Create vertical"
+          submitLabel="Créer une verticale"
           error={formError}
           testId="vertical-create-form"
         >
@@ -574,7 +574,7 @@ function EdgeVerticalsListInner() {
           </label>
           <label className="block space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Display name
+              Nom affiché
             </span>
             <input
               className={fieldControlClass}
@@ -585,7 +585,7 @@ function EdgeVerticalsListInner() {
                   setSlug(slugify(e.target.value));
                 }
               }}
-              placeholder="Pharmacy"
+              placeholder="Pharmacie"
               required
             />
           </label>
@@ -656,27 +656,27 @@ type DetailTabId =
   | "history";
 
 const DETAIL_TABS: { id: DetailTabId; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "lifecycle", label: "Lifecycle" },
-  { id: "products", label: "Vertical profile" },
-  { id: "classification", label: "Sectors & profiles" },
-  { id: "memberships", label: "Memberships" },
+  { id: "overview", label: "Vue d’ensemble" },
+  { id: "lifecycle", label: "Cycle de vie" },
+  { id: "products", label: "Profil de la verticale" },
+  { id: "classification", label: "Secteurs et profils" },
+  { id: "memberships", label: "Appartenances" },
   { id: "configuration", label: "Configuration" },
-  { id: "history", label: "History" },
+  { id: "history", label: "Historique" },
 ];
 
 const DETAIL_SECTION_IDS = DETAIL_TABS.map((t) => t.id) as DetailTabId[];
 
 const DETAIL_STUDIO_GROUPS: { title: string; itemIds: DetailTabId[] }[] = [
-  { title: "Overview", itemIds: ["overview"] },
-  { title: "Lifecycle", itemIds: ["lifecycle"] },
-  { title: "Registry", itemIds: ["products", "classification", "memberships"] },
-  { title: "Governance", itemIds: ["configuration", "history"] },
+  { title: "Vue d’ensemble", itemIds: ["overview"] },
+  { title: "Cycle de vie", itemIds: ["lifecycle"] },
+  { title: "Registre", itemIds: ["products", "classification", "memberships"] },
+  { title: "Gouvernance", itemIds: ["configuration", "history"] },
 ];
 
 export function EdgeVerticalDetailStudio({ verticalId }: { verticalId: string }) {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading vertical studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace verticale…" />}>
       <EdgeVerticalDetailStudioInner verticalId={verticalId} />
     </Suspense>
   );
@@ -927,7 +927,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
       }),
     onSuccess: async () => {
       setActionErr(null);
-      setActionMsg("Vertical updated.");
+      setActionMsg("Verticale mise à jour.");
       setEditOpen(false);
       await invalidateVertical();
     },
@@ -945,7 +945,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     onSuccess: async () => {
       setInviteAdminId("");
       setActionErr(null);
-      setActionMsg("Membership invitation created.");
+      setActionMsg("Invitation d’appartenance créée.");
       setInviteOpen(false);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "verticals", verticalId, "memberships"],
@@ -972,7 +972,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     },
     onSuccess: async (_res, vars) => {
       setActionErr(null);
-      setActionMsg(`Membership ${vars.action} succeeded.`);
+      setActionMsg(`Appartenance ${vars.action} succeeded.`);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "verticals", verticalId, "memberships"],
       });
@@ -993,7 +993,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     },
     onSuccess: async () => {
       setActionErr(null);
-      setActionMsg("Configuration draft saved.");
+      setActionMsg("Brouillon de configuration enregistré.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "verticals", verticalId, "configuration"],
       });
@@ -1026,26 +1026,26 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     ) {
       items.push({
         id: "activate",
-        label: "Activate",
+        label: "Activer",
         permission: "platform:verticals:activate",
       });
     }
     if (status === "ACTIVE") {
       items.push({
         id: "suspend",
-        label: "Suspend",
+        label: "Suspendre",
         permission: "platform:verticals:suspend",
         needsReason: true,
       });
       items.push({
         id: "deactivate",
-        label: "Deactivate",
+        label: "Désactiver",
         permission: "platform:verticals:suspend",
         needsReason: true,
       });
       items.push({
         id: "deprecate",
-        label: "Deprecate",
+        label: "Déprécier",
         permission: "platform:verticals:suspend",
         needsReason: true,
       });
@@ -1053,14 +1053,14 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     if (status === "SUSPENDED") {
       items.push({
         id: "reinstate",
-        label: "Reinstate",
+        label: "Réintégrer",
         permission: "platform:verticals:activate",
       });
     }
     if (status === "DEPRECATED" || status === "DEACTIVATED") {
       items.push({
         id: "retire",
-        label: "Retire",
+        label: "Retirer",
         permission: "platform:verticals:suspend",
         needsReason: true,
       });
@@ -1068,7 +1068,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
     if (status === "RETIRED") {
       items.push({
         id: "archive",
-        label: "Archive",
+        label: "Archiver",
         permission: "platform:verticals:suspend",
         needsReason: true,
       });
@@ -1096,7 +1096,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:verticals:read." />
+      <EdgeForbiddenState description="Nécessite platform:verticals:read." />
     );
   }
 
@@ -1135,17 +1135,17 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                 onClick={() => void switchWorkspace(verticalId)}
               >
                 {activeVerticalId === verticalId
-                  ? "Workspace active"
-                  : "Enter workspace"}
+                  ? "Espace actif"
+                  : "Entrer dans l’espace"}
               </Button>
               <Button asChild variant="outline">
                 <Link href={`/edge/catalog/${verticalId}`}>
-                  Technical profile
+                  Profil technique
                 </Link>
               </Button>
               <Button asChild variant="outline">
                 <Link href="/edge/provisioning/product-controls">
-                  BB · Vertical Control
+                  BB · Contrôle des verticales
                 </Link>
               </Button>
               {actionErr ? (
@@ -1163,7 +1163,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
             <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
               <EdgePermissionGate permission="platform:verticals:update">
                 <div className="space-y-[var(--space-3)]">
-                  <h2 className="type-md font-semibold">Edit profile</h2>
+                  <h2 className="type-md font-semibold">Modifier le profil</h2>
                   <Button
                     size="sm"
                     onClick={() => {
@@ -1173,14 +1173,14 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                     }}
                     data-testid="vertical-edit-open"
                   >
-                    Edit profile
+                    Modifier le profil
                   </Button>
                 </div>
               </EdgePermissionGate>
               {!hasEdgePermission(permissions, "platform:verticals:update") &&
               permissionKnown ? (
                 <p className="type-sm text-[var(--text-secondary)]">
-                  {verticalQuery.data.description || "No description."}
+                  {verticalQuery.data.description || "Aucune description."}
                 </p>
               ) : null}
             </section>
@@ -1188,12 +1188,12 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
 
           {tab === "lifecycle" ? (
             <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-              <h2 className="type-md font-semibold">Lifecycle</h2>
+              <h2 className="type-md font-semibold">Cycle de vie</h2>
               <p className="type-sm text-[var(--text-secondary)]">
-                Current status:{" "}
+                Statut actuel :{" "}
                 <strong>{verticalQuery.data.status ?? "—"}</strong>
               </p>
-              {readinessQuery.isLoading ? <EdgeLoadingState label="Checking readiness…" /> : null}
+              {readinessQuery.isLoading ? <EdgeLoadingState label="Vérification de la préparation…" /> : null}
               {readinessQuery.data ? (
                 <pre className="overflow-x-auto rounded-[var(--radius-sm)] bg-[var(--surface-muted)] p-[var(--space-3)] type-xs">
                   {JSON.stringify(readinessQuery.data, null, 2)}
@@ -1201,13 +1201,13 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               ) : null}
               <label className="block max-w-md space-y-1">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Reason (for suspend / deactivate / …)
+                  Motif (pour suspendre / désactiver / …)
                 </span>
                 <input
                   className={fieldControlClass}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Optional operator reason"
+                  placeholder="Motif de l’opérateur (facultatif)"
                 />
               </label>
               <div className="flex flex-wrap gap-[var(--space-2)]">
@@ -1224,7 +1224,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                 ))}
                 {!lifecycleActions.length ? (
                   <p className="type-sm text-[var(--text-muted)]">
-                    No lifecycle transitions available for this status.
+                    Aucune transition de cycle de vie disponible pour ce statut.
                   </p>
                 ) : null}
               </div>
@@ -1236,7 +1236,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               <div className="flex flex-wrap gap-[var(--space-2)]">
                 <Button asChild variant="outline">
                   <Link href={`/edge/catalog/${verticalId}`}>
-                    Open vertical profile
+                    Ouvrir le profil de la verticale
                   </Link>
                 </Button>
               </div>
@@ -1249,8 +1249,8 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               ) : null}
               {productsQuery.isSuccess && !productsQuery.data.length ? (
                 <EdgeEmptyState
-                  title="Vertical profile not configured"
-                  description="Configure this vertical's technical profile in the vertical catalog."
+                  title="Profil de la verticale non configuré"
+                  description="Configurez le profil technique de cette verticale dans le catalogue des verticales."
                 />
               ) : null}
               {productsQuery.data?.length ? (
@@ -1331,7 +1331,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                                   })
                                 }
                               >
-                                Activate
+                                Activer
                               </Button>
                             </EdgePermissionGate>
                           ) : null}
@@ -1348,7 +1348,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                                   })
                                 }
                               >
-                                Suspend
+                                Suspendre
                               </Button>
                             </EdgePermissionGate>
                           ) : null}
@@ -1365,7 +1365,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                                   })
                                 }
                               >
-                                Reinstate
+                                Réintégrer
                               </Button>
                             </EdgePermissionGate>
                           ) : null}
@@ -1382,7 +1382,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                                   })
                                 }
                               >
-                                Revoke
+                                Révoquer
                               </Button>
                             </EdgePermissionGate>
                           ) : null}
@@ -1393,8 +1393,8 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                 </ul>
               ) : membershipsQuery.isSuccess ? (
                 <EdgeEmptyState
-                  title="No memberships"
-                  description="Invite an Edge administrator to this vertical."
+                  title="Aucune appartenance"
+                  description="Invitez un administrateur Edge dans cette verticale."
                 />
               ) : null}
 
@@ -1409,7 +1409,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                     }}
                     data-testid="vertical-invite-open"
                   >
-                    Invite administrator
+                    Inviter un administrateur
                   </Button>
                 </div>
               </EdgePermissionGate>
@@ -1420,16 +1420,15 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
             <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
               {activeVerticalId !== verticalId ? (
                 <EdgeEmptyState
-                  title="Workspace required"
-                  description="Enter this vertical workspace to read or edit configuration drafts."
-                  actionLabel="Enter workspace"
+                  title="Espace requis"
+                  description="Entrez dans l’espace de cette verticale pour lire ou modifier les brouillons de configuration."
+                  actionLabel="Entrer dans l’espace"
                   onAction={() => void switchWorkspace(verticalId)}
                 />
               ) : (
                 <>
                   <p className="type-sm text-[var(--text-secondary)]">
-                    Edit the JSON draft, validate, then activate. Requires an
-                    active workspace session on this vertical.
+                    Modifiez le brouillon JSON, validez-le, puis activez-le. Nécessite une session d’espace active sur cette verticale.
                   </p>
                   {configQuery.isLoading ? <EdgeLoadingState /> : null}
                   {configQuery.isError ? (
@@ -1450,18 +1449,18 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                         disabled={saveDraftMutation.isPending}
                         onClick={() => saveDraftMutation.mutate()}
                       >
-                        Save draft
+                        Enregistrer le brouillon
                       </Button>
                       <Button
                         variant="outline"
                         onClick={() =>
                           void edgeApi
                             .validateWorkspaceConfiguration(verticalId)
-                            .then(() => setActionMsg("Configuration validated."))
+                            .then(() => setActionMsg("Configuration validée."))
                             .catch((err) => setActionErr(errMessage(err)))
                         }
                       >
-                        Validate
+                        Valider
                       </Button>
                       <Button
                         variant="outline"
@@ -1469,13 +1468,13 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
                           void edgeApi
                             .activateWorkspaceConfiguration(verticalId)
                             .then(async () => {
-                              setActionMsg("Configuration activated.");
+                              setActionMsg("Configuration activée.");
                               await configQuery.refetch();
                             })
                             .catch((err) => setActionErr(errMessage(err)))
                         }
                       >
-                        Activate
+                        Activer
                       </Button>
                     </EdgePermissionGate>
                   </div>
@@ -1495,8 +1494,8 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               ) : null}
               {historyQuery.isSuccess && !historyQuery.data.length ? (
                 <EdgeEmptyState
-                  title="No lifecycle events"
-                  description="Lifecycle transitions will appear here."
+                  title="Aucun événement de cycle de vie"
+                  description="Les transitions de cycle de vie apparaîtront ici."
                 />
               ) : null}
               {historyQuery.data?.length ? (
@@ -1528,19 +1527,19 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
         <EdgeFormModal
           open={editOpen}
           onOpenChange={setEditOpen}
-          title="Edit profile"
+          title="Modifier le profil"
           onSubmit={(e) => {
             e.preventDefault();
             updateMutation.mutate();
           }}
           submitting={updateMutation.isPending}
-          submitLabel="Save changes"
+          submitLabel="Enregistrer les modifications"
           error={actionErr}
           testId="vertical-edit-form"
         >
           <label className="block space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Display name
+              Nom affiché
             </span>
             <input
               className={fieldControlClass}
@@ -1594,20 +1593,20 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
         <EdgeFormModal
           open={inviteOpen}
           onOpenChange={setInviteOpen}
-          title="Invite administrator"
+          title="Inviter un administrateur"
           onSubmit={(e) => {
             e.preventDefault();
             if (!inviteAdminId) return;
             inviteMutation.mutate();
           }}
           submitting={inviteMutation.isPending}
-          submitLabel="Invite"
+          submitLabel="Inviter"
           error={actionErr}
           testId="vertical-invite-form"
         >
           <label className="min-w-[16rem] flex-1 space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Administrator
+              Administrateur
             </span>
             <Select
               className={fieldControlClass}
@@ -1615,7 +1614,7 @@ function EdgeVerticalDetailStudioInner({ verticalId }: { verticalId: string }) {
               onChange={(e) => setInviteAdminId(e.target.value)}
               required
             >
-              <option value="">Select…</option>
+              <option value="">Sélectionner…</option>
               {(adminsQuery.data ?? []).map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.displayName ?? a.email ?? a.id}

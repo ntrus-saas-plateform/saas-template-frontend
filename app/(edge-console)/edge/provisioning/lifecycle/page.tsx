@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeLifecycleModule } from "@/components/edge/lifecycle/edge-lifecycle-module";
 
 export const metadata: Metadata = {
-  title: "Tenant Technical Lifecycle | Edge Console",
+  title: "Cycle de vie technique des locataires | Console Edge",
   description:
-    "Suspend / resume / deprovision technique des tenants (P7.11)",
+    "Suspendre, reprendre ou supprimer des environnements de locataire",
 };
 
 /**
@@ -18,7 +18,7 @@ export default function EdgeTenantLifecyclePage() {
     <div className="space-y-6 p-6" data-testid="edge-lifecycle-page">
       <div>
         <h1 className="text-2xl font-semibold">
-          Tenant Technical Lifecycle
+          Cycle de vie technique des locataires
         </h1>
         <p className="text-sm text-muted-foreground">
           Lifecycle technique post-activation : suspend, resume, deprovision

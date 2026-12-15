@@ -31,7 +31,7 @@ type ServiceIdentityRow = Record<string, unknown> & {
 function message(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function parseList(value: string): string[] {
@@ -109,12 +109,12 @@ export function ServiceIdentitiesConsole() {
     mutationFn: async () => {
       const normalizedCode = code.trim().toUpperCase();
       if (!/^[A-Z][A-Z0-9_]{2,63}$/.test(normalizedCode)) {
-        throw new Error("Use a 3–64 character uppercase identifier for the code.");
+        throw new Error("Utilisez un identifiant en majuscules de 3 à 64 caractères pour le code.");
       }
-      if (!name.trim()) throw new Error("Service identity name is required.");
+      if (!name.trim()) throw new Error("Le nom de l’identité de service est obligatoire.");
       const expiry = expiresAt ? new Date(expiresAt) : null;
       if (expiry && (!Number.isFinite(expiry.getTime()) || expiry <= new Date())) {
-        throw new Error("Identity expiration must be a future date and time.");
+        throw new Error("L’expiration de l’identité doit être une date et une heure futures.");
       }
       const requestedPermissions = parseList(permissionCodes);
       if (
@@ -122,11 +122,11 @@ export function ServiceIdentitiesConsole() {
         requestedPermissions[0] !== "platform:workflow:worker"
       ) {
         throw new Error(
-          "Service tokens are currently restricted to platform:workflow:worker.",
+          "Les jetons de service sont actuellement limités à platform:workflow:worker.",
         );
       }
       if (parseList(resourceScopes).length === 0) {
-        throw new Error("Add at least one registered workflow handler scope.");
+        throw new Error("Ajoutez au moins un périmètre de gestionnaire de workflow enregistré.");
       }
       const result = await edgeApi.createIamServiceIdentity({
         code: normalizedCode,
@@ -157,8 +157,8 @@ export function ServiceIdentitiesConsole() {
       setError(null);
       setNotice(
         secretReturned
-          ? "Service identity created. Copy its client secret now; it will not be shown again."
-          : "Service identity created, but the one-time client secret was not returned. Verify the backend response before distributing credentials.",
+          ? "Identité de service créée. Copiez son secret client maintenant ; il ne sera plus affiché."
+          : "Identité de service créée, mais le secret client à usage unique n’a pas été renvoyé. Vérifiez la réponse du backend avant de distribuer des identifiants.",
       );
       await refresh();
     },
@@ -185,9 +185,9 @@ export function ServiceIdentitiesConsole() {
       setNotice(
         variables.action === "revoke"
           ? cleanupPending
-            ? "Service identity revoked and disabled; one or more old secret references still require cleanup. Retry revoke to retry cleanup."
-            : "Service identity revoked."
-          : "Service identity suspended.",
+            ? "Identité de service révoquée et désactivée ; une ou plusieurs anciennes références de secret doivent encore être nettoyées. Relancez la révocation pour relancer le nettoyage."
+            : "Identité de service révoquée."
+          : "Identité de service suspendue.",
       );
       await refresh();
     },
@@ -200,7 +200,7 @@ export function ServiceIdentitiesConsole() {
     mutationFn: (id: string) => edgeApi.activateIamServiceIdentity(id),
     onSuccess: async () => {
       setError(null);
-      setNotice("Service identity activated.");
+      setNotice("Identité de service activée.");
       await refresh();
     },
     onError: (reason) => {
@@ -211,13 +211,13 @@ export function ServiceIdentitiesConsole() {
   const rotateCredential = useMutation({
     onMutate: () => setOneTimeCredential(null),
     mutationFn: async () => {
-      if (!credentialForId) throw new Error("Select an active identity.");
+      if (!credentialForId) throw new Error("Sélectionnez une identité active.");
       const expiry = credentialExpiry ? new Date(credentialExpiry) : null;
       if (
         expiry &&
         (!Number.isFinite(expiry.getTime()) || expiry <= new Date())
       ) {
-        throw new Error("Credential expiration must be a future date and time.");
+        throw new Error("L’expiration de l’identifiant doit être une date et une heure futures.");
       }
       const result = await edgeApi.rotateIamServiceCredential(credentialForId, {
         expiresAt: expiry?.toISOString() ?? null,
@@ -236,9 +236,9 @@ export function ServiceIdentitiesConsole() {
       setNotice(
         secretReturned
           ? cleanupPending
-            ? "Client secret rotated. Copy the new value now. One or more superseded secret references still require cleanup."
-            : "Client secret rotated. Copy the new value now; the previous secret is no longer valid."
-          : "Client secret rotated, but the one-time secret was not returned. Verify the backend response.",
+            ? "Secret client renouvelé. Copiez la nouvelle valeur maintenant. Une ou plusieurs anciennes références de secret doivent encore être nettoyées."
+            : "Secret client renouvelé. Copiez la nouvelle valeur maintenant ; l’ancien secret n’est plus valide."
+          : "Secret client renouvelé, mais le secret à usage unique n’a pas été renvoyé. Vérifiez la réponse du backend.",
       );
       await refresh();
     },
@@ -251,7 +251,7 @@ export function ServiceIdentitiesConsole() {
   if (!canRead) {
     return (
       <p className="type-sm text-[var(--text-secondary)]">
-        Listing service identities requires platform:administrators:read.
+        La liste des identités de service nécessite platform:administrators:read.
       </p>
     );
   }
@@ -262,36 +262,36 @@ export function ServiceIdentitiesConsole() {
       {error ? <p role="alert" className="type-sm text-[var(--danger)]">{error}</p> : null}
       {oneTimeCredential ? (
         <section
-          aria-label="One-time service client credential"
+          aria-label="Identifiant client de service à usage unique"
           className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--warning)] bg-[var(--bg-surface)] p-[var(--space-5)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="type-md font-semibold">Copy the client secret now</h2>
+              <h2 className="type-md font-semibold">Copiez le secret client maintenant</h2>
               <p className="type-sm text-[var(--text-secondary)]">
-                This secret is shown once and is not stored in the console. Store it securely before dismissing this panel.
+                Ce secret n’est affiché qu’une fois et n’est pas stocké dans la console. Conservez-le en lieu sûr avant de fermer ce panneau.
               </p>
-              <p className="type-xs text-[var(--text-muted)]">Identity: {oneTimeCredential.identityId}</p>
+              <p className="type-xs text-[var(--text-muted)]">Identité : {oneTimeCredential.identityId}</p>
             </div>
             <Button size="sm" variant="outline" onClick={() => setOneTimeCredential(null)}>
-              Dismiss
+              Fermer
             </Button>
           </div>
           <label className="block space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Client ID</span>
+            <span className="type-xs text-[var(--text-muted)]">ID client</span>
             <input className={fieldControlClass} readOnly value={oneTimeCredential.clientId} />
           </label>
           <label className="block space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Client secret</span>
+            <span className="type-xs text-[var(--text-muted)]">Secret client</span>
             <input className={fieldControlClass} readOnly value={oneTimeCredential.clientSecret} autoComplete="off" />
           </label>
         </section>
       ) : null}
 
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Register a service identity</h2>
+        <h2 className="type-md font-semibold">Enregistrer une identité de service</h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          Provision a confidential Keycloak client, store its secret in the configured secret manager, and copy the secret once after creation. Service tokens are limited to workflow workers and the registered handler keys selected below.
+          Provisionnez un client Keycloak confidentiel, stockez son secret dans le gestionnaire de secrets configuré et copiez le secret une seule fois après la création. Les jetons de service sont limités aux exécutants de workflow et aux clés de gestionnaires enregistrées sélectionnées ci-dessous.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1">
@@ -299,47 +299,47 @@ export function ServiceIdentitiesConsole() {
             <input className={fieldControlClass} value={code} onChange={(e) => setCode(e.target.value)} maxLength={64} placeholder="BILLING_WORKER" />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Name</span>
+            <span className="type-xs text-[var(--text-muted)]">Nom</span>
             <input className={fieldControlClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Owner administrator ID (optional)</span>
+            <span className="type-xs text-[var(--text-muted)]">ID de l’administrateur responsable (facultatif)</span>
             <input className={fieldControlClass} value={ownerId} onChange={(e) => setOwnerId(e.target.value)} />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Expires (optional)</span>
+            <span className="type-xs text-[var(--text-muted)]">Expiration (facultatif)</span>
             <input className={fieldControlClass} type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">OAuth scopes (comma-separated)</span>
+            <span className="type-xs text-[var(--text-muted)]">Périmètres OAuth (séparés par des virgules)</span>
             <input className={fieldControlClass} value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder="jobs:read,jobs:write" />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Permission codes (comma-separated)</span>
+            <span className="type-xs text-[var(--text-muted)]">Codes de permission (séparés par des virgules)</span>
             <input className={fieldControlClass} value={permissionCodes} onChange={(e) => setPermissionCodes(e.target.value)} placeholder="platform:workflow:worker" />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Allowed workflow handler keys (comma-separated)</span>
+            <span className="type-xs text-[var(--text-muted)]">Clés de gestionnaires de workflow autorisées (séparées par des virgules)</span>
             <input className={fieldControlClass} value={resourceScopes} onChange={(e) => setResourceScopes(e.target.value)} placeholder="noop:checkpoint" />
           </label>
           <label className="space-y-1 sm:col-span-2">
-            <span className="type-xs text-[var(--text-muted)]">Purpose</span>
+            <span className="type-xs text-[var(--text-muted)]">Finalité</span>
             <textarea className={fieldControlClass} value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={1000} />
           </label>
           <EdgePermissionGate permission="iam:service-identities:create">
             <Button disabled={!code.trim() || !name.trim() || !resourceScopes.trim() || createIdentity.isPending} loading={createIdentity.isPending} onClick={() => createIdentity.mutate()}>
-              Create service identity
+              Créer une identité de service
             </Button>
           </EdgePermissionGate>
         </div>
       </section>
 
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Registered identities</h2>
+        <h2 className="type-md font-semibold">Identités enregistrées</h2>
         {identitiesQuery.isPending ? <EdgeLoadingState /> : null}
         {identitiesQuery.isError ? <EdgeErrorState description={message(identitiesQuery.error)} onRetry={() => void identitiesQuery.refetch()} /> : null}
         {identitiesQuery.isSuccess && identitiesQuery.data.length === 0 ? (
-          <EdgeEmptyState title="No service identities" description="Create a non-human identity with an accountable owner and bounded access." />
+          <EdgeEmptyState title="Aucune identité de service" description="Créez une identité non humaine avec un responsable désigné et un accès borné." />
         ) : null}
         {identitiesQuery.isSuccess && identitiesQuery.data.length > 0 ? (
           <ul className="divide-y divide-[var(--border)]">
@@ -349,50 +349,50 @@ export function ServiceIdentitiesConsole() {
                   <div className="min-w-0">
                     <p className="font-medium">{identity.name ?? identity.code ?? identity.id}</p>
                     <p className="font-mono text-[var(--text-muted)]">{identity.code ?? identity.id}</p>
-                    <p className="text-[var(--text-secondary)]">{identity.description || "Purpose not documented"}</p>
+                    <p className="text-[var(--text-secondary)]">{identity.description || "Finalité non documentée"}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span>{identity.status ?? "UNKNOWN"}</span>
                     <EdgePermissionGate permission="iam:service-identities:manage">
                       {identity.status === "ACTIVE" ? (
-                        <Button size="sm" variant="outline" disabled={changeStatus.isPending} onClick={() => changeStatus.mutate({ id: identity.id, action: "suspend" })}>Suspend</Button>
+                        <Button size="sm" variant="outline" disabled={changeStatus.isPending} onClick={() => changeStatus.mutate({ id: identity.id, action: "suspend" })}>Suspendre</Button>
                       ) : null}
                       {identity.status === "SUSPENDED" ? (
-                        <Button size="sm" variant="outline" disabled={activateIdentity.isPending} loading={activateIdentity.isPending} onClick={() => activateIdentity.mutate(identity.id)}>Activate</Button>
+                        <Button size="sm" variant="outline" disabled={activateIdentity.isPending} loading={activateIdentity.isPending} onClick={() => activateIdentity.mutate(identity.id)}>Activer</Button>
                       ) : null}
                       {identity.status === "REVOKED" ? (
                         <Button size="sm" variant="outline" disabled={changeStatus.isPending} loading={changeStatus.isPending} onClick={() => changeStatus.mutate({ id: identity.id, action: "revoke" })}>
-                          Retry secret cleanup
+                          Relancer le nettoyage des secrets
                         </Button>
                       ) : (
                         <Button size="sm" variant="danger" disabled={changeStatus.isPending} onClick={() => {
-                          if (window.confirm("Revoke this identity and all its active credential references?")) {
+                          if (window.confirm("Révoquer cette identité et toutes ses références d’identifiants actives ?")) {
                             changeStatus.mutate({ id: identity.id, action: "revoke" });
                           }
-                        }}>Revoke</Button>
+                        }}>Révoquer</Button>
                       )}
                     </EdgePermissionGate>
                   </div>
                 </div>
                 <dl className="grid gap-2 text-[var(--text-secondary)] sm:grid-cols-2">
-                  <div><dt className="font-medium">Owner</dt><dd>{identity.owner_administrator_id || "Unassigned"}</dd></div>
-                  <div><dt className="font-medium">Expires</dt><dd>{identity.expires_at ? new Date(identity.expires_at).toLocaleString() : "No expiry"}</dd></div>
-                  <div><dt className="font-medium">OAuth scopes</dt><dd>{identity.oauth_scopes?.join(", ") || "None recorded"}</dd></div>
-                  <div><dt className="font-medium">Permission codes</dt><dd>{identity.permission_codes?.join(", ") || "None recorded"}</dd></div>
-                  <div><dt className="font-medium">Resource scopes</dt><dd>{identity.resource_scopes?.join(", ") || "No machine-token scope"}</dd></div>
+                  <div><dt className="font-medium">Responsable</dt><dd>{identity.owner_administrator_id || "Non affecté"}</dd></div>
+                  <div><dt className="font-medium">Expire le</dt><dd>{identity.expires_at ? new Date(identity.expires_at).toLocaleString() : "Sans expiration"}</dd></div>
+                  <div><dt className="font-medium">Périmètres OAuth</dt><dd>{identity.oauth_scopes?.join(", ") || "Rien d’enregistré"}</dd></div>
+                  <div><dt className="font-medium">Codes de permission</dt><dd>{identity.permission_codes?.join(", ") || "Rien d’enregistré"}</dd></div>
+                  <div><dt className="font-medium">Périmètres de ressources</dt><dd>{identity.resource_scopes?.join(", ") || "Aucun périmètre de jeton machine"}</dd></div>
                 </dl>
                 <div>
-                  <p className="font-medium">Credential metadata (references are never shown)</p>
+                  <p className="font-medium">Métadonnées des identifiants (les références ne sont jamais affichées)</p>
                   {(identity.credentials ?? []).length ? (
                     <ul className="mt-1 space-y-1">
                       {(identity.credentials ?? []).map((credential, index) => (
                         <li key={String(credential.id ?? index)}>
-                          {String(credential.name ?? "Credential")} · {String(credential.status ?? "UNKNOWN")}
-                          {credential.expires_at ? ` · expires ${new Date(String(credential.expires_at)).toLocaleString()}` : ""}
+                          {String(credential.name ?? "Identifiant")} · {String(credential.status ?? "UNKNOWN")}
+                          {credential.expires_at ? ` · expire le ${new Date(String(credential.expires_at)).toLocaleString()}` : ""}
                         </li>
                       ))}
                     </ul>
-                  ) : <p className="text-[var(--text-muted)]">No credential metadata.</p>}
+                  ) : <p className="text-[var(--text-muted)]">Aucune métadonnée d’identifiant.</p>}
                 </div>
               </li>
             ))}
@@ -401,27 +401,27 @@ export function ServiceIdentitiesConsole() {
       </section>
 
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Rotate a Keycloak client secret</h2>
+        <h2 className="type-md font-semibold">Renouveler un secret client Keycloak</h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          Rotation invalidates the previous credential, persists the new secret in the configured secret manager, and displays it once.
+          Le renouvellement invalide l’ancien identifiant, enregistre le nouveau secret dans le gestionnaire de secrets configuré et l’affiche une seule fois.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Identity</span>
+            <span className="type-xs text-[var(--text-muted)]">Identité</span>
             <select className={fieldControlClass} value={credentialForId} onChange={(e) => setCredentialForId(e.target.value)}>
-              <option value="">Select an active or suspended identity</option>
+              <option value="">Sélectionnez une identité active ou suspendue</option>
               {(identitiesQuery.data ?? []).filter((item) => item.status === "ACTIVE" || item.status === "SUSPENDED").map((item) => (
                 <option key={item.id} value={item.id}>{item.name ?? item.code ?? item.id}</option>
               ))}
             </select>
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Credential expires (optional)</span>
+            <span className="type-xs text-[var(--text-muted)]">Expiration de l’identifiant (facultatif)</span>
             <input className={fieldControlClass} type="datetime-local" value={credentialExpiry} onChange={(e) => setCredentialExpiry(e.target.value)} />
           </label>
           <EdgePermissionGate permission="iam:service-identities:manage">
             <Button disabled={!credentialForId || rotateCredential.isPending} loading={rotateCredential.isPending} onClick={() => rotateCredential.mutate()}>
-              Rotate client secret
+              Renouveler le secret client
             </Button>
           </EdgePermissionGate>
         </div>

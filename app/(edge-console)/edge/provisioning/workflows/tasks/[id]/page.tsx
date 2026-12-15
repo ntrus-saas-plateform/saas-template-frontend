@@ -96,11 +96,11 @@ export default function WorkflowTaskDetailPage() {
   if (platformLoading) return <WorkflowLoading />;
   if (!canRead) {
     return (
-      <WorkflowForbidden description="Task detail requires platform:workflow_task:read." />
+      <WorkflowForbidden description="Le détail d’une tâche nécessite platform:workflow_task:read." />
     );
   }
   if (taskQuery.isLoading) {
-    return <WorkflowLoading label="Loading task…" />;
+    return <WorkflowLoading label="Chargement de la tâche…" />;
   }
   if (taskQuery.isError) {
     return (
@@ -115,8 +115,8 @@ export default function WorkflowTaskDetailPage() {
   if (!task) {
     return (
       <WorkflowEmpty
-        title="Task not found"
-        description="This task id returned no record."
+        title="Tâche introuvable"
+        description="Cet ID de tâche n’a renvoyé aucun enregistrement."
       />
     );
   }
@@ -132,10 +132,10 @@ export default function WorkflowTaskDetailPage() {
             href="/edge/provisioning/workflows"
             className="text-[var(--primary)] underline"
           >
-            Workflow Operations
+            Opérations de workflow
           </Link>
         </p>
-        <h1 className="mt-1 type-lg font-semibold">Human task</h1>
+        <h1 className="mt-1 type-lg font-semibold">Tâche humaine</h1>
         <p className="mt-1 font-mono type-xs text-[var(--text-secondary)]">
           {task.id}
         </p>
@@ -147,14 +147,14 @@ export default function WorkflowTaskDetailPage() {
         </p>
       ) : null}
 
-      <WorkflowInfoCard title="Task">
+      <WorkflowInfoCard title="Tâche">
         <WorkflowRow
-          label="Status"
+          label="Statut"
           value={<WorkflowStatusBadge status={task.status} />}
         />
         <WorkflowRow label="Type" value={task.taskType} />
-        <WorkflowRow label="Assignee" value={task.assignee ?? "—"} />
-        <WorkflowRow label="Due" value={formatWorkflowDate(task.dueAt)} />
+        <WorkflowRow label="Responsable" value={task.assignee ?? "—"} />
+        <WorkflowRow label="Échéance" value={formatWorkflowDate(task.dueAt)} />
         <WorkflowRow
           label="Workflow"
           value={
@@ -168,28 +168,28 @@ export default function WorkflowTaskDetailPage() {
           mono
         />
         <WorkflowRow
-          label="Required permission"
+          label="Permission requise"
           value={task.requiredPermission}
         />
         <WorkflowRow label="Instructions" value={task.instructions ?? "—"} />
-        <WorkflowRow label="Decision" value={task.decision ?? "—"} />
-        <WorkflowRow label="Decision reason" value={task.decisionReason ?? "—"} />
+        <WorkflowRow label="Décision" value={task.decision ?? "—"} />
+        <WorkflowRow label="Motif de la décision" value={task.decisionReason ?? "—"} />
       </WorkflowInfoCard>
 
-      <WorkflowInfoCard title="Context (redacted)">
+      <WorkflowInfoCard title="Contexte (masqué)">
         <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
           {JSON.stringify(safeContext, null, 2)}
         </pre>
       </WorkflowInfoCard>
 
       {actionable ? (
-        <section className="space-y-[var(--space-3)]" aria-label="Task actions">
+        <section className="space-y-[var(--space-3)]" aria-label="Actions de la tâche">
           {canAssign ? (
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass}
-                placeholder="Assignee"
-                aria-label="Assignee"
+                placeholder="Responsable"
+                aria-label="Responsable"
                 value={assignee}
                 onChange={(e) => setAssignee(e.target.value)}
               />
@@ -199,15 +199,15 @@ export default function WorkflowTaskDetailPage() {
                 disabled={assign.isPending || !assignee.trim()}
                 onClick={() => assign.mutate()}
               >
-                Assign
+                Affecter
               </Button>
             </div>
           ) : null}
           <textarea
             className={fieldControlClass}
             rows={3}
-            placeholder="Decision reason (required to reject)"
-            aria-label="Decision reason"
+            placeholder="Motif de la décision (obligatoire pour rejeter)"
+            aria-label="Motif de la décision"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />
@@ -218,7 +218,7 @@ export default function WorkflowTaskDetailPage() {
                 disabled={approve.isPending}
                 onClick={() => approve.mutate()}
               >
-                Approve
+                Approuver
               </Button>
             ) : null}
             {canReject ? (
@@ -228,13 +228,13 @@ export default function WorkflowTaskDetailPage() {
                 disabled={reject.isPending || !reason.trim()}
                 onClick={() => {
                   if (!reason.trim()) {
-                    setActionError("Reject requires a non-empty reason.");
+                    setActionError("Le rejet exige un motif.");
                     return;
                   }
                   reject.mutate();
                 }}
               >
-                Reject
+                Rejeter
               </Button>
             ) : null}
           </div>

@@ -69,24 +69,24 @@ describe("IAM governance consoles", () => {
     fireEvent.change(screen.getByLabelText("Code"), {
       target: { value: "batch_worker" },
     });
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText("Nom"), {
       target: { value: "Batch worker" },
     });
-    fireEvent.change(screen.getByLabelText("OAuth scopes (comma-separated)"), {
+    fireEvent.change(screen.getByLabelText("Périmètres OAuth (séparés par des virgules)"), {
       target: { value: "jobs:read, jobs:write, jobs:read" },
     });
     fireEvent.change(
-      screen.getByLabelText("Permission codes (comma-separated)"),
+      screen.getByLabelText("Codes de permission (séparés par des virgules)"),
       { target: { value: "platform:workflow:worker" } },
     );
     fireEvent.change(
       screen.getByLabelText(
-        "Allowed workflow handler keys (comma-separated)",
+        "Clés de gestionnaires de workflow autorisées (séparées par des virgules)",
       ),
       { target: { value: "noop:checkpoint" } },
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Create service identity" }),
+      screen.getByRole("button", { name: "Créer une identité de service" }),
     );
 
     await waitFor(() =>
@@ -101,35 +101,35 @@ describe("IAM governance consoles", () => {
       ),
     );
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Copy its client secret now",
+      "Copiez son secret client maintenant",
     );
-    expect(screen.getByLabelText("Client secret")).toHaveValue(
+    expect(screen.getByLabelText("Secret client")).toHaveValue(
       "one-time-test-secret",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(screen.queryByLabelText("Client secret")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
+    expect(screen.queryByLabelText("Secret client")).not.toBeInTheDocument();
   });
 
   it("rejects malformed policy JSON before saving a version", async () => {
     renderConsole(<IamPolicyConsole />);
 
-    expect(screen.getByLabelText("Policy code")).toHaveValue(
+    expect(screen.getByLabelText("Code de la politique")).toHaveValue(
       "EDGE_SECURITY_BASELINE",
     );
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText("Nom"), {
       target: { value: "Require administrator MFA" },
     });
-    fireEvent.change(screen.getByLabelText("Policy document (JSON object)"), {
+    fireEvent.change(screen.getByLabelText("Document de politique (objet JSON)"), {
       target: { value: "[" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save draft version" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer la version brouillon" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Policy document must be valid JSON.",
+      "Le document de politique doit être un JSON valide.",
     );
     expect(api.upsertIamPolicy).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText("Policy document (JSON object)"), {
+    fireEvent.change(screen.getByLabelText("Document de politique (objet JSON)"), {
       target: {
         value: JSON.stringify({
           schemaVersion: 1,
@@ -140,7 +140,7 @@ describe("IAM governance consoles", () => {
         }),
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save draft version" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer la version brouillon" }));
 
     await waitFor(() =>
       expect(api.upsertIamPolicy).toHaveBeenCalledWith(
@@ -172,14 +172,14 @@ describe("IAM governance consoles", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
 
     renderConsole(<ServiceIdentitiesConsole />);
-    fireEvent.click(await screen.findByRole("button", { name: "Revoke" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Révoquer" }));
 
     expect(confirm).toHaveBeenCalled();
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "one or more old secret references still require cleanup",
+      "une ou plusieurs anciennes références de secret doivent encore être nettoyées",
     );
     expect(
-      await screen.findByRole("button", { name: "Retry secret cleanup" }),
+      await screen.findByRole("button", { name: "Relancer le nettoyage des secrets" }),
     ).toBeInTheDocument();
     confirm.mockRestore();
   });

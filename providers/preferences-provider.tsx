@@ -46,13 +46,11 @@ const TIMEZONE_KEY = "edge.timezone";
 const HOUR12_KEY = "edge.hour12";
 
 function readLocale(): Locale {
-  if (typeof window === "undefined") return "en";
+  // The Edge console is written in French; English and Swahili stay opt-in.
+  if (typeof window === "undefined") return "fr";
   const stored = localStorage.getItem(LOCALE_KEY);
   if (stored === "en" || stored === "fr" || stored === "sw") return stored;
-  const language = navigator.language.toLowerCase();
-  if (language.startsWith("fr")) return "fr";
-  if (language.startsWith("sw")) return "sw";
-  return "en";
+  return "fr";
 }
 
 function readSidebar(): boolean {

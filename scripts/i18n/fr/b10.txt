@@ -1,0 +1,396 @@
+4207|Backends produits indisponibles
+4215|Hors P7
+4219|Messages en lettre morte
+4221|Parc de locataires
+4223|Provisionnement en cours
+4224|Enregistrements d’activation ACTIVE
+4226|Préproduction
+4227|Locataires actifs
+4228|Locataires suspendus
+4230|Vue d’ensemble indisponible
+4231|Workflows non terminés
+4232|(dérives=
+4233|Choisir une exécution
+4234|Comparez ce qui a été provisionné avec ce qui existe, puis corrigez les écarts. Une ressource impossible à observer est affichée comme inconnue, pas comme supprimée.
+4235|Créez une exécution, puis lancez une observation.
+4236|Preuves recueillies par cette exécution.
+4237|Filtrer par exécution (facultatif)
+4238|Constats
+4240|Historique (global)
+4241|Lancer la correction (preuves uniquement) ? Automatique seulement si éligible + politique + réversible.
+4242|Chargement de l’espace rapprochement…
+4243|Nouvelle exécution
+4244|Nouvelle politique
+4245|Observer
+4246|Mettre en quarantaine les UNKNOWN / incertains depuis la console
+4247|Espace rapprochement
+4248|Corriger
+4249|Corrections
+4250|Sélectionner un locataire (facultatif)
+4251|Simuler providerUnreachable (⇒ UNKNOWN, jamais supprimé)
+4252|Lancer une observation ? La demande de provisionnement liée est d’abord revérifiée.
+4253|autoRemediate (seulement si le constat est éligible et réversible)
+4255|dérives=
+4256|politiques
+4257|réversible=
+4258|tenantId (UUID)
+4260|Aucune transition de cycle de vie possible depuis
+4261|Rechercher dans le registre
+4262|Sélectionner le statut cible…
+4263|Transition…
+4264|Un objectif n’est plus modifiable après sa création ; créez-en un nouveau pour une nouvelle période.
+4265|Choisir une métrique…
+4266|Choisissez la métrique mesurée par cet objectif.
+4267|Le code doit comporter au moins 2 caractères.
+4268|Créez un objectif pour suivre une métrique par rapport à un but sur une période.
+4269|Créer l’objectif
+4270|La devise doit être un code ISO à trois lettres.
+4271|Saisissez une valeur cible numérique.
+4272|Par exemple FY27_MRR
+4273|Donnez un nom à l’objectif.
+4274|But
+4275|Buts fixés pour une métrique sur une période. L’avancement est comparé aux instantanés enregistrés.
+4276|Chargement des définitions de métriques…
+4277|Chargement des objectifs…
+4278|Nouvel objectif
+4279|Aucune métrique n’est encore définie. Définissez-en une d’abord dans la section Métriques.
+4280|Aucun objectif pour l’instant
+4281|Période
+4282|Fin de période
+4283|Début de période
+4284|Définissez le début et la fin de la période.
+4285|Valeur cible
+4286|Objectifs
+4287|Les objectifs n’ont pas pu être chargés.
+4288|La période doit se terminer après son début.
+4289|L’objectif n’a pas pu être créé.
+4290|créé (
+4291|ouvert (
+4292|) — modèles complets reportés.
+4293|) — versements aux partenaires reportés.
+4294|). Pas de registre en double — références uniquement.
+4295|) ; affichage du GRR/NRR de la vue d’ensemble uniquement — le GRR exclut l’expansion.
+4296|Dépenses d’acquisition
+4297|Agréger
+4298|Montant indisponible : aucune base de calcul
+4299|Approuver (séparation des tâches)
+4300|Approuvé.
+4301|Approbation…
+4302|Au
+4303|Assurance
+4304|Analyse d’assurance demandée.
+4305|Montant de base
+4306|Montant de base (facultatif)
+4307|Alertes métier
+4308|Décision métier enregistrée.
+4309|Rapports métier et audit
+4310|Le CAC/LTV et la marge restent UNAVAILABLE lorsque les coûts ne sont pas fournis.
+4311|Calcul
+4312|Clé de calcul
+4313|Fin de la période de calcul
+4314|Début de la période de calcul
+4315|ID du plan de calcul
+4316|Calcul enregistré.
+4317|Titre du dossier
+4318|Trésorerie
+4319|Le calcul de trésorerie a échoué
+4320|Devise de trésorerie
+4321|Fin de la période de trésorerie
+4322|Début de la période de trésorerie
+4323|Choisissez une période. Sans données de facturation, les chiffres sont affichés comme indisponibles plutôt que zéro.
+4324|Calcul de l’attrition
+4325|Plan de commissions créé.
+4326|Commissions
+4327|Calculer
+4328|Calculer la trésorerie
+4329|Calculer l’attrition
+4330|Le calcul a échoué
+4331|Contracté ≠ facturé ≠ encaissé. Le moteur lit uniquement les références de factures et paiements P6 — un impayé ne devient jamais encaissé. Les instantanés de trésorerie manuels exigent source=engine.
+4332|Créez une prévision DRAFT ci-dessous. La publication/approbation et les modèles avancés sont reportés.
+4333|Qualité des données
+4334|Jours
+4335|Code de la décision
+4336|Vers. déf.
+4337|Les dénominateurs doivent être fournis — jamais inventés.
+4338|Source de détection
+4339|Prévisions brouillon uniquement — les modèles de scénarios complets et l’approbation avec séparation des tâches sont reportés.
+4340|Des lignes de projection vides donnent des tranches UNAVAILABLE — jamais d’encaissement inventé. Les montants annuels sont ramenés au mois (/12).
+4341|Prévision
+4342|Code de la prévision
+4343|Prévision créée.
+4344|Nom de la prévision
+4345|Prévisions
+4346|Le GRR exclut l’expansion et la réactivation. Instantanés manquants → UNAVAILABLE — jamais 100 % inventé.
+4347|Fin de l’horizon
+4348|Début de l’horizon
+4349|Facturé / encaissé / créances
+4350|Cellules du dernier instantané
+4351|Dossier de fuite de revenu créé.
+4352|Les dossiers de fuite stockent uniquement des références souples vers P5/P6 — P11 n’est pas un second registre. Les détecteurs fondés sur les preuves n’inventent jamais de champ manquant.
+4353|Titre de la fuite
+4354|Liste reportée ; création et calcul disponibles. Aucun total inventé.
+4355|Chargement des prévisions…
+4356|Chargement de l’espace revenus…
+4357|Calcul des mouvements de MRR
+4358|Marqué partiel lorsque des détails d’abonnement manquent.
+4359|Définitions de métriques
+4360|Métriques
+4361|Nouveaux clients
+4362|Aucun résultat de MRR pour l’instant
+4363|Aucun calcul sélectionné.
+4364|Aucun résultat de trésorerie pour l’instant
+4365|Aucune prévision pour l’instant
+4366|Aucun rapport généré
+4367|Pas encore d’endpoint de liste des fuites
+4368|Aucun instantané de revenu mesuré
+4369|Aucune définition de métrique
+4370|Aucune alerte ouverte
+4371|Aucun instantané de rétention enregistré pour l’instant.
+4372|Aucun instantané de revenu enregistré pour l’instant : la vue d’ensemble est indisponible.
+4373|Aucun renouvellement à venir évalué
+4374|Note
+4375|Ouvrez manuellement un dossier DETECTED. L’inventaire des dossiers est reporté — aucun total de fuite inventé.
+4376|Opérations
+4377|La piste d’audit métier P11 est vide — rien n’est inventé pour les rapports.
+4378|Fin de période PP
+4379|Début de période PP
+4380|Plan
+4381|ID du plan (uuid)
+4382|L’ID du plan et la clé de calcul sont obligatoires.
+4383|Nom du plan
+4384|Indiquez une période et lancez le calcul. Sans lignes sources, les tranches restent UNAVAILABLE.
+4385|Qualité
+4386|Signaux P5 en lecture seule — P11 ne modifie pas les contrats de renouvellement.
+4387|Enregistrer la décision
+4388|Enregistrer la rentabilité produit
+4389|Enregistrer l’économie unitaire
+4390|Enregistrez et publiez des définitions avant d’enregistrer des instantanés.
+4391|Analyse des renouvellements
+4392|La génération d’un rapport fige les versions des définitions de métriques — aucun total inventé en direct.
+4393|Nécessite platform:revenue:forecast.
+4394|Nécessite platform:revenue:read (ou une permission revenus/métier limitée pour les autres onglets).
+4395|Nécessite platform:revenue:reconcile.
+4396|Rétention
+4397|Rétention (GRR / NRR)
+4398|Endpoint de rétention indisponible (
+4399|Rétention indisponible
+4400|Montant du revenu
+4401|Analyse et prévisions des revenus. Les montants contractés, facturés et encaissés sont présentés séparément.
+4402|Assurance du revenu
+4403|Espace revenus
+4404|Lancer l’analyse
+4405|Affichage du GRR/NRR de la vue d’ensemble uniquement — le GRR exclut l’expansion.
+4406|Instantané
+4407|Les politiques de seuil évaluent uniquement les instantanés enregistrés — aucun dépassement inventé.
+4408|Devise EU
+4409|Fin de période EU
+4410|Début de période EU
+4411|Économie unitaire et rentabilité
+4412|Instantané d’économie unitaire enregistré (coûts absents → UNAVAILABLE).
+4413|Instantané de rentabilité de la verticale enregistré.
+4414|au
+4415|qualité
+4416|Meilleur cas
+4417|Engagé
+4418|La devise doit être un code ISO à trois lettres, par exemple USD.
+4419|Besoin du client
+4420|Modifier les détails
+4421|Modifier l’opportunité
+4422|La valeur estimée doit être positive ou nulle.
+4423|Date de clôture prévue
+4424|Catégorie de prévision
+4425|Donnez un nom à l’opportunité.
+4426|Le plus probable
+4427|Exclue de la prévision
+4428|Probabilité (%)
+4429|La probabilité doit être comprise entre 0 et 100.
+4430|Rouvrez l’opportunité pour la modifier.
+4431|Les changements d’étape passent par le changement d’étape ci-dessous.
+4432|L’opportunité n’a pas pu être enregistrée.
+4433|· global
+4434|Campagnes de revue d’accès
+4435|Attributions en revue
+4436|Nom de la campagne
+4437|Le nom de la campagne est obligatoire.
+4438|Date limite de certification
+4439|Date limite de certification (facultatif)
+4440|Terminer la campagne
+4441|Création…
+4442|Périmètre de service (facultatif)
+4443|Saisissez un motif d’au moins 8 caractères.
+4444|Justification de la réduction ou du retrait d’accès
+4445|Conserver
+4446|Conserver l’accès
+4447|Lancez une campagne pour certifier les attributions de rôles actuelles des administrateurs.
+4448|Lancer une revue d’accès
+4449|Laissez vide pour tout réviseur autorisé
+4450|Aucune campagne de revue d’accès
+4451|Aucun élément à revoir
+4452|RETIRER révoque les attributions capturées ; RÉDUIRE ne conserve que les attributions cochées ci-dessous. Les décisions exigent une justification.
+4453|Réduire
+4454|Retirer l’accès
+4455|Nécessite iam:access-reviews:read.
+4456|Revoyez et certifiez les attributions incluses dans chaque campagne.
+4457|ID de l’administrateur réviseur (facultatif)
+4458|La campagne capture les attributions de rôles Edge actives à sa création. Les décisions s’appliquent à ces attributions précises.
+4459|Cette campagne ne contient aucune attribution capturée.
+4460|Rôle inconnu
+4461|comptes ·
+4462|en attente
+4463|Activité de l’administrateur
+4464|Aucun événement d’audit Edge n’est enregistré pour cet administrateur sur cette page.
+4465|Plus d’activité
+4466|Aucune activité enregistrée
+4467|Survenu le
+4468|Actions enregistrées du plan de contrôle Edge. Les détails sensibles de l’audit ne sont pas exposés dans cette vue.
+4469|Système
+4470|— inactif
+4471|Administrateur ajouté au groupe.
+4472|Groupe d’administrateurs
+4473|Groupe d’administrateurs créé.
+4474|Groupe d’administrateurs mis à jour.
+4475|Créez un groupe pour encadrer des rôles globaux partagés et des appartenances limitées dans le temps.
+4476|Créer un groupe d’administrateurs
+4477|Créer le groupe
+4478|Membres actuels
+4479|Désactiver le groupe
+4480|Accès et membres du groupe
+4481|Code du groupe
+4482|La gouvernance des groupes nécessite authorization:roles:read.
+4483|Appartenance au groupe révoquée.
+4484|Nom du groupe
+4485|Le nom du groupe est obligatoire.
+4486|Rôles globaux hérités
+4487|L’expiration de l’appartenance doit être une date et une heure futures.
+4488|Expiration de l’appartenance (facultatif)
+4489|Aucun administrateur actif à ajouter.
+4490|Aucun rôle global actif n’est disponible.
+4491|Aucun groupe d’administrateurs
+4492|Aucun administrateur n’est affecté à ce groupe.
+4493|Aucune finalité documentée
+4494|Finalité / description
+4495|Réactiver le groupe
+4496|Nécessite l’accès en lecture aux administrateurs
+4497|Enregistrer les rôles
+4498|Sélectionner un administrateur actif
+4499|Sélectionnez un groupe d’administrateurs.
+4500|Sélectionnez un administrateur.
+4501|Utilisez 3 à 64 majuscules, chiffres ou tirets bas pour le code du groupe.
+4502|membre(s)
+4503|sessions d’espace actives pour cet administrateur.
+4504|session d’espace
+4505|Sessions actives
+4506|Confirmer la révocation de la session
+4507|Examinez et révoquez les sessions de verticale actives de cet administrateur.
+4508|Irréversible
+4509|Dernier renouvellement
+4510|Appartenance
+4511|Aucune session d’espace
+4512|Motif de la révocation
+4513|Tout révoquer
+4514|Révoquer toutes les actives
+4515|Révoquer la session
+4516|Révoquer la session d’espace
+4517|Les sessions créées lorsque cet administrateur entre dans une verticale apparaîtront ici.
+4518|L’administrateur devra entrer à nouveau dans la verticale pour créer une nouvelle session d’espace.
+4519|Saisissez « REVOKE » pour confirmer
+4520|Saisissez « REVOKE » pour confirmer cette action.
+4521|Verticale / appartenance
+4522|Sessions d’espace
+4523|permissions attribuables sélectionnées
+4524|rôle personnalisé
+4525|rôle(s) personnalisé(s)
+4526|rôle(s) supprimé(s). Échecs :
+4527|rôle(s) mis à jour. Échecs :
+4528|Rôles actifs
+4529|Toutes les attributions de ces rôles seront aussi retirées. Les administrateurs qui les ont perdront immédiatement leurs permissions.
+4530|Tous les types de rôles
+4531|Permissions attribuées
+4532|Modifiez votre recherche ou vos filtres pour voir des rôles.
+4533|Créer un rôle personnalisé
+4534|Créer le rôle
+4535|Personnalisé
+4536|Rôle personnalisé créé.
+4537|Rôles personnalisés
+4538|Définissez les détails du rôle et choisissez les permissions qu’il peut accorder.
+4539|Supprimer
+4540|Supprimer le rôle personnalisé ?
+4541|Supprimer le rôle
+4542|Supprimer les rôles personnalisés sélectionnés ?
+4543|Supprimer ces
+4544|Suppression…
+4545|Modifier
+4546|Filtrer par type de rôle
+4547|Filtrer par périmètre
+4548|Aucun rôle Edge n’est disponible pour l’instant.
+4549|Aucune permission attribuable ne correspond à ce périmètre et à cette recherche.
+4550|Aucun rôle correspondant
+4551|Aucune permission attribuée.
+4552|Aucune permission de ce groupe que vous pouvez attribuer.
+4553|Rôle actif
+4554|Modifications du rôle enregistrées.
+4555|Code du rôle
+4556|Définition, périmètre et permissions attribuées du rôle.
+4557|Détails du rôle
+4558|Type de rôle
+4559|Rôles et permissions
+4560|Rechercher par nom, code ou description
+4561|Rechercher des permissions
+4562|Sélectionnez un rôle personnalisé à modifier.
+4563|Tout sélectionner
+4564|Tout sélectionner
+4565|Sélectionnez au moins un rôle personnalisé à supprimer.
+4566|Les rôles personnalisés sélectionnés sont déjà
+4567|Affichage de
+4568|Les rôles système ne peuvent pas être modifiés
+4569|Les rôles système ne peuvent pas être supprimés
+4570|Cette action est irréversible.
+4571|Total des rôles
+4572|Modifiez les détails du rôle et ses permissions attribuables.
+4573|Voir
+4574|Vous n’avez pas la permission de supprimer des rôles
+4575|Vous n’avez pas la permission de modifier des rôles
+4576|rôles personnalisés ?
+4577|sélectionnées · seules les permissions que vous détenez sont attribuables
+4578|· expire le
+4579|· jusqu’au
+4580|Accès approuvé pour 60 minutes.
+4581|Rappel de revue d’accès
+4582|Accès révoqué.
+4583|Ajouter
+4584|Ajouter un administrateur
+4585|Ajouter un administrateur à la revue
+4586|Tous les administrateurs
+4587|Approuver 60 min
+4588|En attente d’un autre administrateur
+4589|Choisissez un administrateur
+4590|Délégation approuvée.
+4591|Délégation révoquée.
+4592|Les délégations que vous accordez ou recevez apparaissent ici.
+4593|Refuser
+4594|Refuser la demande
+4595|Avis général
+4596|Notifications IAM
+4597|Laissez vide pour vous adresser à tous les administrateurs.
+4598|Rappel d’inscription à la MFA
+4599|Message
+4600|Aucune délégation
+4601|Aucune élévation n’a été demandée.
+4602|Aucune notification
+4603|Aucune opération listée
+4604|Aucune demande d’accès privilégié
+4605|Notification enregistrée.
+4606|Les notifications envoyées aux administrateurs apparaissent ici.
+4607|Opérations qu’un administrateur confie à un autre pour une durée limitée. Une délégation prend effet dès qu’un second administrateur l’approuve.
+4608|Rappel d’accès privilégié
+4609|Demandes d’accès privilégié
+4610|Destinataire
+4611|Enregistré dans la piste d’audit.
+4612|Demande refusée.
+4613|Demandé par
+4614|Révoquer l’accès
+4615|Révoquer l’accès privilégié
+4616|Révoquer cette délégation ?
+4617|Avis de sécurité adressés aux administrateurs, avec les événements remontés par la plateforme elle-même.
+4618|Envoyer
+4619|Envoyer une notification

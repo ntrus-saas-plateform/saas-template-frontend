@@ -45,7 +45,7 @@ function unwrap<T>(payload: unknown): T | undefined {
 }
 
 function errMessage(err: unknown): string {
-  return err instanceof Error ? err.message : "Request failed";
+  return err instanceof Error ? err.message : "La requête a échoué";
 }
 
 export default function ProvisioningRequestsPage() {
@@ -122,40 +122,40 @@ export default function ProvisioningRequestsPage() {
   if (!canRead) {
     return (
       <EdgeForbiddenState
-        description="Provisioning requests require platform:provisioning_requests:read"
+        description="Les demandes de provisionnement nécessitent platform:provisioning_requests:read"
       />
     );
   }
 
   return (
     <div className="ds-page">
-      <EdgeContextModeBanner domainLabel="Provisioning Ops" />
+      <EdgeContextModeBanner domainLabel="Demandes de provisionnement" />
       <PageHeader
-        title="Provisioning requests"
-        description="Durable P7 authorization requests only. ACCEPTED is not a technical ACTIVE tenant — activation remains in the provisioning domain."
-        status={<DomainStatusBadge status="PENDING" label="Authorization queue" />}
+        title="Demandes de provisionnement"
+        description="Demandes autorisées de création de locataire. Une demande acceptée n’est pas encore un locataire en service : suivez-la dans Exécutions de provisionnement."
+        status={<DomainStatusBadge status="PENDING" label="File des autorisations" />}
       />
 
       <EdgePermissionGate permission="platform:provisioning_requests:read">
         {statsQuery.isLoading ? (
-          <EdgeLoadingState label="Loading stats…" />
+          <EdgeLoadingState label="Chargement des statistiques…" />
         ) : statsQuery.isError ? (
           <EdgeErrorState
             description={errMessage(statsQuery.error)}
             onRetry={() => void statsQuery.refetch()}
           />
         ) : !stats ? (
-          <p className="type-sm text-[var(--text-muted)]">Unavailable</p>
+          <p className="type-sm text-[var(--text-muted)]">Indisponible</p>
         ) : (
           <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {(
               [
                 ["Total", stats.total],
-                ["Requested", stats.requested],
-                ["Accepted", stats.accepted],
-                ["Rejected", stats.rejected],
-                ["Cancelled", stats.cancelled],
-                ["Failed", stats.failed],
+                ["Demandé", stats.requested],
+                ["Acceptée", stats.accepted],
+                ["Rejetée", stats.rejected],
+                ["Annulée", stats.cancelled],
+                ["Échec", stats.failed],
               ] as const
             ).map(([label, value]) => (
               <div
@@ -166,7 +166,7 @@ export default function ProvisioningRequestsPage() {
                 <p className="type-lg font-semibold text-[var(--text-primary)]">
                   <NumberValue
                     value={typeof value === "number" ? value : null}
-                    empty="Unavailable"
+                    empty="Indisponible"
                   />
                 </p>
               </div>
@@ -182,13 +182,13 @@ export default function ProvisioningRequestsPage() {
             setOffset(0);
             setAccountId(v.trim());
           }}
-          searchPlaceholder="Account ID…"
+          searchPlaceholder="ID du compte…"
           chips={[
             ...(status
               ? [
                   {
                     id: "status",
-                    label: `Status: ${status}`,
+                    label: `Statut : ${status}`,
                     onRemove: () => {
                       setOffset(0);
                       setStatus("");
@@ -200,7 +200,7 @@ export default function ProvisioningRequestsPage() {
               ? [
                   {
                     id: "product",
-                    label: `Vertical: ${productId}`,
+                    label: `Verticale : ${productId}`,
                     onRemove: () => {
                       setOffset(0);
                       setProductId("");
@@ -212,7 +212,7 @@ export default function ProvisioningRequestsPage() {
               ? [
                   {
                     id: "subscription",
-                    label: `Subscription: ${subscriptionId}`,
+                    label: `Abonnement : ${subscriptionId}`,
                     onRemove: () => {
                       setOffset(0);
                       setSubscriptionId("");
@@ -224,7 +224,7 @@ export default function ProvisioningRequestsPage() {
               ? [
                   {
                     id: "slot",
-                    label: `Slot: ${environmentSlot}`,
+                    label: `Emplacement : ${environmentSlot}`,
                     onRemove: () => {
                       setOffset(0);
                       setEnvironmentSlot("");
@@ -254,9 +254,9 @@ export default function ProvisioningRequestsPage() {
                   setOffset(0);
                   setStatus(e.target.value);
                 }}
-                aria-label="Filter by status"
+                aria-label="Filtrer par statut"
               >
-                <option value="">All statuses</option>
+                <option value="">Tous les statuts</option>
                 <option value="REQUESTED">REQUESTED</option>
                 <option value="ACCEPTED">ACCEPTED</option>
                 <option value="REJECTED">REJECTED</option>
@@ -265,7 +265,7 @@ export default function ProvisioningRequestsPage() {
               </Select>
               <input
                 className={fieldControlClass}
-                placeholder="Vertical ID"
+                placeholder="ID de la verticale"
                 value={productId}
                 onChange={(e) => {
                   setOffset(0);
@@ -274,7 +274,7 @@ export default function ProvisioningRequestsPage() {
               />
               <input
                 className={fieldControlClass}
-                placeholder="Subscription ID"
+                placeholder="ID de l’abonnement"
                 value={subscriptionId}
                 onChange={(e) => {
                   setOffset(0);
@@ -288,9 +288,9 @@ export default function ProvisioningRequestsPage() {
                   setOffset(0);
                   setEnvironmentSlot(e.target.value);
                 }}
-                aria-label="Environment slot"
+                aria-label="Emplacement d’environnement"
               >
-                <option value="">All slots</option>
+                <option value="">Tous les emplacements</option>
                 <option value="PROD">PROD</option>
                 <option value="STAGING">STAGING</option>
                 <option value="DR">DR</option>
@@ -301,7 +301,7 @@ export default function ProvisioningRequestsPage() {
         />
 
         {listQuery.isLoading ? (
-          <EdgeLoadingState label="Loading requests…" />
+          <EdgeLoadingState label="Chargement des demandes…" />
         ) : listQuery.isError ? (
           <EdgeErrorState
             description={errMessage(listQuery.error)}
@@ -309,23 +309,23 @@ export default function ProvisioningRequestsPage() {
           />
         ) : list.items.length === 0 ? (
           <EdgeEmptyState
-            title="No provisioning requests"
-            description="Requests appear after a verified P5 authorization is accepted by P7."
+            title="Aucune demande de provisionnement"
+            description="Une demande apparaît ici dès que son abonnement est autorisé."
           />
         ) : (
           <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border)]">
             <table className="min-w-full text-left type-sm">
               <thead className="bg-[var(--surface-muted)] text-[var(--text-muted)]">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Request</th>
-                  <th className="px-3 py-2 font-medium">Account</th>
-                  <th className="px-3 py-2 font-medium">Vertical</th>
-                  <th className="px-3 py-2 font-medium">Subscription</th>
-                  <th className="px-3 py-2 font-medium">Operation</th>
-                  <th className="px-3 py-2 font-medium">Slot</th>
-                  <th className="px-3 py-2 font-medium">Auth ver.</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Received</th>
+                  <th className="px-3 py-2 font-medium">Demande</th>
+                  <th className="px-3 py-2 font-medium">Compte</th>
+                  <th className="px-3 py-2 font-medium">Verticale</th>
+                  <th className="px-3 py-2 font-medium">Abonnement</th>
+                  <th className="px-3 py-2 font-medium">Opération</th>
+                  <th className="px-3 py-2 font-medium">Emplacement</th>
+                  <th className="px-3 py-2 font-medium">Vers. d’autor.</th>
+                  <th className="px-3 py-2 font-medium">Statut</th>
+                  <th className="px-3 py-2 font-medium">Reçue</th>
                 </tr>
               </thead>
               <tbody>
@@ -376,10 +376,10 @@ export default function ProvisioningRequestsPage() {
             disabled={offset <= 0}
             onClick={() => setOffset(Math.max(0, offset - limit))}
           >
-            Previous
+            Précédent
           </Button>
           <span className="type-xs text-[var(--text-muted)]">
-            {offset + 1}–{Math.min(offset + limit, list.total)} of {list.total}
+            {offset + 1}–{Math.min(offset + limit, list.total)} sur {list.total}
           </span>
           <Button
             type="button"
@@ -387,7 +387,7 @@ export default function ProvisioningRequestsPage() {
             disabled={offset + limit >= list.total}
             onClick={() => setOffset(offset + limit)}
           >
-            Next
+            Suivant
           </Button>
         </div>
       </section>

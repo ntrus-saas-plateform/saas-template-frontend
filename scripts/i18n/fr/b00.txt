@@ -1,0 +1,398 @@
+0|Acquisition | Console Edge
+1|Formulaires, candidatures et inscriptions issus du site public
+2|· Expire le
+3|Expiration du compte
+4|Activer
+5|Appartenance active à une verticale
+6|Activité
+7|Ajouter une verticale
+8|Notes administratives
+9|Administrateur
+10|UUID de l’administrateur
+11|Attribuez un accès global ou choisissez une appartenance active pour un rôle limité à une verticale.
+12|Attribuez des rôles globaux ou de verticale pour accorder des permissions Edge.
+13|Attribuer le rôle
+14|Attribution…
+15|Autorisation
+16|Attributions actuelles
+17|Désactiver
+18|Service
+19|Permissions effectives
+20|Vérification de l’e-mail
+21|Activé
+22|Anglais
+23|Date d’expiration (facultatif)
+24|Heure d’expiration
+25|Administrateur externe
+26|Identité externe
+27|Impossible de charger l’administrateur
+28|Global
+29|Permissions globales uniquement
+30|Permissions globales uniquement ; les permissions de verticale ne sont jamais fusionnées entre espaces de travail.
+31|Permissions globales et de cette verticale uniquement.
+32|Gouvernance
+33|Administrateur humain
+34|ID
+35|Identité
+36|Type d’identité
+37|Inviter dans la verticale
+38|Fonction
+39|Kiswahili
+40|Cycle de vie
+41|Chargement de l’espace administrateurs…
+42|MFA
+43|ID de l’administrateur responsable
+44|Appartenance
+45|Appartenances
+46|Suivant
+47|Aucun rôle actif n’accorde de permission dans ce contexte.
+48|Aucune permission effective
+49|Aucune appartenance
+50|Aucune attribution de rôle
+51|Non inscrit
+52|Non défini
+53|Facultatif
+54|Facultatif pour suspendre ou désactiver
+55|Contexte des permissions
+56|Permissions
+57|Téléphone
+58|Langue préférée
+59|Précédent
+60|Profil
+61|Référence de la photo de profil
+62|Profil mis à jour.
+63|Réappliquer la suspension
+64|Motif
+65|Motif de la suspension ou de la révocation
+66|Réintégrer
+67|Nécessite authorization:roles:read.
+68|Nécessite membership:read.
+69|Révoquer
+70|Rôle attribué.
+71|Attribution de rôle révoquée.
+72|Attributions de rôles
+73|Rôles
+74|Enregistrer le profil
+75|Enregistrement…
+76|Sécurité et audit
+77|Sélectionnez une verticale.
+78|Sélectionner l’appartenance active à une verticale
+79|Sélectionnez un rôle actif.
+80|Sélectionnez une appartenance active à une verticale.
+81|Sélectionnez une heure d’expiration.
+82|Sélectionner une appartenance…
+83|Sélectionner un rôle
+84|Sélectionner un rôle…
+85|Sélectionner une verticale…
+86|Identité de service
+87|Sessions
+88|Affichage de
+89|Suspendre
+90|Fuseau horaire
+91|Non vérifié
+92|Vérifié
+93|Invitation dans la verticale envoyée.
+94|Appartenances aux verticales de cet administrateur.
+95|sur
+96|au total
+97|administrateurs (limite de 5 000 lignes).
+98|administrateurs mis à jour.
+99|compte administrateur sélectionné
+100|Périmètre d’accès
+101|Détails du compte
+102|Actions
+103|Actif
+104|Périodes d’activité
+105|Ajustez ou effacez les filtres actuels de l’annuaire.
+106|Administrateur
+107|Filtres de l’annuaire des administrateurs
+108|Administrateurs
+109|Espace administrateurs
+110|Tous les rôles
+111|Tous les périmètres
+112|Tous les statuts
+113|Toutes les verticales
+114|Croissant
+115|Choisissez au moins un rôle pour cet administrateur.
+116|Choisissez au moins une verticale pour le rôle de verticale.
+117|Choisissez les appartenances aux verticales et les rôles de cet administrateur.
+118|Effacer les filtres
+119|Confirmer la réintégration de l’administrateur
+120|Confirmer la suspension de l’administrateur
+121|Confirmer la réintégration
+122|Confirmer la suspension
+123|Renseignez les détails du compte, puis attribuez les accès nécessaires.
+124|Créé
+125|Date de création
+126|Désactivé
+127|Désactivation en attente
+128|Décroissant
+129|Ordre
+130|Annuaire
+131|Nom affiché
+132|Chaque rôle sélectionné s’applique à chaque verticale sélectionnée.
+133|Administrateurs Edge
+134|E-mail
+135|Saisissez un nom affiché.
+136|Exporter le CSV filtré
+137|Exporté
+138|Export…
+139|Impossible de charger les administrateurs
+140|Filtres
+141|Du
+142|Accès global
+143|Rôle global
+144|Identité et accès
+145|Expiration de l’invitation
+146|Invitation en attente
+147|Invitation envoyée. Le jeton à usage unique est transmis uniquement par l’e-mail d’activation Keycloak.
+148|Invitations
+149|Inviter
+150|Inviter un administrateur
+151|Invitez le premier administrateur Edge pour démarrer la gouvernance.
+152|Invité
+153|Dernier accès
+154|Dernière activité
+155|Chargement de l’espace administrateurs…
+156|Gérer
+157|Gérez les identités de la plateforme, l’état des comptes et les accès.
+158|Nom
+159|Jamais
+160|Aucun rôle actif n’est disponible. Configurez les rôles Edge avant d’inviter un administrateur.
+161|Aucune verticale active n’est disponible.
+162|Aucun administrateur
+163|Aucun administrateur ne correspond
+164|Aucun rôle global
+165|Intégration
+166|Ouvrez un administrateur pour gérer son profil, le cycle de vie de son compte, ses appartenances aux verticales, ses rôles et ses permissions effectives.
+167|Trier les résultats
+168|Personnes
+169|Créez l’identité Edge et envoyez un e-mail d’activation Keycloak sécurisé.
+170|Réintégrer les suspendus
+171|La requête a échoué
+172|Nécessite platform:administrators:read.
+173|Rôle
+174|Rechercher des administrateurs…
+175|Sécurité →
+176|Sélectionnez une verticale pour activer l’attribution de rôles.
+177|Sélectionnez au moins un administrateur.
+178|Envoyer l’invitation
+179|Trier par
+180|Statut
+181|Suspendre les actifs
+182|Suspendu
+183|Motif de la suspension (facultatif)
+184|Cette action va
+185|Au
+186|Inconnu
+187|Verticale
+188|Accès à la verticale
+189|Appartenances aux verticales
+190|Rôles de verticale
+191|actif
+192|non inscrit
+193|· MFA
+194|Audit
+195|Audit indisponible
+196|Les événements d’audit Edge apparaîtront au fil des actions des administrateurs. Rien n’est inventé côté client.
+197|Exporter le CSV
+198|Impossible de charger les événements d’audit
+199|Chargement des événements d’audit…
+200|Aucun événement d’audit
+201|Lecture seule
+202|Nécessite audit:read.
+203|Événements de sécurité et d’administration filtrés sur la verticale active confirmée.
+204|Événements de sécurité et d’administration du plan de contrôle Edge (toutes verticales si aucun espace de travail n’est actif).
+206|Tous les cycles de vie
+208|Backends métier
+209|Backends métier auxquels les verticales peuvent se connecter. L’enregistrement ne connecte pas le backend : vérifiez la connectivité dans Contrôle des verticales.
+211|Catalogue
+212|Effacez la recherche ou le filtre de cycle de vie pour voir tout le registre.
+213|Code
+214|Le code et le nom sont obligatoires.
+215|Séparés par des virgules (ex. HTTPS, WEBHOOK, GRPC)
+216|Séparés par des virgules (ex. SHARED_SAAS, DEDICATED)
+217|Étiquettes de version séparées par des virgules
+219|Modes de déploiement
+220|Description
+221|Détails
+223|Filtrer par cycle de vie
+225|Identification
+226|Cycle de vie :
+227|Chargement de l’espace backends…
+228|Aucun backend ne correspond aux filtres
+229|Aucun backend enregistré
+230|Backend métier Okapi
+231|Contrôle produit
+238|Registre
+239|Nécessite platform:backends:read.
+234|Enregistrer un BB
+235|Enregistrer un backend métier
+236|Enregistrer le backend
+237|Enregistrez le backend métier dans lequel Edge provisionnera les locataires.
+240|Rechercher des backends par nom, code, type…
+241|Versions d’API prises en charge
+242|Protocoles pris en charge
+243|Type
+245|· capturé
+246|· non compté dans l’encaissé avant SUCCEEDED
+247|. Les moyens géographiques indiquent la disponibilité de lancement — pas une preuve d’encaissement.
+248|= orchestration uniquement, jamais source de vérité du catalogue).
+250|Compte et jeton
+251|La recherche du compte a échoué
+252|Comptes
+253|Échec du chargement des comptes
+254|Montant
+255|Montant (chaîne décimale)
+256|Appliquer la politique
+257|Approuver
+261|Facturé (
+262|Facturation
+263|ID du compte de facturation
+264|Comptes de facturation
+265|Comptes de facturation, facturation, intentions de paiement et rapports financiers. Encaissé = intentions réussies ; le revenu reconnu suit la politique active (CASH_BASED_NET par défaut après la migration 094).
+266|Compte de facturation…
+267|Fréquence de facturation
+268|Politiques de facturation, registre des taux de change, reconnaissance du revenu et instantanés d’export ERP. Le moteur de paiement est enfichable via
+269|Espace facturation
+270|Cible de facturation
+271|Marque (MTN/ORANGE/WAVE/MOOV)
+273|Fréquence et frais de mise en service
+274|Fréquence et frais de mise en service
+275|Dossier
+276|Dossier
+277|Réalité de trésorerie
+278|Échec du chargement de la trésorerie
+279|Encaissé
+280|Encaissé (
+281|Encaissé (intentions réussies)
+282|Les totaux encaissés ne comptent que les intentions au statut
+283|ID du dossier de recouvrement
+284|Recouvrement
+285|Recouvrement et litiges
+286|ID du compte commercial
+287|Commercial ·
+288|Configuration
+289|Confirmer la capture
+290|Contracté (MRR)
+291|Contracté ≠ facturé ≠ encaissé (
+292|Contracté ≠ facturé ≠ encaissé ≠ reconnu. Les remboursements sont déduits en CASH_BASED_NET. DEFERRED_MANUAL laisse le reconnu vide.
+293|Pays
+294|Créez un compte de facturation lié à un compte commercial pour commencer à facturer.
+295|Créer le compte
+296|Créer un compte de facturation
+297|Créer un échéancier de facturation
+298|Créer un brouillon
+299|La création a échoué
+300|Créer une intention de paiement
+301|Créer l’échéancier
+302|Avoirs
+303|Les avoirs apparaissent après une annulation ou un avoir sur une facture émise.
+304|Échec du chargement des avoirs
+305|Devise
+306|Portail client →
+307|Détail
+308|Litiges…
+309|Préparez une facture à partir d’un abonnement ou lancez des actions de cycle de vie par ID.
+310|Le brouillon a échoué
+311|Brouillon de facture depuis un abonnement
+313|Escalader → suspendre
+314|Lancez un rapprochement avec les relevés de transactions du prestataire.
+315|Fréquence
+316|Générer l’export comptable
+317|Lancer
+318|Examiner
+319|Examiner un compte de facturation…
+320|Examiner un dossier de recouvrement…
+321|Facture
+322|Facture (facultatif)
+323|ID de facture
+324|ID de facture (facultatif)
+325|Cycle de vie de la facture (par ID)
+326|Aperçu de la facture
+327|Facturé
+328|Factures
+329|Factures et paiements
+330|Facture…
+331|Émettre
+332|Émises impayées (créances)
+333|Journal et parties
+334|Journal…
+336|Journal comptable
+337|Raison sociale
+338|Ligne
+339|Lister les échéanciers
+340|Lister les échéanciers de l’abonnement
+341|Chargement des comptes…
+342|Chargement du compte…
+343|Chargement de l’espace facturation…
+344|Chargement de la facturation…
+345|Chargement de la trésorerie…
+346|Chargement du recouvrement…
+347|Chargement des avoirs…
+348|Chargement de l’instantané financier…
+349|Chargement des moyens géographiques…
+350|Chargement des factures…
+351|Chargement des politiques…
+352|Chargement des juridictions fiscales…
+353|Chargement…
+354|Consigner une relance
+358|Le passage en retard a échoué
+359|Marquer les factures en retard
+360|Les exécutions rapprochées ne génèrent aucune exception ouverte.
+361|Détails du moyen
+362|Type de moyen
+363|Aucun compte de facturation
+364|Aucune politique de facturation n’est configurée.
+365|Aucun dossier de recouvrement
+366|Aucun avoir
+367|Aucun litige
+368|Aucune facture
+369|Aucune exception ouverte
+370|Aucune politique
+371|Aucune exécution
+372|Aucune intention de paiement dans la session
+373|Aucune juridiction fiscale
+374|Aucune juridiction fiscale n’est configurée.
+375|Notifier
+377|Ouvrir la console des abonnements
+378|Ouvrez un dossier pour une facture émise en retard afin de démarrer les relances.
+379|Ouvrir le dossier
+380|Ouvrir un dossier de recouvrement
+381|Ouvrir un litige
+382|Exceptions ouvertes
+383|Factures ouvertes
+384|Facultatif, une seule fois
+385|Traitement des retards terminé — liste des factures actualisée.
+386|Vue d’ensemble
+387|Échec de la vue d’ensemble
+388|Parties
+389|Parties…
+390|Rôle de la partie
+391|Litiges de paiement
+392|ID de l’intention de paiement
+393|ID de l’intention de paiement à confirmer
+394|Délai de paiement (jours)
+395|Paiements
+396|ID de période (facultatif)
+397|Politiques
+398|Reconnaissance selon la politique ; distincte du revenu facturé.
+399|L’aperçu a échoué
+400|Aperçu des totaux
+401|Aperçu des totaux, brouillon depuis un abonnement, actions de cycle de vie par ID, traitement des retards et avoirs. Les montants dus et payés viennent de l’API — aucun statut payé n’est inventé.
+402|Traiter les échéanciers de facturation arrivés à échéance
+403|Prestataire
+404|Référence du moyen chez le prestataire (jeton)
+406|Quantité
+407|Reconnu (
+408|Rapprochement
+409|Un remboursement nécessite une intention SUCCEEDED — jamais d’encaissement inventé.
+410|Enregistrer le moyen
+411|Enregistrer un moyen de paiement tokenisé (selon la zone)
+412|Rapports
+413|Demander un remboursement
+414|Résoudre
+415|Résoudre → réactiver
+416|Lancer l’analyse des relances
+417|Lancer le rapprochement
+418|Exécutions

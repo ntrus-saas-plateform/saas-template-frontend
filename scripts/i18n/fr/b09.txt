@@ -1,0 +1,250 @@
+3780|Chargement des évaluations verticale-marché…
+3781|Aucune évaluation verticale-marché
+3782|Sélectionnez une verticale et un marché, puis évaluez. Les dimensions de marché obligatoires (réglementation, localisation, devise) exigent des évaluations avec sourceRef.
+3783|Sélectionnez une évaluation pour examiner ses contrôles et transitions.
+3784|Avertissements
+3785|Vous n’avez pas la permission de consulter la préparation verticale-marché.
+3786|résultat=
+3787|· ligne v
+3788|hors ligne, code-barres, push
+3790|Avancer
+3791|Moments « aha » atteints :
+3792|Moments « aha » (registre)
+3793|Succès client / « aha »
+3794|Chargement des moments « aha »…
+3795|Choisir un parcours
+3796|Choisir un parcours d’intégration
+3797|Risque d’attrition
+3798|Créez un parcours pour un locataire activé.
+3799|Succès client
+3800|Code de l’événement
+3801|Expansion (par devis uniquement)
+3802|Signaux d’expansion
+3803|Réf. de la passation
+3804|Score de santé
+3805|Enregistrer un événement
+3806|Adoption remontée (BB → Edge)
+3807|L’approbation humaine ne contourne pas P7.1 — revalidation obligatoire.
+3808|Chargement de l’espace intégration…
+3809|Nouveau parcours (depuis une activation ACTIVE)
+3810|Nouveau modèle DRAFT
+3811|Exécutions d’intégration et leurs preuves.
+3812|Espace intégration
+3813|Modèles d’intégration, parcours clients et signaux de succès.
+3814|Restaurant
+3815|Pharmacie de détail
+3816|Exécutions (
+3817|Démarrez, faites avancer, approuvez ou clôturez un parcours via son workflow.
+3818|Étapes (
+3819|ID du modèle
+3820|Description du modèle
+3821|Nom du modèle
+3823|UUID de l’abonnement
+3824|Commerce de gros
+3825|parcours d’intégration
+3826|templateId (facultatif, PUBLISHED)
+3827|% · dispo.
+3828|Utilisation de la capacité
+3829|Chargement du placement…
+3830|Rechercher dans le placement
+3831|Rechercher…
+3832|· majeur
+3833|(alias d’affichage).
+3834|Total des alertes :
+3835|Analytique indisponible
+3836|Approuver la publication
+3837|Approuver la publication (séparation des tâches)
+3838|Affecté
+3839|Automatisation
+3840|Disponibilité :
+3841|CONNECTED n’est jamais supposé — il n’est enregistré qu’après une sonde UP sur une source configurée.
+3842|Mesures de capacité
+3843|Services du catalogue :
+3844|Catalogue :
+3845|Changements et mises en production
+3846|Changements ouverts :
+3847|Calculé
+3848|Créer une automatisation
+3849|Créer un brouillon de changement
+3850|Créer une exception
+3851|Créer un incident
+3852|Créer un risque opérationnel
+3853|Créer un problème
+3854|Créer une mise en production
+3855|Créer un risque
+3856|Créer une procédure
+3857|Créer une demande de service
+3858|Créer une tâche
+3859|Déclarer majeur
+3860|Dédié
+3861|Liste dédiée issue de
+3862|Le statut d’envoi provient de l’API. DELIVERED n’est jamais déduit de QUEUED.
+3863|Déployé
+3864|Destination
+3865|Détecté
+3866|Brouillon de changement
+3867|Fin
+3868|Env.
+3869|Nature de la preuve
+3870|Réf. de la preuve (obligatoire pour vérifier)
+3871|Vu pour la première fois
+3874|Contrôle de santé
+3875|Impact
+3876|Détail de l’incident
+3877|Incident introuvable
+3878|Incidents
+3879|Incidents et problèmes
+3880|Incidents ouverts :
+3881|Enregistrer une alerte
+3882|Justification (obligatoire pour MANUAL_OVERRIDE)
+3883|Chargement de l’incident…
+3884|Maintenance
+3885|Maintenances planifiées :
+3886|Majeur
+3887|Incidents majeurs
+3888|Marquer comme planifié
+3889|Marquer comme soumis
+3890|Métrique
+3891|Permissions platform:operations:* ou platform:service_catalog:* manquantes
+3892|Intégrations de supervision
+3893|Sondes de supervision
+3894|Aucune définition de SLO
+3895|Aucune exception active ou expirée.
+3896|Aucune alerte
+3897|Aucune définition d’automatisation. Les automatisations destructrices exigent une approbation avec séparation des tâches avant exécution — aucune exécution silencieuse.
+3898|Aucune automatisation
+3899|Aucun enregistrement de coordination sauvegarde/restauration/PRA. VERIFIED exige evidenceKind et une preuve externe.
+3900|Aucune mesure de capacité
+3901|Aucun brouillon ni approbation de changement enregistré.
+3902|Aucun incident majeur déclaré. Vide, ici, est une bonne nouvelle.
+3903|Aucun incident
+3904|Aucun incident enregistré. Les chiffres restent honnêtes — vide ne veut pas dire sain.
+3905|Aucune fenêtre de maintenance
+3906|Aucun incident majeur
+3907|Aucun résultat de sonde de supervision enregistré pour l’instant.
+3908|Aucun envoi de notification
+3909|Aucune rotation d’astreinte
+3910|Aucune alerte opérationnelle reçue pour l’instant. La santé réelle des fournisseurs reste UNAVAILABLE tant qu’elle n’est pas configurée.
+3911|Aucune exception opérationnelle
+3912|Aucun risque opérationnel
+3913|Aucune tâche opérationnelle
+3914|Aucune demande de service de la plateforme.
+3915|Aucun service de plateforme enregistré
+3916|Aucun résultat de sonde
+3917|Aucun problème enregistré. La cause racine reste non confirmée tant qu’elle n’est pas revue.
+3918|Aucun problème
+3919|Aucune page de statut publique enregistrée pour l’instant.
+3920|Aucune notification en file ou envoyée.
+3921|Aucun échantillon de capacité enregistré depuis une source de confiance.
+3922|Aucune opération de reprise
+3923|Aucune mise en production au registre. Le statut reste celui renvoyé par l’API.
+3924|Aucune mise en production
+3925|Aucune entrée au registre des risques.
+3926|Aucune rotation configurée.
+3927|Aucune entrée au catalogue des procédures.
+3928|Aucune procédure
+3929|Aucune fenêtre de maintenance planifiée.
+3930|Aucun objectif de service défini pour l’instant : aucun budget d’erreur ne peut être calculé.
+3931|Aucune demande de service
+3932|Aucun composant de statut
+3933|Aucune page de statut
+3934|Aucune tâche affectée.
+3935|Aucune configuration
+3936|Observation
+3937|Observé
+3938|Astreinte
+3939|Risques opérationnels
+3940|Accès aux opérations requis
+3941|Vue d’ensemble des opérations
+3942|Espace opérations
+3943|Résultat
+3944|Probabilité
+3945|Problèmes
+3946|Réf. du fournisseur
+3947|Statut public
+3948|Le statut public vaut UNKNOWN par défaut jusqu’à sa publication avec séparation des tâches.
+3949|Publier le statut
+3950|Publiez le statut ci-dessus pour récupérer un ID ici, ou collez l’UUID d’une publication.
+3951|Publier une mise à jour de statut
+3952|Mettre une notification en file
+3953|Cause racine confirmée
+3954|Enregistrer une sonde
+3955|Reprise
+3956|Enregistrez les services Edge configurés. Le statut d’observation reste honnête (UNKNOWN ne devient jamais sain en silence).
+3957|Enregistrer un service configuré
+3958|Enregistrer le service
+3959|Rejeté depuis la console
+3960|Registre des mises en production issu de l’API uniquement. DEPLOYED n’est jamais affiché sans preuve enregistrée.
+3961|Mises en production
+3962|Fiabilité
+3963|Résolution
+3964|Risque
+3965|Procédures
+3966|Procédures et astreinte
+3967|Définitions de SLO
+3968|Planifier une maintenance
+3969|Rechercher des services
+3970|Sélectionnez une publication récente de cette session, ou collez un ID.
+3971|Sélectionner une publication récente…
+3972|Sélectionner un service (source)
+3973|Service
+3974|Santé du service
+3975|Services
+3976|Services, incidents, changements, page de statut et procédures de la plateforme.
+3977|Début
+3978|Pages de statut
+3979|Déclencheur
+3980|Valeur
+3981|Fenêtre
+3982|titre de l’alerte
+3983|code de l’automatisation
+3984|titre de l’automatisation
+3985|triggerType de l’automatisation
+3986|buildRef (facultatif)
+3987|titre du changement
+3988|code, nom…
+3989|expiresAt de l’exception
+3990|justification de l’exception
+3991|périmètre de l’exception
+3992|titre de l’exception
+3993|référence de la preuve externe
+3994|catégorie de l’incident
+3995|gravité de l’incident
+3996|titre de l’incident
+3997|latencyMs (facultatif)
+3998|motif de la maintenance
+3999|titre de la maintenance
+4000|canal de notification
+4001|destination de la notification
+4002|eventType de la notification
+4003|résultat (UP/DOWN/…)
+4004|latencyMs de la sonde
+4005|résultat de la sonde
+4006|sourceId de la sonde
+4007|priorité du problème
+4008|titre du problème
+4009|ID de publication (UUID)
+4010|justification de la preuve de reprise
+4011|nature de la preuve de reprise
+4012|réf. de la preuve de reprise
+4013|buildRef de la mise en production
+4014|environnement de la mise en production
+4015|version de la mise en production
+4016|catégorie de la demande
+4017|description de la demande
+4018|priorité de la demande
+4019|titre de la demande
+4020|catégorie du risque
+4021|titre du risque
+4022|contenu de la procédure
+4023|code de la procédure
+4024|titre de la procédure
+4025|sourceId (UUID)
+4026|message de statut
+4027|ID de publication du statut
+4028|priorité de la tâche
+4029|titre de la tâche
+4030|pourquoi une dérogation manuelle se justifie
+4031|— pas un filtre côté client du tableau ci-dessus.
+4032|Chargement du contrôle des verticales…
+4033|Rechercher dans le contrôle des verticales

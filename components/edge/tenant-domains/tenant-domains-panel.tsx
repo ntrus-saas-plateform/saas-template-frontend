@@ -244,7 +244,7 @@ function Subdomain({ detail }: { detail: TenantDomainsDetail }) {
   }
   return (
     <div className="space-y-2">
-      <p className="type-sm text-[var(--text-secondary)]">Ce tenant n&apos;a pas encore de sous-domaine.</p>
+      <p className="type-sm text-[var(--text-secondary)]">Ce locataire n’a pas encore de sous-domaine.</p>
       {detail.provisioned ? (
         <EdgePermissionGate permission={DOMAINS_OPERATE_PERMISSION}>
           <Button type="button" variant="outline" disabled={assign.isPending} onClick={() => assign.mutate()}>

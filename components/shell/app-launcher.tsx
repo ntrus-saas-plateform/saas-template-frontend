@@ -86,7 +86,7 @@ export function AppLauncher() {
               <span className="flex items-center gap-1 font-medium">
                 {app.name}
                 {app.id === currentApp.id ? (
-                  <span className="text-[10px] uppercase text-[var(--text-muted)]">
+                  <span className="text-[11px] uppercase text-[var(--text-muted)]">
                     current
                   </span>
                 ) : null}

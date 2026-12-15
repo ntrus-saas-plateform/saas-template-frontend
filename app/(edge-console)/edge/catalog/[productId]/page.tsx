@@ -55,21 +55,21 @@ type TabId =
   | "readiness";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "edit", label: "Edit" },
-  { id: "lifecycle", label: "Lifecycle" },
+  { id: "overview", label: "Vue d’ensemble" },
+  { id: "edit", label: "Modifier" },
+  { id: "lifecycle", label: "Cycle de vie" },
   { id: "versions", label: "Versions" },
-  { id: "capabilities", label: "Capabilities" },
+  { id: "capabilities", label: "Capacités" },
   { id: "bindings", label: "Backends" },
-  { id: "compat", label: "Compatibility" },
-  { id: "readiness", label: "Readiness" },
+  { id: "compat", label: "Compatibilité" },
+  { id: "readiness", label: "Préparation" },
 ];
 
 const PRODUCT_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const PRODUCT_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Vertical", itemIds: ["overview", "edit"] },
-  { title: "Lifecycle", itemIds: ["lifecycle", "versions", "readiness"] },
+  { title: "Verticale", itemIds: ["overview", "edit"] },
+  { title: "Cycle de vie", itemIds: ["lifecycle", "versions", "readiness"] },
   {
     title: "Composition",
     itemIds: ["capabilities", "bindings", "compat"],
@@ -87,7 +87,7 @@ const COMMERCIAL_OPTIONS: EdgeCommercialAvailability[] = [
 
 export default function EdgeProductDetailPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading vertical studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace verticale…" />}>
       <EdgeProductDetailStudio />
     </Suspense>
   );
@@ -148,14 +148,14 @@ function EdgeProductDetailStudio() {
 
   const publishMutation = useMutation({
     mutationFn: async () => {
-      if (!versionId) throw new Error("Select a vertical version to publish.");
+      if (!versionId) throw new Error("Sélectionnez une version de verticale à publier.");
       // Version-scoped publish (Nest products/:id/versions/:versionId/publish)
       await edgeApi.publishProductVersion(productId, versionId);
       // Product commercial publish (Nest products/:id/publish)
       return edgeApi.publishProduct(productId, { productVersionId: versionId });
     },
     onSuccess: async () => {
-      setActionOk("Version and vertical publication requested.");
+      setActionOk("Publication de la version et de la verticale demandée.");
       setActionError(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "products", productId],
@@ -172,13 +172,13 @@ function EdgeProductDetailStudio() {
 
   const evaluateMutation = useMutation({
     mutationFn: async () => {
-      if (!versionId) throw new Error("Select a vertical version to evaluate.");
+      if (!versionId) throw new Error("Sélectionnez une version de verticale à évaluer.");
       return edgeApi.evaluateReadiness(productId, {
         productVersionId: versionId,
       });
     },
     onSuccess: async (res) => {
-      setActionOk(`Readiness: ${res.data?.result ?? "completed"}`);
+      setActionOk(`Préparation : ${res.data?.result ?? "completed"}`);
       setActionError(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "readiness-evaluations"],
@@ -192,7 +192,7 @@ function EdgeProductDetailStudio() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="You do not have permission to view this vertical." />
+      <EdgeForbiddenState description="Vous n’avez pas la permission de consulter cette verticale." />
     );
   }
 
@@ -205,7 +205,7 @@ function EdgeProductDetailStudio() {
           description={
             productQuery.error instanceof Error
               ? productQuery.error.message
-              : "Failed to load vertical"
+              : "Impossible de charger la verticale"
           }
           onRetry={() => void productQuery.refetch()}
         />
@@ -225,7 +225,7 @@ function EdgeProductDetailStudio() {
               <Badge>{productQuery.data.lifecycleStatus}</Badge>
               <Button asChild variant="outline" size="sm">
                 <Link href={`/edge/verticals/${productQuery.data.verticalId}`}>
-                  Vertical
+                  Verticale
                 </Link>
               </Button>
               <Button asChild variant="outline" size="sm">
@@ -233,7 +233,7 @@ function EdgeProductDetailStudio() {
               </Button>
               <Button asChild variant="outline" size="sm">
                 <Link href="/edge/provisioning/product-controls">
-                  Vertical Control
+                  Contrôle des verticales
                 </Link>
               </Button>
               <EdgePermissionGate permission="platform:publication:approve">
@@ -242,7 +242,7 @@ function EdgeProductDetailStudio() {
                   disabled={!versionId || publishMutation.isPending}
                   onClick={() => publishMutation.mutate()}
                 >
-                  {publishMutation.isPending ? "Publishing…" : "Publish"}
+                  {publishMutation.isPending ? "Publication…" : "Publier"}
                 </Button>
               </EdgePermissionGate>
             </>
@@ -260,23 +260,23 @@ function EdgeProductDetailStudio() {
           {tab === "overview" ? (
             <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
               <dl className="grid gap-[var(--space-3)] sm:grid-cols-2">
-                <DetailField label="Vertical" value={productQuery.data.verticalId} />
+                <DetailField label="Verticale" value={productQuery.data.verticalId} />
                 <DetailField
                   label="Commercial"
                   value={productQuery.data.commercialAvailability ?? "—"}
                 />
                 <DetailField
-                  label="G11 readiness"
+                  label="Préparation G11"
                   value={
                     <G11ProductBadge product={productQuery.data} />
                   }
                 />
                 <DetailField
-                  label="Technical status"
+                  label="Statut technique"
                   value={productQuery.data.technicalStatus ?? "—"}
                 />
                 <DetailField
-                  label="Default version"
+                  label="Version par défaut"
                   value={productQuery.data.defaultVersionId ?? "—"}
                 />
               </dl>
@@ -291,7 +291,7 @@ function EdgeProductDetailStudio() {
                   href={`/edge/verticals/${productQuery.data.verticalId}/products`}
                   className="font-semibold text-[var(--primary)]"
                 >
-                  View technical profile
+                  Voir le profil technique
                 </Link>
               </p>
             </section>
@@ -319,7 +319,7 @@ function EdgeProductDetailStudio() {
                 hasEdgePermission(permissions, "platform:products:update")
               }
               onSaved={() => {
-                setActionOk("Vertical updated.");
+                setActionOk("Verticale mise à jour.");
                 setActionError(null);
                 void queryClient.invalidateQueries({
                   queryKey: ["edge", "products", productId],
@@ -341,7 +341,7 @@ function EdgeProductDetailStudio() {
                 hasEdgePermission(permissions, "platform:products:lifecycle")
               }
               onDone={() => {
-                setActionOk("Lifecycle transition applied.");
+                setActionOk("Transition de cycle de vie appliquée.");
                 setActionError(null);
                 void queryClient.invalidateQueries({
                   queryKey: ["edge", "products", productId],
@@ -394,11 +394,10 @@ function EdgeProductDetailStudio() {
           {tab === "readiness" ? (
             <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
               <h2 className="type-md font-semibold text-[var(--text-primary)]">
-                Readiness
+                Préparation
               </h2>
               <p className="type-sm text-[var(--text-secondary)]">
-                Evaluate publication readiness for a product version, then review
-                results on the readiness board.
+                Évaluez la préparation à la publication d’une version produit, puis consultez les résultats sur le tableau de préparation.
               </p>
               <label className="block max-w-md space-y-1">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
@@ -408,7 +407,7 @@ function EdgeProductDetailStudio() {
                   value={versionId}
                   onChange={(e) => setSelectedVersionId(e.target.value)}
                 >
-                  <option value="">Select version…</option>
+                  <option value="">Sélectionner une version…</option>
                   {versions.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.version} · {v.status}
@@ -422,11 +421,11 @@ function EdgeProductDetailStudio() {
                     disabled={!versionId || evaluateMutation.isPending}
                     onClick={() => evaluateMutation.mutate()}
                   >
-                    {evaluateMutation.isPending ? "Evaluating…" : "Evaluate"}
+                    {evaluateMutation.isPending ? "Évaluation…" : "Évaluer"}
                   </Button>
                 </EdgePermissionGate>
                 <Button asChild variant="outline">
-                  <Link href="/edge/readiness">Open readiness board</Link>
+                  <Link href="/edge/readiness">Ouvrir le tableau de préparation</Link>
                 </Button>
               </div>
             </section>
@@ -511,7 +510,7 @@ function VersionsPanel({
     mutationFn: async (versionId: string) =>
       edgeApi.publishProductVersion(productId, versionId),
     onSuccess: async () => {
-      setPublishMsg("Vertical version published.");
+      setPublishMsg("Version de la verticale publiée.");
       setBusyVersionId(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "products", productId, "versions"],
@@ -531,7 +530,7 @@ function VersionsPanel({
         input.toStatus,
       ),
     onSuccess: async (_res, vars) => {
-      setPublishMsg(`Version transitioned to ${vars.toStatus}.`);
+      setPublishMsg(`Version passée à ${vars.toStatus}.`);
       setBusyVersionId(null);
       await queryClient.invalidateQueries({
         queryKey: ["edge", "products", productId, "versions"],
@@ -548,7 +547,7 @@ function VersionsPanel({
   function onCreate(e: FormEvent) {
     e.preventDefault();
     if (!version.trim()) {
-      setCreateError("Version is required.");
+      setCreateError("La version est obligatoire.");
       return;
     }
     createMutation.mutate();
@@ -573,8 +572,8 @@ function VersionsPanel({
       ) : null}
       {!sorted.length ? (
         <EdgeEmptyState
-          title="No versions"
-          description="Create a version before evaluating readiness or publishing."
+          title="Aucune version"
+          description="Créez une version avant d’évaluer la préparation ou de publier."
         />
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
@@ -599,7 +598,7 @@ function VersionsPanel({
               </button>
               <div className="flex flex-wrap items-center gap-[var(--space-2)]">
                 {selectedVersionId === v.id ? (
-                  <Badge tone="info">Selected</Badge>
+                  <Badge tone="info">Sélectionné</Badge>
                 ) : null}
                 {canCreate
                   ? allowedProductVersionTargets(v.status).map((to) => (
@@ -639,7 +638,7 @@ function VersionsPanel({
                       publishVersionMutation.mutate(v.id);
                     }}
                   >
-                    {busyVersionId === v.id ? "Publishing…" : "Publish version"}
+                    {busyVersionId === v.id ? "Publication…" : "Publier la version"}
                   </Button>
                 ) : null}
               </div>
@@ -652,7 +651,7 @@ function VersionsPanel({
         <>
           <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
             <h3 className="type-sm font-semibold text-[var(--text-primary)]">
-              Create version
+              Créer la version
             </h3>
             <Button
               size="sm"
@@ -662,16 +661,16 @@ function VersionsPanel({
                 setCreateVersionOpen(true);
               }}
             >
-              Create version
+              Créer la version
             </Button>
           </div>
           <EdgeFormModal
             open={createVersionOpen}
             onOpenChange={setCreateVersionOpen}
-            title="Create version"
+            title="Créer la version"
             onSubmit={onCreate}
             submitting={createMutation.isPending}
-            submitLabel="Add version"
+            submitLabel="Ajouter une version"
             error={createError}
             testId="create-version-form"
           >
@@ -690,7 +689,7 @@ function VersionsPanel({
               </label>
               <label className="block space-y-1">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Release type
+                  Type de livraison
                 </span>
                 <Select
                   value={releaseType}
@@ -797,14 +796,14 @@ function ProductEditPanel({
 
   if (!canUpdate) {
     return (
-      <EdgeForbiddenState description="You do not have permission to update this vertical." />
+      <EdgeForbiddenState description="Vous n’avez pas la permission de modifier cette verticale." />
     );
   }
 
   return (
     <>
       <div className="max-w-2xl space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Edit vertical</h2>
+        <h2 className="type-md font-semibold">Modifier la verticale</h2>
         <Button
           size="sm"
           data-testid="edit-product-open"
@@ -813,39 +812,39 @@ function ProductEditPanel({
             setEditProductOpen(true);
           }}
         >
-          Edit vertical
+          Modifier la verticale
         </Button>
       </div>
       <EdgeFormModal
         open={editProductOpen}
         onOpenChange={setEditProductOpen}
-        title="Edit vertical"
+        title="Modifier la verticale"
         onSubmit={(e) => {
           e.preventDefault();
           mutation.mutate();
         }}
         submitting={mutation.isPending}
-        submitLabel="Save vertical"
+        submitLabel="Enregistrer la verticale"
         error={mutation.isError ? errMessage(mutation.error) : null}
         testId="edit-product-form"
         size="lg"
         steps={[
           {
             id: "details",
-            label: "Vertical details",
+            label: "Détails de la verticale",
             content: (
               <>
                 {(
                   [
-                    ["Name", name, setName],
+                    ["Nom", name, setName],
                     [
-                      "Short description",
+                      "Description courte",
                       shortDescription,
                       setShortDescription,
                     ],
-                    ["Vertical type", productType, setProductType],
+                    ["Type de verticale", productType, setProductType],
                     [
-                      "Technical status",
+                      "Statut technique",
                       technicalStatus,
                       setTechnicalStatus,
                     ],
@@ -878,12 +877,12 @@ function ProductEditPanel({
           },
           {
             id: "commercial",
-            label: "Commercial availability",
+            label: "Disponibilité commerciale",
             content: (
               <div className="grid gap-[var(--space-3)]">
                 <label className="block space-y-1">
                   <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                    Commercial availability
+                    Disponibilité commerciale
                   </span>
                   <Select
                     value={commercialAvailability}
@@ -898,7 +897,7 @@ function ProductEditPanel({
                 </label>
                 <label className="block space-y-1">
                   <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                    Marketing slug (get-started)
+                    Slug marketing (démarrage)
                   </span>
                   <input
                     className={fieldControlClass}
@@ -908,7 +907,7 @@ function ProductEditPanel({
                     data-testid="product-marketing-slug"
                   />
                   <span className="type-xs text-[var(--text-muted)]">
-                    PreferApi product cards use metadata.marketingSlug
+                    Les fiches produit PreferApi utilisent metadata.marketingSlug
                   </span>
                 </label>
               </div>
@@ -951,21 +950,20 @@ function ProductLifecyclePanel({
 
   return (
     <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-      <h2 className="type-md font-semibold">Lifecycle</h2>
+      <h2 className="type-md font-semibold">Cycle de vie</h2>
       <p className="type-sm text-[var(--text-secondary)]">
-        Current: <strong>{current}</strong>. Transitions are enforced by the
-        backend state machine — only legal targets are listed.
+        Actuel : <strong>{current}</strong>. Les transitions sont imposées par la machine à états du backend — seules les cibles autorisées sont listées.
       </p>
       {canTransition ? (
         targets.length === 0 ? (
           <p className="type-sm text-[var(--text-muted)]">
-            No further transitions from {current}.
+            Aucune transition possible depuis {current}.
           </p>
         ) : (
           <div className="flex flex-wrap items-end gap-[var(--space-3)]">
             <label className="space-y-1" data-testid="product-lifecycle-target">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Target status
+                Statut cible
               </span>
               <Select
                 value={toStatus}
@@ -983,12 +981,12 @@ function ProductLifecyclePanel({
               onClick={() => mutation.mutate()}
               data-testid="product-lifecycle-apply"
             >
-              {mutation.isPending ? "Applying…" : "Apply transition"}
+              {mutation.isPending ? "Application…" : "Appliquer la transition"}
             </Button>
           </div>
         )
       ) : (
-        <EdgeForbiddenState description="You do not have permission to change this vertical's lifecycle." />
+        <EdgeForbiddenState description="Vous n’avez pas la permission de modifier le cycle de vie de cette verticale." />
       )}
     </section>
   );
@@ -1054,8 +1052,8 @@ function CapabilityMappingsPanel({ productId }: { productId: string }) {
     <div className="space-y-[var(--space-4)]">
       {!query.data?.length ? (
         <EdgeEmptyState
-          title="No capability mappings"
-          description="Map technical capabilities before readiness evaluation can pass required-capability checks."
+          title="Aucune association de capacité"
+          description="Associez les capacités techniques pour que l’évaluation de préparation réussisse les contrôles de capacités requises."
         />
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
@@ -1084,7 +1082,7 @@ function CapabilityMappingsPanel({ productId }: { productId: string }) {
       {canManage ? (
         <>
           <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
-            <h3 className="type-sm font-semibold">Map capability</h3>
+            <h3 className="type-sm font-semibold">Associer une capacité</h3>
             <Button
               size="sm"
               data-testid="map-capability-open"
@@ -1093,37 +1091,37 @@ function CapabilityMappingsPanel({ productId }: { productId: string }) {
                 setMapCapabilityOpen(true);
               }}
             >
-              Map capability
+              Associer une capacité
             </Button>
           </div>
           <EdgeFormModal
             open={mapCapabilityOpen}
             onOpenChange={setMapCapabilityOpen}
-            title="Map capability"
+            title="Associer une capacité"
             onSubmit={(e) => {
               e.preventDefault();
               if (!capabilityId) {
-                setFormError("Select a capability.");
+                setFormError("Sélectionnez une capacité.");
                 return;
               }
               upsertMutation.mutate();
             }}
             submitting={upsertMutation.isPending}
-            submitLabel="Upsert mapping"
+            submitLabel="Enregistrer l’association"
             error={formError}
             testId="map-capability-form"
           >
             <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
               <label className="block space-y-1">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Capability
+                  Capacité
                 </span>
                 <Select
                   value={capabilityId}
                   onChange={(e) => setCapabilityId(e.target.value)}
                   required
                 >
-                  <option value="">Select…</option>
+                  <option value="">Sélectionner…</option>
                   {(capsQuery.data ?? []).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.code} · {c.name}
@@ -1212,20 +1210,19 @@ function BackendBindingsPanel({ productId }: { productId: string }) {
   return (
     <div className="space-y-[var(--space-4)]">
       <p className="type-sm text-[var(--text-secondary)]">
-        Bind this product to a Business Backend. Runtime control of BB endpoints
-        is in{" "}
+        Liez ce produit à un backend métier. Le pilotage des endpoints du BB se fait dans{" "}
         <Link
           href="/edge/provisioning/product-controls"
           className="font-semibold text-[var(--primary)]"
         >
-          Product Control
+          Contrôle produit
         </Link>
         .
       </p>
       {!query.data?.length ? (
         <EdgeEmptyState
-          title="No backend bindings"
-          description="Register a PRIMARY business backend binding before publication when the readiness profile requires it."
+          title="Aucune liaison backend"
+          description="Enregistrez une liaison backend métier PRIMARY avant publication lorsque le profil de préparation l’exige."
         />
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
@@ -1254,7 +1251,7 @@ function BackendBindingsPanel({ productId }: { productId: string }) {
       {canManage ? (
         <>
           <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
-            <h3 className="type-sm font-semibold">Add backend binding</h3>
+            <h3 className="type-sm font-semibold">Ajouter une liaison backend</h3>
             <Button
               size="sm"
               data-testid="add-backend-binding-open"
@@ -1263,28 +1260,28 @@ function BackendBindingsPanel({ productId }: { productId: string }) {
                 setAddBindingOpen(true);
               }}
             >
-              Add backend binding
+              Ajouter une liaison backend
             </Button>
           </div>
           <EdgeFormModal
             open={addBindingOpen}
             onOpenChange={setAddBindingOpen}
-            title="Add backend binding"
+            title="Ajouter une liaison backend"
             onSubmit={(e) => {
               e.preventDefault();
               if (!backendId) {
-                setFormError("Select a backend.");
+                setFormError("Sélectionnez un backend.");
                 return;
               }
               createMutation.mutate();
             }}
             submitting={createMutation.isPending}
-            submitLabel="Create binding"
+            submitLabel="Créer la liaison"
             error={formError}
             testId="add-backend-binding-form"
             footerExtra={
               <Button asChild variant="outline">
-                <Link href="/edge/backends">Manage backends</Link>
+                <Link href="/edge/backends">Gérer les backends</Link>
               </Button>
             }
           >
@@ -1298,7 +1295,7 @@ function BackendBindingsPanel({ productId }: { productId: string }) {
                   onChange={(e) => setBackendId(e.target.value)}
                   required
                 >
-                  <option value="">Select…</option>
+                  <option value="">Sélectionner…</option>
                   {(backendsQuery.data ?? []).map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.code} · {b.name}
@@ -1308,7 +1305,7 @@ function BackendBindingsPanel({ productId }: { productId: string }) {
               </label>
               <label className="block space-y-1">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Binding type
+                  Type de liaison
                 </span>
                 <Select
                   value={bindingType}
@@ -1472,12 +1469,12 @@ function CompatibilitiesPanel({
   return (
     <div className="space-y-[var(--space-4)]">
       <p className="type-sm text-[var(--text-secondary)]">
-        Product compatibility matrix (PUT /products/:id/compatibilities).
+        Matrice de compatibilité du produit (PUT /products/:id/compatibilities).
       </p>
       {!query.data?.length ? (
         <EdgeEmptyState
-          title="No compatibility rows"
-          description="Upsert a target (backend, contract, platform) before publication gates that require it."
+          title="Aucune ligne de compatibilité"
+          description="Créez ou mettez à jour une cible (backend, contrat, plateforme) avant les étapes de publication qui l’exigent."
         />
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
@@ -1493,7 +1490,7 @@ function CompatibilitiesPanel({
                 <p className="type-xs text-[var(--text-muted)]">
                   {row.productVersionId
                     ? `version ${row.productVersionId}`
-                    : "all versions"}
+                    : "toutes les versions"}
                   {row.justification ? ` · ${row.justification}` : ""}
                 </p>
               </div>
@@ -1506,7 +1503,7 @@ function CompatibilitiesPanel({
       {canUpdate ? (
         <>
           <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
-            <h3 className="type-sm font-semibold">Upsert compatibility</h3>
+            <h3 className="type-sm font-semibold">Enregistrer la compatibilité</h3>
             <Button
               size="sm"
               data-testid="upsert-compatibility-open"
@@ -1515,47 +1512,47 @@ function CompatibilitiesPanel({
                 setUpsertCompatibilityOpen(true);
               }}
             >
-              Upsert compatibility
+              Enregistrer la compatibilité
             </Button>
           </div>
           <EdgeFormModal
             open={upsertCompatibilityOpen}
             onOpenChange={setUpsertCompatibilityOpen}
-            title="Upsert compatibility"
+            title="Enregistrer la compatibilité"
             onSubmit={(e) => {
               e.preventDefault();
               if (!targetId.trim()) {
-                setFormError("Target id is required.");
+                setFormError("L’ID de la cible est obligatoire.");
                 return;
               }
               upsertMutation.mutate();
             }}
             submitting={upsertMutation.isPending}
-            submitLabel="Upsert compatibility"
+            submitLabel="Enregistrer la compatibilité"
             error={formError}
             testId="upsert-compatibility-form"
             validateStep={(index) =>
               index === 0
                 ? targetId.trim()
                   ? true
-                  : "Target id is required."
+                  : "L’ID de la cible est obligatoire."
                 : true
             }
             steps={[
               {
                 id: "target",
-                label: "Target",
+                label: "Cible",
                 content: (
                   <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
                     <label className="block space-y-1">
                       <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                        Product version
+                        Version produit
                       </span>
                       <Select
                         value={versionId}
                         onChange={(e) => setVersionId(e.target.value)}
                       >
-                        <option value="">All / unspecified</option>
+                        <option value="">Toutes / non précisé</option>
                         {versions.map((v) => (
                           <option key={v.id} value={v.id}>
                             {v.version} · {v.status}
@@ -1565,7 +1562,7 @@ function CompatibilitiesPanel({
                     </label>
                     <label className="block space-y-1">
                       <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                        Target type
+                        Type de cible
                       </span>
                       <Select
                         value={targetType}
@@ -1588,14 +1585,14 @@ function CompatibilitiesPanel({
                     </label>
                     <label className="block space-y-1">
                       <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                        Target id
+                        ID de la cible
                       </span>
                       <ListOrUuidField
                         value={targetId}
                         onChange={setTargetId}
                         options={targetPickOptions}
-                        placeholder={`Select ${targetType.toLowerCase()}`}
-                        fallbackPlaceholder="UUID or code"
+                        placeholder={`Sélectionner ${targetType.toLowerCase()}`}
+                        fallbackPlaceholder="UUID ou code"
                         required
                       />
                     </label>
@@ -1604,12 +1601,12 @@ function CompatibilitiesPanel({
               },
               {
                 id: "status",
-                label: "Status & justification",
+                label: "Statut et justification",
                 content: (
                   <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
                     <label className="block space-y-1">
                       <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                        Status
+                        Statut
                       </span>
                       <Select
                         value={status}
@@ -1636,7 +1633,7 @@ function CompatibilitiesPanel({
                         className={fieldControlClass}
                         value={justification}
                         onChange={(e) => setJustification(e.target.value)}
-                        placeholder="Optional"
+                        placeholder="Facultatif"
                       />
                     </label>
                   </div>
@@ -1646,7 +1643,7 @@ function CompatibilitiesPanel({
           />
         </>
       ) : (
-        <EdgeForbiddenState description="You do not have permission to update this vertical." />
+        <EdgeForbiddenState description="Vous n’avez pas la permission de modifier cette verticale." />
       )}
     </div>
   );
@@ -1655,5 +1652,5 @@ function CompatibilitiesPanel({
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }

@@ -1,0 +1,421 @@
+## page.tsx
+0|Acquisition | Edge Console
+1|Forms, applications and subscriptions from the public site
+2|· Expires
+3|Account expires
+4|Activate
+5|Active vertical membership
+6|Activity
+7|Add vertical
+8|Administrative notes
+9|Administrator
+10|Administrator UUID
+11|Assign global access or choose an active membership for a vertical-scoped role.
+12|Assign global or vertical roles to grant Edge permissions.
+13|Assign role
+14|Assigning…
+15|Authorization
+16|Current assignments
+17|Deactivate
+18|Department
+19|Effective permissions
+20|Email verification
+21|Enabled
+22|English
+23|Expiry date (optional)
+24|Expiry time
+25|External administrator
+26|External identity
+27|Failed to load administrator
+28|Global
+29|Global permissions only
+30|Global permissions only; vertical permissions are never merged across workspaces.
+31|Global permissions plus this vertical only.
+32|Governance
+33|Human administrator
+34|ID
+35|Identity
+36|Identity type
+37|Invite to vertical
+38|Job title
+39|Kiswahili
+40|Lifecycle
+41|Loading administrator studio…
+42|MFA
+43|Manager administrator ID
+44|Membership
+45|Memberships
+46|Next
+47|No active role grants permissions in this context.
+48|No effective permissions
+49|No memberships
+50|No role assignments
+51|Not enrolled
+52|Not set
+53|Optional
+54|Optional for suspend/deactivate
+55|Permission context
+56|Permissions
+57|Phone
+58|Preferred language
+59|Previous
+60|Profile
+61|Profile picture reference
+62|Profile updated.
+63|Reapply suspension
+64|Reason
+65|Reason for suspend/revoke
+66|Reinstate
+67|Requires authorization:roles:read.
+68|Requires membership:read.
+69|Revoke
+70|Role assigned.
+71|Role assignment revoked.
+72|Role assignments
+73|Roles
+74|Save profile
+75|Saving…
+76|Security & audit
+77|Select a vertical.
+78|Select active vertical membership
+79|Select an active role.
+80|Select an active vertical membership.
+81|Select an expiry time.
+82|Select membership…
+83|Select role
+84|Select role…
+85|Select vertical…
+86|Service identity
+87|Sessions
+88|Showing
+89|Suspend
+90|Timezone
+91|Unverified
+92|Verified
+93|Vertical membership invited.
+94|Vertical memberships for this administrator.
+95|of
+96|total
+97|administrators (5,000-row cap).
+98|administrators updated.
+99|selected administrator account
+100|Access scope
+101|Account details
+102|Actions
+103|Active
+104|Activity date ranges
+105|Adjust or clear the current directory filters.
+106|Administrator
+107|Administrator directory filters
+108|Administrators
+109|Administrators studio
+110|All roles
+111|All scopes
+112|All statuses
+113|All verticals
+114|Ascending
+115|Choose at least one role for this administrator.
+116|Choose at least one vertical for the vertical role.
+117|Choose the vertical memberships and roles for this administrator.
+118|Clear filters
+119|Confirm administrator reinstatement
+120|Confirm administrator suspension
+121|Confirm reinstatement
+122|Confirm suspension
+123|Create the account details, then assign the required access.
+124|Created
+125|Created date
+126|Deactivated
+127|Deactivation pending
+128|Descending
+129|Direction
+130|Directory
+131|Display name
+132|Each selected role applies to every selected vertical.
+133|Edge administrators
+134|Email
+135|Enter a display name.
+136|Export filtered CSV
+137|Exported
+138|Exporting…
+139|Failed to load administrators
+140|Filters
+141|From
+142|Global access
+143|Global role
+144|Identity and access
+145|Invitation expires
+146|Invitation pending
+147|Invitation sent. The one-time token is delivered only through the Keycloak activation email.
+148|Invitations
+149|Invite
+150|Invite administrator
+151|Invite the first Edge administrator to start governance.
+152|Invited
+153|Last access
+154|Last activity
+155|Loading administrators studio...
+156|Manage
+157|Manage platform identities, account status, and access posture.
+158|Name
+159|Never
+160|No active roles are available. Configure Edge roles before inviting an administrator.
+161|No active verticals are available.
+162|No administrators
+163|No administrators match
+164|No global role
+165|Onboarding
+166|Open an administrator to manage their profile, account lifecycle, vertical memberships, roles, and effective permissions.
+167|Order results
+168|People
+169|Provision the Edge identity and send a secure Keycloak activation email.
+170|Reinstate suspended
+171|Request failed
+172|Requires platform:administrators:read.
+173|Role
+174|Search administrators…
+175|Security →
+176|Select a vertical to enable role assignment.
+177|Select at least one administrator.
+178|Send invite
+179|Sort by
+180|Status
+181|Suspend active
+182|Suspended
+183|Suspension reason (optional)
+184|This will
+185|To
+186|Unknown
+187|Vertical
+188|Vertical access
+189|Vertical memberships
+190|Vertical roles
+191|active
+192|not enrolled
+193|· MFA
+194|Audit
+195|Audit unavailable
+196|Edge audit events will show up as administrators take actions. Nothing is invented client-side.
+197|Export CSV
+198|Failed to load audit events
+199|Loading audit events…
+200|No audit events
+201|Read-only
+202|Requires audit:read.
+203|Security and administration events filtered to the confirmed active vertical.
+204|Security and administration events from the Edge control plane (cross-vertical when no workspace is active).
+205|ACTIVE
+206|All lifecycles
+207|BUSINESS_BACKEND
+208|Business Backends
+209|Business backends that verticals can connect to. Registering one does not connect it: check connectivity in Vertical Control.
+210|CUSTOM
+211|Catalog
+212|Clear search or lifecycle filter to see the full registry.
+213|Code
+214|Code and name are required.
+215|Comma-separated (e.g. HTTPS, WEBHOOK, GRPC)
+216|Comma-separated (e.g. SHARED_SAAS, DEDICATED)
+217|Comma-separated version tags
+218|DEPRECATED
+219|Deployment modes
+220|Description
+221|Details
+222|EXTERNAL_SYSTEM
+223|Filter by lifecycle
+224|INTEGRATION_BACKEND
+225|Identification
+226|Lifecycle:
+227|Loading backends studio…
+228|No backends match filters
+229|No backends registered
+230|Okapi Business Backend
+231|Product Control
+232|REGISTERED
+233|RETIRED
+234|Register BB
+235|Register Business Backend
+236|Register backend
+237|Register the Business Backend that Edge will provision tenants into.
+238|Registry
+239|Requires platform:backends:read.
+240|Search backends by name, code, type…
+241|Supported API versions
+242|Supported protocols
+243|Type
+244|v1, v2
+245|· captured
+246|· not counted in collected until SUCCEEDED
+247|. Geo methods are beachhead availability — not cash proof.
+248|= orchestration only, never catalogue SoT).
+249|ANNUAL
+250|Account & token
+251|Account lookup failed
+252|Accounts
+253|Accounts failed
+254|Amount
+255|Amount (decimal string)
+256|Apply policy
+257|Approve
+258|BANK_TRANSFER
+259|BILLING_PAYMENT_ADAPTER
+260|BILL_TO
+261|Billed (
+262|Billing
+263|Billing account ID
+264|Billing accounts
+265|Billing accounts, invoicing, payment intents, and financial reporting. Collected = succeeded intents; recognized revenue follows the active policy (default CASH_BASED_NET after migrate 094).
+266|Billing account…
+267|Billing frequency
+268|Billing policies, FX registry, revenue recognition, and ERP export snapshots. Payment engine is pluggable via
+269|Billing studio
+270|Billing target
+271|Brand (MTN/ORANGE/WAVE/MOOV)
+272|CARD
+273|Cadence & setup fee
+274|Cadence &amp; setup fee
+275|Case
+276|Case
+277|Cash truth
+278|Cash truth failed
+279|Collected
+280|Collected (
+281|Collected (succeeded intents)
+282|Collected totals count only intents with status
+283|Collection case ID
+284|Collections
+285|Collections & disputes
+286|Commercial account ID
+287|Commercial ·
+288|Configuration
+289|Confirm capture
+290|Contracted (MRR)
+291|Contracted ≠ invoiced ≠ collected (
+292|Contracted ≠ invoiced ≠ collected ≠ recognized. Refunds are subtracted under CASH_BASED_NET. DEFERRED_MANUAL leaves recognized null.
+293|Country
+294|Create a billing account linked to a commercial account to start invoicing.
+295|Create account
+296|Create billing account
+297|Create billing schedule
+298|Create draft
+299|Create failed
+300|Create payment intent
+301|Create schedule
+302|Credit notes
+303|Credit notes appear after void/credit actions on issued invoices.
+304|Credit notes failed
+305|Currency
+306|Customer portal →
+307|Detail
+308|Disputes…
+309|Draft an invoice from a subscription or run lifecycle actions by ID.
+310|Draft failed
+311|Draft invoice from subscription
+312|ENTERPRISE_CONTRACT
+313|Escalate → suspend
+314|Execute a reconciliation run against provider transaction mirrors.
+315|Frequency
+316|Generate accounting export
+317|Initiate
+318|Inspect
+319|Inspect billing account…
+320|Inspect collection case…
+321|Invoice
+322|Invoice (optional)
+323|Invoice ID
+324|Invoice ID (optional)
+325|Invoice lifecycle (by ID)
+326|Invoice preview
+327|Invoiced
+328|Invoices
+329|Invoices & payments
+330|Invoice…
+331|Issue
+332|Issued unpaid (AR)
+333|Journal &amp; parties
+334|Journal…
+335|LEGAL_ENTITY
+336|Ledger journal
+337|Legal name
+338|Line item
+339|List schedules
+340|List schedules for subscription
+341|Loading accounts…
+342|Loading account…
+343|Loading billing studio…
+344|Loading billing…
+345|Loading cash truth…
+346|Loading collections…
+347|Loading credit notes…
+348|Loading financial snapshot…
+349|Loading geo methods…
+350|Loading invoices…
+351|Loading policies…
+352|Loading tax jurisdictions…
+353|Loading…
+354|Log dunning
+355|MANUAL
+356|MOBILE_MONEY
+357|MONTHLY
+358|Mark overdue failed
+359|Mark overdue invoices
+360|Matched runs produce no open exceptions.
+361|Method details
+362|Method type
+363|No billing accounts
+364|No billing policies are configured.
+365|No collection cases
+366|No credit notes
+367|No disputes
+368|No invoices
+369|No open exceptions
+370|No policies
+371|No runs
+372|No session payment intents
+373|No tax jurisdictions
+374|No tax jurisdictions are configured.
+375|Notify
+376|ONE_TIME
+377|Open Subscriptions console
+378|Open a case for an overdue issued invoice to start dunning.
+379|Open case
+380|Open collection case
+381|Open dispute
+382|Open exceptions
+383|Open invoices
+384|Optional, one-time
+385|Overdue batch completed — invoice list refreshed.
+386|Overview
+387|Overview failed
+388|Parties
+389|Parties…
+390|Party role
+391|Payment disputes
+392|Payment intent ID
+393|Payment intent ID to confirm
+394|Payment terms (days)
+395|Payments
+396|Period ID (optional)
+397|Policies
+398|Policy-driven recognition; not equated to billed revenue.
+399|Preview failed
+400|Preview totals
+401|Preview totals, draft from subscription, lifecycle actions by ID, mark overdue batch, and credit notes. Amount due / paid comes from the API — we do not invent paid status.
+402|Process due billing schedules
+403|Provider
+404|Provider method ref (token)
+405|QUARTERLY
+406|Quantity
+407|Recognized (
+408|Reconciliation
+409|Refunds require a SUCCEEDED intent — never invent collected cash.
+410|Register method
+411|Register tokenized payment method (geo-gated)
+412|Reports
+413|Request refund
+414|Resolve
+415|Resolve → reactivate
+416|Run dunning scan
+417|Run reconciliation
+418|Runs
+419|SEMI_ANNUAL

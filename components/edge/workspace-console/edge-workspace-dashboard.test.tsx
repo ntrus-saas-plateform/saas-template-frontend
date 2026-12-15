@@ -67,7 +67,7 @@ describe("EdgeWorkspaceDashboard", () => {
       activeWorkspace: {
         vertical: {
           id: "v-pharma",
-          displayName: "Pharmacy",
+          displayName: "Pharmacie",
           code: "PHARM",
           status: "ACTIVE",
         },
@@ -147,7 +147,7 @@ describe("EdgeWorkspaceDashboard", () => {
       expect.objectContaining({ verticalId: "v-pharma" }),
     );
     expect(
-      screen.getByRole("heading", { level: 1, name: "Pharmacy" }),
+      screen.getByRole("heading", { level: 1, name: "Pharmacie" }),
     ).toBeTruthy();
   });
 
@@ -158,6 +158,6 @@ describe("EdgeWorkspaceDashboard", () => {
       activeWorkspace: null,
     });
     renderDash();
-    expect(screen.getByText(/No active workspace/i)).toBeTruthy();
+    expect(screen.getByText(/Aucun espace actif/i)).toBeTruthy();
   });
 });

@@ -34,10 +34,10 @@ export function ProductControlPagination({
         disabled={offset <= 0}
         onClick={() => onOffsetChange(Math.max(0, offset - limit))}
       >
-        Previous
+        Page précédente
       </Button>
       <span className="type-xs text-[var(--text-muted)]">
-        {from}–{to} of {total}
+        {from}–{to} sur {total}
       </span>
       <Button
         type="button"
@@ -45,7 +45,7 @@ export function ProductControlPagination({
         disabled={offset + limit >= total}
         onClick={() => onOffsetChange(offset + limit)}
       >
-        Next
+        Page suivante
       </Button>
     </div>
   );
@@ -86,7 +86,7 @@ export function ProductControlFilters({
   statusOptions,
   onQChange,
   onStatusChange,
-  searchLabel = "Search vertical control",
+  searchLabel = "Rechercher dans le contrôle des verticales",
   extra,
 }: {
   q: string;
@@ -101,7 +101,7 @@ export function ProductControlFilters({
     <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:flex-wrap">
       <input
         className={fieldControlClass}
-        placeholder="Search…"
+        placeholder="Rechercher…"
         value={q}
         onChange={(e) => onQChange(e.target.value)}
         aria-label={searchLabel}
@@ -110,9 +110,9 @@ export function ProductControlFilters({
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
-        aria-label="Filter by status"
+        aria-label="Filtrer par statut"
       >
-        <option value="">All statuses</option>
+        <option value="">Tous les statuts</option>
         {statusOptions.map((s) => (
           <option key={s} value={s}>
             {s}
@@ -193,7 +193,7 @@ export function formatProductControlDate(
 }
 
 export function ProductControlLoading({ label }: { label?: string }) {
-  return <EdgeLoadingState label={label ?? "Loading vertical control…"} />;
+  return <EdgeLoadingState label={label ?? "Chargement du contrôle des verticales…"} />;
 }
 
 export function ProductControlEmpty({

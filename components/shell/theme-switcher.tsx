@@ -201,7 +201,7 @@ export function ThemeSwitcher() {
                   <b className="truncate text-[10.5px] leading-tight text-[var(--text-primary)]">
                     {copiedToken === label ? "Copied" : label}
                   </b>
-                  <span className="truncate font-mono text-[10px] leading-tight text-[var(--text-muted)]">
+                  <span className="truncate font-mono text-[11px] leading-tight text-[var(--text-muted)]">
                     {palette[key]}
                   </span>
                 </span>

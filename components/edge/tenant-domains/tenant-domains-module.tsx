@@ -31,7 +31,7 @@ function DomainsContent() {
   return (
     <div className="space-y-4">
       <label className="flex max-w-md flex-col gap-1 type-xs text-[var(--text-secondary)]">
-        Rechercher un domaine ou un identifiant de tenant
+        Rechercher un domaine ou un identifiant de locataire
         <input
           type="search"
           value={search}
@@ -57,7 +57,7 @@ function DomainsContent() {
           <table className="w-full type-sm">
             <thead className="text-left type-xs text-[var(--text-secondary)]">
               <tr>
-                {["Domaine", "Type", "État", "Tenant"].map((h) => (
+                {["Domaine", "Type", "État", "Locataire"].map((h) => (
                   <th key={h} scope="col" className="px-3 py-2 font-medium">
                     {h}
                   </th>

@@ -1,3 +1,4 @@
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -27,11 +28,9 @@ vi.mock("next/link", () => ({
   }) => <a href={href}>{children}</a>,
 }));
 
-vi.mock("next/navigation", () => ({
-  useParams: () => ({ id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" }),
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ params: { id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" } }),
+);
 
 vi.mock("@/lib/api/edge", () => ({
   EdgeApiError: class EdgeApiError extends Error {
@@ -117,6 +116,7 @@ function renderPage() {
 
 describe("ProductControlEndpointDetailPage", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = [...ALL_PERMS];
@@ -237,7 +237,7 @@ describe("ProductControlEndpointDetailPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      await screen.findByText(/platform:product_control:read/),
+      await screen.findByText(/n’avez pas la permission/i),
     ).toBeTruthy();
   });
 
@@ -248,7 +248,7 @@ describe("ProductControlEndpointDetailPage", () => {
     ).toBeTruthy();
     expect(screen.getAllByText("ACTIVE").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("HEALTHY").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("•••••••• (ref present)")).toBeTruthy();
+    expect(screen.getByText("•••••••• (réf. présente)")).toBeTruthy();
     expect(screen.queryByText("vault://edge/pc/prod")).toBeNull();
     expect(screen.queryByText("should-not-leak")).toBeNull();
     expect(screen.getByText(/"region": "eu"/)).toBeTruthy();
@@ -256,10 +256,10 @@ describe("ProductControlEndpointDetailPage", () => {
       await screen.findByTestId("edge-endpoint-detail-studio"),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Contracts" }));
+    openSection("contracts");
     expect(await screen.findByText("COMPATIBLE")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Capabilities" }));
+    openSection("capabilities");
     expect(await screen.findByText("provision.tenant")).toBeTruthy();
   });
 
@@ -269,14 +269,14 @@ describe("ProductControlEndpointDetailPage", () => {
       await screen.findByRole("heading", { name: "bb-pc-prod" }),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Handshake" }));
+    fireEvent.click(screen.getByRole("button", { name: "Négociation" }));
     await waitFor(() => {
       expect(handshakeProductControlEndpoint).toHaveBeenCalledWith(
         "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Discover contract" }));
+    fireEvent.click(screen.getByRole("button", { name: "Découvrir le contrat" }));
     await waitFor(() => {
       expect(discoverProductControlContract).toHaveBeenCalledWith(
         "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
@@ -284,7 +284,7 @@ describe("ProductControlEndpointDetailPage", () => {
     });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Discover capabilities" }),
+      screen.getByRole("button", { name: "Découvrir les capacités" }),
     );
     await waitFor(() => {
       expect(discoverProductControlCapabilities).toHaveBeenCalledWith(
@@ -292,17 +292,17 @@ describe("ProductControlEndpointDetailPage", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Health check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Contrôle de santé" }));
     await waitFor(() => {
       expect(healthCheckProductControlEndpoint).toHaveBeenCalledWith(
         "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
       );
     });
 
-    fireEvent.change(screen.getByLabelText("Quarantine reason"), {
+    fireEvent.change(screen.getByLabelText("Motif de la quarantaine"), {
       target: { value: "Suspicious TLS fingerprint" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Quarantine" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quarantaine" }));
     await waitFor(() => {
       expect(quarantineProductControlEndpoint).toHaveBeenCalledWith(
         "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",

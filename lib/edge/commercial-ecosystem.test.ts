@@ -16,7 +16,7 @@ describe("commercial-ecosystem helpers", () => {
         value: null,
         availability: "unavailable",
       }),
-    ).toBe("Unavailable");
+    ).toBe("Indisponible");
   });
 
   it("parses commercial catalog projection", () => {
@@ -35,7 +35,7 @@ describe("commercial-ecosystem helpers", () => {
   });
 
   it("labels pipeline as not revenue", () => {
-    expect(pipelineLabel("USD")).toMatch(/not recognized revenue/i);
+    expect(pipelineLabel("USD")).toMatch(/pas du revenu reconnu/i);
   });
 
   it("parses sales overview without inventing fields", () => {

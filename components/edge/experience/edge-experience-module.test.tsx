@@ -180,7 +180,7 @@ describe("EdgeExperienceModule (P7.9 console)", () => {
   it("shows the forbidden state without platform:experience:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders profiles list when permitted", async () => {
@@ -199,7 +199,7 @@ describe("EdgeExperienceModule (P7.9 console)", () => {
 
     fireEvent.click(trigger);
     expect(await screen.findByTestId("exp-profile-form")).toBeTruthy();
-    expect(screen.getByLabelText("Code profil")).toBeTruthy();
-    expect(screen.getByLabelText("Nom profil")).toBeTruthy();
+    expect(screen.getByLabelText("Code du profil")).toBeTruthy();
+    expect(screen.getByLabelText("Nom du profil")).toBeTruthy();
   });
 });

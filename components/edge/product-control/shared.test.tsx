@@ -1,3 +1,4 @@
+import { chooseOption } from "@/test/choose-option";
 /** @vitest-environment jsdom */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -28,9 +29,9 @@ describe("product control shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByText("1–20 of 45")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("1–20 sur 45")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page précédente" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Page suivante" }));
     expect(onOffsetChange).toHaveBeenCalledWith(20);
 
     rerender(
@@ -41,7 +42,7 @@ describe("product control shared UI", () => {
         onOffsetChange={onOffsetChange}
       />,
     );
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Page suivante" })).toBeDisabled();
   });
 
   it("renders search and status filters", () => {
@@ -56,13 +57,11 @@ describe("product control shared UI", () => {
         onStatusChange={onStatusChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Search vertical control"), {
+    fireEvent.change(screen.getByLabelText("Rechercher dans le contrôle des verticales"), {
       target: { value: "pc" },
     });
     expect(onQChange).toHaveBeenCalledWith("pc");
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "QUARANTINED" },
-    });
+    chooseOption("Filtrer par statut", "QUARANTINED");
     expect(onStatusChange).toHaveBeenCalledWith("QUARANTINED");
   });
 
@@ -80,26 +79,26 @@ describe("product control shared UI", () => {
 
   it("renders loading and forbidden states", () => {
     const { rerender } = render(
-      <ProductControlLoading label="Loading vertical control…" />,
+      <ProductControlLoading label="Chargement du contrôle des verticales…" />,
     );
-    expect(screen.getByLabelText("Loading vertical control…")).toBeTruthy();
+    expect(screen.getByLabelText("Chargement du contrôle des verticales…")).toBeTruthy();
     rerender(
-      <ProductControlForbidden description="You do not have permission to access vertical control." />,
+      <ProductControlForbidden description="Vous n’avez pas la permission d’accéder au contrôle des verticales." />,
     );
     expect(
-      screen.getByText(/do not have permission to access vertical control/i),
+      screen.getByText(/n’avez pas la permission d’accéder au contrôle des verticales/i),
     ).toBeTruthy();
   });
 
   it("redacts secrets and gates quarantined mutations", () => {
-    expect(redactSecretRef("vault://secret/x")).toBe("•••••••• (ref present)");
+    expect(redactSecretRef("vault://secret/x")).toBe("•••••••• (réf. présente)");
     const redacted = redactProductControlMetadata({
       region: "eu-west",
       apiToken: "super-secret",
       note: "vault://secret/x",
     });
     expect(redacted.region).toBe("eu-west");
-    expect(redacted.apiToken).toBe("•••••••• (ref present)");
+    expect(redacted.apiToken).toBe("•••••••• (réf. présente)");
     expect(JSON.stringify(redacted)).not.toContain("super-secret");
     expect(canMutateEndpoint("ACTIVE")).toBe(true);
     expect(canMutateEndpoint("QUARANTINED")).toBe(false);

@@ -17,7 +17,7 @@ import { useEdgePlatform } from "@/providers/edge-platform-provider";
 function errorMessage(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 export function AdministratorGroupsConsole() {
@@ -102,10 +102,10 @@ export function AdministratorGroupsConsole() {
       const normalizedCode = code.trim().toUpperCase();
       if (!/^[A-Z][A-Z0-9_]{2,63}$/.test(normalizedCode)) {
         throw new Error(
-          "Use 3–64 uppercase letters, digits or underscores for the group code.",
+          "Utilisez 3 à 64 majuscules, chiffres ou tirets bas pour le code du groupe.",
         );
       }
-      if (!name.trim()) throw new Error("Group name is required.");
+      if (!name.trim()) throw new Error("Le nom du groupe est obligatoire.");
       const { data } = await edgeApi.createAdministratorGroup({
         code: normalizedCode,
         name: name.trim(),
@@ -121,7 +121,7 @@ export function AdministratorGroupsConsole() {
       setRoleIdsDraft([]);
       setSelectedGroupId(created.id);
       setError(null);
-      setNotice("Administrator group created.");
+      setNotice("Groupe d’administrateurs créé.");
       await refreshGroups();
     },
     onError: (reason) => {
@@ -145,7 +145,7 @@ export function AdministratorGroupsConsole() {
       setRoleIdsDraft(null);
       setSelectedGroupId(updated.id);
       setError(null);
-      setNotice("Administrator group updated.");
+      setNotice("Groupe d’administrateurs mis à jour.");
       await refreshGroups();
     },
     onError: (reason) => {
@@ -155,11 +155,11 @@ export function AdministratorGroupsConsole() {
   });
   const addMember = useMutation({
     mutationFn: async () => {
-      if (!selectedGroup) throw new Error("Select an administrator group.");
-      if (!administratorId) throw new Error("Select an administrator.");
+      if (!selectedGroup) throw new Error("Sélectionnez un groupe d’administrateurs.");
+      if (!administratorId) throw new Error("Sélectionnez un administrateur.");
       const expiry = expiresAt ? new Date(expiresAt) : null;
       if (expiry && (!Number.isFinite(expiry.getTime()) || expiry <= new Date())) {
-        throw new Error("Membership expiration must be a future date and time.");
+        throw new Error("L’expiration de l’appartenance doit être une date et une heure futures.");
       }
       await edgeApi.addAdministratorGroupMember(
         selectedGroup.id,
@@ -171,7 +171,7 @@ export function AdministratorGroupsConsole() {
       setAdministratorId("");
       setExpiresAt("");
       setError(null);
-      setNotice("Administrator added to the group.");
+      setNotice("Administrateur ajouté au groupe.");
       await refreshGroups();
     },
     onError: (reason) => {
@@ -181,12 +181,12 @@ export function AdministratorGroupsConsole() {
   });
   const revokeMember = useMutation({
     mutationFn: async (id: string) => {
-      if (!selectedGroup) throw new Error("Select an administrator group.");
+      if (!selectedGroup) throw new Error("Sélectionnez un groupe d’administrateurs.");
       await edgeApi.revokeAdministratorGroupMember(selectedGroup.id, id);
     },
     onSuccess: async () => {
       setError(null);
-      setNotice("Group membership revoked.");
+      setNotice("Appartenance au groupe révoquée.");
       await refreshGroups();
     },
     onError: (reason) => {
@@ -198,7 +198,7 @@ export function AdministratorGroupsConsole() {
   if (!canReadGroups) {
     return (
       <p className="type-sm text-[var(--text-secondary)]">
-        Group governance requires authorization:roles:read.
+        La gouvernance des groupes nécessite authorization:roles:read.
       </p>
     );
   }
@@ -217,10 +217,10 @@ export function AdministratorGroupsConsole() {
       ) : null}
 
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Create administrator group</h2>
+        <h2 className="type-md font-semibold">Créer un groupe d’administrateurs</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Group code</span>
+            <span className="type-xs text-[var(--text-muted)]">Code du groupe</span>
             <input
               className={fieldControlClass}
               value={code}
@@ -230,18 +230,18 @@ export function AdministratorGroupsConsole() {
             />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Group name</span>
+            <span className="type-xs text-[var(--text-muted)]">Nom du groupe</span>
             <input
               className={fieldControlClass}
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Platform operations"
+              placeholder="Opérations de la plateforme"
               maxLength={160}
             />
           </label>
           <label className="space-y-1 sm:col-span-2">
             <span className="type-xs text-[var(--text-muted)]">
-              Purpose / description
+              Finalité / description
             </span>
             <textarea
               className={fieldControlClass}
@@ -259,14 +259,14 @@ export function AdministratorGroupsConsole() {
               loading={createGroup.isPending}
               onClick={() => createGroup.mutate()}
             >
-              Create group
+              Créer le groupe
             </Button>
           </EdgePermissionGate>
         </div>
       </section>
 
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Group access and membership</h2>
+        <h2 className="type-md font-semibold">Accès et membres du groupe</h2>
         {groupsQuery.isPending ? <EdgeLoadingState /> : null}
         {groupsQuery.isError ? (
           <EdgeErrorState
@@ -276,15 +276,15 @@ export function AdministratorGroupsConsole() {
         ) : null}
         {groupsQuery.isSuccess && groups.length === 0 ? (
           <EdgeEmptyState
-            title="No administrator groups"
-            description="Create a group to govern shared global roles and time-bound membership."
+            title="Aucun groupe d’administrateurs"
+            description="Créez un groupe pour encadrer des rôles globaux partagés et des appartenances limitées dans le temps."
           />
         ) : null}
         {groups.length > 0 ? (
           <>
             <label className="block max-w-xl space-y-1">
               <span className="type-xs text-[var(--text-muted)]">
-                Administrator group
+                Groupe d’administrateurs
               </span>
               <select
                 className={fieldControlClass}
@@ -299,7 +299,7 @@ export function AdministratorGroupsConsole() {
               >
                 {groups.map((group) => (
                   <option key={group.id} value={group.id}>
-                    {group.name} ({group.code}){group.isActive ? "" : " — inactive"}
+                    {group.name} ({group.code}){group.isActive ? "" : " — inactif"}
                   </option>
                 ))}
               </select>
@@ -311,9 +311,9 @@ export function AdministratorGroupsConsole() {
                   <div>
                     <p className="font-medium">{selectedGroup.name}</p>
                     <p className="type-xs text-[var(--text-muted)]">
-                      {selectedGroup.description || "No purpose documented"}
+                      {selectedGroup.description || "Aucune finalité documentée"}
                       {" · "}
-                      {selectedGroup.memberIds.length} member(s)
+                      {selectedGroup.memberIds.length} membre(s)
                     </p>
                   </div>
                   <EdgePermissionGate permission="authorization:roles:update">
@@ -328,14 +328,14 @@ export function AdministratorGroupsConsole() {
                         })
                       }
                     >
-                      {selectedGroup.isActive ? "Deactivate group" : "Reactivate group"}
+                      {selectedGroup.isActive ? "Désactiver le groupe" : "Réactiver le groupe"}
                     </Button>
                   </EdgePermissionGate>
                 </div>
 
                 <fieldset className="space-y-2">
                   <legend className="type-sm font-semibold">
-                    Inherited global roles
+                    Rôles globaux hérités
                   </legend>
                   {rolesQuery.isPending ? <EdgeLoadingState /> : null}
                   {rolesQuery.isError ? (
@@ -373,7 +373,7 @@ export function AdministratorGroupsConsole() {
                   ))}
                   {rolesQuery.isSuccess && roles.length === 0 ? (
                     <p className="type-sm text-[var(--text-secondary)]">
-                      No active global roles are available.
+                      Aucun rôle global actif n’est disponible.
                     </p>
                   ) : null}
                   <EdgePermissionGate permission="authorization:roles:update">
@@ -391,16 +391,16 @@ export function AdministratorGroupsConsole() {
                         })
                       }
                     >
-                      Save roles
+                      Enregistrer les rôles
                     </Button>
                   </EdgePermissionGate>
                 </fieldset>
 
                 <div className="space-y-2">
-                  <h3 className="type-sm font-semibold">Current members</h3>
+                  <h3 className="type-sm font-semibold">Membres actuels</h3>
                   {selectedGroup.memberIds.length === 0 ? (
                     <p className="type-sm text-[var(--text-secondary)]">
-                      No administrators are assigned to this group.
+                      Aucun administrateur n’est affecté à ce groupe.
                     </p>
                   ) : (
                     <ul className="divide-y divide-[var(--border)]">
@@ -426,7 +426,7 @@ export function AdministratorGroupsConsole() {
                                 disabled={revokeMember.isPending}
                                 onClick={() => revokeMember.mutate(id)}
                               >
-                                Remove
+                                Retirer
                               </Button>
                             </EdgePermissionGate>
                           </li>
@@ -444,7 +444,7 @@ export function AdministratorGroupsConsole() {
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                       <label className="space-y-1">
                         <span className="type-xs text-[var(--text-muted)]">
-                          Administrator
+                          Administrateur
                         </span>
                         <select
                           className={fieldControlClass}
@@ -459,8 +459,8 @@ export function AdministratorGroupsConsole() {
                         >
                           <option value="">
                             {!canReadAdministrators
-                              ? "Requires administrator read access"
-                              : "Select active administrator"}
+                              ? "Nécessite l’accès en lecture aux administrateurs"
+                              : "Sélectionner un administrateur actif"}
                           </option>
                           {(administratorsQuery.data ?? [])
                             .filter(
@@ -486,7 +486,7 @@ export function AdministratorGroupsConsole() {
                       </label>
                       <label className="space-y-1">
                         <span className="type-xs text-[var(--text-muted)]">
-                          Membership expires (optional)
+                          Expiration de l’appartenance (facultatif)
                         </span>
                         <input
                           type="datetime-local"
@@ -505,14 +505,14 @@ export function AdministratorGroupsConsole() {
                         loading={addMember.isPending}
                         onClick={() => addMember.mutate()}
                       >
-                        Add member
+                        Ajouter un membre
                       </Button>
                     </div>
                   </EdgePermissionGate>
                   {canReadAdministrators && administratorsQuery.isSuccess &&
                   administratorsQuery.data.length === 0 ? (
                     <p className="type-xs text-[var(--text-muted)]">
-                      No active administrators are available to add.
+                      Aucun administrateur actif à ajouter.
                     </p>
                   ) : null}
                 </div>

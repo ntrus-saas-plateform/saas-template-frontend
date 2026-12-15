@@ -42,11 +42,11 @@ import type {
 type TabId = "runs" | "policies" | "history";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "runs", label: "Runs", permission: "platform:reconciliation:read" },
-  { id: "policies", label: "Policies", permission: "platform:reconciliation:read" },
+  { id: "runs", label: "Exécutions", permission: "platform:reconciliation:read" },
+  { id: "policies", label: "Politiques", permission: "platform:reconciliation:read" },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:reconciliation:history:read",
   },
 ];
@@ -54,9 +54,9 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const RECON_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const RECON_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Runs", itemIds: ["runs"] },
-  { title: "Policies", itemIds: ["policies"] },
-  { title: "Governance", itemIds: ["history"] },
+  { title: "Exécutions", itemIds: ["runs"] },
+  { title: "Politiques", itemIds: ["policies"] },
+  { title: "Gouvernance", itemIds: ["history"] },
 ];
 
 function statusTone(
@@ -93,7 +93,7 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function EdgeReconciliationModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading reconciliation studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace rapprochement…" />}>
       <EdgeReconciliationStudio />
     </Suspense>
   );
@@ -275,7 +275,7 @@ function EdgeReconciliationStudio() {
   const quarantineM = useMutation({
     mutationFn: (findingId: string) =>
       edgeApi.quarantineReconciliationFinding(findingId, {
-        reason: "Quarantine UNKNOWN / uncertain from console",
+        reason: "Mettre en quarantaine les UNKNOWN / incertains depuis la console",
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["recon"] });
@@ -327,9 +327,9 @@ function EdgeReconciliationStudio() {
 
   return (
     <EdgeStudioShell
-      title="Reconciliation studio"
-      domainLabel="Reconciliation"
-      description="Observe / remediate via P7.4. UNKNOWN ≠ deleted. Never invent REMEDIATED."
+      title="Espace rapprochement"
+      domainLabel="Rapprochement"
+      description="Comparez ce qui a été provisionné avec ce qui existe, puis corrigez les écarts. Une ressource impossible à observer est affichée comme inconnue, pas comme supprimée."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -362,7 +362,7 @@ function EdgeReconciliationStudio() {
                       data-testid="recon-run-open"
                       onClick={() => setRunFormOpen(true)}
                     >
-                      Nouveau run
+                      Nouvelle exécution
                     </Button>
                   </CardBody>
                 </Card>
@@ -371,7 +371,7 @@ function EdgeReconciliationStudio() {
               {runs.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun run de réconciliation"
-                  description="Créez un run puis lancez observe via P7.4."
+                  description="Créez une exécution, puis lancez une observation."
                 />
               ) : (
                 <Select
@@ -379,10 +379,10 @@ function EdgeReconciliationStudio() {
                   value={selectedRunId}
                   onChange={(e) => setSelectedRunId(e.target.value)}
                 >
-                  <option value="">Choisir un run</option>
+                  <option value="">Choisir une exécution</option>
                   {runs.items.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.id.slice(0, 8)} — {r.runStatus} (drifts={r.driftCount})
+                      {r.id.slice(0, 8)} — {r.runStatus} (dérives={r.driftCount})
                     </option>
                   ))}
                 </Select>
@@ -403,7 +403,7 @@ function EdgeReconciliationStudio() {
                         </Badge>
                       </span>
                       <span className="type-sm text-[var(--text-muted)]">
-                        drifts={detail.run.driftCount} · démarré{" "}
+                        dérives={detail.run.driftCount} · démarré{" "}
                         {formatWhen(detail.run.startedAt)}
                       </span>
                     </div>
@@ -422,14 +422,14 @@ function EdgeReconciliationStudio() {
                           onClick={() => {
                             if (
                               window.confirm(
-                                "Lancer observe via P7.4 ? P7.1 sera revalidé si provisioningRequestId lié.",
+                                "Lancer une observation ? La demande de provisionnement liée est d’abord revérifiée.",
                               )
                             ) {
                               observeM.mutate(selectedRunId);
                             }
                           }}
                         >
-                          Observe
+                          Observer
                         </Button>
                       ) : null}
                       {canRemediate ? (
@@ -441,20 +441,20 @@ function EdgeReconciliationStudio() {
                           onClick={() => {
                             if (
                               window.confirm(
-                                "Lancer remediate (evidence-only) ? Auto seulement si eligible+policy+reversible.",
+                                "Lancer la correction (preuves uniquement) ? Automatique seulement si éligible + politique + réversible.",
                               )
                             ) {
                               remediateM.mutate(selectedRunId);
                             }
                           }}
                         >
-                          Remediate
+                          Corriger
                         </Button>
                       ) : null}
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="type-sm font-medium">Findings</h3>
+                      <h3 className="type-sm font-medium">Constats</h3>
                       {(detail.findings ?? []).length === 0 ? (
                         <p className="type-sm text-[var(--text-muted)]">Aucun finding.</p>
                       ) : (
@@ -490,7 +490,7 @@ function EdgeReconciliationStudio() {
                                   variant="secondary"
                                   onClick={() => quarantineM.mutate(f.id)}
                                 >
-                                  Quarantine
+                                  Quarantaine
                                 </Button>
                               ) : null}
                             </li>
@@ -500,7 +500,7 @@ function EdgeReconciliationStudio() {
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="type-sm font-medium">Remediations</h3>
+                      <h3 className="type-sm font-medium">Corrections</h3>
                       {(detail.remediations ?? []).length === 0 ? (
                         <p className="type-sm text-[var(--text-muted)]">
                           Aucune remediation planifiée.
@@ -517,7 +517,7 @@ function EdgeReconciliationStudio() {
                                   {r.remediationStatus}
                                 </Badge>
                                 <span className="type-sm">
-                                  reversible={String(r.reversible)}
+                                  réversible={String(r.reversible)}
                                 </span>
                               </div>
                               {canApprove &&
@@ -533,7 +533,7 @@ function EdgeReconciliationStudio() {
                                     })
                                   }
                                 >
-                                  Approve
+                                  Approuver
                                 </Button>
                               ) : null}
                             </li>
@@ -558,7 +558,7 @@ function EdgeReconciliationStudio() {
             <div className="space-y-4">
               <div className="flex justify-between gap-2">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {policies.total} policies
+                  {policies.total} politiques
                 </p>
               </div>
               {canApprove ? (
@@ -570,7 +570,7 @@ function EdgeReconciliationStudio() {
                       data-testid="recon-policy-open"
                       onClick={() => setPolicyFormOpen(true)}
                     >
-                      Nouvelle policy
+                      Nouvelle politique
                     </Button>
                   </CardBody>
                 </Card>
@@ -610,12 +610,12 @@ function EdgeReconciliationStudio() {
         <EdgePermissionGate permission="platform:reconciliation:history:read">
           <div className="space-y-4">
             <div className="space-y-2" data-testid="recon-global-history">
-              <h3 className="type-sm font-medium">History (global)</h3>
+              <h3 className="type-sm font-medium">Historique (global)</h3>
               <p className="type-xs text-[var(--text-muted)]">
                 GET /reconciliation/history
               </p>
               {globalHistoryQ.isLoading ? (
-                <EdgeLoadingState label="Chargement historique..." />
+                <EdgeLoadingState label="Chargement de l’historique…" />
               ) : globalHistory.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun historique global"
@@ -640,7 +640,7 @@ function EdgeReconciliationStudio() {
               value={historyRunId}
               onChange={(e) => setHistoryRunId(e.target.value)}
             >
-              <option value="">Filtrer par run (optionnel)</option>
+              <option value="">Filtrer par exécution (facultatif)</option>
               {runs.items.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.id.slice(0, 8)} — {r.runStatus}
@@ -649,11 +649,11 @@ function EdgeReconciliationStudio() {
             </Select>
             {historyRunId ? (
               historyQ.isLoading ? (
-                <EdgeLoadingState label="Chargement evidence..." />
+                <EdgeLoadingState label="Chargement des preuves…" />
               ) : evidence.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucune evidence"
-                  description="Evidence de réconciliation (P7.13) pour ce run."
+                  description="Preuves recueillies par cette exécution."
                 />
               ) : (
                 <ul className="space-y-2">
@@ -689,15 +689,15 @@ function EdgeReconciliationStudio() {
             value={runForm.tenantId}
             onChange={(v) => setRunForm((f) => ({ ...f, tenantId: v }))}
             options={tenantPickOptions}
-            placeholder="Select tenant (optional)"
+            placeholder="Sélectionner un locataire (facultatif)"
             fallbackPlaceholder="tenantId (UUID)"
           />
           <ListOrUuidField
             value={runForm.productId}
             onChange={(v) => setRunForm((f) => ({ ...f, productId: v }))}
             options={productPickOptions}
-            placeholder="Select vertical (optional)"
-            fallbackPlaceholder="Vertical ID (UUID)"
+            placeholder="Sélectionner une verticale (facultatif)"
+            fallbackPlaceholder="ID de la verticale (UUID)"
           />
           <label className="flex items-center gap-2 type-sm md:col-span-2">
             <input
@@ -710,7 +710,7 @@ function EdgeReconciliationStudio() {
                 }))
               }
             />
-            Simuler providerUnreachable (⇒ UNKNOWN, jamais deleted)
+            Simuler providerUnreachable (⇒ UNKNOWN, jamais supprimé)
           </label>
         </EdgeFormModal>
       </EdgePermissionGate>
@@ -719,7 +719,7 @@ function EdgeReconciliationStudio() {
         <EdgeFormModal
           open={policyFormOpen}
           onOpenChange={setPolicyFormOpen}
-          title="Nouvelle policy"
+          title="Nouvelle politique"
           onSubmit={onCreatePolicy}
           submitting={createPolicyM.isPending}
           submitLabel="Créer"
@@ -754,7 +754,7 @@ function EdgeReconciliationStudio() {
                 }))
               }
             />
-            autoRemediate (seulement si finding eligible + reversible)
+            autoRemediate (seulement si le constat est éligible et réversible)
           </label>
         </EdgeFormModal>
       </EdgePermissionGate>

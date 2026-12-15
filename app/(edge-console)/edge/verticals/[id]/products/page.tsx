@@ -50,7 +50,7 @@ export default function EdgeVerticalProductsPage() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="You do not have permission to view this vertical." />
+      <EdgeForbiddenState description="Vous n’avez pas la permission de consulter cette verticale." />
     );
   }
 
@@ -58,7 +58,7 @@ export default function EdgeVerticalProductsPage() {
     verticalQuery.data?.displayName ??
     verticalQuery.data?.name ??
     verticalQuery.data?.code ??
-    "Technical profile";
+    "Profil technique";
 
   return (
     <div className="space-y-[var(--space-5)]">
@@ -69,7 +69,7 @@ export default function EdgeVerticalProductsPage() {
             {title}
           </h1>
           <p className="type-sm text-[var(--text-secondary)]">
-            Vertical profile and technical configuration.
+            Profil et configuration technique de la verticale.
           </p>
         </div>
         <div className="flex flex-wrap gap-[var(--space-2)]">
@@ -79,7 +79,7 @@ export default function EdgeVerticalProductsPage() {
           <EdgePermissionGate permission="platform:products:create">
             <Button asChild>
               <Link href={`/edge/verticals/${verticalId}`}>
-                Vertical
+                Verticale
               </Link>
             </Button>
           </EdgePermissionGate>
@@ -92,15 +92,15 @@ export default function EdgeVerticalProductsPage() {
           description={
             productsQuery.error instanceof Error
               ? productsQuery.error.message
-              : "Failed to load vertical profile"
+              : "Impossible de charger le profil de la verticale"
           }
           onRetry={() => void productsQuery.refetch()}
         />
       ) : null}
       {productsQuery.isSuccess && !productsQuery.data.length ? (
         <EdgeEmptyState
-          title="No vertical profile found"
-          description="This vertical's profile is not available."
+          title="Aucun profil de verticale trouvé"
+          description="Le profil de cette verticale n’est pas disponible."
         />
       ) : null}
       {productsQuery.isSuccess && productsQuery.data.length ? (

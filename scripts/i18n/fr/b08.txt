@@ -1,0 +1,385 @@
+3360|Exporter
+3361|Export refusé
+3362|L’export a échoué
+3363|Export prêt
+3364|Filtrer par responsable du compte
+3365|Filtrer par statut du compte
+3366|Forcer la création malgré les doublons possibles (dérogation tracée)
+3367|Issu de la vue d’ensemble des ventes · limité à la verticale lorsqu’un espace est actif
+3368|Console globale
+3369|Type d’identifiant
+3370|Secteur / catégorie
+3371|Identifiant légal
+3372|Raison sociale *
+3373|Chargement des clients…
+3374|Localisation
+3375|Permission d’export manquante
+3376|Aucun compte ne correspond aux filtres actuels dans ce périmètre d’espace.
+3377|Aucun compte client
+3378|Aucun compte correspondant dans ce périmètre d’espace.
+3379|Ouvrir le module complet
+3380|Administrateur responsable
+3381|Filtre de responsable
+3382|Responsable :
+3383|Téléphone (normalisé)
+3384|Enregistrer un compte client
+3385|Enregistrez la première relation client SaaS de cette verticale.
+3386|Relations clients SaaS de
+3387|Enregistrer la vue de l’annuaire
+3388|Enregistrer la vue
+3389|Nom de la vue enregistrée
+3390|Vues enregistrées
+3391|Vues enregistrées…
+3392|Enregistre les filtres actuels comme l’une de vos vues.
+3393|Rechercher par nom, numéro, domaine…
+3394|Recherche et pagination côté serveur
+3395|Filtre de statut
+3396|Retirer l’affectation
+3397|Sans responsable
+3398|Nom de la vue *
+3399|Vue enregistrée
+3400|La verticale de l’espace n’est pas confirmée — la création n’est pas sûre tant que le contexte n’est pas synchronisé.
+3401|échec
+3402|ok ·
+3403|cette verticale
+3404|Comptes, opportunités, devis et pipeline commercial.
+3405|Abonnements actifs, renouvellements et approbations en attente.
+3406|Administrateurs, rôles, groupes et permissions.
+3407|Agents qui connectent des environnements distants à la plateforme.
+3408|Image de marque et réglages d’expérience fournis aux locataires.
+3409|Certification des backends et des versions avant leur mise en service.
+3410|Contrôles qu’un locataire doit réussir avant d’être activé.
+3411|Clusters, ressources et bases de données qui hébergent les locataires.
+3412|Comptes commerciaux, contacts et leur historique.
+3413|Schémas de configuration et valeurs appliquées aux locataires.
+3414|Contrats de contrôle, endpoints et échanges avec chaque backend.
+3415|Pays et segments où les produits peuvent être vendus.
+3416|Créez des verticales et faites-les avancer dans leur cycle de vie.
+3417|Écarts entre l’état attendu et l’état réel.
+3418|Chaque exécution, étape par étape, avec les relances et les échecs.
+3419|Chaque action d’administration, consultable.
+3420|Chaque produit, ses versions et son état de publication.
+3421|Tous les locataires de toutes les verticales, avec statut et historique.
+3422|Mise en route qui remet l’environnement au client.
+3423|Santé, alertes, incidents et niveaux de service.
+3424|Realms d’identité, clients et organisations par locataire.
+3425|Prospects entrants, inscriptions et entonnoir de conversion.
+3426|Demandes reçues en attente de revue ou d’approbation.
+3427|Factures, paiements, règlements, taux de change et rapprochement.
+3428|Aucun accès dans ce domaine
+3429|Autres domaines
+3430|Autres domaines de gestion
+3431|Pages, navigation et contenu du site public.
+3432|Plans, prix et offres par produit et par marché.
+3433|Preuves recueillies pour chaque exécution, contrôle et décision.
+3434|Revenu récurrent, trésorerie, rétention, prévisions et objectifs.
+3435|Enregistrez les backends métier et vérifiez qu’ils sont joignables.
+3436|Secteurs et profils métier réutilisables à partir desquels les produits sont construits.
+3437|Sessions, délégations, accès privilégiés et revues d’accès.
+3438|Stratégie, campagnes et leurs résultats.
+3439|Sous-domaines et domaines personnalisés rattachés aux locataires.
+3440|Suspendre, reprendre, faire évoluer ou retirer un locataire.
+3441|Tâches à traiter
+3442|Plateformes techniques, versions, environnements et profils.
+3443|Ce domaine de gestion n’existe pas.
+3444|Domaine inconnu
+3445|Ce qui empêche encore la publication d’un produit sur un marché.
+3446|Où en est chaque exécution de provisionnement.
+3447|Où sont placés les nouveaux locataires et la capacité restante.
+3448|Définitions de workflow, instances en cours et tâches humaines.
+3449|Votre rôle ne donne pas accès à cet écran.
+3450|Votre rôle ne donne accès à aucun écran de ce domaine. Demandez à un administrateur si vous en avez besoin.
+3451|Console d’administration
+3452|L’initialisation a échoué. Réessayez ou reconnectez-vous.
+3453|Vérification de la session Edge…
+3454|Impossible de charger Okapi Edge
+3455|Les sessions ERP sont distinctes.
+3456|Établissement de la session sécurisée
+3457|Chargement de la console Edge…
+3458|Okapi Edge
+3459|Ouvrir l’ERP
+3460|Préparation d’Okapi Edge
+3461|Se reconnecter
+3462|Se connecter à Okapi Edge
+3463|Connectez-vous avec le realm des administrateurs Edge pour gérer les verticales, les espaces de travail et la sécurité de la plateforme.
+3464|Synchronisation des permissions et du contexte d’espace
+3465|Validation des identifiants de l’administrateur
+3466|Votre session Edge a expiré. Reconnectez-vous.
+3467|Fermer la recherche
+3468|Contexte
+3469|Impossible de quitter l’espace
+3470|Impossible de changer d’espace
+3472|Menu de commandes Edge
+3474|Revenir à la plateforme / global
+3475|Aller à une page, une verticale ou une action…
+3476|K pour afficher ou masquer
+3477|Nouveau
+3478|Aucun résultat.
+3479|naviguer
+3480|ouvrir
+3481|. Les données et les modifications utilisent la verticale active confirmée.
+3482|Revenir au global
+3483|Supervision de la plateforme
+3484|Limité à
+3485|Gestion de l’espace
+3486|toutes les verticales
+3488|Fermer la navigation
+3489|Réduire
+3490|Bientôt disponible
+3491|Fermer
+3492|Administrateur Edge
+3493|Navigation Edge
+3494|Développer
+3496|Accueil Okapi Edge
+3497|Se déconnecter
+3498|Aller au contenu principal
+3499|Changement d’espace…
+3500|Synchronisation de la session…
+3501|Validation de l’espace…
+3502|Espace de verticale
+3503|Erreur de contexte de l’espace
+3506|alerte active
+3507|· incident lié
+3508|) — définissez NEXT_PUBLIC_EDGE_ENV_LABEL
+3509|Menu du compte
+3510|Alerte
+3511|Tous les systèmes sont opérationnels
+3512|Journal d’audit
+3513|Contrôle des verticales BB
+3514|Vérification…
+3515|Menu de commandes
+3516|Impossible de charger l’état des opérations
+3517|Dégradé
+3518|Atelier du système de design
+3519|Dév.
+3520|Documentation indisponible
+3521|Documentation
+3522|Environnement déduit (
+3523|Aide
+3524|Aide et ressources
+3525|Boîte de réception
+3526|Aller n’importe où
+3527|Raccourcis clavier
+3528|Chargement des alertes…
+3529|Aucune permission sur les alertes pour cet administrateur.
+3530|Aucune permission de création pour cet administrateur.
+3531|Aucune alerte opérationnelle ouverte.
+3532|Ouvrir le centre de tâches
+3533|Ouvrir la navigation
+3534|Ouvrir la console des opérations
+3535|Partiel
+3536|Santé de la plateforme ·
+3537|État des opérations de la plateforme
+3538|Super-administrateur de la plateforme
+3539|Prod.
+3540|Environnement d’exécution ·
+3541|Rechercher des pages, verticales, actions…
+3542|Paramètres de sécurité
+3543|Changement…
+3544|Systèmes
+3545|État des opérations de l’espace
+3546|Santé limitée à l’espace ·
+3547|Manifeste appliqué (masqué)
+3548|Affectez un profil publié à un locataire qui a une demande de provisionnement.
+3549|Affectation
+3550|Affecter
+3551|Affecter un locataire
+3552|Affectations
+3553|Liez un domaine ; sa propriété est vérifiée d’abord.
+3554|Code de l’application
+3555|Code du profil
+3556|Manifeste souhaité (JSON)
+3557|Domaines
+3558|Modifier l’application (démarrage)
+3560|Expérience
+3561|Espace expérience
+3562|Nom d’hôte
+3564|Lier un domaine
+3565|Chargement de l’espace expérience…
+3566|Manifeste
+3567|Manifeste (JSON)
+3568|Métadonnées JSON (slug, famille)
+3569|Aucun domaine lié à cette affectation.
+3570|Nom de l’application
+3571|Nom du profil
+3574|Profil (facultatif)
+3575|Profils, applications, affectations et domaines. Les secrets ne sont jamais affichés.
+3576|Provisionner
+3577|Exécutions de provisionnement et leurs preuves.
+3579|Type d’application
+3582|affectation(s) de locataire
+3583|cert. :
+3584|code (ex. retail-pos)
+3585|nom d’hôte (ex. app.locataire.example.com)
+3586|propriété :
+3587|tls :
+3593|Non vendable
+3594|(console globale). Ouvrez
+3595|) — limité à 20 pages.
+3596|Centre d’actions
+3597|Alertes actives
+3598|Locataires actifs
+3599|Alertes actives :
+3600|Toutes les alertes
+3601|Tous les abonnements
+3602|Attention
+3603|Connectivité des backends métier
+3604|Exécution des backends métier
+3605|Supervision commerciale
+3606|Impossible de charger les chiffres principaux du portefeuille.
+3607|Analytique du portefeuille de locataires, toutes verticales confondues.
+3608|Données au
+3609|Chaque domaine regroupe une responsabilité du début à la fin. Ouvrez un domaine pour voir son parcours.
+3610|Écosystème
+3611|Composition de l’écosystème
+3612|Santé de l’écosystème
+3613|Indicateurs commerciaux à l’échelle de l’écosystème — les espaces de verticale restent les systèmes de référence.
+3614|Centre des exceptions
+3615|Issu de la vue d’ensemble des opérations
+3616|Console globale
+3617|Résumé de santé
+3618|Santé, portefeuille et activité de toutes les verticales. Un chiffre qui ne peut pas être chargé est affiché comme indisponible, jamais comme zéro.
+3619|Analyser
+3620|Chargement de la vue d’ensemble de l’écosystème…
+3621|Majeurs :
+3622|Domaines de gestion
+3623|Nouveau produit
+3624|Aucune permission sur les alertes.
+3625|Aucune permission sur la vue d’ensemble commerciale pour cet administrateur.
+3626|Aucune alerte ouverte renvoyée.
+3627|Aucune permission sur les opérations.
+3628|Aucune permission.
+3629|Ouvrir la facturation
+3630|Ouvrir le module clients
+3631|Incidents ouverts
+3632|Ouvrir les revenus
+3633|Ouvrir les locataires
+3634|Tâches de workflow ouvertes
+3635|La disponibilité opérationnelle est indépendante de la préparation commerciale et de la publication au catalogue.
+3636|Santé opérationnelle et points d’attention.
+3637|Centre des opérations
+3638|Alertes opérationnelles (échantillon)
+3639|Analyse partielle (
+3640|En attente de revue + exceptions + dégradés
+3641|BB de la plateforme :
+3642|Disponibilité de la plateforme
+3643|Opérations de la plateforme
+3644|Portefeuille
+3645|Provisionnement et backends
+3646|File
+3647|Remontées par la supervision
+3648|Joignables ; la certification est vérifiée à part
+3649|Backends enregistrés :
+3650|État d’enregistrement ; la connectivité se vérifie dans Contrôle produit.
+3651|Services :
+3652|Connecté en tant que
+3653|Répartition des statuts sur
+3654|Tâches et workflows à traiter. Ouvrez le centre de tâches pour agir.
+3655|Gouvernance du cycle de vie technique dans tout l’écosystème.
+3656|Écosystème des locataires
+3657|Locataires (écosystème)
+3658|Portefeuille de verticales
+3659|Verticales, catalogue et backends métier connectés.
+3660|Centre de tâches et workflows
+3661|Espaces que vous pouvez ouvrir
+3662|Une session d’espace de verticale est active. Les métriques ci-dessous restent
+3663|pour une gestion limitée au produit.
+3664|majeurs)
+3665|· Incidents ouverts :
+3666|Chargement de l’infrastructure…
+3667|Aucune ressource
+3668|API d’administration
+3669|ID du client d’administration
+3670|Realm d’administration
+3671|Realm d’administration (master)
+3673|Code (ex. kc-prod-1)
+3674|Identifiant (secret → Vault)
+3675|Identifiant dans Vault
+3676|Dernier contrôle de santé
+3677|Version souhaitée / appliquée
+3678|Enregistrer un serveur
+3679|Enregistrer un serveur Keycloak
+3680|Chaque changement de statut de cette topologie apparaît ici.
+3681|Empreinte :
+3682|Historique
+3683|Infrastructure
+3685|Keycloak
+3686|Serveurs Keycloak et topologie des realms. Les utilisateurs et rôles des locataires sont gérés par chaque locataire.
+3687|Espace Keycloak
+3688|Chargement de l’espace Keycloak…
+3689|Organisations
+3690|ID du fournisseur
+3692|Enregistrez un serveur d’administration Keycloak autorisé.
+3693|Sans identifiant
+3694|Serveur
+3698|Topologies
+3699|Les topologies sont créées par le provisionnement.
+3703|ID de l’enregistrement d’activation
+3704|Enregistrement d’activation
+3705|Choisir un enregistrement de cycle de vie
+3706|Confirmation
+3707|Créez un enregistrement de cycle de vie pour un locataire activé.
+3708|Réf. de la preuve d’export
+3709|Lancer le déprovisionnement
+3710|Exécutions de cycle de vie (
+3711|Exécutions de cycle de vie et leurs preuves.
+3712|Espace cycle de vie
+3713|Chargement de l’espace cycle de vie…
+3715|Nouvel enregistrement de cycle de vie (depuis une activation ACTIVE)
+3716|Réf. de la politique de rétention
+3717|Suspendre, reprendre ou déprovisionner via un workflow.
+3718|Suspendre, reprendre ou supprimer l’environnement d’un locataire. Un statut ne change qu’une fois l’opération terminée.
+3725|enregistrement(s) de cycle de vie
+3727|Le labo nécessite BILLING_PAYMENT_ADAPTER=sandbox / P7 durable (et l’URL de contrôle BB).
+3728|Le paiement sandbox, le P7 durable et le contrôle BB sont configurés.
+3729|Certains adaptateurs réels sont configurés ; le labo n’est pas entièrement LIVE.
+3730|Texte principal
+3731|Continuer
+3732|ID de bloc en double :
+3733|Formulaire intégré :
+3734|Titre
+3735|Masquer l’aperçu
+3736|Image :
+3737|ID de bloc non valide :
+3738|Aperçu en direct
+3739|Descendre le bloc
+3740|Monter le bloc
+3741|Aucun bloc pour l’instant. Glissez pour réordonner après avoir ajouté HERO / CTA / FORM_EMBED.
+3742|Aperçu vide — ajoutez des blocs pour composer la page.
+3743|L’enregistrement a échoué
+3744|Enregistrer le studio
+3745|Afficher l’aperçu
+3746|Le studio dépasse 50 blocs
+3747|La version du studio doit être 1
+3748|Sous-titre
+3749|bloc
+3750|glisser
+3751|markdown (**gras**, *italique*, `code`, [libellé](url))
+3752|· schéma v1
+3753|Ajouter une évaluation
+3754|Appliquer
+3755|Le code, le nom et la verticale sont obligatoires.
+3756|Créez un marché pour une verticale afin de démarrer le ciblage géographique et les évaluations.
+3757|Créer un marché commercial
+3758|Dimension (ex. réglementaire)
+3759|Les évaluations de dimension ne sont pas une certification automatique. Les valeurs inconnues restent explicites.
+3760|Marchés géographiques et commerciaux des espaces verticale/produit. Le ciblage produit passe par l’association à la verticale — pas un indicateur global de préparation. Les segments de taxonomie sont dans les onglets voisins.
+3761|Les valeurs d’évaluation connues exigent une provenance sourceRef (imposée par le backend).
+3762|Produits liés (même verticale) :
+3763|Chargement des marchés…
+3764|Aucune évaluation pour l’instant.
+3765|Aucun marché commercial
+3766|Ouvrir la verticale
+3767|Nécessite platform:commercial:markets:read.
+3768|Sélectionnez un marché pour voir ses évaluations et son cycle de vie.
+3769|Passer à
+3770|Valeur (vide = inconnue)
+3771|Filtre de verticale
+3772|ex. EU, FR, MENA
+3773|aucun listé
+3774|sourceRef (obligatoire si une valeur est saisie)
+3775|· étude :
+3776|Tous / sélectionner…
+3777|Blocages
+3778|Évaluer la paire
+3779|Ciblage explicite verticale-marché avec des évaluations faites par le backend. Les blocages obligatoires ne peuvent pas être approuvés depuis l’interface. La préparation à la publication reste dans

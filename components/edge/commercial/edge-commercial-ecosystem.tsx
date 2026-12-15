@@ -217,29 +217,29 @@ export function EdgeCommercialEcosystem() {
     return [
       {
         key: "products",
-        label: "Vertical catalog",
+        label: "Catalogue des verticales",
         value: productsQ.data?.total ?? null,
         href: "/edge/catalog",
         availability: productAvail,
-        hint: "Vertical registry",
+        hint: "Registre des verticales",
       },
       {
         key: "workspaces",
-        label: "Accessible workspaces",
+        label: "Espaces accessibles",
         value: workspaces.length,
         availability: "available",
-        hint: "One workspace per vertical",
+        hint: "Un espace par verticale",
       },
       {
         key: "markets",
-        label: "Commercial markets",
+        label: "Marchés commerciaux",
         value: marketsQ.data?.total ?? marketsQ.data?.items?.length ?? null,
         href: "/edge/markets",
         availability: marketAvail,
       },
       {
         key: "plans-published",
-        label: "Published plans",
+        label: "Plans publiés",
         value: published ? published.plans.length : null,
         availability: !canCatalog
           ? "forbidden"
@@ -248,7 +248,7 @@ export function EdgeCommercialEcosystem() {
             : publishedQ.isError || !published
               ? "unavailable"
               : "available",
-        hint: "PUBLISHED view only",
+        hint: "Vue PUBLISHED uniquement",
       },
     ];
   }, [
@@ -310,13 +310,13 @@ export function EdgeCommercialEcosystem() {
             tone={chromeMode === "workspace" ? "primary" : "neutral"}
             label={
               chromeMode === "workspace"
-                ? "Workspace session · metrics remain global"
-                : "Global scope"
+                ? "Session d’espace · les métriques restent globales"
+                : "Périmètre global"
             }
           />
           {refreshedAt ? (
             <span className="type-caption text-[var(--text-muted)]">
-              Refreshed {refreshedAt.toLocaleTimeString()}
+              Actualisé {refreshedAt.toLocaleTimeString()}
             </span>
           ) : null}
         </div>
@@ -330,19 +330,19 @@ export function EdgeCommercialEcosystem() {
             data-testid="commercial-ecosystem-refresh"
           >
             <RefreshCw className={cn("size-4", anyFetching && "animate-spin")} />
-            Refresh
+            Actualiser
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="/edge/sales">Sales</Link>
+            <Link href="/edge/sales">Ventes</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="/edge/customers">Customers</Link>
+            <Link href="/edge/customers">Clients</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="/edge/subscriptions">Subscriptions</Link>
+            <Link href="/edge/subscriptions">Abonnements</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="/edge/revenue">Revenue</Link>
+            <Link href="/edge/revenue">Revenus</Link>
           </Button>
         </div>
       </div>
@@ -350,30 +350,30 @@ export function EdgeCommercialEcosystem() {
       {chromeMode === "workspace" && activeVerticalId ? (
         <Card>
           <CardBody className="type-sm text-[var(--text-secondary)]">
-            Active workspace detected. Supervision metrics below stay{" "}
-            <strong className="text-[var(--text-primary)]">ecosystem-wide</strong>
-            . Open{" "}
+            Espace actif détecté. Les métriques de supervision ci-dessous restent{" "}
+            <strong className="text-[var(--text-primary)]">à l’échelle de l’écosystème</strong>
+            . Ouvrir{" "}
             <Link href="/edge/workspace" className="text-[var(--primary)] underline">
-              Workspace overview
+              Vue d’ensemble de l’espace
             </Link>{" "}
-            for product/vertical-scoped commercial execution (same scope).
+            pour l’exécution commerciale propre à un produit ou une verticale (même périmètre).
           </CardBody>
         </Card>
       ) : null}
 
       {coreLoading ? (
-        <EdgeLoadingState label="Loading commercial portfolio…" />
+        <EdgeLoadingState label="Chargement du portefeuille commercial…" />
       ) : null}
       {coreError ? (
         <EdgeErrorState
-          description="Could not load commercial catalog projection."
+          description="Le catalogue commercial n’a pas pu être chargé."
           onRetry={() => void catalogQ.refetch()}
         />
       ) : null}
 
       <Section
-        title="Commercial portfolio"
-        description="Vertical identity from the vertical registry; offers from the Commercial catalog."
+        title="Portefeuille commercial"
+        description="Identité de la verticale issue du registre des verticales ; offres issues du catalogue commercial."
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {portfolioMetrics.map((m) => (
@@ -383,31 +383,31 @@ export function EdgeCommercialEcosystem() {
       </Section>
 
       <Section
-        title="Offers & pricing readiness"
-        description="Draft vs published — unpublished offers must not be sold."
+        title="Préparation des offres et des prix"
+        description="Brouillon ou publié — une offre non publiée ne doit pas être vendue."
         action={
           <Button asChild variant="ghost" size="sm">
-            <Link href="/edge/commercial?section=plans">Manage plans</Link>
+            <Link href="/edge/commercial?section=plans">Gérer les plans</Link>
           </Button>
         }
       >
         {!canCatalog ? (
-          <p className="type-sm text-[var(--text-muted)]">No commercial catalog permission.</p>
+          <p className="type-sm text-[var(--text-muted)]">Aucune permission sur le catalogue commercial.</p>
         ) : !offerGaps ? (
           <p className="type-sm text-[var(--text-muted)]">
-            {catalogQ.isLoading ? "Loading…" : "Unavailable"}
+            {catalogQ.isLoading ? "Chargement…" : "Indisponible"}
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard label="Plans (all statuses)" value={offerGaps.totalPlans} />
+            <KpiCard label="Plans (tous statuts)" value={offerGaps.totalPlans} />
             <KpiCard
-              label="Draft plans"
+              label="Plans brouillons"
               value={offerGaps.draftPlans}
-              hint="Not customer-facing"
+              hint="Non visible des clients"
             />
-            <KpiCard label="Packages" value={offerGaps.totalPackages} />
+            <KpiCard label="Packs" value={offerGaps.totalPackages} />
             <KpiCard
-              label="Draft price books"
+              label="Grilles tarifaires brouillons"
               value={offerGaps.draftPriceBooks}
               hint={offerGaps.note}
             />
@@ -416,25 +416,25 @@ export function EdgeCommercialEcosystem() {
       </Section>
 
       <Section
-        title="Acquisition & sales supervision"
-        description="Owned by Acquisition and Sales domains — Commercial does not store a second lead/opportunity ledger."
+        title="Supervision de l’acquisition et des ventes"
+        description="Les prospects et opportunités se gèrent dans Acquisition et Ventes."
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {canAcquisition ? (
             <KpiCard
-              label="Acquisition · open applications"
+              label="Acquisition · candidatures ouvertes"
               value={
                 acquisitionQ.isLoading ? (
                   "…"
                 ) : acquisitionQ.isError || !acquisitionQ.data ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   <NumberValue value={acquisitionQ.data.applicationsOpen ?? null} />
                 )
               }
               hint={
                 <Link href="/edge/acquisition" className="text-[var(--primary)]">
-                  Open acquisition
+                  Ouvrir l’acquisition
                 </Link>
               }
             />
@@ -442,36 +442,36 @@ export function EdgeCommercialEcosystem() {
           {canSales ? (
             <>
               <KpiCard
-                label="Customer accounts"
+                label="Comptes clients"
                 value={
                   salesQ.isLoading ? (
                     "…"
                   ) : salesQ.isError || !sales ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : (
                     <NumberValue value={sales.accountsTotal ?? null} />
                   )
                 }
                 hint={
                   <Link href="/edge/customers" className="text-[var(--primary)]">
-                    Open customers
+                    Ouvrir les clients
                   </Link>
                 }
               />
               <KpiCard
-                label="Leads"
+                label="Prospects"
                 value={
                   salesQ.isLoading ? (
                     "…"
                   ) : salesQ.isError || !sales ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : (
                     <NumberValue value={sales.leadsTotal ?? null} />
                   )
                 }
                 hint={
                   <Link href="/edge/sales" className="text-[var(--primary)]">
-                    Open sales
+                    Ouvrir les ventes
                   </Link>
                 }
               />
@@ -483,56 +483,56 @@ export function EdgeCommercialEcosystem() {
                   salesQ.isLoading ? (
                     "…"
                   ) : salesQ.isError || !sales ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : sales.pipelineValue == null ? (
                     <span className="text-[var(--text-muted)]">—</span>
                   ) : (
                     <NumberValue value={sales.pipelineValue} />
                   )
                 }
-                hint="Sales-owned; not Billing or Revenue"
+                hint="Relève des ventes ; pas de la facturation ni des revenus"
               />
             </>
           ) : null}
           {!canAcquisition && !canSales ? (
             <p className="type-sm text-[var(--text-muted)]">
-              No acquisition/sales overview permissions.
+              Aucune permission sur la vue d’ensemble acquisition/ventes.
             </p>
           ) : null}
         </div>
       </Section>
 
       <Section
-        title="Subscription & billing handoff visibility"
-        description="Subscriptions and Billing remain systems of record. Commercial only supervises conversion signals."
+        title="Visibilité sur la passation abonnement et facturation"
+        description="Les abonnements et factures se gèrent dans leurs propres espaces ; cette vue suit la conversion."
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {canSubs ? (
             <>
               <KpiCard
-                label="Subscriptions (total)"
+                label="Abonnements (total)"
                 value={
                   subsQ.isLoading ? (
                     "…"
                   ) : subsQ.isError || !subs ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : (
                     <NumberValue value={subs.total ?? null} />
                   )
                 }
                 hint={
                   <Link href="/edge/subscriptions" className="text-[var(--primary)]">
-                    Open subscriptions
+                    Ouvrir les abonnements
                   </Link>
                 }
               />
               <KpiCard
-                label="Active subscriptions"
+                label="Abonnements actifs"
                 value={
                   subsQ.isLoading ? (
                     "…"
                   ) : subsQ.isError || !subs ? (
-                    <span className="text-[var(--text-muted)]">Unavailable</span>
+                    <span className="text-[var(--text-muted)]">Indisponible</span>
                   ) : (
                     <NumberValue value={subs.active ?? null} />
                   )
@@ -542,12 +542,12 @@ export function EdgeCommercialEcosystem() {
           ) : null}
           {canBilling ? (
             <KpiCard
-              label="Open invoices"
+              label="Factures ouvertes"
               value={
                 billingQ.isLoading ? (
                   "…"
                 ) : billingQ.isError || !billing ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   <NumberValue
                     value={billing.openInvoices ?? billing.invoiceCount ?? null}
@@ -556,52 +556,52 @@ export function EdgeCommercialEcosystem() {
               }
               hint={
                 <Link href="/edge/billing" className="text-[var(--primary)]">
-                  Open billing (P6 authority)
+                  Ouvrir la facturation (autorité P6)
                 </Link>
               }
             />
           ) : null}
           {canRevenue ? (
             <KpiCard
-              label="Revenue overview"
+              label="Vue d’ensemble des revenus"
               value={
                 revenueQ.isLoading ? (
                   "…"
                 ) : revenueQ.isError || !revenueQ.data ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : String(revenueQ.data.availability).toUpperCase() ===
                   "UNAVAILABLE" ? (
-                  <span className="text-[var(--text-muted)]">Unavailable</span>
+                  <span className="text-[var(--text-muted)]">Indisponible</span>
                 ) : (
                   String(revenueQ.data.availability)
                 )
               }
               hint={
                 <Link href="/edge/revenue" className="text-[var(--primary)]">
-                  Open revenue (P11) — no invented rollups
+                  Ouvrir les revenus (P11) — aucun cumul inventé
                 </Link>
               }
             />
           ) : null}
           {!canSubs && !canBilling && !canRevenue ? (
             <p className="type-sm text-[var(--text-muted)]">
-              No subscription/billing/revenue overview permissions.
+              Aucune permission sur la vue d’ensemble abonnements/facturation/revenus.
             </p>
           ) : null}
         </div>
       </Section>
 
-      <Section title="Governance destinations">
+      <Section title="Destinations de gouvernance">
         <div className="flex flex-wrap gap-2">
           {[
-            ["/edge/commercial?section=catalog", "Offer catalog"],
+            ["/edge/commercial?section=catalog", "Catalogue des offres"],
             ["/edge/commercial?section=plans", "Plans"],
-            ["/edge/commercial?section=pricing", "Pricing"],
-            ["/edge/markets", "Markets"],
+            ["/edge/commercial?section=pricing", "Tarification"],
+            ["/edge/markets", "Marchés"],
             ["/edge/acquisition", "Acquisition"],
-            ["/edge/sales", "Sales pipeline"],
-            ["/edge/work", "Work Hub"],
-            ["/edge/provisioning-requests", "Provisioning"],
+            ["/edge/sales", "Pipeline commercial"],
+            ["/edge/work", "Centre de tâches"],
+            ["/edge/provisioning-requests", "Provisionnement"],
           ].map(([href, label]) => (
             <Button key={href} asChild variant="outline" size="sm">
               <Link href={href}>{label}</Link>
@@ -611,12 +611,12 @@ export function EdgeCommercialEcosystem() {
       </Section>
 
       <Card>
-        <CardHeader title="Boundary reminder" />
+        <CardHeader title="Rappel des responsabilités" />
         <CardBody className="type-sm text-[var(--text-secondary)] space-y-1">
-          <p>Commercial owns offer/plan/pricing definitions and commercial governance.</p>
-          <p>Sales owns opportunities, quotes and negotiations.</p>
-          <p>Subscriptions owns subscription lifecycle; Billing owns invoices/payments.</p>
-          <p>Revenue owns recognized revenue analytics — pipeline is never labeled revenue here.</p>
+          <p>Le commercial est responsable des définitions d’offres, plans et prix, et de la gouvernance commerciale.</p>
+          <p>Les ventes portent les opportunités, devis et négociations.</p>
+          <p>Les abonnements portent le cycle de vie des abonnements ; la facturation porte les factures et paiements.</p>
+          <p>Les revenus portent l’analytique du revenu reconnu — le pipeline n’est jamais présenté comme du revenu ici.</p>
         </CardBody>
       </Card>
     </div>

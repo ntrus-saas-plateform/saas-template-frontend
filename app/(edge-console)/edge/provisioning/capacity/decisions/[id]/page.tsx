@@ -49,11 +49,11 @@ export default function PlacementDecisionDetailPage() {
   if (platformLoading) return <PlacementLoading />;
   if (!canRead) {
     return (
-      <PlacementForbidden description="Decision detail requires platform:placement:read." />
+      <PlacementForbidden description="Le détail de la décision nécessite platform:placement:read." />
     );
   }
   if (decisionQuery.isLoading) {
-    return <PlacementLoading label="Loading decision…" />;
+    return <PlacementLoading label="Chargement de la décision…" />;
   }
   if (decisionQuery.isError) {
     return (
@@ -68,8 +68,8 @@ export default function PlacementDecisionDetailPage() {
   if (!decision) {
     return (
       <PlacementEmpty
-        title="Decision not found"
-        description="No placement decision exists for this id."
+        title="Décision introuvable"
+        description="Aucune décision de placement n’existe pour cet ID."
       />
     );
   }
@@ -88,10 +88,10 @@ export default function PlacementDecisionDetailPage() {
           href="/edge/provisioning/capacity"
           className="type-xs text-[var(--primary)] underline-offset-2 hover:underline"
         >
-          ← Placement & Capacity
+          ← Placement et capacité
         </Link>
         <p className="type-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-          Placement decision
+          Décision de placement
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="type-xl font-semibold font-mono">{shortId(decision.id)}</h1>
@@ -100,10 +100,10 @@ export default function PlacementDecisionDetailPage() {
       </div>
 
       <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
-        <PlacementInfoCard title="Decision">
-          <PlacementRow label="Full ID" value={decision.id} mono />
+        <PlacementInfoCard title="Décision">
+          <PlacementRow label="ID complet" value={decision.id} mono />
           <PlacementRow
-            label="Request"
+            label="Demande"
             value={
               <Link
                 href={`/edge/provisioning/capacity/requests/${decision.placementRequestId}`}
@@ -115,7 +115,7 @@ export default function PlacementDecisionDetailPage() {
             mono
           />
           <PlacementRow
-            label="Policy version"
+            label="Version de la politique"
             value={
               decision.policyVersion != null
                 ? `v${decision.policyVersion}`
@@ -123,25 +123,25 @@ export default function PlacementDecisionDetailPage() {
             }
           />
           <PlacementRow
-            label="Algorithm"
+            label="Algorithme"
             value={`${decision.algorithmName}@${decision.algorithmVersion}`}
           />
           <PlacementRow
-            label="Selected environment"
+            label="Environnement sélectionné"
             value={shortId(decision.selectedEnvironmentId)}
             mono
           />
           <PlacementRow
-            label="Decided at"
+            label="Décidé le"
             value={formatPlacementDate(decision.decidedAt)}
           />
           <PlacementRow
-            label="Rejection"
+            label="Rejet"
             value={decision.rejectionSummary ?? "—"}
           />
         </PlacementInfoCard>
 
-        <PlacementInfoCard title="Evaluation snapshots">
+        <PlacementInfoCard title="Instantanés d’évaluation">
           <PlacementRow
             label="Scoring"
             value={
@@ -155,7 +155,7 @@ export default function PlacementDecisionDetailPage() {
             }
           />
           <PlacementRow
-            label="Policy evaluation"
+            label="Évaluation de la politique"
             value={
               <pre className="whitespace-pre-wrap font-mono type-xs">
                 {JSON.stringify(
@@ -167,7 +167,7 @@ export default function PlacementDecisionDetailPage() {
             }
           />
           <PlacementRow
-            label="Registry / evaluation snapshot"
+            label="Registre / instantané d’évaluation"
             value={
               <pre className="whitespace-pre-wrap font-mono type-xs">
                 {JSON.stringify(
@@ -182,9 +182,9 @@ export default function PlacementDecisionDetailPage() {
       </div>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Candidates</h2>
+        <h2 className="type-md font-semibold">Candidats</h2>
         {candidatesQuery.isLoading ? (
-          <PlacementLoading label="Loading candidates…" />
+          <PlacementLoading label="Chargement des candidats…" />
         ) : candidatesQuery.isError ? (
           <PlacementError
             description={placementErrMessage(candidatesQuery.error)}
@@ -192,19 +192,19 @@ export default function PlacementDecisionDetailPage() {
           />
         ) : candidates.length === 0 ? (
           <PlacementEmpty
-            title="No candidates"
-            description="This decision has no stored candidate evaluations."
+            title="Aucun candidat"
+            description="Cette décision n’a aucune évaluation de candidat enregistrée."
           />
         ) : (
           <PlacementTableShell
             headers={[
-              "Rank",
-              "Platform",
-              "Environment",
+              "Rang",
+              "Plateforme",
+              "Environnement",
               "Score",
-              "Compat",
-              "Eligible",
-              "Failures",
+              "Compat.",
+              "Éligible",
+              "Échecs",
             ]}
           >
             {candidates.map((c) => (
@@ -227,7 +227,7 @@ export default function PlacementDecisionDetailPage() {
                   )}
                 </td>
                 <td className="px-3 py-2">
-                  {c.excluded || !c.passedHardConstraints ? "No" : "Yes"}
+                  {c.excluded || !c.passedHardConstraints ? "Non" : "Oui"}
                 </td>
                 <td className="px-3 py-2 type-xs text-[var(--text-secondary)]">
                   {c.hardConstraintFailures?.join("; ") ||

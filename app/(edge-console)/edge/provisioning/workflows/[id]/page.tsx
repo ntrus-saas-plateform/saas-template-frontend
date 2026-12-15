@@ -108,7 +108,7 @@ export default function WorkflowInstanceDetailPage() {
 
   const pause = useMutation({
     mutationFn: () =>
-      workflowApi.pause(id, { reason: reason.trim() || "Paused from console" }),
+      workflowApi.pause(id, { reason: reason.trim() || "Mis en pause depuis la console" }),
     onSuccess: async () => {
       setActionError(null);
       await invalidate();
@@ -128,7 +128,7 @@ export default function WorkflowInstanceDetailPage() {
   const cancel = useMutation({
     mutationFn: () =>
       workflowApi.cancel(id, {
-        reason: reason.trim() || "Cancelled from console",
+        reason: reason.trim() || "Annulé depuis la console",
       }),
     onSuccess: async () => {
       setActionError(null);
@@ -183,11 +183,11 @@ export default function WorkflowInstanceDetailPage() {
   if (platformLoading) return <WorkflowLoading />;
   if (!canRead) {
     return (
-      <WorkflowForbidden description="Workflow instance detail requires platform:workflow:read." />
+      <WorkflowForbidden description="Le détail d’une instance de workflow nécessite platform:workflow:read." />
     );
   }
   if (instanceQuery.isLoading) {
-    return <WorkflowLoading label="Loading workflow instance…" />;
+    return <WorkflowLoading label="Chargement de l’instance de workflow…" />;
   }
   if (instanceQuery.isError) {
     return (
@@ -200,8 +200,8 @@ export default function WorkflowInstanceDetailPage() {
   if (!instance) {
     return (
       <WorkflowEmpty
-        title="Instance not found"
-        description="This workflow id returned no record."
+        title="Instance introuvable"
+        description="Cet ID de workflow n’a renvoyé aucun enregistrement."
       />
     );
   }
@@ -218,11 +218,11 @@ export default function WorkflowInstanceDetailPage() {
               href="/edge/provisioning/workflows"
               className="text-[var(--primary)] underline"
             >
-              Workflow Operations
+              Opérations de workflow
             </Link>
           </p>
           <h1 className="mt-1 type-lg font-semibold text-[var(--text-primary)]">
-            Workflow instance
+            Instance de workflow
           </h1>
           <p className="mt-1 font-mono type-xs text-[var(--text-secondary)]">
             {instance.id}
@@ -238,10 +238,10 @@ export default function WorkflowInstanceDetailPage() {
       ) : null}
 
       <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
-        <WorkflowInfoCard title="Identity">
+        <WorkflowInfoCard title="Identité">
           <WorkflowRow label="Type" value={instance.workflowType} />
           <WorkflowRow
-            label="Definition"
+            label="Définition"
             value={
               <Link
                 href={`/edge/provisioning/workflows/definitions/${instance.definitionId}`}
@@ -253,41 +253,41 @@ export default function WorkflowInstanceDetailPage() {
             }
           />
           <WorkflowRow
-            label="Current step"
+            label="Étape en cours"
             value={instance.currentStepKey ?? "—"}
           />
           <WorkflowRow
-            label="Correlation"
+            label="Corrélation"
             value={instance.correlationId}
             mono
           />
           <WorkflowRow
-            label="Causation"
+            label="Causalité"
             value={instance.causationId ?? "—"}
             mono
           />
           <WorkflowRow
-            label="Idempotency"
+            label="Idempotence"
             value={instance.idempotencyKey}
             mono
           />
           <WorkflowRow
-            label="Started"
+            label="Démarrée"
             value={formatWorkflowDate(instance.startedAt)}
           />
           <WorkflowRow
-            label="Completed"
+            label="Terminé"
             value={formatWorkflowDate(instance.completedAt)}
           />
           <WorkflowRow
-            label="Deadline"
+            label="Échéance"
             value={formatWorkflowDate(instance.deadlineAt)}
           />
         </WorkflowInfoCard>
 
-        <WorkflowInfoCard title="P7.1 / P7.3 references">
+        <WorkflowInfoCard title="Références P7.1 / P7.3">
           <WorkflowRow
-            label="Provisioning request"
+            label="Demande de provisionnement"
             value={
               instance.provisioningRequestId ? (
                 <Link
@@ -303,7 +303,7 @@ export default function WorkflowInstanceDetailPage() {
             mono
           />
           <WorkflowRow
-            label="Placement decision"
+            label="Décision de placement"
             value={
               instance.placementDecisionId ? (
                 <Link
@@ -319,7 +319,7 @@ export default function WorkflowInstanceDetailPage() {
             mono
           />
           <WorkflowRow
-            label="Authorization"
+            label="Autorisation"
             value={
               instance.authorizationId
                 ? `${instance.authorizationId} (v${instance.authorizationVersion ?? "—"})`
@@ -328,19 +328,19 @@ export default function WorkflowInstanceDetailPage() {
             mono
           />
           <WorkflowRow
-            label="Business ref"
+            label="Réf. métier"
             value={instance.businessReference ?? "—"}
           />
         </WorkflowInfoCard>
       </div>
 
-      <section className="space-y-[var(--space-3)]" aria-label="Operator actions">
-        <h2 className="type-md font-semibold">Recovery & intervention</h2>
+      <section className="space-y-[var(--space-3)]" aria-label="Actions de l’opérateur">
+        <h2 className="type-md font-semibold">Reprise et intervention</h2>
         <textarea
           className={fieldControlClass}
           rows={2}
-          placeholder="Reason for pause / cancel (recommended)"
-          aria-label="Action reason"
+          placeholder="Motif de la pause ou de l’annulation (recommandé)"
+          aria-label="Motif de l’action"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
@@ -352,7 +352,7 @@ export default function WorkflowInstanceDetailPage() {
               disabled={start.isPending}
               onClick={() => start.mutate()}
             >
-              Start
+              Démarrer
             </Button>
           ) : null}
           {canPause && instance.state === "RUNNING" ? (
@@ -362,7 +362,7 @@ export default function WorkflowInstanceDetailPage() {
               disabled={pause.isPending}
               onClick={() => pause.mutate()}
             >
-              Pause
+              Mettre en pause
             </Button>
           ) : null}
           {canResume && instance.state === "PAUSED" ? (
@@ -371,7 +371,7 @@ export default function WorkflowInstanceDetailPage() {
               disabled={resume.isPending}
               onClick={() => resume.mutate()}
             >
-              Resume
+              Reprendre
             </Button>
           ) : null}
           {canCancel &&
@@ -384,7 +384,7 @@ export default function WorkflowInstanceDetailPage() {
               disabled={cancel.isPending}
               onClick={() => cancel.mutate()}
             >
-              Cancel
+              Annuler
             </Button>
           ) : null}
           {canRetry ? (
@@ -394,7 +394,7 @@ export default function WorkflowInstanceDetailPage() {
               disabled={retry.isPending}
               onClick={() => retry.mutate()}
             >
-              Retry
+              Relancer
             </Button>
           ) : null}
           {canReconcile ? (
@@ -404,29 +404,29 @@ export default function WorkflowInstanceDetailPage() {
               disabled={reconcile.isPending}
               onClick={() => reconcile.mutate()}
             >
-              Reconcile
+              Rapprocher
             </Button>
           ) : null}
         </div>
       </section>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Definition graph</h2>
+        <h2 className="type-md font-semibold">Graphe de la définition</h2>
         <WorkflowDependencyGraph steps={defSteps} />
       </section>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Execution timeline</h2>
+        <h2 className="type-md font-semibold">Chronologie d’exécution</h2>
         {historyQuery.isLoading ? (
-          <WorkflowLoading label="Loading history…" />
+          <WorkflowLoading label="Chargement de l’historique…" />
         ) : history.items.length === 0 ? (
           <WorkflowEmpty
-            title="No history yet"
-            description="Timeline entries appear as the instance transitions."
+            title="Aucun historique pour l’instant"
+            description="Les entrées de chronologie apparaissent au fil des transitions de l’instance."
           />
         ) : (
           <WorkflowTableShell
-            headers={["When", "Action", "From → To", "Resource", "Actor", "Reason"]}
+            headers={["Quand", "Action", "De → Vers", "Ressource", "Acteur", "Motif"]}
           >
             {history.items.map((h) => (
               <tr key={h.id} className="border-t border-[var(--border)]">
@@ -449,24 +449,24 @@ export default function WorkflowInstanceDetailPage() {
       </section>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Steps</h2>
+        <h2 className="type-md font-semibold">Étapes</h2>
         {stepsQuery.isLoading ? (
-          <WorkflowLoading label="Loading steps…" />
+          <WorkflowLoading label="Chargement des étapes…" />
         ) : steps.length === 0 ? (
           <WorkflowEmpty
-            title="No steps"
-            description="Steps are created when the instance is prepared for execution."
+            title="Aucune étape"
+            description="Les étapes sont créées lorsque l’instance est préparée pour l’exécution."
           />
         ) : (
           <WorkflowTableShell
             headers={[
-              "Key",
-              "Status",
-              "Attempts",
+              "Clé",
+              "Statut",
+              "Tentatives",
               "Worker",
-              "Lease",
-              "Error",
-              "Retry at",
+              "Bail",
+              "Erreur",
+              "Relance prévue le",
             ]}
           >
             {steps.map((s) => (
@@ -500,24 +500,24 @@ export default function WorkflowInstanceDetailPage() {
       </section>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Attempts</h2>
+        <h2 className="type-md font-semibold">Tentatives</h2>
         {attemptsQuery.isLoading ? (
-          <WorkflowLoading label="Loading attempts…" />
+          <WorkflowLoading label="Chargement des tentatives…" />
         ) : attempts.length === 0 ? (
           <WorkflowEmpty
-            title="No attempts"
-            description="Attempt records appear when workers execute steps."
+            title="Aucune tentative"
+            description="Les tentatives apparaissent lorsque les workers exécutent les étapes."
           />
         ) : (
           <WorkflowTableShell
             headers={[
               "#",
-              "Step",
+              "Étape",
               "Worker",
-              "Result",
-              "Error",
-              "Duration",
-              "Started",
+              "Résultat",
+              "Erreur",
+              "Durée",
+              "Démarrée",
             ]}
           >
             {attempts.map((a) => (
@@ -542,17 +542,17 @@ export default function WorkflowInstanceDetailPage() {
       </section>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Checkpoints</h2>
+        <h2 className="type-md font-semibold">Points de reprise</h2>
         {checkpointsQuery.isLoading ? (
-          <WorkflowLoading label="Loading checkpoints…" />
+          <WorkflowLoading label="Chargement des points de reprise…" />
         ) : checkpoints.length === 0 ? (
           <WorkflowEmpty
-            title="No checkpoints"
-            description="Checkpoints are recorded when handlers emit durable recovery points."
+            title="Aucun point de reprise"
+            description="Les points de reprise sont enregistrés lorsque les handlers émettent des points de récupération durables."
           />
         ) : (
           <WorkflowTableShell
-            headers={["Seq", "Step", "Def version", "Integrity", "Created"]}
+            headers={["N°", "Étape", "Version de la déf.", "Intégrité", "Créé"]}
           >
             {checkpoints.map((c) => (
               <tr key={c.id} className="border-t border-[var(--border)]">
@@ -578,21 +578,21 @@ export default function WorkflowInstanceDetailPage() {
       <section className="space-y-[var(--space-3)]">
         <h2 className="type-md font-semibold">Compensation</h2>
         {compensationsQuery.isLoading ? (
-          <WorkflowLoading label="Loading compensation…" />
+          <WorkflowLoading label="Chargement de la compensation…" />
         ) : compensations.length === 0 ? (
           <WorkflowEmpty
-            title="No compensation records"
-            description="Compensation history appears when saga rollback runs."
+            title="Aucune compensation"
+            description="L’historique de compensation apparaît lorsque la saga est annulée."
           />
         ) : (
           <WorkflowTableShell
             headers={[
               "Handler",
-              "Status",
-              "Attempts",
-              "Order",
-              "Updated",
-              "Failure",
+              "Statut",
+              "Tentatives",
+              "Ordre",
+              "Mis à jour",
+              "Échec",
             ]}
           >
             {compensations.map((c) => (
@@ -621,19 +621,19 @@ export default function WorkflowInstanceDetailPage() {
 
       <section className="space-y-[var(--space-3)]">
         <h2 className="type-md font-semibold">Diagnostics</h2>
-        <WorkflowInfoCard title="Safe failure details">
+        <WorkflowInfoCard title="Détails d’échec sûrs">
           <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
             {JSON.stringify(safeFailure, null, 2)}
           </pre>
         </WorkflowInfoCard>
-        <WorkflowInfoCard title="Input snapshot (redacted)">
+        <WorkflowInfoCard title="Instantané d’entrée (masqué)">
           <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
             {JSON.stringify(safeInput, null, 2)}
           </pre>
         </WorkflowInfoCard>
         {instance.cancellationReason ? (
           <p className="type-sm text-[var(--text-secondary)]">
-            Cancellation reason: {instance.cancellationReason}
+            Motif de l’annulation : {instance.cancellationReason}
           </p>
         ) : null}
       </section>

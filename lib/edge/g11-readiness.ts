@@ -35,11 +35,11 @@ export function g11BadgeFromProduct(input: {
 
   // Explicit backend/metadata gate only — never invent from product code.
   if (avail === "AVAILABLE" && (g11Pass === "PASS" || g11Pass === "TRUE" || g11Pass === "1")) {
-    return { label: "G11 PASS (legal gate recorded)", tone: "pass" };
+    return { label: "G11 PASS (passage légal enregistré)", tone: "pass" };
   }
   if (avail === "AVAILABLE") {
     return {
-      label: "Commercially AVAILABLE — G11 legal gate not recorded",
+      label: "Commercialement AVAILABLE — passage légal G11 non enregistré",
       tone: "partial",
     };
   }
@@ -47,10 +47,10 @@ export function g11BadgeFromProduct(input: {
     return { label: "G11 PARTIAL — INTERNAL_ONLY", tone: "partial" };
   }
   if (avail === "CONTROLLED_ROLLOUT" || avail === "BETA") {
-    return { label: avail === "BETA" ? "Beta" : "Controlled rollout", tone: "partial" };
+    return { label: avail === "BETA" ? "Bêta" : "Déploiement contrôlé", tone: "partial" };
   }
   if (avail === "UNAVAILABLE" || avail === "DEPRECATED") {
-    return { label: "Not sellable", tone: "blocked" };
+    return { label: "Non vendable", tone: "blocked" };
   }
-  return { label: "G11 unknown", tone: "unknown" };
+  return { label: "G11 inconnu", tone: "unknown" };
 }

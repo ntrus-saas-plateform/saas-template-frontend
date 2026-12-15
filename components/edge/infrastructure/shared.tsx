@@ -34,10 +34,10 @@ export function InfraPagination({
         disabled={offset <= 0}
         onClick={() => onOffsetChange(Math.max(0, offset - limit))}
       >
-        Previous
+        Précédent
       </Button>
       <span className="type-xs text-[var(--text-muted)]">
-        {from}–{to} of {total}
+        {from}–{to} sur {total}
       </span>
       <Button
         type="button"
@@ -45,7 +45,7 @@ export function InfraPagination({
         disabled={offset + limit >= total}
         onClick={() => onOffsetChange(offset + limit)}
       >
-        Next
+        Suivant
       </Button>
     </div>
   );
@@ -87,7 +87,7 @@ export function InfraFilters({
   statusOptions,
   onQChange,
   onStatusChange,
-  searchLabel = "Search",
+  searchLabel = "Rechercher",
   extra,
 }: {
   q: string;
@@ -111,9 +111,9 @@ export function InfraFilters({
         className={fieldControlClass}
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
-        aria-label="Status filter"
+        aria-label="Filtre de statut"
       >
-        <option value="">All statuses</option>
+        <option value="">Tous les statuts</option>
         {statusOptions.map((s) => (
           <option key={s} value={s}>
             {s}
@@ -141,9 +141,9 @@ export function InfraCountCard({
 }
 
 export function InfraLoading() {
-  return <EdgeLoadingState label="Loading infrastructure…" />;
+  return <EdgeLoadingState label="Chargement de l’infrastructure…" />;
 }
-export function InfraEmpty({ title = "No resources" }: { title?: string }) {
+export function InfraEmpty({ title = "Aucune ressource" }: { title?: string }) {
   return <EdgeEmptyState title={title} />;
 }
 export function InfraError({ message }: { message: string }) {

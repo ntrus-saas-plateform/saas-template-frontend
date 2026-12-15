@@ -2,24 +2,24 @@ import type { CommercialAccount } from "@/types/edge-customers";
 
 export const ACCOUNT_STATUS_LABELS: Record<string, string> = {
   PROSPECT: "Prospect",
-  QUALIFIED: "Qualified",
-  ACTIVE_CUSTOMER: "Active customer",
-  INACTIVE: "Inactive",
-  ARCHIVED: "Archived",
-  MERGED: "Merged",
+  QUALIFIED: "Qualifié",
+  ACTIVE_CUSTOMER: "Client actif",
+  INACTIVE: "Inactif",
+  ARCHIVED: "Archivé",
+  MERGED: "Fusionné",
 };
 
 export const ACCOUNT_TYPE_LABELS: Record<string, string> = {
-  PROSPECT_ORGANIZATION: "Prospect organization",
-  BUSINESS_ORGANIZATION: "Business organization",
-  CORPORATE_GROUP: "Corporate group",
+  PROSPECT_ORGANIZATION: "Organisation prospect",
+  BUSINESS_ORGANIZATION: "Organisation professionnelle",
+  CORPORATE_GROUP: "Groupe d’entreprises",
   HOLDING: "Holding",
-  SUBSIDIARY: "Subsidiary",
-  FRANCHISE_GROUP: "Franchise group",
-  DISTRIBUTION_PARTNER: "Distribution partner",
-  RESELLER: "Reseller",
-  STRATEGIC_ACCOUNT: "Strategic account",
-  EXISTING_COMMERCIAL_ACCOUNT: "Existing commercial account",
+  SUBSIDIARY: "Filiale",
+  FRANCHISE_GROUP: "Groupe de franchise",
+  DISTRIBUTION_PARTNER: "Partenaire de distribution",
+  RESELLER: "Revendeur",
+  STRATEGIC_ACCOUNT: "Compte stratégique",
+  EXISTING_COMMERCIAL_ACCOUNT: "Compte commercial existant",
 };
 
 export const ACCOUNT_STATUS_OPTIONS = Object.keys(ACCOUNT_STATUS_LABELS);

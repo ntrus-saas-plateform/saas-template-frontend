@@ -1,0 +1,244 @@
+5040|Chargement de la vue d’ensemble de l’espace…
+5041|Aucun espace actif
+5042|Aucune permission sur la vue d’ensemble commerciale pour ce rôle d’espace.
+5043|Candidatures ouvertes
+5044|Statistiques de file indisponibles
+5045|Demandes (cette verticale) :
+5046|Exécution et santé
+5047|Comptes commerciaux
+5048|Limité à
+5049|Sélectionnez une verticale dans le sélecteur pour ouvrir son espace de gestion. La console n’invente jamais de contexte actif.
+5050|Cette verticale uniquement
+5051|Espace de verticale — gérez les clients, le cycle commercial, les locataires, la facturation et les opérations de cette verticale. Ce n’est pas un sélecteur de locataire.
+5052|ID de l’espace :
+5053|Exécution de l’espace :
+5054|Session d’espace requise
+5055|· Incidents :
+5056|Actuellement dans la console globale
+5057|Pastille = cycle de vie de la verticale · sonde = exécution de l’espace (pas la plateforme)
+5058|Filtrer les verticales…
+5059|Quitter la session d’espace
+5060|Cycle de vie ·
+5061|Gérer les verticales
+5062|Aucune verticale correspondante
+5063|Aucun espace
+5064|Plateforme / global
+5065|Nécessite workspace:switch
+5066|Sélectionner un espace de verticale
+5067|Synchronisation…
+5068|Validation…
+5070|Fil d’Ariane
+5071|Bouton
+5073|Chargement du tableau
+5074|Aucun résultat
+5075|Rien ne correspond aux filtres actuels.
+5076|Sélectionner la ligne
+5078|Aujourd’hui
+5079|Effacer
+5080|Effacer la date
+5083|Ven
+5089|Lun
+5090|Mois suivant
+5091|Choisir une date
+5092|Mois précédent
+5094|Sam
+5095|Dim
+5096|Jeu
+5097|Aujourd’hui
+5098|Mar
+5100|Mer
+5104|Choisir un fichier
+5105|Retirer le filtre
+5106|Aucun montant
+5107|Première page
+5108|Dernière page
+5110|Page suivante
+5113|Page précédente
+5114|Lignes par page
+5115|Tous les pays
+5116|Indicatif pays
+5117|Pays ou indicatif…
+5118|Fréquents
+5121|Numéro de téléphone
+5123|Rechercher un pays
+5125|) — pas du revenu reconnu
+5126|Pipeline ouvert (
+5127|Pipeline ouvert — pas du revenu reconnu
+5128|Client actif
+5129|Archivé
+5130|Organisation professionnelle
+5131|Groupe d’entreprises
+5132|Partenaire de distribution
+5133|Compte commercial existant
+5134|Groupe de franchise
+5135|Holding
+5136|Fusionné
+5137|Organisation prospect
+5138|Qualifié
+5139|Revendeur
+5140|Compte stratégique
+5141|Filiale
+5142|Bêta
+5143|Commercialement AVAILABLE — passage légal G11 non enregistré
+5144|Déploiement contrôlé
+5145|G11 PASS (passage légal enregistré)
+5146|G11 inconnu
+5147|incident ouvert
+5148|Dégradation majeure
+5149|Disponibilité partielle
+5150|Statut inconnu
+5151|Erreur d’infrastructure inattendue
+5152|Préparation à l’activation
+5153|Préparation à l’activation, certification, rapprochement et preuves.
+5154|Ajouter un produit au catalogue
+5155|Administrateurs, rôles, groupes et leurs permissions.
+5156|Garantir
+5157|Attirer
+5158|Facturer et encaisser
+5159|Construire
+5160|Registre des backends métier
+5161|Backends métier
+5162|Comptes commerciaux et leurs contacts (un client n’est pas un locataire).
+5163|Comptes commerciaux — pas des locataires
+5164|Marchés commerciaux et taxonomie des marchés (segments/profils)
+5165|Agents de connectivité
+5166|CMS du site d’entreprise (adge-site) — pas le marketing
+5167|Créer une verticale
+5168|Créez les produits et connectez les backends métier qui les servent.
+5169|Annuaire des locataires, toutes verticales
+5170|Workflows, actions, approbations et exceptions inter-espaces
+5171|Compte client
+5172|Clients et croissance
+5173|Décidez qui peut faire quoi, faites revoir les accès et tracez chaque action.
+5174|Définissez ce que la plateforme propose : verticales, produits, marchés où ils sont vendus et backends métier qui les font tourner.
+5175|Provisionnement des locataires de bout en bout, étape par étape
+5176|Tous les locataires de toutes les verticales, avec leur statut et leur historique.
+5177|Suivez chaque client du compte à l’abonnement, à la facture, au paiement et au revenu reconnu.
+5178|Suivez chaque exécution étape par étape et rattachez les domaines.
+5179|Centre de supervision commerciale globale — portefeuille, offres, passations du pipeline
+5180|Centre de pilotage de l’écosystème
+5181|Mise sur le marché
+5182|Realms d’identité
+5183|Infra et BD
+5184|Infrastructure et bases de données
+5185|Infrastructure, placement, realms d’identité, agents et workflows.
+5186|Factures, paiements, règlements et rapprochement.
+5187|Topologie Keycloak
+5188|Lancer
+5189|Atelier du système de design
+5190|Gérez les secteurs d’activité globaux et les profils métier réutilisables
+5191|Mesurer
+5192|Modéliser
+5193|Modélisez techniquement les produits, faites tourner l’infrastructure nécessaire et prouvez que chaque environnement est correct.
+5194|Intégrez le locataire et faites-le avancer dans son cycle de vie.
+5195|Ouvrez des marchés et vérifiez ce qui bloque la publication.
+5196|Exploiter
+5197|Organisez l’offre en verticales, secteurs et profils métier.
+5198|Packagez l’offre, publiez-la et transformez l’intérêt en affaires gagnées.
+5199|Placement et capacité
+5200|Placement et capacité
+5201|Plans et offres
+5202|Plans, prix et offres pour chaque produit et marché.
+5203|Gouvernance de la plateforme
+5204|Opérations de la plateforme
+5205|Centre des opérations de la plateforme
+5206|Contrôles produit
+5207|Registre des produits
+5208|Produits
+5209|Protéger
+5210|Tableau de bord du provisionnement et du cycle de vie des locataires
+5211|Tableau de bord du provisionnement
+5212|File des demandes de provisionnement
+5213|Exécutions de provisionnement
+5214|Provisionnement · Activation
+5215|Provisionnement · Contrôle
+5216|Provisionnement · Infra
+5217|Préparation à la publication
+5218|Préparation à la publication et évaluations verticale × marché
+5219|Publiez le site web et menez les campagnes marketing.
+5220|Qualifiez les prospects et faites avancer les opportunités dans le pipeline.
+5221|Revenu récurrent, prévisions, objectifs et commissions.
+5222|Enregistrer un compte commercial SaaS (pas un locataire)
+5223|Enregistrer un locataire dans la gestion des locataires
+5224|Analyse des revenus (lecture)
+5225|Examinez et approuvez les demandes de provisionnement.
+5226|Exécuter
+5227|Supervision des ventes
+5228|Site
+5229|Souscrire
+5230|Abonnements, renouvellements et approbations.
+5231|Menez un locataire de la demande à un environnement activé et en service, puis gérez-le tout au long de sa vie.
+5232|Registre technique, contrats de contrôle, configuration et expérience.
+5233|Écosystème des locataires
+5234|Annuaire des locataires
+5235|Domaines des locataires
+5236|Exécutions des locataires
+5237|Sous-domaines et domaines personnalisés des locataires
+5238|Locataires
+5239|La piste d’audit de chaque action d’administration.
+5240|Tracer
+5241|Élément de navigation Edge inconnu :
+5242|Catalogue des verticales et gouvernance du cycle de vie
+5243|Espace cycle de vie des verticales
+5244|ES · Admin.
+5245|ES · Commercial
+5246|ES · Clients et croissance
+5247|ES · Locataires et livraison
+5248|Tableau de bord de l’espace
+5249|Files de travail et approbations de l’espace
+5250|alertes santé statut incidents alerts health status
+5251|registre bb registry
+5252|cms site entreprise pages navigation contenu publier corporate website publish
+5253|marché commercial géographie taxonomie segment market
+5254|plan de contrôle poignée de main control plane handshake
+5255|crm clients comptes customers accounts
+5256|crm clients comptes contacts customers accounts
+5257|tableau de bord vue d’ensemble accueil portefeuille écosystème dashboard overview home
+5258|hub parcours vue d’ensemble flow overview
+5259|secteur industrie profil métier classification regroupement industry sector
+5260|secteur espace verticale industry workspace vertical
+5261|plans offres tarifs prix pricing offers
+5262|plans renouvellements renewals
+5263|préparation publication évaluation blocages verticale marché readiness
+5264|jetons thème composants tokens theme components
+5265|workflow action approbation exception notification
+5266|workflow action approbation exception notification activité tâches activity tasks
+5267|•••••••• (réf. présente)
+5268|Domaines
+5270|Décisions
+5271|Portail
+5272|Espaces
+5273|Acquisition → offre → abonnement → facturation → locataire → provisionnement → préparation → activation.
+5274|Client → activation
+5275|Contexte client/locataire → abonnement + contrôles financiers/sécurité → opérations du domaine.
+5276|Exécution démarrée
+5277|Tâche en échec → inspection → éligibilité à la relance → reprise autorisée → rapprochement.
+5278|Ouvrir le centre d’actions
+5279|Ouvrir l’activité
+5280|Ouvrir le centre d’approbation
+5281|Ouvrir le centre des exceptions
+5282|Ouvrir les parcours
+5283|Ouvrir les notifications
+5284|Ouvrir le centre des workflows
+5285|Historique P7
+5286|Prov. P7
+5287|Étape P7
+5288|Reprise du provisionnement
+5289|Demande de provisionnement liée
+5290|Abonnement lié
+5291|Renouvellement
+5292|Détection du renouvellement → conditions commerciales → facturation → renouvellement de l’abonnement → droits.
+5293|Changement demandé → approbations → droits → facturation → synchronisation provisionnement/configuration.
+5294|Étape
+5295|Changement d’abonnement
+5296|Suspension / réactivation
+5297|Workflow terminé
+5298|Instance de workflow créée
+5299|alertes notifications boîte de réception alerts inbox
+5300|approbations décider gouvernance approvals
+5301|audit activité événements activity events
+5302|exceptions reprise incidents recovery
+5303|parcours activation renouvellement reprise journey renewal recovery
+5304|tâches actions affecter tasks assign
+5305|centre de tâches vue d’ensemble coordination work hub
+5306|instances de workflow étapes lettres mortes workflow stages dlq

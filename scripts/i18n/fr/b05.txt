@@ -1,0 +1,390 @@
+2100|Appel
+2101|Modifications (objet JSON)
+2102|Les modifications doivent être un objet JSON
+2103|Taille de l’entreprise
+2104|Terminer l’évaluation
+2105|Confirmez le besoin, l’adéquation à la verticale et la capacité de décision avant de qualifier.
+2106|Conseil
+2107|Contacts
+2108|ID du contrat
+2109|ID du contrat (signé)
+2110|Valeur du contrat
+2111|Convertir
+2112|Créer un avenant
+2113|La création de l’avenant a échoué
+2114|Créer un contact
+2115|Créer un avenant au contrat
+2116|Créer un questionnaire de découverte
+2117|Créer une opportunité
+2118|Créer une commande
+2119|Créer un questionnaire
+2120|La création du questionnaire a échoué
+2121|Créer un devis
+2122|Créer une équipe
+2123|Créer un territoire
+2125|Deal desk
+2126|Capacité de décision
+2127|La décision a échoué
+2128|Calendrier de décision
+2129|Démo
+2130|La description et la quantité sont obligatoires.
+2131|Échéance
+2133|Domaine e-mail
+2134|Domaine e-mail (facultatif)
+2135|Vide
+2136|Engagement
+2137|Enrichissement
+2138|MRR estimé
+2139|Valeur estimée
+2140|Estimation
+2141|Évaluer BANT
+2142|Exécuter l’avenant
+2143|Réf. externe (facultatif)
+2144|Référence externe
+2145|Système externe
+2148|Impossible de charger la vue d’ensemble
+2149|Trouver les doublons
+2150|Le prénom et le nom sont obligatoires.
+2151|Prénom
+2152|Adéquation
+2153|Relance
+2154|Compte d’origine
+2155|ID du compte d’origine
+2156|Recherche commerciale globale
+2157|L’octroi a échoué
+2158|Accorder la visibilité
+2159|ID de l’administrateur bénéficiaire
+2160|ID de l’administrateur bénéficiaire (facultatif)
+2162|Transmettez cette commande au provisionnement / à la prise en charge de l’abonnement.
+2163|Passation
+2164|ID de la passation
+2165|La passation a échoué
+2168|En attente dans la boîte
+2169|Secteur
+2170|Intention
+2171|JSON des modifications non valide
+2172|JSON des questions non valide
+2173|La justification est obligatoire.
+2176|Nom
+2177|Prospect
+2178|Prospect
+2179|Boîte des prospects
+2180|Score du prospect
+2181|Score du prospect :
+2182|La raison sociale est obligatoire.
+2183|Niveau
+2184|Ligne 1
+2185|Lignes
+2186|Liez deux comptes commerciaux (maison mère, filiale, partenaire, etc.).
+2187|Montant catalogue
+2188|Chargement des activités…
+2189|Chargement des approbations…
+2190|Chargement des contacts…
+2191|Chargement de la boîte des prospects…
+2192|Chargement des lignes…
+2193|Chargement des opportunités…
+2194|Chargement des opportunités partenaires…
+2195|Chargement de la performance…
+2196|Chargement du pipeline…
+2197|Chargement des propositions…
+2198|Chargement des questionnaires…
+2199|Chargement des devis…
+2200|Chargement du devis…
+2201|Chargement de l’espace ventes…
+2202|Chargement des ventes…
+2203|Chargement des territoires…
+2204|Consigner une activité
+2207|ID du prospect marketing (P3)
+2208|Réunion
+2209|Rôle du membre
+2210|Fusionner
+2211|Fusionner des comptes
+2212|ID du compte fusionné
+2213|Compte absorbé
+2214|Déplacer vers…
+2215|Le nom et le compte sont obligatoires.
+2216|Besoin confirmé
+2217|Résumé du besoin
+2218|Nouveau compte commercial
+2219|Nouveau contact
+2220|Nouvelle opportunité
+2221|Aucune activité pour l’instant
+2222|Aucun contact pour l’instant
+2223|Aucun contrat pour l’instant
+2224|Aucune demande de remise
+2225|Aucun questionnaire de découverte pour l’instant
+2226|Aucun résultat
+2227|Aucune tâche ouverte
+2228|Aucune opportunité dans le pipeline
+2229|Aucune opportunité pour l’instant
+2230|Aucune opportunité partenaire
+2231|Aucune approbation en attente
+2232|Aucune proposition pour l’instant
+2233|Aucun devis pour l’instant
+2234|Aucune commande pour l’instant
+2235|Aucune équipe commerciale pour l’instant
+2236|Aucun territoire pour l’instant
+2237|Texte de la note
+2238|Note enregistrée.
+2239|Notes
+2243|Configuration de l’offre
+2244|ID de la configuration de l’offre
+2245|Opp. ouvertes
+2246|Tâches ouvertes
+2247|Opportunités
+2248|Opportunité et offre
+2249|ID de l’opportunité
+2250|ID de l’opportunité (facultatif)
+2251|Nom de l’opportunité
+2252|En-tête Idempotency-Key facultatif
+2253|Réf. de plan commercial facultative
+2254|Explication facultative
+2255|Notes facultatives
+2256|Facultatif — parmi les offres de l’opportunité
+2257|Lignes de commande
+2258|Lignes de commande et transition
+2259|Commandes
+2260|Organisation
+2263|PDF
+2264|Partenaire
+2265|Code partenaire
+2266|Le code partenaire et le nom du compte sont obligatoires.
+2267|Partenaires
+2268|Performance
+2269|Pipeline
+2270|Tableau du pipeline indisponible — affichage de la liste des opportunités. Ouvrez une opportunité pour changer d’étape.
+2271|Abonnement au plan
+2272|Priorité
+2273|Projections uniquement — pas du revenu reconnu.
+2274|Provisionnement confirmé
+2275|Le statut de provisionnement a échoué
+2277|Qté
+2278|Qualifier
+2279|La qualification a échoué
+2280|Qualifier le prospect
+2281|Qualifier un prospect commercial
+2282|Nom du questionnaire
+2283|Questions (tableau JSON)
+2284|Les questions doivent être un tableau JSON
+2285|Détail du devis
+2286|Ligne de devis
+2287|Devis et commandes
+2292|La réception a échoué
+2293|Recevoir dans la boîte
+2294|Recevoir un prospect
+2295|Recevoir le statut de provisionnement
+2296|Consignez la confirmation de provisionnement d’une passation commerciale (ne simule pas l’exécution).
+2297|Consigner un octroi de visibilité
+2298|L’enregistrement a échoué
+2299|Enregistrer une opportunité partenaire
+2300|Code du motif de rejet
+2301|Texte du motif de rejet
+2302|La relation a échoué
+2303|Type de relation
+2304|Demander des modifications
+2305|Demander une remise
+2306|Demander la passation
+2307|Demander une passation commerciale
+2308|Montant demandé
+2309|Exiger un contrat
+2313|Ventes
+2314|Moteur commercial
+2315|Prospect commercial
+2316|ID du prospect commercial
+2317|La boîte des prospects commerciaux est vide
+2318|Prospects commerciaux
+2319|Vue d’ensemble de la performance commerciale indisponible.
+2320|Espace ventes
+2321|Enregistrer les lignes
+2322|Noter le prospect
+2323|Rechercher comptes, contacts, opportunités…
+2324|Rechercher des doublons
+2325|Recherche…
+2326|Sélectionner un compte
+2327|Sélectionner un compte (facultatif)
+2328|Sélectionner un administrateur
+2329|Sélectionner un avenant
+2330|Sélectionnez un compte.
+2331|Sélectionnez une opportunité.
+2332|Sélectionner une évaluation
+2333|Sélectionner un contrat
+2334|Sélectionner le compte d’origine
+2335|Sélectionner une passation
+2336|Sélectionner un ID de prospect marketing
+2337|Sélectionner une offre (facultatif)
+2338|Sélectionner une opportunité
+2339|Sélectionner un plan (facultatif)
+2340|Sélectionner un prospect commercial (facultatif)
+2341|Sélectionner un sujet
+2342|Sélectionner une équipe
+2343|Sélectionner un territoire (facultatif)
+2344|Sélectionner le compte de destination
+2345|Sélectionner une verticale (facultatif)
+2346|Le changement d’étape a échoué
+2347|Sujet
+2348|ID du sujet
+2349|Type de sujet
+2350|Envoyer le statut
+2351|Résumé
+2352|Compte conservé
+2353|ID du compte conservé
+2354|La tâche a échoué
+2355|Titre de la tâche
+2356|Équipe
+2357|ID de l’équipe
+2358|Équipes
+2359|Territoires
+2360|Territoire
+2361|Territoire et MRR
+2362|ID du territoire (facultatif)
+2363|Code du territoire
+2364|Compte de destination
+2365|ID du compte de destination
+2366|Nom commercial
+2367|Nom commercial
+2368|Changer le statut de la commande
+2369|Changer le statut du devis
+2371|UUID du prospect marketing
+2372|Prix unitaire / montant
+2373|Valider l’adéquation de la solution
+2374|Adéquation à la verticale
+2376|Prévision pondérée
+2377|Gagné
+2379|ex. 50 k d’ARR
+2380|ex. DISCOVERY_V1
+2381|ex. T2 / 30 jours
+2382|ex. plateforme-abonnement
+2383|aucun — créez depuis un espace de verticale pour rattacher verticalId
+2384|· MRR
+2385|· étape
+2386|— les changements d’étape sont validés côté serveur ; Gagné est soumis à conditions.
+2387|… (espace actif)
+2388|… · prospect marketing
+2389|Accès
+2390|Revues d’accès
+2391|Les sessions de sécurité Edge actives apparaîtront ici lorsqu’elles sont disponibles.
+2392|Administrateurs →
+2393|Toutes les sessions ont été révoquées.
+2394|Lien d’audit
+2395|Piste d’audit
+2396|Session de console
+2397|Sessions de console
+2398|Délégations
+2399|E-mail vérifié
+2400|Urgence
+2401|Accès d’urgence
+2402|Accès d’urgence demandé.
+2403|Imposé à tous
+2404|Administrateurs inscrits
+2405|Toutes les sessions de console sont fermées, y compris la vôtre. Les administrateurs devront se reconnecter.
+2406|Preuves
+2407|Impossible de charger les sessions de sécurité
+2408|Groupes
+2409|Tableau de bord IAM
+2410|Politiques IAM
+2411|Politique IAM
+2412|Automatisation des identités
+2413|Identité activée
+2414|Vu pour la dernière fois
+2415|Chargement de l’espace sécurité…
+2416|MFA activée
+2417|État de la MFA
+2418|Des données sur l’état de la MFA existent mais aucun champ n’est reconnu — les données brutes ne sont pas présentées comme des métriques.
+2419|Aucune session listée
+2420|Pas entièrement imposée
+2421|Notifications
+2422|Ouvrir l’audit →
+2423|Tableau de bord IAM de la plateforme
+2424|Sécurité de la plateforme
+2425|Politique
+2426|Posture
+2427|Accès privilégié
+2428|Demander un accès d’urgence
+2429|Actions requises
+2430|Nécessite security:sessions:read.
+2431|Tout révoquer
+2432|Révoquer toutes les sessions
+2433|Révoquer toutes les sessions ?
+2434|Révoquer cette session ?
+2435|Les événements de sécurité et d’administration se trouvent dans la console Audit dédiée (vide / erreur / export CSV).
+2436|Espace sécurité
+2437|Identités de service
+2438|Session révoquée.
+2439|Démarrée
+2440|L’administrateur qui l’utilise sera déconnecté à sa prochaine requête.
+2441|Texte alternatif
+2442|Texte alternatif (JSON)
+2443|Contact (JSON)
+2444|CMS du site institutionnel adge-site — pas le marketing. Les chiffres proviennent uniquement des API du site en direct.
+2445|CMS du site institutionnel adge-site — pas le marketing. Modifiez les textes JSON et lancez le circuit de publication.
+2446|Créer ou mettre à jour un média
+2447|Créez un enregistrement ou collez du JSON, puis enregistrez.
+2448|Supprimer
+2449|Supprimé
+2450|Entité (JSON)
+2451|Les textes des entités sont du JSON localisé. L’anglais est obligatoire ; le français et le kiswahili sont facultatifs tant que la couverture n’est pas complète. Modifiez les champs localisés dans l’éditeur de chaque section — les manques sont éditoriaux, pas des erreurs d’exécution (le site se replie sur l’anglais).
+2452|Entrants
+2453|Secteurs
+2454|Éditeur JSON — Enregistrer crée ou met à jour l’objet ; les boutons du circuit changent le statut de publication.
+2455|Statut du prospect
+2456|Prospect mis à jour
+2457|Charger les tarifs
+2458|Tarifs chargés pour
+2459|Chargement des chiffres…
+2460|Chargement des prospects…
+2461|Chargement des paramètres…
+2462|Chargement de l’espace site…
+2463|Langues (séparées par des virgules)
+2464|Langues (en / fr / sw)
+2465|Médias
+2466|Nav.
+2467|Navigation
+2468|Newsletter
+2469|Aucun élément
+2470|Rien à enregistrer dans cette section
+2471|Pages
+2472|Textes des tarifs
+2473|Slug de la verticale (tarifs)
+2474|Téléversement R2 prêt :
+2475|Nécessite platform:site:read (ou manage/publish).
+2476|Enregistrer les paramètres
+2477|Enregistré
+2478|Sélectionnez d’abord un élément
+2479|Paramètres
+2480|CMS du site
+2481|Les prospects entrants du site apparaîtront ici.
+2482|Espace site
+2483|Tableau JSON des liens sociaux
+2484|Les liens sociaux doivent être un tableau JSON
+2485|Les liens sociaux doivent être un JSON valide
+2486|Solutions
+2487|Structure
+2488|Soumettre à revue
+2489|Passé à
+2490|URL
+2491|Slug de la verticale
+2494|L’activation est bloquée tant que toutes les conditions requises ne sont pas remplies. Confirmez la coordination du provisionnement et de la facturation depuis les systèmes intégrés (P6/P7) — cette interface ne traite pas de paiement et ne crée pas de locataire directement.
+2495|Locataire actif associé :
+2496|offerRef / code du module complémentaire
+2497|Approuver l’abonnement
+2498|Dérive BB :
+2500|Facturation et provisionnement
+2501|Facturation confirmée
+2502|Console de facturation →
+2503|Coordination de la facturation
+2504|Lier / remplacer
+2505|Bloqué
+2506|Calculer l’instantané
+2507|Motif de l’annulation (obligatoire)
+2508|Annuler l’abonnement
+2509|Annuler l’abonnement…
+2510|Annulations
+2511|Changement exécuté
+2512|Changer de plan / créer une demande de changement
+2513|Validé commercialement
+2514|Confirmer l’exécution
+2515|Tâches de provisionnement durables
+2516|Événement
+2517|Exécuter le changement
+2518|L’exécution du changement a échoué
+2519|Exécuter…

@@ -167,14 +167,14 @@ describe("EdgeCertificationModule (P7.15 console)", () => {
   it("shows the forbidden state without platform:certification:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders certification module when permitted without inventing CERTIFIED", async () => {
     renderModule();
     expect(await screen.findByTestId("cert-module")).toBeTruthy();
     expect(
-      await screen.findByLabelText("Choisir un package de certification"),
+      await screen.findByLabelText("Choisir un dossier de certification"),
     ).toBeTruthy();
     expect(listCertificationPackages).toHaveBeenCalled();
     expect(screen.queryByTestId("cert-package-status")).toBeNull();
@@ -184,7 +184,7 @@ describe("EdgeCertificationModule (P7.15 console)", () => {
   it("shows package detail with optional p714_agents and never invents CERTIFIED", async () => {
     renderModule();
     fireEvent.click(
-      await screen.findByLabelText("Choisir un package de certification"),
+      await screen.findByLabelText("Choisir un dossier de certification"),
     );
     const option = await screen.findByRole("option", {
       name: /shared-saas-g1|READY/,
@@ -196,7 +196,7 @@ describe("EdgeCertificationModule (P7.15 console)", () => {
     expect(status).toBe("READY");
     expect(status).not.toBe("CERTIFIED");
     expect(screen.getByTestId("cert-item-p714_agents")).toBeTruthy();
-    expect(screen.getByText("optional")).toBeTruthy();
+    expect(screen.getByText("facultatif")).toBeTruthy();
     expect(screen.getByTestId("cert-assemble")).toBeTruthy();
     expect(screen.getByTestId("cert-certify")).toBeTruthy();
     expect(screen.getByTestId("cert-revoke")).toBeTruthy();

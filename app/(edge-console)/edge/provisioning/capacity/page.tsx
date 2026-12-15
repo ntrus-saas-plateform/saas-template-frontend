@@ -71,7 +71,7 @@ type TabId = "overview" | "requests" | "capacity" | "policies";
 const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Vue d’ensemble",
     permissions: [
       "platform:placement:read",
       "platform:capacity:read",
@@ -80,17 +80,17 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   },
   {
     id: "requests",
-    label: "Requests",
+    label: "Demandes",
     permissions: ["platform:placement:read"],
   },
   {
     id: "capacity",
-    label: "Capacity",
+    label: "Capacité",
     permissions: ["platform:capacity:read"],
   },
   {
     id: "policies",
-    label: "Policies",
+    label: "Politiques",
     permissions: ["platform:placement_policy:read"],
   },
 ];
@@ -100,9 +100,9 @@ const LIMIT = 20;
 const CAPACITY_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const CAPACITY_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["overview"] },
-  { title: "Requests", itemIds: ["requests"] },
-  { title: "Capacity", itemIds: ["capacity", "policies"] },
+  { title: "Vue d’ensemble", itemIds: ["overview"] },
+  { title: "Demandes", itemIds: ["requests"] },
+  { title: "Capacité", itemIds: ["capacity", "policies"] },
 ];
 
 function newIdempotencyKey() {
@@ -505,7 +505,7 @@ function PlacementCapacityStudio() {
   if (platformLoading) return <PlacementLoading />;
   if (!canReadAny) {
     return (
-      <PlacementForbidden description="Placement & Capacity requires platform:placement:read, platform:capacity:read, or platform:placement_policy:read." />
+      <PlacementForbidden description="Placement et capacité nécessite platform:placement:read, platform:capacity:read ou platform:placement_policy:read." />
     );
   }
 
@@ -538,8 +538,8 @@ function PlacementCapacityStudio() {
 
   return (
     <EdgeStudioShell
-      title="Placement & capacity studio"
-      description="Evaluate placement requests against registry snapshots and live capacity inventory. Confirm holds capacity; no free-form tenant-id auth substitute."
+      title="Espace placement et capacité"
+      description="Évaluez les demandes de placement par rapport aux instantanés du registre et à l’inventaire de capacité en direct. La confirmation réserve la capacité ; pas d’ID de locataire libre en guise d’autorisation."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => switchTab(id as TabId)}
@@ -551,7 +551,7 @@ function PlacementCapacityStudio() {
           </p>
         ) : (
           <p className="type-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            Ecosystem Management · P7.3 Placement
+            Gestion de l’écosystème · Placement P7.3
           </p>
         )
       }
@@ -621,7 +621,7 @@ function PlacementCapacityStudio() {
               setFormError(null);
               try {
                 await placementApi.cancelRequest(id, {
-                  reason: "Cancelled from console",
+                  reason: "Annulé depuis la console",
                 });
                 await invalidate(["placement", "requests"], ["capacity"]);
               } catch (err) {
@@ -658,7 +658,7 @@ function PlacementCapacityStudio() {
               try {
                 await placementApi.releaseReservation(id, {
                   expectedVersion: version,
-                  reason: "Released from console",
+                  reason: "Libéré depuis la console",
                 });
                 await invalidate(["capacity"]);
               } catch (err) {
@@ -734,19 +734,19 @@ function PlacementCapacityStudio() {
           <EdgeFormModal
             open={requestOpen}
             onOpenChange={setRequestOpen}
-            title="Create placement request"
+            title="Créer une demande de placement"
             onSubmit={(e) => {
               e.preventDefault();
               createRequest.mutate();
             }}
             submitting={createRequest.isPending}
-            submitLabel="Create request"
+            submitLabel="Créer la demande"
             error={formError}
             size="lg"
             testId="create-request-form"
             validateStep={(index) => {
               if (index === 0 && !requestForm.provisioningRequestId.trim()) {
-                return "Provisioning request is required.";
+                return "La demande de provisionnement est obligatoire.";
               }
               if (
                 index === 1 &&
@@ -755,19 +755,19 @@ function PlacementCapacityStudio() {
                   !requestForm.contractId ||
                   !requestForm.deploymentProfileId)
               ) {
-                return "Select a vertical, technical version, contract and deployment profile.";
+                return "Sélectionnez une verticale, une version technique, un contrat et un profil de déploiement.";
               }
               return true;
             }}
             steps={[
               {
                 id: "authorization",
-                label: "Authorization",
+                label: "Autorisation",
                 content: (
                   <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                     <ListOrUuidField
                       required
-                      aria-label="Provisioning request ID"
+                      aria-label="ID de la demande de provisionnement"
                       value={requestForm.provisioningRequestId}
                       onChange={(v) =>
                         setRequestForm((prev) => ({
@@ -776,13 +776,13 @@ function PlacementCapacityStudio() {
                         }))
                       }
                       options={provisioningRequestOptions}
-                      placeholder="Select provisioning request…"
-                      fallbackPlaceholder="Provisioning request ID (UUID)"
+                      placeholder="Sélectionner une demande de provisionnement…"
+                      fallbackPlaceholder="ID de la demande de provisionnement (UUID)"
                     />
                     <input
                       className={fieldControlClass}
                       required
-                      placeholder="Idempotency key"
+                      placeholder="Clé d’idempotence"
                       value={requestForm.idempotencyKey}
                       onChange={(e) =>
                         setRequestForm((prev) => ({
@@ -790,14 +790,14 @@ function PlacementCapacityStudio() {
                           idempotencyKey: e.target.value,
                         }))
                       }
-                      aria-label="Idempotency key"
+                      aria-label="Clé d’idempotence"
                     />
                   </div>
                 ),
               },
               {
                 id: "registry",
-                label: "Registry",
+                label: "Registre",
                 content: (
                   <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                     <Select
@@ -811,9 +811,9 @@ function PlacementCapacityStudio() {
                           technicalVersionId: "",
                         }))
                       }
-                      aria-label="Vertical registry"
+                      aria-label="Registre des verticales"
                     >
-                      <option value="">Vertical registry…</option>
+                      <option value="">Registre des verticales…</option>
                       {registryProducts.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code} — {p.name}
@@ -830,9 +830,9 @@ function PlacementCapacityStudio() {
                           technicalVersionId: e.target.value,
                         }))
                       }
-                      aria-label="Technical version"
+                      aria-label="Version technique"
                     >
-                      <option value="">Technical version…</option>
+                      <option value="">Version technique…</option>
                       {versions.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.technicalVersion}
@@ -849,9 +849,9 @@ function PlacementCapacityStudio() {
                           contractId: e.target.value,
                         }))
                       }
-                      aria-label="Control contract"
+                      aria-label="Contrat de contrôle"
                     >
-                      <option value="">Control contract…</option>
+                      <option value="">Contrat de contrôle…</option>
                       {contracts.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.contractCode}@{c.contractVersion}
@@ -868,9 +868,9 @@ function PlacementCapacityStudio() {
                           deploymentProfileId: e.target.value,
                         }))
                       }
-                      aria-label="Deployment profile"
+                      aria-label="Profil de déploiement"
                     >
-                      <option value="">Deployment profile…</option>
+                      <option value="">Profil de déploiement…</option>
                       {profiles.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code}
@@ -894,7 +894,7 @@ function PlacementCapacityStudio() {
                           requestedEnvironmentType: e.target.value,
                         }))
                       }
-                      aria-label="Environment type"
+                      aria-label="Type d’environnement"
                     >
                       {ENVIRONMENT_TYPE_OPTIONS.map((t) => (
                         <option key={t} value={t}>
@@ -905,7 +905,7 @@ function PlacementCapacityStudio() {
                     <input
                       className={fieldControlClass}
                       required
-                      placeholder="Deployment model"
+                      placeholder="Modèle de déploiement"
                       value={requestForm.requestedDeploymentModel}
                       onChange={(e) =>
                         setRequestForm((prev) => ({
@@ -913,7 +913,7 @@ function PlacementCapacityStudio() {
                           requestedDeploymentModel: e.target.value,
                         }))
                       }
-                      aria-label="Deployment model"
+                      aria-label="Modèle de déploiement"
                     />
                     <Select
                       className={fieldControlClass}
@@ -924,9 +924,9 @@ function PlacementCapacityStudio() {
                           platformId: e.target.value,
                         }))
                       }
-                      aria-label="Preferred platform"
+                      aria-label="Plateforme préférée"
                     >
-                      <option value="">Preferred platform (optional)…</option>
+                      <option value="">Plateforme préférée (facultatif)…</option>
                       {platforms.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code}
@@ -935,7 +935,7 @@ function PlacementCapacityStudio() {
                     </Select>
                     <input
                       className={fieldControlClass}
-                      placeholder="Requested region (optional)"
+                      placeholder="Région demandée (facultatif)"
                       value={requestForm.requestedRegion}
                       onChange={(e) =>
                         setRequestForm((prev) => ({
@@ -946,7 +946,7 @@ function PlacementCapacityStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="CPU requirement"
+                      placeholder="Besoin en CPU"
                       inputMode="decimal"
                       value={requestForm.capacityCpu}
                       onChange={(e) =>
@@ -955,11 +955,11 @@ function PlacementCapacityStudio() {
                           capacityCpu: e.target.value,
                         }))
                       }
-                      aria-label="CPU requirement"
+                      aria-label="Besoin en CPU"
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Memory requirement"
+                      placeholder="Besoin en mémoire"
                       inputMode="decimal"
                       value={requestForm.capacityMemory}
                       onChange={(e) =>
@@ -968,7 +968,7 @@ function PlacementCapacityStudio() {
                           capacityMemory: e.target.value,
                         }))
                       }
-                      aria-label="Memory requirement"
+                      aria-label="Besoin en mémoire"
                     />
                   </div>
                 ),
@@ -983,13 +983,13 @@ function PlacementCapacityStudio() {
           <EdgeFormModal
             open={capacityOpen}
             onOpenChange={setCapacityOpen}
-            title="Upsert capacity inventory"
+            title="Enregistrer l’inventaire de capacité"
             onSubmit={(e) => {
               e.preventDefault();
               upsertInventory.mutate();
             }}
             submitting={upsertInventory.isPending}
-            submitLabel="Save inventory"
+            submitLabel="Enregistrer l’inventaire"
             error={formError}
             size="lg"
             testId="create-inventory-form"
@@ -998,14 +998,14 @@ function PlacementCapacityStudio() {
                 index === 0 &&
                 (!capacityForm.platformId || !capacityForm.environmentId)
               ) {
-                return "Platform and environment are required.";
+                return "La plateforme et l’environnement sont obligatoires.";
               }
               return true;
             }}
             steps={[
               {
                 id: "target",
-                label: "Target",
+                label: "Cible",
                 content: (
                   <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                     <Select
@@ -1019,9 +1019,9 @@ function PlacementCapacityStudio() {
                           environmentId: "",
                         }))
                       }
-                      aria-label="Capacity platform"
+                      aria-label="Plateforme de capacité"
                     >
-                      <option value="">Platform…</option>
+                      <option value="">Plateforme…</option>
                       {platforms.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code}
@@ -1038,9 +1038,9 @@ function PlacementCapacityStudio() {
                           environmentId: e.target.value,
                         }))
                       }
-                      aria-label="Capacity environment"
+                      aria-label="Environnement de capacité"
                     >
-                      <option value="">Environment…</option>
+                      <option value="">Environnement…</option>
                       {filteredEnvs.map((e) => (
                         <option key={e.id} value={e.id}>
                           {e.code}
@@ -1056,7 +1056,7 @@ function PlacementCapacityStudio() {
                           resourceType: e.target.value,
                         }))
                       }
-                      aria-label="Resource type"
+                      aria-label="Type de ressource"
                     >
                       {CAPACITY_RESOURCE_TYPE_OPTIONS.map((t) => (
                         <option key={t} value={t}>
@@ -1085,13 +1085,13 @@ function PlacementCapacityStudio() {
               },
               {
                 id: "quantities",
-                label: "Quantities",
+                label: "Quantités",
                 content: (
                   <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                     <input
                       className={fieldControlClass}
                       required
-                      placeholder="Unit"
+                      placeholder="Unité"
                       value={capacityForm.unit}
                       onChange={(e) =>
                         setCapacityForm((prev) => ({
@@ -1099,12 +1099,12 @@ function PlacementCapacityStudio() {
                           unit: e.target.value,
                         }))
                       }
-                      aria-label="Unit"
+                      aria-label="Unité"
                     />
                     <input
                       className={fieldControlClass}
                       required
-                      placeholder="Total capacity"
+                      placeholder="Capacité totale"
                       inputMode="decimal"
                       value={capacityForm.totalCapacity}
                       onChange={(e) =>
@@ -1113,11 +1113,11 @@ function PlacementCapacityStudio() {
                           totalCapacity: e.target.value,
                         }))
                       }
-                      aria-label="Total capacity"
+                      aria-label="Capacité totale"
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Unavailable"
+                      placeholder="Indisponible"
                       inputMode="decimal"
                       value={capacityForm.unavailableCapacity}
                       onChange={(e) =>
@@ -1138,7 +1138,7 @@ function PlacementCapacityStudio() {
                           validUntil: e.target.value,
                         }))
                       }
-                      aria-label="Valid until"
+                      aria-label="Valable jusqu’au"
                     />
                   </div>
                 ),
@@ -1153,13 +1153,13 @@ function PlacementCapacityStudio() {
           <EdgeFormModal
             open={policyOpen}
             onOpenChange={setPolicyOpen}
-            title="Create placement policy"
+            title="Créer une politique de placement"
             onSubmit={(e) => {
               e.preventDefault();
               createPolicy.mutate();
             }}
             submitting={createPolicy.isPending}
-            submitLabel="Create policy"
+            submitLabel="Créer la politique"
             error={formError}
             testId="create-policy-form"
             validateStep={(index) => {
@@ -1167,14 +1167,14 @@ function PlacementCapacityStudio() {
                 index === 0 &&
                 (!policyForm.code.trim() || !policyForm.name.trim())
               ) {
-                return "Code and name are required.";
+                return "Le code et le nom sont obligatoires.";
               }
               return true;
             }}
             steps={[
               {
                 id: "identity",
-                label: "Identity",
+                label: "Identité",
                 content: (
                   <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                     <input
@@ -1188,12 +1188,12 @@ function PlacementCapacityStudio() {
                           code: e.target.value,
                         }))
                       }
-                      aria-label="Policy code"
+                      aria-label="Code de la politique"
                     />
                     <input
                       className={fieldControlClass}
                       required
-                      placeholder="Name"
+                      placeholder="Nom"
                       value={policyForm.name}
                       onChange={(e) =>
                         setPolicyForm((prev) => ({
@@ -1201,7 +1201,7 @@ function PlacementCapacityStudio() {
                           name: e.target.value,
                         }))
                       }
-                      aria-label="Policy name"
+                      aria-label="Nom de la politique"
                     />
                     <input
                       className={fieldControlClass}
@@ -1219,12 +1219,12 @@ function PlacementCapacityStudio() {
               },
               {
                 id: "versioning",
-                label: "Versioning",
+                label: "Versionnage",
                 content: (
                   <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                     <input
                       className={fieldControlClass}
-                      placeholder="Algorithm version"
+                      placeholder="Version de l’algorithme"
                       value={policyForm.algorithmVersion}
                       onChange={(e) =>
                         setPolicyForm((prev) => ({
@@ -1242,7 +1242,7 @@ function PlacementCapacityStudio() {
                           policyStatus: e.target.value,
                         }))
                       }
-                      aria-label="Policy status"
+                      aria-label="Statut de la politique"
                     >
                       {PLACEMENT_POLICY_STATUS_OPTIONS.map((s) => (
                         <option key={s} value={s}>
@@ -1271,7 +1271,7 @@ function OverviewTab({
   historyQuery: ReturnType<typeof useQuery>;
 }) {
   if (requestsQuery.isLoading || inventoryQuery.isLoading) {
-    return <PlacementLoading label="Loading overview…" />;
+    return <PlacementLoading label="Chargement de la vue d’ensemble…" />;
   }
   if (requestsQuery.isError) {
     return (
@@ -1302,25 +1302,25 @@ function OverviewTab({
   return (
     <section className="space-y-[var(--space-5)]">
       <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total requests" value={String(requests.total)} />
-        <StatCard label="Requires review" value={String(requiresReview)} />
-        <StatCard label="No capacity" value={String(noCapacity)} />
+        <StatCard label="Total des demandes" value={String(requests.total)} />
+        <StatCard label="Nécessite une revue" value={String(requiresReview)} />
+        <StatCard label="Aucune capacité" value={String(noCapacity)} />
         <StatCard
-          label="Inventory rows"
+          label="Lignes d’inventaire"
           value={String(inventory.total)}
         />
       </div>
 
       <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
         <div className="space-y-[var(--space-3)]">
-          <h2 className="type-md font-semibold">Status counts</h2>
+          <h2 className="type-md font-semibold">Nombre par statut</h2>
           {Object.keys(counts).length === 0 ? (
             <PlacementEmpty
-              title="No placement requests"
-              description="Create a request from the Requests tab once a provisioning authorization is ready."
+              title="Aucune demande de placement"
+              description="Créez une demande depuis l’onglet Demandes dès qu’une autorisation de provisionnement est prête."
             />
           ) : (
-            <PlacementTableShell headers={["Status", "Count"]}>
+            <PlacementTableShell headers={["Statut", "Nombre"]}>
               {Object.entries(counts).map(([s, n]) => (
                 <tr key={s} className="border-t border-[var(--border)]">
                   <td className="px-3 py-2">
@@ -1334,7 +1334,7 @@ function OverviewTab({
         </div>
 
         <div className="space-y-[var(--space-3)]">
-          <h2 className="type-md font-semibold">Utilization summary</h2>
+          <h2 className="type-md font-semibold">Résumé de l’utilisation</h2>
           {inventoryQuery.isError ? (
             <PlacementError
               description={placementErrMessage(inventoryQuery.error)}
@@ -1342,8 +1342,8 @@ function OverviewTab({
             />
           ) : utilRows.length === 0 ? (
             <PlacementEmpty
-              title="No capacity inventory"
-              description="Declare inventory before evaluating placement holds."
+              title="Aucun inventaire de capacité"
+              description="Déclarez l’inventaire avant d’évaluer les réservations de placement."
             />
           ) : (
             <div className="space-y-[var(--space-3)]">
@@ -1363,9 +1363,9 @@ function OverviewTab({
       </div>
 
       <div className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Recent decisions</h2>
+        <h2 className="type-md font-semibold">Décisions récentes</h2>
         {historyQuery.isLoading ? (
-          <PlacementLoading label="Loading decisions…" />
+          <PlacementLoading label="Chargement des décisions…" />
         ) : historyQuery.isError ? (
           <PlacementError
             description={placementErrMessage(historyQuery.error)}
@@ -1373,12 +1373,12 @@ function OverviewTab({
           />
         ) : history.items.length === 0 ? (
           <PlacementEmpty
-            title="No decisions yet"
-            description="Evaluate a placement request to produce a decision record."
+            title="Aucune décision pour l’instant"
+            description="Évaluez une demande de placement pour produire une décision."
           />
         ) : (
           <PlacementTableShell
-            headers={["When", "Decision", "Action", "From → To"]}
+            headers={["Quand", "Décision", "Action", "De → Vers"]}
           >
             {history.items.map((row) => (
               <tr
@@ -1465,27 +1465,26 @@ function RequestsTab({
         statusOptions={PLACEMENT_REQUEST_STATUS_OPTIONS}
         onQChange={onQChange}
         onStatusChange={onStatusChange}
-        searchLabel="Search placement requests"
+        searchLabel="Rechercher des demandes de placement"
       />
 
       {canRequest ? (
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-          <p className="type-sm font-semibold">Create placement request</p>
+          <p className="type-sm font-semibold">Créer une demande de placement</p>
           <p className="type-xs text-[var(--text-muted)]">
-            Commercial identity comes from the provisioning authorization view.
-            Do not supply a free-form tenant-id.
+            L’identité commerciale provient de la vue d’autorisation de provisionnement. Ne saisissez pas d’ID de locataire libre.
           </p>
           <Button
             size="sm"
             onClick={onOpenCreate}
             data-testid="create-request-open"
           >
-            Create placement request
+            Créer une demande de placement
           </Button>
         </div>
       ) : null}
       {query.isLoading ? (
-        <PlacementLoading label="Loading requests…" />
+        <PlacementLoading label="Chargement des demandes…" />
       ) : query.isError ? (
         <PlacementError
           description={placementErrMessage(query.error)}
@@ -1493,18 +1492,18 @@ function RequestsTab({
         />
       ) : list.items.length === 0 ? (
         <PlacementEmpty
-          title="No placement requests"
-          description="Create a request linked to an accepted provisioning authorization and registry refs."
+          title="Aucune demande de placement"
+          description="Créez une demande liée à une autorisation de provisionnement acceptée et à des références du registre."
         />
       ) : (
         <>
           <PlacementTableShell
             headers={[
               "ID",
-              "Status",
-              "Provisioning",
-              "Registry",
-              "Updated",
+              "Statut",
+              "Provisionnement",
+              "Registre",
+              "Mis à jour",
               "Actions",
             ]}
           >
@@ -1542,7 +1541,7 @@ function RequestsTab({
                         disabled={actionBusyId === row.id}
                         onClick={() => onEvaluate(row.id)}
                       >
-                        Evaluate
+                        Évaluer
                       </Button>
                     ) : null}
                     {canConfirm ? (
@@ -1552,7 +1551,7 @@ function RequestsTab({
                         disabled={actionBusyId === row.id}
                         onClick={() => onConfirm(row.id)}
                       >
-                        Confirm
+                        Confirmer
                       </Button>
                     ) : null}
                     {canCancel ? (
@@ -1562,7 +1561,7 @@ function RequestsTab({
                         disabled={actionBusyId === row.id}
                         onClick={() => onCancel(row.id)}
                       >
-                        Cancel
+                        Annuler
                       </Button>
                     ) : null}
                   </div>
@@ -1624,30 +1623,30 @@ function CapacityTab({
         statusOptions={CAPACITY_INVENTORY_STATUS_OPTIONS}
         onQChange={() => undefined}
         onStatusChange={onStatusChange}
-        searchLabel="Search capacity"
+        searchLabel="Rechercher une capacité"
         extra={
           <span className="type-xs text-[var(--text-muted)]">
-            Filter inventory / reservations by status
+            Filtrer l’inventaire / les réservations par statut
           </span>
         }
       />
 
       {canManage ? (
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-          <p className="type-sm font-semibold">Upsert capacity inventory</p>
+          <p className="type-sm font-semibold">Enregistrer l’inventaire de capacité</p>
           <Button
             size="sm"
             onClick={onOpenCreate}
             data-testid="create-inventory-open"
           >
-            Upsert capacity inventory
+            Enregistrer l’inventaire de capacité
           </Button>
         </div>
       ) : null}
       <div className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Inventory</h2>
+        <h2 className="type-md font-semibold">Inventaire</h2>
         {inventoryQuery.isLoading ? (
-          <PlacementLoading label="Loading inventory…" />
+          <PlacementLoading label="Chargement de l’inventaire…" />
         ) : inventoryQuery.isError ? (
           <PlacementError
             description={placementErrMessage(inventoryQuery.error)}
@@ -1655,21 +1654,21 @@ function CapacityTab({
           />
         ) : inventory.items.length === 0 ? (
           <PlacementEmpty
-            title="No inventory rows"
-            description="Upsert capacity inventory for a platform environment before placing."
+            title="Aucune ligne d’inventaire"
+            description="Enregistrez l’inventaire de capacité d’un environnement de plateforme avant de placer."
           />
         ) : (
           <>
             <PlacementTableShell
               headers={[
-                "Resource",
-                "Platform / Env",
+                "Ressource",
+                "Plateforme / Env.",
                 "Total",
-                "Reserved",
-                "Allocated",
-                "Available",
-                "Freshness",
-                "Utilization",
+                "Réservé",
+                "Alloué",
+                "Disponible",
+                "Fraîcheur",
+                "Utilisation",
                 "Actions",
               ]}
             >
@@ -1699,7 +1698,7 @@ function CapacityTab({
                       capacityStatus={row.capacityStatus}
                     />
                     <div className="mt-1 type-xs text-[var(--text-muted)]">
-                      until {formatPlacementDate(row.validUntil)}
+                      jusqu’au {formatPlacementDate(row.validUntil)}
                     </div>
                   </td>
                   <td className="px-3 py-2 min-w-[8rem]">
@@ -1718,7 +1717,7 @@ function CapacityTab({
                         disabled={actionBusyId === row.id}
                         onClick={() => onPatchStatus(row, "SUSPENDED")}
                       >
-                        Suspend
+                        Suspendre
                       </Button>
                     ) : null}
                   </td>
@@ -1736,14 +1735,14 @@ function CapacityTab({
       </div>
 
       <div className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Reservations</h2>
+        <h2 className="type-md font-semibold">Réservations</h2>
         <Select
           className={fieldControlClass}
           value={status}
           onChange={(e) => onStatusChange(e.target.value)}
-          aria-label="Filter reservations by status"
+          aria-label="Filtrer les réservations par statut"
         >
-          <option value="">All reservation statuses</option>
+          <option value="">Tous les statuts de réservation</option>
           {CAPACITY_RESERVATION_STATUS_OPTIONS.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -1751,7 +1750,7 @@ function CapacityTab({
           ))}
         </Select>
         {reservationsQuery.isLoading ? (
-          <PlacementLoading label="Loading reservations…" />
+          <PlacementLoading label="Chargement des réservations…" />
         ) : reservationsQuery.isError ? (
           <PlacementError
             description={placementErrMessage(reservationsQuery.error)}
@@ -1759,17 +1758,17 @@ function CapacityTab({
           />
         ) : reservations.items.length === 0 ? (
           <PlacementEmpty
-            title="No reservations"
-            description="Successful evaluations create HELD reservations until confirm or cancel."
+            title="Aucune réservation"
+            description="Les évaluations réussies créent des réservations HELD jusqu’à confirmation ou annulation."
           />
         ) : (
           <PlacementTableShell
             headers={[
               "ID",
-              "Status",
-              "Request",
-              "Expires",
-              "Quantities",
+              "Statut",
+              "Demande",
+              "Expire le",
+              "Quantités",
               "Actions",
             ]}
           >
@@ -1810,7 +1809,7 @@ function CapacityTab({
                       disabled={actionBusyId === row.id}
                       onClick={() => onRelease(row.id, row.version)}
                     >
-                      Release
+                      Libérer
                     </Button>
                   ) : null}
                 </td>
@@ -1858,23 +1857,23 @@ function PoliciesTab({
         statusOptions={PLACEMENT_POLICY_STATUS_OPTIONS}
         onQChange={onQChange}
         onStatusChange={onStatusChange}
-        searchLabel="Search policies"
+        searchLabel="Rechercher des politiques"
       />
 
       {canManage ? (
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-          <p className="type-sm font-semibold">Create placement policy</p>
+          <p className="type-sm font-semibold">Créer une politique de placement</p>
           <Button
             size="sm"
             onClick={onOpenCreate}
             data-testid="create-policy-open"
           >
-            Create placement policy
+            Créer une politique de placement
           </Button>
         </div>
       ) : null}
       {query.isLoading ? (
-        <PlacementLoading label="Loading policies…" />
+        <PlacementLoading label="Chargement des politiques…" />
       ) : query.isError ? (
         <PlacementError
           description={placementErrMessage(query.error)}
@@ -1882,18 +1881,18 @@ function PoliciesTab({
         />
       ) : list.items.length === 0 ? (
         <PlacementEmpty
-          title="No placement policies"
-          description="Create a policy to drive hard constraints and scoring weights."
+          title="Aucune politique de placement"
+          description="Créez une politique pour définir les contraintes strictes et les pondérations du scoring."
         />
       ) : (
         <>
           <PlacementTableShell
             headers={[
               "Code",
-              "Name",
+              "Nom",
               "Version",
-              "Status",
-              "Algorithm",
+              "Statut",
+              "Algorithme",
               "Actions",
             ]}
           >
@@ -1917,7 +1916,7 @@ function PoliciesTab({
                       disabled={actionBusyId === row.id}
                       onClick={() => onActivate(row)}
                     >
-                      Activate
+                      Activer
                     </Button>
                   ) : null}
                 </td>

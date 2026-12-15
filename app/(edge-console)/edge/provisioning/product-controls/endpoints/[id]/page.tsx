@@ -67,27 +67,27 @@ const ENDPOINT_SECTION_IDS: readonly SectionId[] = [
 ];
 
 const ENDPOINT_STUDIO_GROUPS: StudioSectionGroup[] = [
-  { title: "Endpoint", items: [{ id: "overview", label: "Overview" }] },
+  { title: "Endpoint", items: [{ id: "overview", label: "Vue d’ensemble" }] },
   {
-    title: "Contract",
+    title: "Contrat",
     items: [
-      { id: "contracts", label: "Contracts" },
-      { id: "capabilities", label: "Capabilities" },
+      { id: "contracts", label: "Contrats" },
+      { id: "capabilities", label: "Capacités" },
     ],
   },
   {
-    title: "Operations",
+    title: "Opérations",
     items: [
-      { id: "health", label: "Health checks" },
-      { id: "exchanges", label: "Exchanges" },
+      { id: "health", label: "Contrôles de santé" },
+      { id: "exchanges", label: "Échanges" },
     ],
   },
-  { title: "Governance", items: [{ id: "history", label: "History" }] },
+  { title: "Gouvernance", items: [{ id: "history", label: "Historique" }] },
 ];
 
 export default function ProductControlEndpointDetailPage() {
   return (
-    <Suspense fallback={<ProductControlLoading label="Loading endpoint studio..." />}>
+    <Suspense fallback={<ProductControlLoading label="Chargement de l’espace endpoint…" />}>
       <ProductControlEndpointDetailStudio />
     </Suspense>
   );
@@ -206,7 +206,7 @@ function ProductControlEndpointDetailStudio() {
           return productControlApi.healthCheck(id);
         case "quarantine":
           return productControlApi.quarantine(id, {
-            reason: quarantineReason.trim() || "Quarantined from console",
+            reason: quarantineReason.trim() || "Mis en quarantaine depuis la console",
           });
       }
     },
@@ -239,11 +239,11 @@ function ProductControlEndpointDetailStudio() {
   if (platformLoading) return <ProductControlLoading />;
   if (!canRead) {
     return (
-      <ProductControlForbidden description="You do not have permission to access this vertical control endpoint." />
+      <ProductControlForbidden description="Vous n’avez pas la permission d’accéder à cet endpoint de contrôle de verticale." />
     );
   }
   if (endpointQuery.isLoading) {
-    return <ProductControlLoading label="Loading endpoint…" />;
+    return <ProductControlLoading label="Chargement de l’endpoint…" />;
   }
   if (endpointQuery.isError) {
     return (
@@ -256,8 +256,8 @@ function ProductControlEndpointDetailStudio() {
   if (!endpoint) {
     return (
       <ProductControlEmpty
-        title="Endpoint not found"
-        description="This Vertical Control endpoint ID returned no record."
+        title="Endpoint introuvable"
+        description="Cet ID d’endpoint de contrôle de verticale n’a renvoyé aucun enregistrement."
       />
     );
   }
@@ -273,7 +273,7 @@ function ProductControlEndpointDetailStudio() {
           href="/edge/provisioning/product-controls"
           className="text-[var(--primary)] underline"
         >
-          Vertical Control
+          Contrôle des verticales
         </Link>
       </p>
 
@@ -294,7 +294,7 @@ function ProductControlEndpointDetailStudio() {
 
       {!mutable ? (
         <p className="type-sm text-[var(--warning)]" role="status">
-          This endpoint is {endpoint.status}. Control mutations are blocked.
+          Cet endpoint est {endpoint.status}. Les mutations de contrôle sont bloquées.
         </p>
       ) : null}
 
@@ -308,7 +308,7 @@ function ProductControlEndpointDetailStudio() {
             disabled={busy || !mutable}
             onClick={() => runAction.mutate("validate")}
           >
-            Validate
+            Valider
           </Button>
         ) : null}
         {canHandshake ? (
@@ -318,7 +318,7 @@ function ProductControlEndpointDetailStudio() {
             disabled={busy || !mutable}
             onClick={() => runAction.mutate("handshake")}
           >
-            Handshake
+            Négociation
           </Button>
         ) : null}
         {canDiscover ? (
@@ -329,7 +329,7 @@ function ProductControlEndpointDetailStudio() {
               disabled={busy || !mutable}
               onClick={() => runAction.mutate("discoverContract")}
             >
-              Discover contract
+              Découvrir le contrat
             </Button>
             <Button
               type="button"
@@ -337,7 +337,7 @@ function ProductControlEndpointDetailStudio() {
               disabled={busy || !mutable}
               onClick={() => runAction.mutate("discoverCapabilities")}
             >
-              Discover capabilities
+              Découvrir les capacités
             </Button>
           </>
         ) : null}
@@ -348,7 +348,7 @@ function ProductControlEndpointDetailStudio() {
             disabled={busy || !mutable}
             onClick={() => runAction.mutate("health")}
           >
-            Health check
+            Contrôle de santé
           </Button>
         ) : null}
       </div>
@@ -357,10 +357,10 @@ function ProductControlEndpointDetailStudio() {
         <div className="flex flex-wrap items-end gap-[var(--space-2)]">
           <input
             className={fieldControlClass}
-            placeholder="Quarantine reason"
+            placeholder="Motif de la quarantaine"
             value={quarantineReason}
             onChange={(e) => setQuarantineReason(e.target.value)}
-            aria-label="Quarantine reason"
+            aria-label="Motif de la quarantaine"
           />
           <Button
             type="button"
@@ -368,97 +368,97 @@ function ProductControlEndpointDetailStudio() {
             disabled={busy || !quarantineReason.trim()}
             onClick={() => runAction.mutate("quarantine")}
           >
-            Quarantine
+            Quarantaine
           </Button>
         </div>
       ) : null}
 
       <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
-        <ProductControlInfoCard title="Identity">
+        <ProductControlInfoCard title="Identité">
           <ProductControlRow label="Code" value={endpoint.code} />
           <ProductControlRow
-            label="Vertical registry"
+            label="Registre des verticales"
             value={shortId(endpoint.productRegistryId)}
             mono
           />
           <ProductControlRow
-            label="Vertical"
+            label="Verticale"
             value={shortId(endpoint.productId)}
             mono
           />
           <ProductControlRow
-            label="Platform"
+            label="Plateforme"
             value={shortId(endpoint.platformId)}
             mono
           />
           <ProductControlRow
-            label="Environment"
+            label="Environnement"
             value={shortId(endpoint.environmentId)}
             mono
           />
-          <ProductControlRow label="Base URL" value={endpoint.baseUrl} mono />
+          <ProductControlRow label="URL de base" value={endpoint.baseUrl} mono />
           <ProductControlRow
-            label="API version"
+            label="Version d’API"
             value={endpoint.apiVersion}
           />
           <ProductControlRow
-            label="Contract version"
+            label="Version du contrat"
             value={endpoint.contractVersion}
           />
           <ProductControlRow
-            label="Auth profile"
+            label="Profil d’authentification"
             value={endpoint.authProfile}
           />
           <ProductControlRow
-            label="Credential ref"
+            label="Réf. d’identifiant"
             value={redactSecretRef(endpoint.credentialRef)}
             mono
           />
           <ProductControlRow
-            label="Registration source"
+            label="Source de l’enregistrement"
             value={endpoint.registrationSource}
           />
         </ProductControlInfoCard>
 
-        <ProductControlInfoCard title="Health & handshake">
+        <ProductControlInfoCard title="Santé et négociation">
           <ProductControlRow
-            label="Last handshake"
+            label="Dernière négociation"
             value={formatProductControlDate(endpoint.lastHandshakeAt)}
           />
           <ProductControlRow
-            label="Handshake status"
+            label="Statut de négociation"
             value={endpoint.lastHandshakeStatus ?? "—"}
           />
           <ProductControlRow
-            label="Handshake error"
+            label="Erreur de négociation"
             value={endpoint.lastHandshakeError ?? "—"}
           />
           <ProductControlRow
-            label="Last health check"
+            label="Dernier contrôle de santé"
             value={formatProductControlDate(endpoint.lastHealthCheckAt)}
           />
           <ProductControlRow
-            label="Health status"
+            label="État de santé"
             value={endpoint.lastHealthStatus ?? "—"}
           />
           <ProductControlRow
-            label="Contract fingerprint"
+            label="Empreinte du contrat"
             value={endpoint.contractFingerprint ?? "—"}
             mono
           />
           <ProductControlRow
-            label="Identity fingerprint"
+            label="Empreinte d’identité"
             value={endpoint.identityFingerprint ?? "—"}
             mono
           />
           <ProductControlRow
-            label="Updated"
+            label="Mis à jour"
             value={formatProductControlDate(endpoint.updatedAt)}
           />
         </ProductControlInfoCard>
       </div>
 
-      <ProductControlInfoCard title="Metadata (redacted)">
+      <ProductControlInfoCard title="Métadonnées (masquées)">
         <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
           {JSON.stringify(safeMeta, null, 2)}
         </pre>
@@ -467,16 +467,16 @@ function ProductControlEndpointDetailStudio() {
       ) : null}
 
       {section === "contracts" ? (
-      <section className="space-y-[var(--space-3)]" aria-label="Negotiated contracts">
-        <h2 className="type-sm font-semibold">Negotiated contracts</h2>
+      <section className="space-y-[var(--space-3)]" aria-label="Contrats négociés">
+        <h2 className="type-sm font-semibold">Contrats négociés</h2>
         {contracts.length === 0 ? (
           <ProductControlEmpty
-            title="No negotiated contracts"
-            description="Run Discover contract to capture a compatibility snapshot."
+            title="Aucun contrat négocié"
+            description="Lancez « Découvrir le contrat » pour capturer un instantané de compatibilité."
           />
         ) : (
           <ProductControlTableShell
-            headers={["Version", "Status", "Fingerprint", "Discovered"]}
+            headers={["Version", "Statut", "Empreinte", "Découvert"]}
           >
             {contracts.map((row) => (
               <tr key={row.id} className="border-t border-[var(--border)]">
@@ -498,15 +498,15 @@ function ProductControlEndpointDetailStudio() {
       ) : null}
 
       {section === "capabilities" ? (
-      <section className="space-y-[var(--space-3)]" aria-label="Capabilities">
-        <h2 className="type-sm font-semibold">Capabilities</h2>
+      <section className="space-y-[var(--space-3)]" aria-label="Capacités">
+        <h2 className="type-sm font-semibold">Capacités</h2>
         {capabilities.length === 0 ? (
           <ProductControlEmpty
-            title="No capabilities"
-            description="Run Discover capabilities to list the vertical's declared capabilities."
+            title="Aucune capacité"
+            description="Lancez « Découvrir les capacités » pour lister les capacités déclarées de la verticale."
           />
         ) : (
-          <ProductControlTableShell headers={["Capability", "Declared"]}>
+          <ProductControlTableShell headers={["Capacité", "Déclaré"]}>
             {capabilities.map((row) => (
               <tr key={row.id} className="border-t border-[var(--border)]">
                 <td className="px-3 py-2 font-mono type-xs">
@@ -523,16 +523,16 @@ function ProductControlEndpointDetailStudio() {
       ) : null}
 
       {section === "health" ? (
-      <section className="space-y-[var(--space-3)]" aria-label="Recent health checks">
-        <h2 className="type-sm font-semibold">Recent health checks</h2>
+      <section className="space-y-[var(--space-3)]" aria-label="Contrôles de santé récents">
+        <h2 className="type-sm font-semibold">Contrôles de santé récents</h2>
         {healthChecks.length === 0 ? (
           <ProductControlEmpty
-            title="No health checks"
-            description="Run a health check to record connectivity results."
+            title="Aucun contrôle de santé"
+            description="Lancez un contrôle de santé pour consigner les résultats de connectivité."
           />
         ) : (
           <ProductControlTableShell
-            headers={["Result", "Latency", "HTTP", "Checked"]}
+            headers={["Résultat", "Latence", "HTTP", "Vérifié"]}
           >
             {healthChecks.map((row) => (
               <tr key={row.id} className="border-t border-[var(--border)]">
@@ -556,18 +556,18 @@ function ProductControlEndpointDetailStudio() {
       ) : null}
 
       {section === "exchanges" ? (
-      <section className="space-y-[var(--space-3)]" aria-label="Endpoint exchanges">
-        <h2 className="type-sm font-semibold">Recent exchanges</h2>
+      <section className="space-y-[var(--space-3)]" aria-label="Échanges de l’endpoint">
+        <h2 className="type-sm font-semibold">Échanges récents</h2>
         {exchangesQuery.isLoading ? (
-          <ProductControlLoading label="Loading exchanges…" />
+          <ProductControlLoading label="Chargement des échanges…" />
         ) : exchanges.items.length === 0 ? (
           <ProductControlEmpty
-            title="No exchanges"
-            description="Exchanges appear after control operations against this endpoint."
+            title="Aucun échange"
+            description="Les échanges apparaissent après des opérations de contrôle sur cet endpoint."
           />
         ) : (
           <ProductControlTableShell
-            headers={["Operation", "Status", "Attempts", "Updated", ""]}
+            headers={["Opération", "Statut", "Tentatives", "Mis à jour", ""]}
           >
             {exchanges.items.map((row) => (
               <tr key={row.id} className="border-t border-[var(--border)]">
@@ -586,7 +586,7 @@ function ProductControlEndpointDetailStudio() {
                     href={`/edge/provisioning/product-controls/exchanges/${row.id}`}
                     className="text-[var(--primary)] underline"
                   >
-                    Open
+                    Ouvrir
                   </Link>
                 </td>
               </tr>
@@ -598,18 +598,18 @@ function ProductControlEndpointDetailStudio() {
 
       {section === "history" ? (
       canHistory ? (
-        <section className="space-y-[var(--space-3)]" aria-label="History">
-          <h2 className="type-sm font-semibold">History</h2>
+        <section className="space-y-[var(--space-3)]" aria-label="Historique">
+          <h2 className="type-sm font-semibold">Historique</h2>
           {historyQuery.isLoading ? (
-            <ProductControlLoading label="Loading history…" />
+            <ProductControlLoading label="Chargement de l’historique…" />
           ) : history.items.length === 0 ? (
             <ProductControlEmpty
-              title="No history"
-              description="Lifecycle actions will appear in this audit trail."
+              title="Aucun historique"
+              description="Les actions de cycle de vie apparaîtront dans cette piste d’audit."
             />
           ) : (
             <ProductControlTableShell
-              headers={["Action", "From", "To", "Actor", "When"]}
+              headers={["Action", "Du", "Au", "Acteur", "Quand"]}
             >
               {history.items.map((row) => (
                 <tr key={row.id} className="border-t border-[var(--border)]">

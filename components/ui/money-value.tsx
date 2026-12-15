@@ -22,7 +22,7 @@ export function MoneyValue({
         missing ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]",
         className,
       )}
-      title={missing ? "No amount" : undefined}
+      title={missing ? "Aucun montant" : undefined}
     >
       {formatMoney(amount, { currency, locale, empty })}
     </span>

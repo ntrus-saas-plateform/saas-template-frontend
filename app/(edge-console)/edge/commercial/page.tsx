@@ -169,12 +169,12 @@ function parseOptionalJsonObject(
       typeof parsed !== "object" ||
       Array.isArray(parsed)
     ) {
-      throw new Error(`${label} must be a JSON object`);
+      throw new Error(`${label} doit être un objet JSON`);
     }
     return parsed as Record<string, unknown>;
   } catch (err) {
     throw new Error(
-      err instanceof Error ? err.message : `Invalid ${label} JSON`,
+      err instanceof Error ? err.message : `Non valide ${label} JSON`,
     );
   }
 }
@@ -188,12 +188,12 @@ function parseOptionalJsonArray(
   try {
     const parsed = JSON.parse(trimmed) as unknown;
     if (!Array.isArray(parsed)) {
-      throw new Error(`${label} must be a JSON array`);
+      throw new Error(`${label} doit être un tableau JSON`);
     }
     return parsed;
   } catch (err) {
     throw new Error(
-      err instanceof Error ? err.message : `Invalid ${label} JSON`,
+      err instanceof Error ? err.message : `Non valide ${label} JSON`,
     );
   }
 }
@@ -225,19 +225,19 @@ const TABS: { id: Tab; label: string; permission: string }[] = [
     label: "Supervision",
     permission: "platform:commercial:catalog:read",
   },
-  { id: "catalog", label: "Catalog", permission: "platform:commercial:catalog:read" },
-  { id: "markets", label: "Markets", permission: "platform:commercial:markets:read" },
+  { id: "catalog", label: "Catalogue", permission: "platform:commercial:catalog:read" },
+  { id: "markets", label: "Marchés", permission: "platform:commercial:markets:read" },
   { id: "segments", label: "Segments", permission: "platform:commercial:catalog:read" },
-  { id: "icps", label: "ICPs", permission: "platform:commercial:icp:manage" },
-  { id: "packages", label: "Packages", permission: "platform:commercial:packages:read" },
+  { id: "icps", label: "ICP", permission: "platform:commercial:icp:manage" },
+  { id: "packages", label: "Packs", permission: "platform:commercial:packages:read" },
   { id: "plans", label: "Plans", permission: "platform:commercial:plans:read" },
-  { id: "addons", label: "Add-ons", permission: "platform:commercial:catalog:read" },
-  { id: "pricing", label: "Pricing", permission: "platform:pricing:read" },
-  { id: "enterprise", label: "Enterprise", permission: "platform:commercial:plans:read" },
+  { id: "addons", label: "Modules complémentaires", permission: "platform:commercial:catalog:read" },
+  { id: "pricing", label: "Tarification", permission: "platform:pricing:read" },
+  { id: "enterprise", label: "Entreprise", permission: "platform:commercial:plans:read" },
   { id: "personas", label: "Personas", permission: "platform:commercial:personas:manage" },
   {
     id: "configurator",
-    label: "Configurator",
+    label: "Configurateur",
     permission: "platform:commercial:catalog:read",
   },
 ];
@@ -246,15 +246,15 @@ const COMMERCIAL_SECTION_IDS = TABS.map((t) => t.id) as Tab[];
 
 const COMMERCIAL_STUDIO_GROUPS: { title: string; itemIds: Tab[] }[] = [
   { title: "Supervision", itemIds: ["supervision"] },
-  { title: "Catalog offers", itemIds: ["catalog", "addons", "configurator"] },
+  { title: "Offres du catalogue", itemIds: ["catalog", "addons", "configurator"] },
   { title: "Markets/ICP", itemIds: ["markets", "segments", "icps"] },
   { title: "Packages/Plans", itemIds: ["packages", "plans", "pricing", "enterprise"] },
-  { title: "Research", itemIds: ["personas"] },
+  { title: "Étude", itemIds: ["personas"] },
 ];
 
 export default function EdgeCommercialPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading commercial studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace commercial…" />}>
       <EdgeCommercialStudio />
     </Suspense>
   );
@@ -275,6 +275,13 @@ function EdgeCommercialStudio() {
   const [productId, setProductId] = useState("");
   const [catalogView, setCatalogView] = useState("GLOBAL");
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [offerMetaOpen, setOfferMetaOpen] = useState(false);
+  const [offerMetaKind, setOfferMetaKind] = useState<"package" | "addon">("package");
+  const [offerMetaId, setOfferMetaId] = useState<string | null>(null);
+  const [offerMetaName, setOfferMetaName] = useState("");
+  const [offerMetaDescription, setOfferMetaDescription] = useState("");
+  const [offerMetaJson, setOfferMetaJson] = useState("");
 
   const [marketCode, setMarketCode] = useState("");
   const [marketName, setMarketName] = useState("");
@@ -917,7 +924,7 @@ function EdgeCommercialStudio() {
       const verticalId = scopeVerticalId;
       if (!verticalId) {
         throw new Error(
-          "Select a vertical or enter a workspace for the market.",
+          "Sélectionnez une verticale ou entrez dans un espace de travail pour le marché.",
         );
       }
       return edgeApi.createCommercialMarket({
@@ -941,7 +948,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to create market",
+        err instanceof EdgeApiError ? err.message : "Impossible de créer le marché",
       );
     },
   });
@@ -969,7 +976,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to create plan",
+        err instanceof EdgeApiError ? err.message : "Impossible de créer le plan",
       );
     },
   });
@@ -980,7 +987,7 @@ function EdgeCommercialStudio() {
         selectedProduct?.verticalId?.trim() || scopeVerticalId;
       if (!productId.trim() || !verticalId) {
         throw new Error(
-          "Select a vertical for the ICP.",
+          "Sélectionnez une verticale pour l’ICP.",
         );
       }
       const segmentIds = icpSegmentIds
@@ -989,7 +996,7 @@ function EdgeCommercialStudio() {
         .filter(Boolean);
       const attributes = parseOptionalJsonObject(
         icpAttributesJson,
-        "Attributes",
+        "Attributs",
       );
       let scoring = parseOptionalJsonObject(icpScoringJson, "Scoring");
       const simpleScores: Record<string, number> = {};
@@ -1041,7 +1048,7 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Failed to create ICP",
+            : "Impossible de créer l’ICP",
       );
     },
   });
@@ -1068,7 +1075,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to create package",
+        err instanceof EdgeApiError ? err.message : "Impossible de créer le pack",
       );
     },
   });
@@ -1095,7 +1102,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to create add-on",
+        err instanceof EdgeApiError ? err.message : "Impossible de créer le module complémentaire",
       );
     },
   });
@@ -1122,7 +1129,7 @@ function EdgeCommercialStudio() {
       setFormError(
         err instanceof EdgeApiError
           ? err.message
-          : "Failed to link add-on to plan",
+          : "Impossible de lier le module au plan",
       );
     },
   });
@@ -1151,7 +1158,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to add price entry",
+        err instanceof EdgeApiError ? err.message : "Impossible d’ajouter l’entrée de prix",
       );
     },
   });
@@ -1168,12 +1175,12 @@ function EdgeCommercialStudio() {
             typeof parsed !== "object" ||
             Array.isArray(parsed)
           ) {
-            throw new Error(`${label} must be a JSON object`);
+            throw new Error(`${label} doit être un objet JSON`);
           }
           return parsed as Record<string, unknown>;
         } catch (err) {
           throw new Error(
-            err instanceof Error ? err.message : `Invalid ${label} JSON`,
+            err instanceof Error ? err.message : `Non valide ${label} JSON`,
           );
         }
       };
@@ -1192,8 +1199,8 @@ function EdgeCommercialStudio() {
         solutionPackageId: entPackageId.trim() || null,
         basePlanId: entBasePlanId.trim() || null,
         deploymentProfile: { mode: entDeploymentMode.trim() || "DEDICATED" },
-        supportProfile: parseProfile(entSupportProfile, "Support profile"),
-        slaProfile: parseProfile(entSlaProfile, "SLA profile"),
+        supportProfile: parseProfile(entSupportProfile, "Profil de support"),
+        slaProfile: parseProfile(entSlaProfile, "Profil de SLA"),
         negotiableTerms: negotiable.length ? negotiable : undefined,
         nonNegotiableTerms: nonNegotiable.length ? nonNegotiable : undefined,
         approvalLevelRequired: entApprovalLevel.trim() || null,
@@ -1222,7 +1229,7 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Failed to create enterprise template",
+            : "Impossible de créer le modèle entreprise",
       );
     },
   });
@@ -1237,7 +1244,7 @@ function EdgeCommercialStudio() {
         verticalId: activeVerticalId || null,
         attributes: parseOptionalJsonObject(
           personaAttributesJson,
-          "Attributes",
+          "Attributs",
         ),
         influenceLevel: personaInfluence.trim() || null,
         decisionAuthority: personaAuthority.trim() || null,
@@ -1261,7 +1268,7 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Failed to create persona",
+            : "Impossible de créer le persona",
       );
     },
   });
@@ -1277,7 +1284,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to publish package",
+        err instanceof EdgeApiError ? err.message : "Impossible de publier le pack",
       );
     },
   });
@@ -1293,8 +1300,32 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Failed to publish add-on",
+        err instanceof EdgeApiError ? err.message : "Impossible de publier le module complémentaire",
       );
+    },
+  });
+
+  const updateOfferMetadata = useMutation({
+    mutationFn: async (): Promise<unknown> => {
+      if (!offerMetaId) return;
+      const raw = offerMetaJson.trim();
+      const body = {
+        name: offerMetaName.trim(),
+        description: offerMetaDescription.trim() || null,
+        ...(raw ? { metadata: JSON.parse(raw) as Record<string, unknown> } : {}),
+      };
+      return offerMetaKind === "package"
+        ? edgeApi.updateSolutionPackage(offerMetaId, body)
+        : edgeApi.updateCommercialAddon(offerMetaId, body);
+    },
+    onSuccess: async () => {
+      setFormError(null);
+      setOfferMetaOpen(false);
+      setOfferMetaId(null);
+      await queryClient.invalidateQueries({ queryKey: ["edge", "commercial"] });
+    },
+    onError: (err) => {
+      setFormError(err instanceof EdgeApiError ? err.message : "Enregistrement impossible");
     },
   });
 
@@ -1311,7 +1342,7 @@ function EdgeCommercialStudio() {
       setFormError(
         err instanceof EdgeApiError
           ? err.message
-          : "Failed to publish enterprise template",
+          : "Impossible de publier le modèle entreprise",
       );
     },
   });
@@ -1322,14 +1353,14 @@ function EdgeCommercialStudio() {
     onSuccess: async (_data, vars) => {
       setFormError(null);
       setConfigResult(
-        `Readiness ${vars.offerType}/${vars.offerId}: evaluated`,
+        `Préparation ${vars.offerType}/${vars.offerId}: évalué`,
       );
     },
     onError: (err) => {
       setFormError(
         err instanceof EdgeApiError
           ? err.message
-          : "Failed to evaluate readiness",
+          : "Impossible d’évaluer la préparation",
       );
     },
   });
@@ -1357,7 +1388,7 @@ function EdgeCommercialStudio() {
       setFormError(
         err instanceof EdgeApiError
           ? err.message
-          : "Failed to create price book",
+          : "Impossible de créer la grille tarifaire",
       );
     },
   });
@@ -1373,7 +1404,7 @@ function EdgeCommercialStudio() {
         maxAmount: discountMaxAmount.trim() || null,
         approvalMatrix: parseOptionalJsonArray(
           discountApprovalMatrixJson,
-          "Approval matrix",
+          "Matrice d’approbation",
         ),
       }),
     onSuccess: async () => {
@@ -1394,14 +1425,14 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Discount policy failed",
+            : "Échec de la politique de remise",
       );
     },
   });
 
   const createPricingModel = useMutation({
     mutationFn: async () => {
-      if (!productId) throw new Error("Select a vertical first.");
+      if (!productId) throw new Error("Sélectionnez d’abord une verticale.");
       return edgeApi.createCommercialPricingModel({
         code: pricingModelCode.trim(),
         name: pricingModelName.trim(),
@@ -1410,7 +1441,7 @@ function EdgeCommercialStudio() {
         pricingUnitId: pricingModelUnitId.trim() || null,
         components: parseOptionalJsonObject(
           pricingModelComponentsJson,
-          "Components",
+          "Composants",
         ),
         currency: pricingModelCurrency.trim().toUpperCase() || null,
       });
@@ -1431,7 +1462,7 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Pricing model failed",
+            : "Échec du modèle de tarification",
       );
     },
   });
@@ -1464,7 +1495,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Usage metric failed",
+        err instanceof EdgeApiError ? err.message : "Échec de la métrique d’usage",
       );
     },
   });
@@ -1497,7 +1528,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Buying committee failed",
+        err instanceof EdgeApiError ? err.message : "Échec du chargement des comités d’achat",
       );
     },
   });
@@ -1528,7 +1559,7 @@ function EdgeCommercialStudio() {
     },
     onError: (err) => {
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Decision journey failed",
+        err instanceof EdgeApiError ? err.message : "Échec du parcours de décision",
       );
     },
   });
@@ -1551,16 +1582,16 @@ function EdgeCommercialStudio() {
         unsatisfied?: string[];
       };
       setConfigResult(
-        `Decision: ${data.decision ?? "?"} · entitlements granted: ${
+        `Décision : ${data.decision ?? "?"} · droits accordés : ${
           data.grantsEntitlements === false ? "no" : "?"
-        } · unsatisfied: ${(data.unsatisfied ?? []).length}`,
+        } · non satisfaits : ${(data.unsatisfied ?? []).length}`,
       );
       setFormError(null);
     },
     onError: (err) => {
       setConfigResult(null);
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Configuration failed",
+        err instanceof EdgeApiError ? err.message : "La configuration a échoué",
       );
     },
   });
@@ -1588,7 +1619,7 @@ function EdgeCommercialStudio() {
       setFormError(
         err instanceof EdgeApiError
           ? err.message
-          : "Failed to create pricing unit",
+          : "Impossible de créer l’unité de tarification",
       );
     },
   });
@@ -1599,7 +1630,7 @@ function EdgeCommercialStudio() {
         selectedProduct?.verticalId?.trim() || scopeVerticalId;
       if (!productId.trim() || !verticalId) {
         throw new Error(
-          "Select a vertical for the value proposition.",
+          "Sélectionnez une verticale pour la proposition de valeur.",
         );
       }
       return edgeApi.createValueProposition({
@@ -1638,7 +1669,7 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Failed to create value proposition",
+            : "Impossible de créer la proposition de valeur",
       );
     },
   });
@@ -1655,12 +1686,12 @@ function EdgeCommercialStudio() {
             typeof parsed !== "object" ||
             Array.isArray(parsed)
           ) {
-            throw new Error("Rules must be a JSON object");
+            throw new Error("Les règles doivent être un objet JSON");
           }
           rules = parsed as Record<string, unknown>;
         } catch (err) {
           throw new Error(
-            err instanceof Error ? err.message : "Invalid rules JSON",
+            err instanceof Error ? err.message : "JSON des règles non valide",
           );
         }
       }
@@ -1691,7 +1722,7 @@ function EdgeCommercialStudio() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Failed to create eligibility policy",
+            : "Impossible de créer la politique d’éligibilité",
       );
     },
   });
@@ -1734,15 +1765,15 @@ function EdgeCommercialStudio() {
         : 0;
       setWizardResult(
         [
-          `Profile: ${data.resolvedProfileCode ?? "—"}`,
-          `Plan: ${data.recommendedPlanCode ?? "—"}`,
+          `Profil : ${data.resolvedProfileCode ?? "—"}`,
+          `Plan : ${data.recommendedPlanCode ?? "—"}`,
           data.recommendedPackageCode
-            ? `Package: ${data.recommendedPackageCode}`
+            ? `Pack : ${data.recommendedPackageCode}`
             : null,
-          `Decision: ${decision}`,
+          `Décision : ${decision}`,
           `grantsEntitlements: ${grants}`,
-          `Unsatisfied: ${unsatisfiedCount}`,
-          "No subscription created",
+          `Non satisfaits : ${unsatisfiedCount}`,
+          "Aucun abonnement créé",
         ]
           .filter(Boolean)
           .join(" · "),
@@ -1752,7 +1783,7 @@ function EdgeCommercialStudio() {
     onError: (err) => {
       setWizardResult(null);
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Offer wizard failed",
+        err instanceof EdgeApiError ? err.message : "Échec de l’assistant d’offre",
       );
     },
   });
@@ -1777,7 +1808,7 @@ function EdgeCommercialStudio() {
     onError: (err) => {
       setPreviewResult(null);
       setFormError(
-        err instanceof EdgeApiError ? err.message : "Preview failed",
+        err instanceof EdgeApiError ? err.message : "L’aperçu a échoué",
       );
     },
   });
@@ -1803,15 +1834,15 @@ function EdgeCommercialStudio() {
 
   if (!anyAllowed) {
     return (
-      <EdgeForbiddenState description="Requires commercial catalog permissions." />
+      <EdgeForbiddenState description="Nécessite les permissions du catalogue commercial." />
     );
   }
 
   return (
     <EdgeStudioShell
-      title="Commercial Ecosystem"
-      domainLabel="Commercial Ecosystem"
-      description="Supervision aggregates Verticals & Markets, Sales, Subscriptions and Billing. A vertical is the commercial and technical identity of its workspace. Pipeline ≠ revenue."
+      title="Écosystème commercial"
+      domainLabel="Écosystème commercial"
+      description="Une vue unique des verticales, marchés, ventes, abonnements et facturation. Le pipeline est présenté à part du revenu."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => {
@@ -1840,18 +1871,18 @@ function EdgeCommercialStudio() {
         tab === "configurator") && (
         <div className="max-w-md space-y-[var(--space-1)]">
           <Field
-            label="Vertical"
-            hint="Commercial and technical identity for this workspace."
+            label="Verticale"
+            hint="Identité commerciale et technique de cet espace de travail."
           >
             <Select
               value={productId}
               onChange={(e) => setProductId(e.target.value)}
-              aria-label="Vertical"
+              aria-label="Verticale"
             >
               <option value="">
                 {activeVerticalId
-                  ? "Active vertical workspace"
-                  : "All verticals"}
+                  ? "Espace de travail de la verticale active"
+                  : "Toutes les verticales"}
               </option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -1862,7 +1893,7 @@ function EdgeCommercialStudio() {
           </Field>
           {scopeVerticalLabel ? (
             <p className="type-xs text-[var(--text-muted)]">
-              Technical vertical id scope: {scopeVerticalLabel}
+              Périmètre technique de la verticale : {scopeVerticalLabel}
             </p>
           ) : null}
         </div>
@@ -1871,11 +1902,11 @@ function EdgeCommercialStudio() {
       {tab === "catalog" ? (
         <section className="space-y-[var(--space-4)]">
           <div className="max-w-md">
-            <Field label="Catalog view">
+            <Field label="Vue catalogue">
               <Select
                 value={catalogView}
                 onChange={(e) => setCatalogView(e.target.value)}
-                aria-label="Catalog view"
+                aria-label="Vue catalogue"
               >
                 {CATALOG_VIEWS.map((v) => (
                   <option key={v} value={v}>
@@ -1888,17 +1919,17 @@ function EdgeCommercialStudio() {
           {catalogQuery.isLoading ? (
             <EdgeLoadingState />
           ) : catalogQuery.isError ? (
-            <EdgeErrorState description="Unable to load catalog projection." />
+            <EdgeErrorState description="Le catalogue n’a pas pu être chargé." />
           ) : (
             <div className="space-y-[var(--space-3)]">
               <p className="type-sm text-[var(--text-secondary)]">
                 {catalogQuery.data?.note}
               </p>
               <p className="type-xs text-[var(--text-muted)]">
-                Plans {catalogQuery.data?.plans?.length ?? 0} · Packages{" "}
-                {catalogQuery.data?.packages?.length ?? 0} · Add-ons{" "}
-                {catalogQuery.data?.addons?.length ?? 0} · Price books{" "}
-                {catalogQuery.data?.priceBooks?.length ?? 0} · Enterprise{" "}
+                Plans {catalogQuery.data?.plans?.length ?? 0} · Packs{" "}
+                {catalogQuery.data?.packages?.length ?? 0} · Modules complémentaires{" "}
+                {catalogQuery.data?.addons?.length ?? 0} · Grilles tarifaires{" "}
+                {catalogQuery.data?.priceBooks?.length ?? 0} · Entreprise{" "}
                 {catalogQuery.data?.enterpriseTemplates?.length ?? 0}
               </p>
               <ul className="divide-y divide-[var(--border)]">
@@ -1921,18 +1952,17 @@ function EdgeCommercialStudio() {
               </ul>
               {(catalogQuery.data?.plans?.length ?? 0) === 0 ? (
                 <EdgeEmptyState
-                  title="Empty catalog view"
-                  description="No commercial items match this projection yet."
+                  title="Vue catalogue vide"
+                  description="Aucune offre ne correspond encore à ces filtres."
                 />
               ) : null}
             </div>
           )}
 
           <div className="space-y-[var(--space-4)] border-t border-[var(--border)] pt-[var(--space-4)]">
-            <h2 className="type-md font-semibold">Eligibility policies</h2>
+            <h2 className="type-md font-semibold">Politiques d’éligibilité</h2>
             <p className="type-xs text-[var(--text-muted)]">
-              Deterministic offer eligibility rules — never invent scopes or
-              deployment modes.
+              Règles d’éligibilité déterministes — n’inventez jamais de périmètres ni de modes de déploiement.
             </p>
             <EdgePermissionGate permission="platform:commercial:catalog:manage">
               <Button
@@ -1943,15 +1973,15 @@ function EdgeCommercialStudio() {
                   setEligibilityOpen(true);
                 }}
               >
-                Create eligibility policy
+                Créer une politique d’éligibilité
               </Button>
             </EdgePermissionGate>
             {eligibilityQuery.isLoading ? (
               <EdgeLoadingState />
             ) : (eligibilityQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
-                title="No eligibility policies"
-                description="Policies stay empty until catalog governance defines them."
+                title="Aucune politique d’éligibilité"
+                description="Les politiques restent vides tant que la gouvernance du catalogue ne les a pas définies."
               />
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -1973,26 +2003,25 @@ function EdgeCommercialStudio() {
       {tab === "segments" ? (
         <section className="space-y-[var(--space-4)]">
           <div className="grid max-w-xl gap-[var(--space-3)]">
-            <h2 className="type-md font-semibold">Beachhead taxonomy</h2>
+            <h2 className="type-md font-semibold">Taxonomie de lancement</h2>
             <p className="type-sm text-[var(--text-secondary)]">
-              Scoped to the active vertical
+              Limité à la verticale active
               {scopeVerticalLabel ? (
                 <>
                   : <span className="font-medium text-[var(--text-primary)]">{scopeVerticalLabel}</span>
                 </>
               ) : (
-                " — select a vertical above (or enter a workspace)."
+                " — sélectionnez une verticale ci-dessus (ou entrez dans un espace de travail)."
               )}
             </p>
             <p className="type-xs text-[var(--text-muted)]">
-              Lists market segments, business profiles and operating models from
-              Published market data from the Edge control plane.
+              Liste les segments de marché, profils métier et modèles opérationnels à partir des données de marché publiées du plan de contrôle Edge.
             </p>
           </div>
           {!segmentsVerticalId ? (
             <EdgeEmptyState
-              title="Vertical required"
-              description="Enter a workspace or select a vertical."
+              title="Verticale obligatoire"
+              description="Entrez dans un espace de travail ou sélectionnez une verticale."
             />
           ) : segmentsQuery.isLoading ||
             profilesQuery.isLoading ||
@@ -2000,7 +2029,7 @@ function EdgeCommercialStudio() {
             <EdgeLoadingState />
           ) : segmentsQuery.isError ? (
             <EdgeErrorState
-              description="Unable to load market segments."
+              description="Impossible de charger les segments de marché."
               onRetry={() => segmentsQuery.refetch()}
             />
           ) : (
@@ -2022,13 +2051,13 @@ function EdgeCommercialStudio() {
                   {!Array.isArray(segmentsQuery.data) ||
                   segmentsQuery.data.length === 0 ? (
                     <li className="type-xs text-[var(--text-muted)]">
-                      No segments for this vertical
+                      Aucun segment pour cette verticale
                     </li>
                   ) : null}
                 </ul>
               </div>
               <div>
-                <h3 className="type-sm font-semibold mb-2">Profiles</h3>
+                <h3 className="type-sm font-semibold mb-2">Profils</h3>
                 <ul className="divide-y divide-[var(--border)]">
                   {(Array.isArray(profilesQuery.data)
                     ? profilesQuery.data
@@ -2044,7 +2073,7 @@ function EdgeCommercialStudio() {
                 </ul>
               </div>
               <div>
-                <h3 className="type-sm font-semibold mb-2">Operating models</h3>
+                <h3 className="type-sm font-semibold mb-2">Modèles opérationnels</h3>
                 <ul className="divide-y divide-[var(--border)]">
                   {(Array.isArray(operatingModelsQuery.data)
                     ? operatingModelsQuery.data
@@ -2062,11 +2091,11 @@ function EdgeCommercialStudio() {
             </div>
           )}
           <div className="mt-6 space-y-3 rounded-xl border border-[var(--border)] p-4">
-            <h3 className="type-sm font-semibold">Segment intelligence score</h3>
+            <h3 className="type-sm font-semibold">Score d’intelligence du segment</h3>
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass}
-                placeholder="Market segment ID"
+                placeholder="ID du segment de marché"
                 value={segmentIntelId}
                 onChange={(e) => setSegmentIntelId(e.target.value)}
               />
@@ -2087,7 +2116,7 @@ function EdgeCommercialStudio() {
                       number
                     >;
                   } catch {
-                    setFormError("Invalid scores JSON");
+                    setFormError("JSON des scores non valide");
                     return;
                   }
                   void edgeApi
@@ -2098,7 +2127,7 @@ function EdgeCommercialStudio() {
                     .then(() => segmentIntelQuery.refetch());
                 }}
               >
-                Score segment
+                Évaluer le segment
               </Button>
             </div>
             {segmentIntelId ? (
@@ -2114,7 +2143,7 @@ function EdgeCommercialStudio() {
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:commercial:markets:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Register market</h2>
+              <h2 className="type-md font-semibold">Enregistrer le marché</h2>
               <Button
                 size="sm"
                 data-testid="market-open"
@@ -2123,7 +2152,7 @@ function EdgeCommercialStudio() {
                   setMarketOpen(true);
                 }}
               >
-                Create market
+                Créer un marché
               </Button>
             </div>
           </EdgePermissionGate>
@@ -2131,13 +2160,13 @@ function EdgeCommercialStudio() {
             <EdgeLoadingState />
           ) : marketsQuery.isError ? (
             <EdgeErrorState
-              description="Unable to load commercial markets."
+              description="Impossible de charger les marchés commerciaux."
               onRetry={() => marketsQuery.refetch()}
             />
           ) : (marketsQuery.data?.items?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No markets yet"
-              description="Markets stay empty until research is registered. Unknown TAM/SAM remains unknown."
+              title="Aucun marché pour l’instant"
+              description="Les marchés restent vides tant qu’aucune étude n’est enregistrée. Un TAM/SAM inconnu reste inconnu."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2161,7 +2190,7 @@ function EdgeCommercialStudio() {
                       variant="outline"
                       onClick={() => setResearchMarketId(m.id)}
                     >
-                      Research
+                      Étude
                     </Button>
                   </div>
                 </li>
@@ -2170,7 +2199,7 @@ function EdgeCommercialStudio() {
           )}
           {researchMarketId ? (
             <div className="space-y-3 rounded-xl border border-[var(--border)] p-4">
-              <h2 className="type-sm font-semibold">Research projects</h2>
+              <h2 className="type-sm font-semibold">Projets d’étude</h2>
               <div className="grid max-w-xl gap-2">
                 <Button
                   size="sm"
@@ -2180,7 +2209,7 @@ function EdgeCommercialStudio() {
                     setResearchProjectOpen(true);
                   }}
                 >
-                  Start project
+                  Démarrer le projet
                 </Button>
               </div>
               {researchProjectsQuery.isLoading ? (
@@ -2207,7 +2236,7 @@ function EdgeCommercialStudio() {
                           setResearchProjectId(String((p as { id: string }).id))
                         }
                       >
-                        Select
+                        Sélectionner
                       </Button>
                     </li>
                   ))}
@@ -2217,7 +2246,7 @@ function EdgeCommercialStudio() {
                 <div className="flex flex-wrap gap-2">
                   <input
                     className={fieldControlClass}
-                    placeholder="Source title"
+                    placeholder="Titre de la source"
                     value={researchSourceTitle}
                     onChange={(e) => setResearchSourceTitle(e.target.value)}
                   />
@@ -2234,7 +2263,7 @@ function EdgeCommercialStudio() {
                         .then(() => setResearchSourceTitle(""))
                     }
                   >
-                    Add source
+                    Ajouter une source
                   </Button>
                   <Button
                     type="button"
@@ -2243,12 +2272,12 @@ function EdgeCommercialStudio() {
                     onClick={() =>
                       void edgeApi
                         .completeCommercialResearchProject(researchProjectId, {
-                          findings: "Completed from console",
+                          findings: "Terminé depuis la console",
                         })
                         .then(() => void researchProjectsQuery.refetch())
                     }
                   >
-                    Complete project
+                    Terminer le projet
                   </Button>
                 </div>
               ) : null}
@@ -2261,7 +2290,7 @@ function EdgeCommercialStudio() {
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:commercial:icp:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Create ICP</h2>
+              <h2 className="type-md font-semibold">Créer un ICP</h2>
               <Button
                 size="sm"
                 data-testid="icp-open"
@@ -2270,18 +2299,18 @@ function EdgeCommercialStudio() {
                   setIcpOpen(true);
                 }}
               >
-                Create ICP
+                Créer un ICP
               </Button>
             </div>
           </EdgePermissionGate>
           {icpsQuery.isLoading ? (
             <EdgeLoadingState />
           ) : icpsQuery.isError ? (
-            <EdgeErrorState description="Unable to load ICPs." />
+            <EdgeErrorState description="Impossible de charger les ICP." />
           ) : (icpsQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No ICPs"
-              description="Ideal customer profiles are vertical-scoped and versioned."
+              title="Aucun ICP"
+              description="Les profils de clients idéaux sont propres à une verticale et versionnés."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2308,7 +2337,7 @@ function EdgeCommercialStudio() {
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:commercial:packages:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Create solution package</h2>
+              <h2 className="type-md font-semibold">Créer un pack de solutions</h2>
               <Button
                 size="sm"
                 data-testid="package-open"
@@ -2317,18 +2346,18 @@ function EdgeCommercialStudio() {
                   setPackageOpen(true);
                 }}
               >
-                Create package
+                Créer un pack
               </Button>
             </div>
           </EdgePermissionGate>
           {packagesQuery.isLoading ? (
             <EdgeLoadingState />
           ) : packagesQuery.isError ? (
-            <EdgeErrorState description="Unable to load packages." />
+            <EdgeErrorState description="Impossible de charger les packs." />
           ) : (packagesQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No solution packages"
-              description="Packages compose P1 capabilities for a single vertical."
+              title="Aucun pack de solutions"
+              description="Un pack regroupe des capacités d’une verticale en une offre vendable."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2358,7 +2387,7 @@ function EdgeCommercialStudio() {
                           })
                         }
                       >
-                        Evaluate
+                        Évaluer
                       </Button>
                     </EdgePermissionGate>
                     <EdgePermissionGate permission="platform:commercial:packages:manage">
@@ -2381,7 +2410,7 @@ function EdgeCommercialStudio() {
                           setOfferMetaOpen(true);
                         }}
                       >
-                        Get-started meta
+                        Méta de démarrage
                       </Button>
                     </EdgePermissionGate>
                     {pkg.status !== "PUBLISHED" ? (
@@ -2392,7 +2421,7 @@ function EdgeCommercialStudio() {
                           disabled={publishPackage.isPending}
                           onClick={() => publishPackage.mutate(pkg.id)}
                         >
-                          Publish
+                          Publier
                         </Button>
                       </EdgePermissionGate>
                     ) : null}
@@ -2415,22 +2444,22 @@ function EdgeCommercialStudio() {
                   setCapabilityOpen(true);
                 }}
               >
-                Link capability
+                Lier la capacité
               </Button>
             </div>
             {capabilityTarget.offerId.trim() !== "" &&
             capabilityTarget.offerType === "package" ? (
               <div className="mt-3 rounded-xl border border-[var(--border)] p-4">
                 <h3 className="type-sm font-semibold mb-2">
-                  Linked capabilities & quotas
+                  Capacités et quotas liés
                 </h3>
                 {offerCapabilitiesQuery.isLoading ? (
                   <EdgeLoadingState />
                 ) : offerCapabilitiesQuery.isError ? (
-                  <EdgeErrorState description="Unable to load linked capabilities." />
+                  <EdgeErrorState description="Impossible de charger les capacités liées." />
                 ) : (offerCapabilitiesQuery.data?.length ?? 0) === 0 ? (
                   <p className="type-xs text-[var(--text-muted)]">
-                    No capability linked yet.
+                    Aucune capacité liée pour l’instant.
                   </p>
                 ) : (
                   <ul className="divide-y divide-[var(--border)]">
@@ -2465,7 +2494,7 @@ function EdgeCommercialStudio() {
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:commercial:plans:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Create plan</h2>
+              <h2 className="type-md font-semibold">Créer un plan</h2>
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
@@ -2475,7 +2504,7 @@ function EdgeCommercialStudio() {
                     setPlanOpen(true);
                   }}
                 >
-                  Create plan
+                  Créer un plan
                 </Button>
                 <Button
                   size="sm"
@@ -2487,7 +2516,7 @@ function EdgeCommercialStudio() {
                     setCapabilityOpen(true);
                   }}
                 >
-                  Link capability
+                  Lier la capacité
                 </Button>
               </div>
             </div>
@@ -2496,15 +2525,15 @@ function EdgeCommercialStudio() {
           capabilityTarget.offerType === "plan" ? (
             <div className="rounded-xl border border-[var(--border)] p-4">
               <h3 className="type-sm font-semibold mb-2">
-                Linked capabilities & quotas
+                Capacités et quotas liés
               </h3>
               {offerCapabilitiesQuery.isLoading ? (
                 <EdgeLoadingState />
               ) : offerCapabilitiesQuery.isError ? (
-                <EdgeErrorState description="Unable to load linked capabilities." />
+                <EdgeErrorState description="Impossible de charger les capacités liées." />
               ) : (offerCapabilitiesQuery.data?.length ?? 0) === 0 ? (
                 <p className="type-xs text-[var(--text-muted)]">
-                  No capability linked yet.
+                  Aucune capacité liée pour l’instant.
                 </p>
               ) : (
                 <ul className="divide-y divide-[var(--border)]">
@@ -2534,11 +2563,11 @@ function EdgeCommercialStudio() {
           {plansQuery.isLoading ? (
             <EdgeLoadingState />
           ) : plansQuery.isError ? (
-            <EdgeErrorState description="Unable to load plans." />
+            <EdgeErrorState description="Impossible de charger les plans." />
           ) : (plansQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No commercial plans"
-              description="Plans are per vertical. Publication requires commercial readiness."
+              title="Aucun plan commercial"
+              description="Les plans sont propres à chaque verticale. La publication exige la préparation commerciale."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2561,7 +2590,7 @@ function EdgeCommercialStudio() {
                     </Badge>
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/edge/commercial/plans/${plan.id}`}>
-                        Open
+                        Ouvrir
                       </Link>
                     </Button>
                   </div>
@@ -2576,7 +2605,7 @@ function EdgeCommercialStudio() {
         <section className="space-y-[var(--space-4)]">
           <EdgePermissionGate permission="platform:commercial:addons:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Create add-on</h2>
+              <h2 className="type-md font-semibold">Créer un module complémentaire</h2>
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
@@ -2586,7 +2615,7 @@ function EdgeCommercialStudio() {
                     setAddonOpen(true);
                   }}
                 >
-                  Create add-on
+                  Créer un module complémentaire
                 </Button>
                 <Button
                   size="sm"
@@ -2598,7 +2627,7 @@ function EdgeCommercialStudio() {
                     setCapabilityOpen(true);
                   }}
                 >
-                  Link capability
+                  Lier la capacité
                 </Button>
                 <Button
                   size="sm"
@@ -2609,7 +2638,7 @@ function EdgeCommercialStudio() {
                     setAddonPlanOpen(true);
                   }}
                 >
-                  Link to plan
+                  Lier au plan
                 </Button>
               </div>
             </div>
@@ -2618,15 +2647,15 @@ function EdgeCommercialStudio() {
           capabilityTarget.offerType === "addon" ? (
             <div className="rounded-xl border border-[var(--border)] p-4">
               <h3 className="type-sm font-semibold mb-2">
-                Linked capabilities & quotas
+                Capacités et quotas liés
               </h3>
               {offerCapabilitiesQuery.isLoading ? (
                 <EdgeLoadingState />
               ) : offerCapabilitiesQuery.isError ? (
-                <EdgeErrorState description="Unable to load linked capabilities." />
+                <EdgeErrorState description="Impossible de charger les capacités liées." />
               ) : (offerCapabilitiesQuery.data?.length ?? 0) === 0 ? (
                 <p className="type-xs text-[var(--text-muted)]">
-                  No capability linked yet.
+                  Aucune capacité liée pour l’instant.
                 </p>
               ) : (
                 <ul className="divide-y divide-[var(--border)]">
@@ -2656,11 +2685,11 @@ function EdgeCommercialStudio() {
           {addonsQuery.isLoading ? (
             <EdgeLoadingState />
           ) : addonsQuery.isError ? (
-            <EdgeErrorState description="Unable to load add-ons." />
+            <EdgeErrorState description="Impossible de charger les modules complémentaires." />
           ) : (addonsQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No add-ons"
-              description="Add-ons belong to one vertical and cannot cross vertical boundaries."
+              title="Aucun module complémentaire"
+              description="Les modules complémentaires appartiennent à une verticale et ne peuvent pas la dépasser."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2690,7 +2719,7 @@ function EdgeCommercialStudio() {
                           })
                         }
                       >
-                        Evaluate
+                        Évaluer
                       </Button>
                     </EdgePermissionGate>
                     <EdgePermissionGate permission="platform:commercial:addons:manage">
@@ -2713,7 +2742,7 @@ function EdgeCommercialStudio() {
                           setOfferMetaOpen(true);
                         }}
                       >
-                        Get-started meta
+                        Méta de démarrage
                       </Button>
                     </EdgePermissionGate>
                     {addon.status !== "PUBLISHED" ? (
@@ -2724,7 +2753,7 @@ function EdgeCommercialStudio() {
                           disabled={publishAddon.isPending}
                           onClick={() => publishAddon.mutate(addon.id)}
                         >
-                          Publish
+                          Publier
                         </Button>
                       </EdgePermissionGate>
                     ) : null}
@@ -2740,10 +2769,9 @@ function EdgeCommercialStudio() {
         <section className="space-y-[var(--space-5)]">
           <EdgePermissionGate permission="platform:pricing:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Create price book</h2>
+              <h2 className="type-md font-semibold">Créer une grille tarifaire</h2>
               <p className="type-xs text-[var(--text-muted)]">
-                Currency is mandatory. Amounts use decimal precision — enter only
-                validated commercial decisions, never invented tariffs.
+                La devise est obligatoire. Les montants sont en précision décimale — saisissez uniquement des décisions commerciales validées, jamais de tarifs inventés.
               </p>
               <Button
                 size="sm"
@@ -2753,16 +2781,16 @@ function EdgeCommercialStudio() {
                   setPriceBookOpen(true);
                 }}
               >
-                Create price book
+                Créer une grille tarifaire
               </Button>
             </div>
           </EdgePermissionGate>
 
           <EdgePermissionGate permission="platform:pricing:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
-              <h2 className="type-md font-semibold">Add price entry</h2>
+              <h2 className="type-md font-semibold">Ajouter une entrée de prix</h2>
               <p className="type-xs text-[var(--text-muted)]">
-                Enter only validated commercial amounts — never invent tariffs.
+                Saisissez uniquement des montants commerciaux validés — jamais de tarifs inventés.
               </p>
               <Button
                 size="sm"
@@ -2772,21 +2800,21 @@ function EdgeCommercialStudio() {
                   setPriceEntryOpen(true);
                 }}
               >
-                Add entry
+                Ajouter une entrée
               </Button>
             </div>
             {selectedBookId !== "" ? (
               <div className="mt-3 max-w-xl rounded-xl border border-[var(--border)] p-4">
                 <h3 className="type-sm font-semibold mb-2">
-                  Entries & price sources
+                  Entrées et sources de prix
                 </h3>
                 {bookEntriesQuery.isLoading ? (
                   <EdgeLoadingState />
                 ) : bookEntriesQuery.isError ? (
-                  <EdgeErrorState description="Unable to load entries." />
+                  <EdgeErrorState description="Impossible de charger les entrées." />
                 ) : (bookEntriesQuery.data?.length ?? 0) === 0 ? (
                   <p className="type-xs text-[var(--text-muted)]">
-                    No entry yet — publish is blocked until entries exist.
+                    Aucune entrée pour l’instant — la publication est bloquée tant qu’il n’y en a pas.
                   </p>
                 ) : (
                   <ul className="divide-y divide-[var(--border)]">
@@ -2829,11 +2857,11 @@ function EdgeCommercialStudio() {
           {booksQuery.isLoading ? (
             <EdgeLoadingState />
           ) : booksQuery.isError ? (
-            <EdgeErrorState description="Unable to load price books." />
+            <EdgeErrorState description="Impossible de charger les grilles tarifaires." />
           ) : (booksQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No price books"
-              description="Geographic price books stay empty until local pricing decisions are recorded."
+              title="Aucune grille tarifaire"
+              description="Les grilles tarifaires géographiques restent vides tant qu’aucune décision tarifaire locale n’est enregistrée."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -2858,10 +2886,9 @@ function EdgeCommercialStudio() {
           )}
 
           <div className="grid max-w-xl gap-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-4)]">
-            <h2 className="type-md font-semibold">Pricing preview</h2>
+            <h2 className="type-md font-semibold">Aperçu de la tarification</h2>
             <p className="type-xs text-[var(--text-muted)]">
-              Deterministic calculation only — does not create invoices or
-              subscriptions.
+              Calcul déterministe uniquement — ne crée ni facture ni abonnement.
             </p>
             <Button
               size="sm"
@@ -2872,12 +2899,12 @@ function EdgeCommercialStudio() {
                 setPricingPreviewOpen(true);
               }}
             >
-              Preview
+              Aperçu
             </Button>
           </div>
 
           <div className="space-y-[var(--space-4)] border-t border-[var(--border)] pt-[var(--space-4)]">
-            <h2 className="type-md font-semibold">Discount policies</h2>
+            <h2 className="type-md font-semibold">Politiques de remise</h2>
             <EdgePermissionGate permission="platform:pricing:discounts:manage">
               <div className="grid max-w-xl gap-[var(--space-3)]">
                 <Button
@@ -2888,14 +2915,14 @@ function EdgeCommercialStudio() {
                     setDiscountPolicyOpen(true);
                   }}
                 >
-                  Create discount policy
+                  Créer une politique de remise
                 </Button>
               </div>
             </EdgePermissionGate>
             {(discountPoliciesQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
-                title="No discount policies"
-                description="Approval matrices stay empty until pricing governance defines them."
+                title="Aucune politique de remise"
+                description="Les matrices d’approbation restent vides tant que la gouvernance tarifaire ne les a pas définies."
               />
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -2912,7 +2939,7 @@ function EdgeCommercialStudio() {
           </div>
 
           <div className="space-y-[var(--space-4)] border-t border-[var(--border)] pt-[var(--space-4)]">
-            <h2 className="type-md font-semibold">Pricing units</h2>
+            <h2 className="type-md font-semibold">Unités de tarification</h2>
             <EdgePermissionGate permission="platform:pricing:manage">
               <Button
                 size="sm"
@@ -2922,15 +2949,15 @@ function EdgeCommercialStudio() {
                   setPricingUnitOpen(true);
                 }}
               >
-                Create pricing unit
+                Créer une unité de tarification
               </Button>
             </EdgePermissionGate>
             {pricingUnitsQuery.isLoading ? (
               <EdgeLoadingState />
             ) : (pricingUnitsQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
-                title="No pricing units"
-                description="Units stay empty until validated metering definitions exist."
+                title="Aucune unité de tarification"
+                description="Les unités restent vides tant qu’aucune définition de mesure validée n’existe."
               />
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -2945,7 +2972,7 @@ function EdgeCommercialStudio() {
           </div>
 
           <div className="space-y-[var(--space-4)] border-t border-[var(--border)] pt-[var(--space-4)]">
-            <h2 className="type-md font-semibold">Pricing models & usage metrics</h2>
+            <h2 className="type-md font-semibold">Modèles de tarification et métriques d’usage</h2>
             <EdgePermissionGate permission="platform:pricing:manage">
               <div className="grid max-w-xl gap-[var(--space-3)]">
                 <Button
@@ -2956,7 +2983,7 @@ function EdgeCommercialStudio() {
                     setPricingModelOpen(true);
                   }}
                 >
-                  Create pricing model
+                  Créer un modèle de tarification
                 </Button>
               </div>
               <div className="grid max-w-xl gap-[var(--space-3)] mt-[var(--space-4)]">
@@ -2968,15 +2995,15 @@ function EdgeCommercialStudio() {
                     setUsageMetricOpen(true);
                   }}
                 >
-                  Create usage metric
+                  Créer une métrique d’usage
                 </Button>
               </div>
             </EdgePermissionGate>
             {(pricingModelsQuery.data?.length ?? 0) === 0 &&
             (usageMetricsQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
-                title="No models or usage metrics"
-                description="Recorded only from validated pricing decisions — never invented."
+                title="Aucun modèle ni métrique d’usage"
+                description="Alimenté uniquement par des décisions tarifaires approuvées."
               />
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -3011,11 +3038,10 @@ function EdgeCommercialStudio() {
           <EdgePermissionGate permission="platform:commercial:plans:manage">
             <div className="grid max-w-xl gap-[var(--space-3)]">
               <h2 className="type-md font-semibold">
-                Create enterprise template
+                Créer un modèle entreprise
               </h2>
               <p className="type-xs text-[var(--text-muted)]">
-                Deployment profile is required for readiness. Enterprise is
-                negotiated — not automatically On-Premise.
+                Le profil de déploiement est requis pour la préparation. Entreprise se négocie — ce n’est pas automatiquement On-Premise.
               </p>
               <Button
                 size="sm"
@@ -3025,18 +3051,18 @@ function EdgeCommercialStudio() {
                   setEnterpriseOpen(true);
                 }}
               >
-                Create enterprise template
+                Créer un modèle entreprise
               </Button>
             </div>
           </EdgePermissionGate>
           {enterpriseQuery.isLoading ? (
             <EdgeLoadingState />
           ) : enterpriseQuery.isError ? (
-            <EdgeErrorState description="Unable to load enterprise templates." />
+            <EdgeErrorState description="Impossible de charger les modèles entreprise." />
           ) : (enterpriseQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No enterprise templates"
-              description="Enterprise is a negotiated commercial model — not automatically On-Premise."
+              title="Aucun modèle entreprise"
+              description="Entreprise est un modèle commercial négocié — pas automatiquement On-Premise."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -3064,7 +3090,7 @@ function EdgeCommercialStudio() {
                           })
                         }
                       >
-                        Evaluate
+                        Évaluer
                       </Button>
                     </EdgePermissionGate>
                     {row.status !== "PUBLISHED" ? (
@@ -3075,7 +3101,7 @@ function EdgeCommercialStudio() {
                           disabled={publishEnterprise.isPending}
                           onClick={() => publishEnterprise.mutate(row.id)}
                         >
-                          Publish
+                          Publier
                         </Button>
                       </EdgePermissionGate>
                     ) : null}
@@ -3092,11 +3118,11 @@ function EdgeCommercialStudio() {
           {personasQuery.isLoading ? (
             <EdgeLoadingState />
           ) : personasQuery.isError ? (
-            <EdgeErrorState description="Unable to load personas." />
+            <EdgeErrorState description="Impossible de charger les personas." />
           ) : (personasQuery.data?.length ?? 0) === 0 ? (
             <EdgeEmptyState
-              title="No personas"
-              description="Personas are role models, not CRM contacts."
+              title="Aucun persona"
+              description="Les personas sont des modèles de rôle, pas des contacts CRM."
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -3127,14 +3153,13 @@ function EdgeCommercialStudio() {
                   setPersonaOpen(true);
                 }}
               >
-                Create persona
+                Créer un persona
               </Button>
             </EdgePermissionGate>
 
-            <h2 className="type-md font-semibold">Value propositions</h2>
+            <h2 className="type-md font-semibold">Propositions de valeur</h2>
             <p className="type-xs text-[var(--text-muted)]">
-              Positioning statements tied to the vertical. Quantitative
-              claims require evidence.
+              Énoncés de positionnement liés à la verticale. Les affirmations chiffrées exigent des preuves.
             </p>
             <EdgePermissionGate permission="platform:commercial:value_props:manage">
               <Button
@@ -3145,15 +3170,15 @@ function EdgeCommercialStudio() {
                   setValuePropOpen(true);
                 }}
               >
-                Create value proposition
+                Créer une proposition de valeur
               </Button>
             </EdgePermissionGate>
             {valuePropsQuery.isLoading ? (
               <EdgeLoadingState />
             ) : (valuePropsQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
-                title="No value propositions"
-                description="Value props stay empty until vertical marketing records them."
+                title="Aucune proposition de valeur"
+                description="Les propositions de valeur restent vides tant que le marketing de la verticale ne les a pas enregistrées."
               />
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -3168,7 +3193,7 @@ function EdgeCommercialStudio() {
               </ul>
             )}
 
-            <h2 className="type-md font-semibold">Buying committees & journeys</h2>
+            <h2 className="type-md font-semibold">Comités d’achat et parcours</h2>
             <EdgePermissionGate permission="platform:commercial:personas:manage">
               <div className="grid max-w-xl gap-[var(--space-3)]">
                 <Button
@@ -3179,7 +3204,7 @@ function EdgeCommercialStudio() {
                     setBuyingCommitteeOpen(true);
                   }}
                 >
-                  Create buying committee
+                  Créer un comité d’achat
                 </Button>
               </div>
               <div className="grid max-w-xl gap-[var(--space-3)]">
@@ -3191,15 +3216,15 @@ function EdgeCommercialStudio() {
                     setDecisionJourneyOpen(true);
                   }}
                 >
-                  Create decision journey
+                  Créer un parcours de décision
                 </Button>
               </div>
             </EdgePermissionGate>
             {(buyingCommitteesQuery.data?.length ?? 0) === 0 &&
             (decisionJourneysQuery.data?.length ?? 0) === 0 ? (
               <EdgeEmptyState
-                title="No committees or journeys"
-                description="Commercial buying maps stay empty until vertical marketing defines them."
+                title="Aucun comité ni parcours"
+                description="Les cartes d’achat commerciales restent vides tant que le marketing de la verticale ne les a pas définies."
               />
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -3232,11 +3257,10 @@ function EdgeCommercialStudio() {
       {tab === "configurator" ? (
         <section className="space-y-[var(--space-5)]">
           <p className="type-sm text-[var(--text-secondary)]">
-            Deterministic eligibility check. Never grants entitlements or
-            creates subscriptions.
+            Contrôle d’éligibilité déterministe. N’accorde jamais de droits et ne crée pas d’abonnement.
           </p>
           <div className="grid max-w-xl gap-[var(--space-3)]">
-            <h2 className="type-md font-semibold">Manual configure</h2>
+            <h2 className="type-md font-semibold">Configuration manuelle</h2>
             <Button
               size="sm"
               data-testid="manual-configure-open"
@@ -3246,15 +3270,14 @@ function EdgeCommercialStudio() {
                 setManualConfigureOpen(true);
               }}
             >
-              Evaluate configuration
+              Évaluer la configuration
             </Button>
           </div>
 
           <div className="grid max-w-xl gap-[var(--space-3)] border-t border-[var(--border)] pt-[var(--space-4)]">
-            <h2 className="type-md font-semibold">Guided offer wizard</h2>
+            <h2 className="type-md font-semibold">Assistant d’offre guidé</h2>
             <p className="type-xs text-[var(--text-muted)]">
-              Recommendation only — does not grant entitlements or create a
-              subscription.
+              Recommandation uniquement — n’accorde pas de droits et ne crée pas d’abonnement.
             </p>
             <Button
               size="sm"
@@ -3265,7 +3288,7 @@ function EdgeCommercialStudio() {
                 setOfferWizardOpen(true);
               }}
             >
-              Run wizard
+              Lancer l’assistant
             </Button>
           </div>
         </section>
@@ -3278,19 +3301,19 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={marketOpen}
           onOpenChange={setMarketOpen}
-          title="Register market"
+          title="Enregistrer le marché"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!scopeVerticalId) {
               setFormError(
-                "Select a vertical or enter a workspace before registering a market.",
+                "Sélectionnez une verticale ou entrez dans un espace de travail avant d’enregistrer un marché.",
               );
               return;
             }
             createMarket.mutate();
           }}
           submitting={createMarket.isPending}
-          submitLabel="Create market"
+          submitLabel="Créer un marché"
           error={formError}
           testId="market-form"
         >
@@ -3301,7 +3324,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={marketName}
               onChange={(e) => setMarketName(e.target.value)}
@@ -3315,16 +3338,16 @@ function EdgeCommercialStudio() {
               rows={3}
             />
           </Field>
-          <Field label="Geographic scope" hint="e.g. FR, EU, GLOBAL">
+          <Field label="Périmètre géographique" hint="ex. FR, EU, GLOBAL">
             <Input
               value={marketGeographicScope}
               onChange={(e) => setMarketGeographicScope(e.target.value)}
             />
           </Field>
           <p className="type-sm text-[var(--text-secondary)]">
-            Vertical scope:{" "}
+            Périmètre de la verticale :{" "}
             <span className="font-medium text-[var(--text-primary)]">
-              {scopeVerticalLabel ?? "not set — select a vertical above"}
+              {scopeVerticalLabel ?? "non défini — sélectionnez une verticale ci-dessus"}
             </span>
           </p>
         </EdgeFormModal>
@@ -3333,11 +3356,11 @@ function EdgeCommercialStudio() {
       <EdgeFormModal
         open={researchProjectOpen}
         onOpenChange={setResearchProjectOpen}
-        title="Research projects"
+        title="Projets d’étude"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           if (!researchMarketId.trim()) {
-            setFormError("Select a market before starting research.");
+            setFormError("Sélectionnez un marché avant de lancer l’étude.");
             return;
           }
           void edgeApi
@@ -3366,15 +3389,15 @@ function EdgeCommercialStudio() {
               setFormError(
                 err instanceof EdgeApiError
                   ? err.message
-                  : "Research project failed",
+                  : "Échec du projet d’étude",
               );
             });
         }}
-        submitLabel="Start project"
+        submitLabel="Démarrer le projet"
         error={formError}
         testId="research-project-form"
       >
-        <Field label="Market" required>
+        <Field label="Marché" required>
           <ListOrUuidField
             value={researchMarketId}
             onChange={setResearchMarketId}
@@ -3382,53 +3405,53 @@ function EdgeCommercialStudio() {
               id: m.id,
               label: `${m.code} — ${m.name}`,
             }))}
-            placeholder="Select market"
-            fallbackPlaceholder="Market ID"
+            placeholder="Sélectionner un marché"
+            fallbackPlaceholder="ID du marché"
             required
           />
         </Field>
-        <Field label="Project code" required>
+        <Field label="Code du projet" required>
           <Input
             value={researchCode}
             onChange={(e) => setResearchCode(e.target.value)}
             required
           />
         </Field>
-        <Field label="Title" required>
+        <Field label="Titre" required>
           <Input
             value={researchTitle}
             onChange={(e) => setResearchTitle(e.target.value)}
             required
           />
         </Field>
-        <Field label="Research question">
+        <Field label="Question d’étude">
           <Textarea
             value={researchQuestion}
             onChange={(e) => setResearchQuestion(e.target.value)}
             rows={2}
           />
         </Field>
-        <Field label="Hypothesis">
+        <Field label="Hypothèse">
           <Textarea
             value={researchHypothesis}
             onChange={(e) => setResearchHypothesis(e.target.value)}
             rows={2}
           />
         </Field>
-        <Field label="Methodology">
+        <Field label="Méthodologie">
           <Input
             value={researchMethodology}
             onChange={(e) => setResearchMethodology(e.target.value)}
           />
         </Field>
-        <Field label="Owner ref">
+        <Field label="Réf. du responsable">
           <Input
             value={researchOwnerRef}
             onChange={(e) => setResearchOwnerRef(e.target.value)}
-            placeholder="e.g. research-ops@company"
+            placeholder="ex. research-ops@entreprise"
           />
         </Field>
-        <Field label="Geographic scope" hint="e.g. FR, EU, GLOBAL">
+        <Field label="Périmètre géographique" hint="ex. FR, EU, GLOBAL">
           <Input
             value={researchGeographicScope}
             onChange={(e) => setResearchGeographicScope(e.target.value)}
@@ -3440,19 +3463,19 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={icpOpen}
           onOpenChange={setIcpOpen}
-          title="Create ICP"
+          title="Créer un ICP"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId || !scopeVerticalId) {
               setFormError(
-                "Select a vertical above.",
+                "Sélectionnez une verticale ci-dessus.",
               );
               return;
             }
             createIcp.mutate();
           }}
           submitting={createIcp.isPending}
-          submitLabel="Create ICP"
+          submitLabel="Créer un ICP"
           error={formError}
           testId="icp-form"
         >
@@ -3463,7 +3486,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={icpName}
               onChange={(e) => setIcpName(e.target.value)}
@@ -3478,14 +3501,14 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <p className="type-sm text-[var(--text-secondary)]">
-            Vertical scope:{" "}
+            Périmètre de la verticale :{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {selectedProduct
                 ? `${selectedProduct.code} — ${selectedProduct.name}`
-                : scopeVerticalLabel ?? "select a vertical above"}
+                : scopeVerticalLabel ?? "sélectionnez une verticale ci-dessus"}
             </span>
           </p>
-          <Field label="Segment IDs" hint="Comma-separated segment UUIDs">
+          <Field label="ID des segments" hint="UUID de segments séparés par des virgules">
             <Input
               value={icpSegmentIds}
               onChange={(e) => setIcpSegmentIds(e.target.value)}
@@ -3493,8 +3516,8 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <Field
-            label="Attributes"
-            hint='Optional JSON object, e.g. {"companySize":"50-200"}'
+            label="Attributs"
+            hint='Objet JSON facultatif, ex. {"companySize":"50-200"}'
           >
             <Textarea
               value={icpAttributesJson}
@@ -3505,7 +3528,7 @@ function EdgeCommercialStudio() {
           </Field>
           <Field
             label="Scoring"
-            hint='Optional JSON object, e.g. {"priority":0.8}'
+            hint='Objet JSON facultatif, ex. {"priority":0.8}'
           >
             <Textarea
               value={icpScoringJson}
@@ -3514,7 +3537,7 @@ function EdgeCommercialStudio() {
               placeholder="{}"
             />
           </Field>
-          <Field label="Attractiveness score" hint="Merged into scoring">
+          <Field label="Score d’attractivité" hint="Intégré au scoring">
             <Input
               type="number"
               step="any"
@@ -3522,7 +3545,7 @@ function EdgeCommercialStudio() {
               onChange={(e) => setIcpScoreAttractiveness(e.target.value)}
             />
           </Field>
-          <Field label="Fit score" hint="Merged into scoring">
+          <Field label="Score d’adéquation" hint="Intégré au scoring">
             <Input
               type="number"
               step="any"
@@ -3530,7 +3553,7 @@ function EdgeCommercialStudio() {
               onChange={(e) => setIcpScoreFit(e.target.value)}
             />
           </Field>
-          <Field label="Readiness score" hint="Merged into scoring">
+          <Field label="Score de préparation" hint="Intégré au scoring">
             <Input
               type="number"
               step="any"
@@ -3550,8 +3573,8 @@ function EdgeCommercialStudio() {
           }}
           title={
             offerMetaKind === "package"
-              ? "Edit package get-started metadata"
-              : "Edit addon get-started metadata"
+              ? "Modifier les métadonnées de démarrage du pack"
+              : "Modifier les métadonnées de démarrage du module"
           }
           onSubmit={(e) => {
             e.preventDefault();
@@ -3560,13 +3583,13 @@ function EdgeCommercialStudio() {
               const raw = offerMetaJson.trim();
               if (raw) JSON.parse(raw);
             } catch {
-              setFormError("Metadata must be valid JSON");
+              setFormError("Les métadonnées doivent être un JSON valide");
               return;
             }
             updateOfferMetadata.mutate();
           }}
           submitting={updateOfferMetadata.isPending}
-          submitLabel="Save"
+          submitLabel="Enregistrer"
           error={formError}
           size="md"
           testId="offer-meta-edit-form"
@@ -3574,7 +3597,7 @@ function EdgeCommercialStudio() {
           <div className="grid gap-[var(--space-3)]">
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -3594,7 +3617,7 @@ function EdgeCommercialStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Metadata JSON (profileSlugs, slug, marketingCode…)
+                Métadonnées JSON (profileSlugs, slug, marketingCode…)
               </span>
               <Textarea
                 value={offerMetaJson}
@@ -3608,19 +3631,19 @@ function EdgeCommercialStudio() {
 <EdgeFormModal
           open={packageOpen}
           onOpenChange={setPackageOpen}
-          title="Create solution package"
+          title="Créer un pack de solutions"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a vertical above.",
+                "Sélectionnez une verticale ci-dessus.",
               );
               return;
             }
             createPackage.mutate();
           }}
           submitting={createPackage.isPending}
-          submitLabel="Create package"
+          submitLabel="Créer un pack"
           error={formError}
           testId="package-form"
         >
@@ -3631,7 +3654,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={pkgName}
               onChange={(e) => setPkgName(e.target.value)}
@@ -3645,7 +3668,7 @@ function EdgeCommercialStudio() {
               rows={3}
             />
           </Field>
-          <Field label="Package type">
+          <Field label="Type de pack">
             <Select
               value={pkgType}
               onChange={(e) => setPkgType(e.target.value)}
@@ -3667,14 +3690,14 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={capabilityOpen}
           onOpenChange={setCapabilityOpen}
-          title="Link capability"
+          title="Lier la capacité"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (
               !capabilityTarget.offerId.trim() ||
               !capabilityTarget.capabilityId.trim()
             ) {
-              setFormError("Offer and capability are required.");
+              setFormError("L’offre et la capacité sont obligatoires.");
               return;
             }
             const fn =
@@ -3716,20 +3739,20 @@ function EdgeCommercialStudio() {
                     ? err.message
                     : err instanceof Error
                       ? err.message
-                      : "Failed to link capability",
+                      : "Impossible de lier la capacité",
                 );
               });
           }}
-          submitLabel="Link capability"
+          submitLabel="Lier la capacité"
           error={formError}
           testId="capability-form"
           steps={[
             {
               id: "offer",
-              label: "Offer",
+              label: "Offre",
               content: (
                 <>
-                  <Field label="Offer type" required>
+                  <Field label="Type d’offre" required>
                     <Select
                       value={capabilityTarget.offerType}
                       onChange={(e) =>
@@ -3743,22 +3766,22 @@ function EdgeCommercialStudio() {
                         }))
                       }
                     >
-                      <option value="package">Package</option>
+                      <option value="package">Pack</option>
                       <option value="plan">Plan</option>
-                      <option value="addon">Add-on</option>
+                      <option value="addon">Module complémentaire</option>
                     </Select>
                   </Field>
-                  <Field label="Offer" required>
+                  <Field label="Offre" required>
                     <ListOrUuidField
                       value={capabilityTarget.offerId}
                       onChange={(offerId) =>
                         setCapabilityTarget((c) => ({ ...c, offerId }))
                       }
                       options={capabilityOfferOptions}
-                      placeholder="Select offer"
-                      fallbackPlaceholder="Offer ID"
+                      placeholder="Sélectionner une offre"
+                      fallbackPlaceholder="ID de l’offre"
                       required
-                      aria-label="Capability offer"
+                      aria-label="Offre de capacité"
                     />
                   </Field>
                 </>
@@ -3766,23 +3789,23 @@ function EdgeCommercialStudio() {
             },
             {
               id: "capability",
-              label: "Capability & quota",
+              label: "Capacité et quota",
               content: (
                 <>
-                  <Field label="Capability" required>
+                  <Field label="Capacité" required>
                     <ListOrUuidField
                       value={capabilityTarget.capabilityId}
                       onChange={(capabilityId) =>
                         setCapabilityTarget((c) => ({ ...c, capabilityId }))
                       }
                       options={capabilityPickOptions}
-                      placeholder="Select capability"
-                      fallbackPlaceholder="P1 capability ID"
+                      placeholder="Sélectionner une capacité"
+                      fallbackPlaceholder="ID de capacité P1"
                       required
-                      aria-label="Capability"
+                      aria-label="Capacité"
                     />
                   </Field>
-                  <Field label="Inclusion type">
+                  <Field label="Type d’inclusion">
                     <Select
                       value={capabilityTarget.inclusionType}
                       onChange={(e) =>
@@ -3791,7 +3814,7 @@ function EdgeCommercialStudio() {
                           inclusionType: e.target.value,
                         }))
                       }
-                      aria-label="Inclusion type"
+                      aria-label="Type d’inclusion"
                     >
                       {INCLUSION_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -3800,7 +3823,7 @@ function EdgeCommercialStudio() {
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Numeric quota limit">
+                  <Field label="Limite numérique du quota">
                     <Input
                       type="number"
                       min={0}
@@ -3812,7 +3835,7 @@ function EdgeCommercialStudio() {
                           numericLimit: e.target.value,
                         }))
                       }
-                      aria-label="Numeric limit"
+                      aria-label="Limite numérique"
                     />
                   </Field>
                 </>
@@ -3826,19 +3849,19 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={planOpen}
           onOpenChange={setPlanOpen}
-          title="Create plan"
+          title="Créer un plan"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a vertical above.",
+                "Sélectionnez une verticale ci-dessus.",
               );
               return;
             }
             createPlan.mutate();
           }}
           submitting={createPlan.isPending}
-          submitLabel="Create plan"
+          submitLabel="Créer un plan"
           error={formError}
           testId="plan-form"
         >
@@ -3849,7 +3872,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={planName}
               onChange={(e) => setPlanName(e.target.value)}
@@ -3863,7 +3886,7 @@ function EdgeCommercialStudio() {
               rows={3}
             />
           </Field>
-          <Field label="Plan tier" required>
+          <Field label="Niveau du plan" required>
             <Select
               value={planTier}
               onChange={(e) => setPlanTier(e.target.value)}
@@ -3875,12 +3898,12 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Solution package">
+          <Field label="Pack de solutions">
             <Select
               value={planPackageId}
               onChange={(e) => setPlanPackageId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {(packagesQuery.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code} — {p.name}
@@ -3895,19 +3918,19 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={addonOpen}
           onOpenChange={setAddonOpen}
-          title="Create add-on"
+          title="Créer un module complémentaire"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a vertical above.",
+                "Sélectionnez une verticale ci-dessus.",
               );
               return;
             }
             createAddon.mutate();
           }}
           submitting={createAddon.isPending}
-          submitLabel="Create add-on"
+          submitLabel="Créer un module complémentaire"
           error={formError}
           testId="addon-form"
         >
@@ -3918,7 +3941,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={addonName}
               onChange={(e) => setAddonName(e.target.value)}
@@ -3932,7 +3955,7 @@ function EdgeCommercialStudio() {
               rows={3}
             />
           </Field>
-          <Field label="Add-on type">
+          <Field label="Type de module complémentaire">
             <Select
               value={addonType}
               onChange={(e) => setAddonType(e.target.value)}
@@ -3951,24 +3974,24 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={addonPlanOpen}
           onOpenChange={setAddonPlanOpen}
-          title="Link add-on to plan"
+          title="Lier le module au plan"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (
               !addonPlanLink.addonId.trim() ||
               !addonPlanLink.planId.trim()
             ) {
-              setFormError("Add-on and plan are required.");
+              setFormError("Le module complémentaire et le plan sont obligatoires.");
               return;
             }
             linkAddonPlan.mutate();
           }}
           submitting={linkAddonPlan.isPending}
-          submitLabel="Link add-on"
+          submitLabel="Lier le module"
           error={formError}
           testId="addon-plan-form"
         >
-          <Field label="Add-on" required>
+          <Field label="Module complémentaire" required>
             <ListOrUuidField
               value={addonPlanLink.addonId}
               onChange={(addonId) =>
@@ -3978,10 +4001,10 @@ function EdgeCommercialStudio() {
                 id: a.id,
                 label: `${a.code} — ${a.name}`,
               }))}
-              placeholder="Select add-on"
-              fallbackPlaceholder="Add-on ID"
+              placeholder="Sélectionner un module complémentaire"
+              fallbackPlaceholder="ID du module complémentaire"
               required
-              aria-label="Add-on"
+              aria-label="Module complémentaire"
             />
           </Field>
           <Field label="Plan" required>
@@ -3994,13 +4017,13 @@ function EdgeCommercialStudio() {
                 id: p.id,
                 label: `${p.code} — ${p.name}`,
               }))}
-              placeholder="Select plan"
-              fallbackPlaceholder="Plan ID"
+              placeholder="Sélectionner un plan"
+              fallbackPlaceholder="ID du plan"
               required
               aria-label="Plan"
             />
           </Field>
-          <Field label="Compatibility">
+          <Field label="Compatibilité">
             <Select
               value={addonPlanLink.compatibility}
               onChange={(e) =>
@@ -4024,19 +4047,19 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={priceBookOpen}
           onOpenChange={setPriceBookOpen}
-          title="Create price book"
+          title="Créer une grille tarifaire"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId) {
               setFormError(
-                "Select a vertical above.",
+                "Sélectionnez une verticale ci-dessus.",
               );
               return;
             }
             createBook.mutate();
           }}
           submitting={createBook.isPending}
-          submitLabel="Create price book"
+          submitLabel="Créer une grille tarifaire"
           error={formError}
           testId="price-book-form"
         >
@@ -4047,14 +4070,14 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={bookName}
               onChange={(e) => setBookName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Currency" required>
+          <Field label="Devise" required>
             <Input
               value={bookCurrency}
               onChange={(e) => setBookCurrency(e.target.value)}
@@ -4063,11 +4086,11 @@ function EdgeCommercialStudio() {
               placeholder="USD"
             />
           </Field>
-          <Field label="Geographic scope">
+          <Field label="Périmètre géographique">
             <Input
               value={bookGeographicScope}
               onChange={(e) => setBookGeographicScope(e.target.value)}
-              placeholder="e.g. FR, EU"
+              placeholder="ex. FR, EU"
             />
           </Field>
         </EdgeFormModal>
@@ -4077,29 +4100,29 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={priceEntryOpen}
           onOpenChange={setPriceEntryOpen}
-          title="Add price entry"
+          title="Ajouter une entrée de prix"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!selectedBookId || !entryItemId || !entryAmount.trim()) {
               setFormError(
-                "Price book, commercial item and decimal amount are required.",
+                "La grille tarifaire, l’article commercial et le montant décimal sont obligatoires.",
               );
               return;
             }
             addEntry.mutate();
           }}
           submitting={addEntry.isPending}
-          submitLabel="Add entry"
+          submitLabel="Ajouter une entrée"
           error={formError}
           testId="price-entry-form"
         >
-          <Field label="Price book" required>
+          <Field label="Grille tarifaire" required>
             <Select
               value={selectedBookId}
               onChange={(e) => setSelectedBookId(e.target.value)}
               required
             >
-              <option value="">Select price book</option>
+              <option value="">Sélectionner une grille tarifaire</option>
               {(booksQuery.data ?? []).map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.code} ({b.currency})
@@ -4107,7 +4130,7 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Item type" required>
+          <Field label="Type d’article" required>
             <Select
               value={entryItemType}
               onChange={(e) => {
@@ -4124,13 +4147,13 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Commercial item" required>
+          <Field label="Article commercial" required>
             <Select
               value={entryItemId}
               onChange={(e) => setEntryItemId(e.target.value)}
               required
             >
-              <option value="">Select item</option>
+              <option value="">Sélectionner un article</option>
               {(entryItemType === "PLAN"
                 ? (plansQuery.data ?? [])
                 : entryItemType === "PACKAGE"
@@ -4143,22 +4166,22 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Amount" required>
+          <Field label="Montant" required>
             <Input
               value={entryAmount}
               onChange={(e) => setEntryAmount(e.target.value)}
               required
-              placeholder="Decimal string"
+              placeholder="Chaîne décimale"
             />
           </Field>
-          <Field label="Currency">
+          <Field label="Devise">
             <Input
               value={entryCurrency}
               onChange={(e) => setEntryCurrency(e.target.value)}
               maxLength={3}
             />
           </Field>
-          <Field label="Billing frequency">
+          <Field label="Fréquence de facturation">
             <Select
               value={entryBillingFrequency}
               onChange={(e) => setEntryBillingFrequency(e.target.value)}
@@ -4170,7 +4193,7 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Price source">
+          <Field label="Source de prix">
             <Select
               value={entryPriceSource}
               onChange={(e) =>
@@ -4181,16 +4204,15 @@ function EdgeCommercialStudio() {
                     | "NEEDS_RESEARCH",
                 )
               }
-              aria-label="Price source"
+              aria-label="Source de prix"
             >
-              <option value="NEEDS_RESEARCH">NEEDS_RESEARCH (default)</option>
+              <option value="NEEDS_RESEARCH">NEEDS_RESEARCH (par défaut)</option>
               <option value="ESTIMATED">ESTIMATED</option>
               <option value="MEASURED">MEASURED</option>
             </Select>
           </Field>
           <p className="type-xs text-[var(--text-muted)]">
-            NEEDS_RESEARCH keeps the price book non-publishable until prices
-            are researched (gate G11).
+            NEEDS_RESEARCH rend la grille tarifaire non publiable tant que les prix ne sont pas étudiés (étape G11).
           </p>
         </EdgeFormModal>
       </EdgePermissionGate>
@@ -4198,24 +4220,24 @@ function EdgeCommercialStudio() {
       <EdgeFormModal
         open={pricingPreviewOpen}
         onOpenChange={setPricingPreviewOpen}
-        title="Pricing preview"
+        title="Aperçu de la tarification"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           previewPrice.mutate();
         }}
         submitting={previewPrice.isPending}
-        submitLabel="Preview"
+        submitLabel="Aperçu"
         error={formError}
         testId="pricing-preview-form"
       >
-        <Field label="Base amount" required>
+        <Field label="Montant de base" required>
           <Input
             value={previewAmount}
             onChange={(e) => setPreviewAmount(e.target.value)}
             required
           />
         </Field>
-        <Field label="Currency" required>
+        <Field label="Devise" required>
           <Input
             value={previewCurrency}
             onChange={(e) => setPreviewCurrency(e.target.value)}
@@ -4223,14 +4245,14 @@ function EdgeCommercialStudio() {
             maxLength={3}
           />
         </Field>
-        <Field label="Quantity" required>
+        <Field label="Quantité" required>
           <Input
             value={previewQty}
             onChange={(e) => setPreviewQty(e.target.value)}
             required
           />
         </Field>
-        <Field label="Model type">
+        <Field label="Type de modèle">
           <Select
             value={previewModel}
             onChange={(e) => setPreviewModel(e.target.value)}
@@ -4244,7 +4266,7 @@ function EdgeCommercialStudio() {
         </Field>
         {previewResult ? (
           <p className="type-sm text-[var(--text-primary)]">
-            Result: {previewResult}
+            Résultat : {previewResult}
           </p>
         ) : null}
       </EdgeFormModal>
@@ -4253,13 +4275,13 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={discountPolicyOpen}
           onOpenChange={setDiscountPolicyOpen}
-          title="Discount policies"
+          title="Politiques de remise"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createDiscountPolicy.mutate();
           }}
           submitting={createDiscountPolicy.isPending}
-          submitLabel="Create discount policy"
+          submitLabel="Créer une politique de remise"
           error={formError}
           testId="discount-policy-form"
         >
@@ -4270,14 +4292,14 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={discountName}
               onChange={(e) => setDiscountName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Discount type" required>
+          <Field label="Type de remise" required>
             <Select
               value={discountType}
               onChange={(e) => setDiscountType(e.target.value)}
@@ -4289,21 +4311,21 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Max percentage" hint="Decimal string, e.g. 15">
+          <Field label="Pourcentage maximum" hint="Chaîne décimale, ex. 15">
             <Input
               value={discountMaxPercentage}
               onChange={(e) => setDiscountMaxPercentage(e.target.value)}
             />
           </Field>
-          <Field label="Max amount" hint="Decimal string">
+          <Field label="Montant maximum" hint="Chaîne décimale">
             <Input
               value={discountMaxAmount}
               onChange={(e) => setDiscountMaxAmount(e.target.value)}
             />
           </Field>
           <Field
-            label="Approval matrix"
-            hint='Optional JSON array, e.g. [{"maxPercent":10,"actorTier":"AE"}]'
+            label="Matrice d’approbation"
+            hint='Tableau JSON facultatif, ex. [{"maxPercent":10,"actorTier":"AE"}]'
           >
             <Textarea
               value={discountApprovalMatrixJson}
@@ -4319,31 +4341,31 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={pricingModelOpen}
           onOpenChange={setPricingModelOpen}
-          title="Create pricing model"
+          title="Créer un modèle de tarification"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createPricingModel.mutate();
           }}
           submitting={createPricingModel.isPending}
-          submitLabel="Create pricing model"
+          submitLabel="Créer un modèle de tarification"
           error={formError}
           testId="pricing-model-form"
         >
-          <Field label="Model code" required>
+          <Field label="Code du modèle" required>
             <Input
               value={pricingModelCode}
               onChange={(e) => setPricingModelCode(e.target.value)}
               required
             />
           </Field>
-          <Field label="Model name" required>
+          <Field label="Nom du modèle" required>
             <Input
               value={pricingModelName}
               onChange={(e) => setPricingModelName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Model type">
+          <Field label="Type de modèle">
             <Select
               value={pricingModelType}
               onChange={(e) => setPricingModelType(e.target.value)}
@@ -4355,19 +4377,19 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Currency">
+          <Field label="Devise">
             <Input
               value={pricingModelCurrency}
               onChange={(e) => setPricingModelCurrency(e.target.value)}
               maxLength={3}
             />
           </Field>
-          <Field label="Pricing unit">
+          <Field label="Unité de tarification">
             <Select
               value={pricingModelUnitId}
               onChange={(e) => setPricingModelUnitId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {(pricingUnitsQuery.data ?? []).map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.code} — {u.name}
@@ -4376,8 +4398,8 @@ function EdgeCommercialStudio() {
             </Select>
           </Field>
           <Field
-            label="Components"
-            hint='Optional JSON object, e.g. {"baseFee":100,"includedUnits":10}'
+            label="Composants"
+            hint='Objet JSON facultatif, ex. {"baseFee":100,"includedUnits":10}'
           >
             <Textarea
               value={pricingModelComponentsJson}
@@ -4393,24 +4415,24 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={usageMetricOpen}
           onOpenChange={setUsageMetricOpen}
-          title="Create usage metric"
+          title="Créer une métrique d’usage"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createUsageMetric.mutate();
           }}
           submitting={createUsageMetric.isPending}
-          submitLabel="Create usage metric"
+          submitLabel="Créer une métrique d’usage"
           error={formError}
           testId="usage-metric-form"
         >
-          <Field label="Metric code" required>
+          <Field label="Code de la métrique" required>
             <Input
               value={usageMetricCode}
               onChange={(e) => setUsageMetricCode(e.target.value)}
               required
             />
           </Field>
-          <Field label="Metric name" required>
+          <Field label="Nom de la métrique" required>
             <Input
               value={usageMetricName}
               onChange={(e) => setUsageMetricName(e.target.value)}
@@ -4424,19 +4446,19 @@ function EdgeCommercialStudio() {
               rows={2}
             />
           </Field>
-          <Field label="Source event">
+          <Field label="Événement source">
             <Input
               value={usageMetricSourceEvent}
               onChange={(e) => setUsageMetricSourceEvent(e.target.value)}
-              placeholder="e.g. api.request.completed"
+              placeholder="ex. api.request.completed"
             />
           </Field>
-          <Field label="Pricing unit">
+          <Field label="Unité de tarification">
             <Select
               value={usageMetricPricingUnitId}
               onChange={(e) => setUsageMetricPricingUnitId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {(pricingUnitsQuery.data ?? []).map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.code} — {u.name}
@@ -4444,12 +4466,12 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Aggregation window">
+          <Field label="Fenêtre d’agrégation">
             <Select
               value={usageMetricAggregationWindow}
               onChange={(e) => setUsageMetricAggregationWindow(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {AGGREGATION_WINDOWS.map((w) => (
                 <option key={w} value={w}>
                   {w}
@@ -4457,12 +4479,12 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Aggregation method">
+          <Field label="Méthode d’agrégation">
             <Select
               value={usageMetricAggregationMethod}
               onChange={(e) => setUsageMetricAggregationMethod(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {AGGREGATION_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -4470,12 +4492,12 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Deduplication">
+          <Field label="Dédoublonnage">
             <Checkbox
               checked={usageMetricDedupRequired}
               onChange={(e) => setUsageMetricDedupRequired(e.target.checked)}
             >
-              Deduplication required
+              Dédoublonnage requis
             </Checkbox>
           </Field>
         </EdgeFormModal>
@@ -4485,13 +4507,13 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={pricingUnitOpen}
           onOpenChange={setPricingUnitOpen}
-          title="Create pricing unit"
+          title="Créer une unité de tarification"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createPricingUnit.mutate();
           }}
           submitting={createPricingUnit.isPending}
-          submitLabel="Create pricing unit"
+          submitLabel="Créer une unité de tarification"
           error={formError}
           testId="pricing-unit-form"
         >
@@ -4502,7 +4524,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={pricingUnitName}
               onChange={(e) => setPricingUnitName(e.target.value)}
@@ -4516,11 +4538,11 @@ function EdgeCommercialStudio() {
               rows={2}
             />
           </Field>
-          <Field label="Unit category">
+          <Field label="Catégorie d’unité">
             <Input
               value={pricingUnitCategory}
               onChange={(e) => setPricingUnitCategory(e.target.value)}
-              placeholder="e.g. USER, LOCATION, TRANSACTION"
+              placeholder="ex. USER, LOCATION, TRANSACTION"
             />
           </Field>
         </EdgeFormModal>
@@ -4530,19 +4552,19 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={valuePropOpen}
           onOpenChange={setValuePropOpen}
-          title="Create value proposition"
+          title="Créer une proposition de valeur"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId.trim() || !scopeVerticalId) {
               setFormError(
-                "Select a vertical above.",
+                "Sélectionnez une verticale ci-dessus.",
               );
               return;
             }
             createValueProp.mutate();
           }}
           submitting={createValueProp.isPending}
-          submitLabel="Create value proposition"
+          submitLabel="Créer une proposition de valeur"
           error={formError}
           testId="value-prop-form"
         >
@@ -4553,7 +4575,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={vpName}
               onChange={(e) => setVpName(e.target.value)}
@@ -4561,27 +4583,27 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <p className="type-sm text-[var(--text-secondary)]">
-            Vertical scope:{" "}
+            Périmètre de la verticale :{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {selectedProduct
                 ? `${selectedProduct.code} — ${selectedProduct.name}`
-                : scopeVerticalLabel ?? "select a vertical above"}
+                : scopeVerticalLabel ?? "sélectionnez une verticale ci-dessus"}
             </span>
           </p>
-          <Field label="Target audience">
+          <Field label="Public cible">
             <Input
               value={vpTargetAudience}
               onChange={(e) => setVpTargetAudience(e.target.value)}
             />
           </Field>
-          <Field label="Customer problem">
+          <Field label="Problème du client">
             <Textarea
               value={vpCustomerProblem}
               onChange={(e) => setVpCustomerProblem(e.target.value)}
               rows={2}
             />
           </Field>
-          <Field label="Proposed solution">
+          <Field label="Solution proposée">
             <Textarea
               value={vpProposedSolution}
               onChange={(e) => setVpProposedSolution(e.target.value)}
@@ -4589,8 +4611,8 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <Field
-            label="Expected outcome"
-            hint="Quantitative % claims require evidence on the API"
+            label="Résultat attendu"
+            hint="Les affirmations en % exigent des preuves côté API"
           >
             <Textarea
               value={vpExpectedOutcome}
@@ -4598,21 +4620,21 @@ function EdgeCommercialStudio() {
               rows={2}
             />
           </Field>
-          <Field label="Differentiation">
+          <Field label="Différenciation">
             <Textarea
               value={vpDifferentiation}
               onChange={(e) => setVpDifferentiation(e.target.value)}
               rows={2}
             />
           </Field>
-          <Field label="Positioning statement">
+          <Field label="Énoncé de positionnement">
             <Textarea
               value={vpPositioning}
               onChange={(e) => setVpPositioning(e.target.value)}
               rows={2}
             />
           </Field>
-          <Field label="Limitations">
+          <Field label="Limites">
             <Textarea
               value={vpLimitations}
               onChange={(e) => setVpLimitations(e.target.value)}
@@ -4626,13 +4648,13 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={eligibilityOpen}
           onOpenChange={setEligibilityOpen}
-          title="Create eligibility policy"
+          title="Créer une politique d’éligibilité"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createEligibility.mutate();
           }}
           submitting={createEligibility.isPending}
-          submitLabel="Create eligibility policy"
+          submitLabel="Créer une politique d’éligibilité"
           error={formError}
           testId="eligibility-policy-form"
         >
@@ -4643,14 +4665,14 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={eligName}
               onChange={(e) => setEligName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Offer type">
+          <Field label="Type d’offre">
             <Select
               value={eligOfferType}
               onChange={(e) => setEligOfferType(e.target.value)}
@@ -4662,16 +4684,16 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Offer ID" hint="Optional UUID of the target offer">
+          <Field label="ID de l’offre" hint="UUID facultatif de l’offre cible">
             <Input
               value={eligOfferId}
               onChange={(e) => setEligOfferId(e.target.value)}
-              placeholder="Optional"
+              placeholder="Facultatif"
             />
           </Field>
           <Field
-            label="Rules"
-            hint='JSON object, e.g. {"allowedGeographicScopes":["EU"]}'
+            label="Règles"
+            hint='Objet JSON, ex. {"allowedGeographicScopes":["EU"]}'
           >
             <Textarea
               value={eligRulesJson}
@@ -4686,17 +4708,17 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={enterpriseOpen}
           onOpenChange={setEnterpriseOpen}
-          title="Create enterprise template"
+          title="Créer un modèle entreprise"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!productId) {
-              setFormError("Select a vertical above.");
+              setFormError("Sélectionnez une verticale ci-dessus.");
               return;
             }
             createEnterprise.mutate();
           }}
           submitting={createEnterprise.isPending}
-          submitLabel="Create enterprise template"
+          submitLabel="Créer un modèle entreprise"
           error={formError}
           testId="enterprise-template-form"
         >
@@ -4707,7 +4729,7 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={entName}
               onChange={(e) => setEntName(e.target.value)}
@@ -4721,7 +4743,7 @@ function EdgeCommercialStudio() {
               rows={3}
             />
           </Field>
-          <Field label="Deployment mode" required>
+          <Field label="Mode de déploiement" required>
             <Select
               value={entDeploymentMode}
               onChange={(e) => setEntDeploymentMode(e.target.value)}
@@ -4733,12 +4755,12 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Solution package">
+          <Field label="Pack de solutions">
             <Select
               value={entPackageId}
               onChange={(e) => setEntPackageId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {(packagesQuery.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code} — {p.name}
@@ -4746,12 +4768,12 @@ function EdgeCommercialStudio() {
               ))}
             </Select>
           </Field>
-          <Field label="Base plan">
+          <Field label="Plan de base">
             <Select
               value={entBasePlanId}
               onChange={(e) => setEntBasePlanId(e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">Aucun</option>
               {(plansQuery.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code} — {p.name}
@@ -4760,8 +4782,8 @@ function EdgeCommercialStudio() {
             </Select>
           </Field>
           <Field
-            label="Support profile"
-            hint='JSON object, e.g. {"tier":"PREMIUM"}'
+            label="Profil de support"
+            hint='Objet JSON, ex. {"tier":"PREMIUM"}'
           >
             <Textarea
               value={entSupportProfile}
@@ -4771,8 +4793,8 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <Field
-            label="SLA profile"
-            hint='JSON object, e.g. {"uptime":"99.9"}'
+            label="Profil de SLA"
+            hint='Objet JSON, ex. {"uptime":"99.9"}'
           >
             <Textarea
               value={entSlaProfile}
@@ -4781,25 +4803,25 @@ function EdgeCommercialStudio() {
               placeholder="{}"
             />
           </Field>
-          <Field label="Approval level required">
+          <Field label="Niveau d’approbation requis">
             <Input
               value={entApprovalLevel}
               onChange={(e) => setEntApprovalLevel(e.target.value)}
-              placeholder="e.g. DIRECTOR"
+              placeholder="ex. DIRECTOR"
             />
           </Field>
-          <Field label="Negotiable terms" hint="Comma-separated">
+          <Field label="Conditions négociables" hint="Séparés par des virgules">
             <Input
               value={entNegotiableTerms}
               onChange={(e) => setEntNegotiableTerms(e.target.value)}
-              placeholder="payment terms, volume discount"
+              placeholder="conditions de paiement, remise sur volume"
             />
           </Field>
-          <Field label="Non-negotiable terms" hint="Comma-separated">
+          <Field label="Conditions non négociables" hint="Séparés par des virgules">
             <Input
               value={entNonNegotiableTerms}
               onChange={(e) => setEntNonNegotiableTerms(e.target.value)}
-              placeholder="data residency, audit rights"
+              placeholder="résidence des données, droits d’audit"
             />
           </Field>
         </EdgeFormModal>
@@ -4809,17 +4831,17 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={personaOpen}
           onOpenChange={setPersonaOpen}
-          title="Create persona"
+          title="Créer un persona"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!personaRoleLabel.trim()) {
-              setFormError("Role label is required.");
+              setFormError("Le libellé du rôle est obligatoire.");
               return;
             }
             createPersona.mutate();
           }}
           submitting={createPersona.isPending}
-          submitLabel="Create persona"
+          submitLabel="Créer un persona"
           error={formError}
           testId="persona-form"
         >
@@ -4830,29 +4852,29 @@ function EdgeCommercialStudio() {
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={personaName}
               onChange={(e) => setPersonaName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Role label" required>
+          <Field label="Libellé du rôle" required>
             <Input
               value={personaRoleLabel}
               onChange={(e) => setPersonaRoleLabel(e.target.value)}
               required
-              placeholder="e.g. Pharmacy Owner"
+              placeholder="ex. Titulaire de pharmacie"
             />
           </Field>
-          <Field label="Influence level">
+          <Field label="Niveau d’influence">
             <Input
               value={personaInfluence}
               onChange={(e) => setPersonaInfluence(e.target.value)}
               placeholder="HIGH | MEDIUM | LOW"
             />
           </Field>
-          <Field label="Decision authority">
+          <Field label="Pouvoir de décision">
             <Input
               value={personaAuthority}
               onChange={(e) => setPersonaAuthority(e.target.value)}
@@ -4860,8 +4882,8 @@ function EdgeCommercialStudio() {
             />
           </Field>
           <Field
-            label="Attributes"
-            hint='Optional JSON object, e.g. {"painPoints":["inventory"]}'
+            label="Attributs"
+            hint='Objet JSON facultatif, ex. {"painPoints":["inventory"]}'
           >
             <Textarea
               value={personaAttributesJson}
@@ -4877,46 +4899,46 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={buyingCommitteeOpen}
           onOpenChange={setBuyingCommitteeOpen}
-          title="Create buying committee"
+          title="Créer un comité d’achat"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createBuyingCommittee.mutate();
           }}
           submitting={createBuyingCommittee.isPending}
-          submitLabel="Create buying committee"
+          submitLabel="Créer un comité d’achat"
           error={formError}
           testId="buying-committee-form"
         >
-          <Field label="Committee code" required>
+          <Field label="Code du comité" required>
             <Input
               value={committeeCode}
               onChange={(e) => setCommitteeCode(e.target.value)}
               required
             />
           </Field>
-          <Field label="Committee name" required>
+          <Field label="Nom du comité" required>
             <Input
               value={committeeName}
               onChange={(e) => setCommitteeName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Roles" hint="Comma-separated role labels">
+          <Field label="Rôles" hint="Libellés de rôles séparés par des virgules">
             <Input
               value={committeeRoles}
               onChange={(e) => setCommitteeRoles(e.target.value)}
-              placeholder="Buyer, Champion, Economic buyer"
+              placeholder="Acheteur, Champion, Décideur économique"
             />
           </Field>
           {(Array.isArray(segmentsQuery.data) &&
             segmentsQuery.data.length > 0) ||
           segmentsVerticalId ? (
-            <Field label="Segment" hint="Optional market segment">
+            <Field label="Segment" hint="Segment de marché facultatif">
               <Select
                 value={committeeSegmentId}
                 onChange={(e) => setCommitteeSegmentId(e.target.value)}
               >
-                <option value="">None</option>
+                <option value="">Aucun</option>
                 {(Array.isArray(segmentsQuery.data)
                   ? segmentsQuery.data
                   : []
@@ -4935,35 +4957,35 @@ function EdgeCommercialStudio() {
         <EdgeFormModal
           open={decisionJourneyOpen}
           onOpenChange={setDecisionJourneyOpen}
-          title="Create decision journey"
+          title="Créer un parcours de décision"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             createDecisionJourney.mutate();
           }}
           submitting={createDecisionJourney.isPending}
-          submitLabel="Create decision journey"
+          submitLabel="Créer un parcours de décision"
           error={formError}
           testId="decision-journey-form"
         >
-          <Field label="Journey code" required>
+          <Field label="Code du parcours" required>
             <Input
               value={journeyCode}
               onChange={(e) => setJourneyCode(e.target.value)}
               required
             />
           </Field>
-          <Field label="Journey name" required>
+          <Field label="Nom du parcours" required>
             <Input
               value={journeyName}
               onChange={(e) => setJourneyName(e.target.value)}
               required
             />
           </Field>
-          <Field label="Stages" hint="Comma-separated stage names">
+          <Field label="Étapes" hint="Noms d’étapes séparés par des virgules">
             <Input
               value={journeyStages}
               onChange={(e) => setJourneyStages(e.target.value)}
-              placeholder="Awareness, Evaluation, Decision"
+              placeholder="Découverte, Évaluation, Décision"
             />
           </Field>
         </EdgeFormModal>
@@ -4972,17 +4994,17 @@ function EdgeCommercialStudio() {
       <EdgeFormModal
         open={manualConfigureOpen}
         onOpenChange={setManualConfigureOpen}
-        title="Manual configure"
+        title="Configuration manuelle"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           if (!productId || !configPlanId) {
-            setFormError("Select a vertical and plan.");
+            setFormError("Sélectionnez une verticale et un plan.");
             return;
           }
           configureOffer.mutate();
         }}
         submitting={configureOffer.isPending}
-        submitLabel="Evaluate configuration"
+        submitLabel="Évaluer la configuration"
         error={formError}
         testId="manual-configure-form"
       >
@@ -5008,7 +5030,7 @@ function EdgeCommercialStudio() {
             onChange={(e) => setConfigPlanId(e.target.value)}
             required
           >
-            <option value="">Select plan</option>
+            <option value="">Sélectionner un plan</option>
             {(plansQuery.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.code} — {p.name}
@@ -5016,12 +5038,12 @@ function EdgeCommercialStudio() {
             ))}
           </Select>
         </Field>
-        <Field label="Package">
+        <Field label="Pack">
           <Select
             value={configPackageId}
             onChange={(e) => setConfigPackageId(e.target.value)}
           >
-            <option value="">None</option>
+            <option value="">Aucun</option>
             {(packagesQuery.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.code} — {p.name}
@@ -5029,11 +5051,11 @@ function EdgeCommercialStudio() {
             ))}
           </Select>
         </Field>
-        <Field label="Add-ons" hint="Select zero or more add-ons">
+        <Field label="Modules complémentaires" hint="Sélectionnez zéro ou plusieurs modules complémentaires">
           <div className="flex max-h-40 flex-col gap-[var(--space-2)] overflow-y-auto rounded-lg border border-[var(--border)] p-[var(--space-3)]">
             {(addonsQuery.data ?? []).length === 0 ? (
               <p className="type-xs text-[var(--text-muted)]">
-                No add-ons for this vertical.
+                Aucun module complémentaire pour cette verticale.
               </p>
             ) : (
               (addonsQuery.data ?? []).map((addon) => (
@@ -5056,18 +5078,18 @@ function EdgeCommercialStudio() {
             )}
           </div>
         </Field>
-        <Field label="Geographic scope">
+        <Field label="Périmètre géographique">
           <Input
             value={configGeographicScope}
             onChange={(e) => setConfigGeographicScope(e.target.value)}
           />
         </Field>
-        <Field label="Deployment mode">
+        <Field label="Mode de déploiement">
           <Select
             value={configDeploymentMode}
             onChange={(e) => setConfigDeploymentMode(e.target.value)}
           >
-            <option value="">Unspecified</option>
+            <option value="">Non précisé</option>
             {DEPLOYMENT_MODES.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -5083,22 +5105,22 @@ function EdgeCommercialStudio() {
       <EdgeFormModal
         open={offerWizardOpen}
         onOpenChange={setOfferWizardOpen}
-        title="Guided offer wizard"
+        title="Assistant d’offre guidé"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           runOfferWizard.mutate();
         }}
         submitting={runOfferWizard.isPending}
-        submitLabel="Run wizard"
+        submitLabel="Lancer l’assistant"
         error={formError}
         testId="offer-wizard-form"
         steps={[
           {
             id: "scope",
-            label: "Scope",
+            label: "Périmètre",
             content: (
               <>
-                <Field label="Vertical code" required>
+                <Field label="Code de la verticale" required>
                   <Select
                     value={wizardProductCode}
                     onChange={(e) =>
@@ -5121,7 +5143,7 @@ function EdgeCommercialStudio() {
                     onChange={(e) => setWizardSites(e.target.value)}
                   />
                 </Field>
-                <Field label="Users">
+                <Field label="Utilisateurs">
                   <Input
                     type="number"
                     min={0}
@@ -5134,12 +5156,12 @@ function EdgeCommercialStudio() {
           },
           {
             id: "recommendation",
-            label: "Needs & mode",
+            label: "Besoins et mode",
             content: (
               <>
                 <Field
-                  label="Needs"
-                  hint="Comma-separated, e.g. delivery, analytics"
+                  label="Besoins"
+                  hint="Séparés par des virgules, ex. livraison, analytique"
                 >
                   <Input
                     value={wizardNeeds}

@@ -11,16 +11,16 @@ export default function EdgeTenantDetailPage() {
 
   return (
     <div className="space-y-[var(--space-4)]" data-testid="edge-tenant-detail-page">
-      <EdgeContextModeBanner domainLabel="Tenant detail" />
+      <EdgeContextModeBanner domainLabel="Détail du locataire" />
       <div className="flex flex-col gap-2">
         <Link
           href="/edge/tenants"
           className="type-sm text-[var(--primary)] hover:underline"
         >
-          ← Tenant Management
+          ← Gestion des locataires
         </Link>
         <h1 className="type-xl font-semibold text-[var(--text-primary)]">
-          Tenant detail
+          Détail du locataire
         </h1>
         <p className="type-sm text-[var(--text-secondary)]">
           Vue 360° du tenant — fraîcheur UNKNOWN/STALE affichée telle quelle.
@@ -29,7 +29,7 @@ export default function EdgeTenantDetailPage() {
       {id ? (
         <EdgeTenantDetailModule tenantId={id} />
       ) : (
-        <p className="type-sm text-[var(--text-muted)]">Missing tenant id.</p>
+        <p className="type-sm text-[var(--text-muted)]">ID du locataire manquant.</p>
       )}
     </div>
   );

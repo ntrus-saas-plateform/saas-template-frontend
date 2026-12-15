@@ -7,7 +7,7 @@ import { fieldControlClass } from "@/components/ui/field-control";
 import { AnchoredPopover } from "@/components/ui/anchored-popover";
 import { usePreferences } from "@/providers/preferences-provider";
 
-const WEEKDAYS_MON = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS_MON = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const WEEKDAYS_MON_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 function parseIso(value: string): Date | null {
@@ -134,7 +134,7 @@ export function DateField({
       }).format(selected)
     : fr
       ? "Choisir une date"
-      : "Pick a date";
+      : "Choisir une date";
 
   const shiftMonth = (delta: number) => {
     const d = new Date(cursor.year, cursor.month + delta, 1);
@@ -178,7 +178,7 @@ export function DateField({
           <span
             role="button"
             tabIndex={-1}
-            aria-label={fr ? "Effacer la date" : "Clear date"}
+            aria-label={fr ? "Effacer la date" : "Effacer la date"}
             className="rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
             onClick={(e) => {
               e.preventDefault();
@@ -200,7 +200,7 @@ export function DateField({
           <button
             type="button"
             className="flex size-8 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
-            aria-label={fr ? "Mois précédent" : "Previous month"}
+            aria-label={fr ? "Mois précédent" : "Mois précédent"}
             onClick={() => shiftMonth(-1)}
           >
             <ChevronLeft className="size-4" aria-hidden />
@@ -211,7 +211,7 @@ export function DateField({
           <button
             type="button"
             className="flex size-8 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
-            aria-label={fr ? "Mois suivant" : "Next month"}
+            aria-label={fr ? "Mois suivant" : "Mois suivant"}
             onClick={() => shiftMonth(1)}
           >
             <ChevronRight className="size-4" aria-hidden />
@@ -262,7 +262,7 @@ export function DateField({
             className="type-xs font-semibold text-[var(--primary)] hover:underline"
             onClick={() => pick(toIso(today))}
           >
-            {fr ? "Aujourd'hui" : "Today"}
+            {fr ? "Aujourd’hui" : "Aujourd’hui"}
           </button>
           <button
             type="button"
@@ -272,7 +272,7 @@ export function DateField({
               close("pick");
             }}
           >
-            {fr ? "Effacer" : "Clear"}
+            {fr ? "Effacer" : "Effacer"}
           </button>
         </div>
       </AnchoredPopover>

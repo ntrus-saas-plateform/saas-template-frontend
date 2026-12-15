@@ -5,7 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-[var(--space-2)] whitespace-nowrap rounded-[var(--radius-sm)] type-sm font-semibold transition-[background-color,opacity,box-shadow] duration-[var(--transition-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-sm)] [&_svg]:shrink-0",
+  "inline-flex cursor-pointer items-center justify-center gap-[var(--space-2)] whitespace-nowrap rounded-[var(--radius-sm)] type-sm font-semibold transition-[background-color,border-color,opacity,box-shadow] duration-[var(--transition-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-sm)] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -14,7 +14,7 @@ const buttonVariants = cva(
         primary:
           "bg-[var(--primary)] text-[var(--on-primary)] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)]",
         secondary:
-          "bg-[var(--secondary)] text-[var(--on-secondary)] hover:opacity-90 active:opacity-[0.82]",
+          "border border-[var(--border-strong)] bg-[var(--surface-muted)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] hover:border-[color-mix(in_oklab,var(--primary)_40%,var(--border-strong))] active:opacity-90",
         outline:
           "border border-[var(--border-strong)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-muted)] active:opacity-90",
         ghost:
@@ -61,7 +61,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       loading = false,
-      loadingLabel = "Loading…",
+      loadingLabel = "Chargement…",
       children,
       disabled,
       ...props
@@ -99,6 +99,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     );
   },
 );
-Button.displayName = "Button";
+Button.displayName = "Bouton";
 
 export { buttonVariants };

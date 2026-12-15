@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeExperienceModule } from "@/components/edge/experience/edge-experience-module";
 
 export const metadata: Metadata = {
-  title: "Vertical Experience | Edge Console",
+  title: "Expérience de la verticale | Console Edge",
   description:
-    "Profils d'expérience, applications, assignations tenant et domaines (P7.9)",
+    "Profils d’expérience, applications, affectations aux locataires et domaines",
 };
 
 /**
@@ -17,7 +17,7 @@ export default function EdgeExperiencePage() {
   return (
     <div className="space-y-6 p-6" data-testid="edge-experience-page">
       <div>
-        <h1 className="text-2xl font-semibold">Vertical Experience</h1>
+        <h1 className="text-2xl font-semibold">Expérience de la verticale</h1>
         <p className="text-sm text-muted-foreground">
           Profils et applications versionnés, assignation tenant, binding de
           domaines et provisionnement via workflows P7.4 — aucune expansion de

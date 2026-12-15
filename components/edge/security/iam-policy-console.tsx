@@ -42,7 +42,7 @@ const baselinePolicyJson = JSON.stringify(
 function message(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 export function IamPolicyConsole() {
@@ -53,7 +53,7 @@ export function IamPolicyConsole() {
     hasEdgePermission(permissions, "security:policies:read");
   const queryClient = useQueryClient();
   const code = "EDGE_SECURITY_BASELINE";
-  const [name, setName] = useState("Edge security baseline");
+  const [name, setName] = useState("Socle de sécurité Edge");
   const [description, setDescription] = useState("");
   const [policyJson, setPolicyJson] = useState(baselinePolicyJson);
   const [effectiveAt, setEffectiveAt] = useState("");
@@ -74,22 +74,22 @@ export function IamPolicyConsole() {
     mutationFn: async () => {
       const normalizedCode = code.trim().toUpperCase();
       if (normalizedCode !== "EDGE_SECURITY_BASELINE") {
-        throw new Error("Only the governed Edge security baseline is supported.");
+        throw new Error("Seul le socle de sécurité Edge gouverné est pris en charge.");
       }
-      if (!name.trim()) throw new Error("Policy name is required.");
+      if (!name.trim()) throw new Error("Le nom de la politique est obligatoire.");
       let parsed: unknown;
       try {
         parsed = JSON.parse(policyJson);
       } catch {
-        throw new Error("Policy document must be valid JSON.");
+        throw new Error("Le document de politique doit être un JSON valide.");
       }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new Error("Policy document must be a JSON object.");
+        throw new Error("Le document de politique doit être un objet JSON.");
       }
       const policyData = parsed as Record<string, unknown>;
       const effective = effectiveAt ? new Date(effectiveAt) : null;
       if (effective && !Number.isFinite(effective.getTime())) {
-        throw new Error("Effective date is invalid.");
+        throw new Error("La date d’effet n’est pas valide.");
       }
       return edgeApi.upsertIamPolicy({
         code: normalizedCode,
@@ -104,7 +104,7 @@ export function IamPolicyConsole() {
       setPolicyJson(baselinePolicyJson);
       setEffectiveAt("");
       setError(null);
-      setNotice("Policy version saved as a draft.");
+      setNotice("Version de politique enregistrée comme brouillon.");
       await refresh();
     },
     onError: (reason) => {
@@ -116,7 +116,7 @@ export function IamPolicyConsole() {
     mutationFn: (id: string) => edgeApi.activateIamPolicy(id),
     onSuccess: async () => {
       setError(null);
-      setNotice("Policy version activated and enforced by Edge authentication.");
+      setNotice("Version de politique activée et appliquée par l’authentification Edge.");
       await refresh();
     },
     onError: (reason) => {
@@ -128,7 +128,7 @@ export function IamPolicyConsole() {
   if (!canRead) {
     return (
       <p className="type-sm text-[var(--text-secondary)]">
-        Reading IAM policy records requires security:policies:read.
+        La lecture des politiques IAM nécessite security:policies:read.
       </p>
     );
   }
@@ -138,21 +138,21 @@ export function IamPolicyConsole() {
       {notice ? <p role="status" className="type-sm text-[var(--success)]">{notice}</p> : null}
       {error ? <p role="alert" className="type-sm text-[var(--danger)]">{error}</p> : null}
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Policy registry version</h2>
+        <h2 className="type-md font-semibold">Version du registre de politiques</h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          The approved baseline is enforced by Edge authentication: MFA is mandatory, sessions are age-limited, privileged access requires approval, and policy activation requires a different approver.
+          Le socle approuvé est appliqué par l’authentification Edge : la MFA est obligatoire, la durée des sessions est limitée, les accès privilégiés exigent une approbation et l’activation d’une politique exige un autre approbateur.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Policy code</span>
+            <span className="type-xs text-[var(--text-muted)]">Code de la politique</span>
             <input className={fieldControlClass} value={code} readOnly aria-readonly="true" />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Name</span>
+            <span className="type-xs text-[var(--text-muted)]">Nom</span>
             <input className={fieldControlClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={160} />
           </label>
           <label className="space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Effective from (optional)</span>
+            <span className="type-xs text-[var(--text-muted)]">En vigueur à partir du (facultatif)</span>
             <input className={fieldControlClass} type="datetime-local" value={effectiveAt} onChange={(e) => setEffectiveAt(e.target.value)} />
           </label>
           <label className="space-y-1 sm:col-span-2">
@@ -160,22 +160,22 @@ export function IamPolicyConsole() {
             <textarea className={fieldControlClass} value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={1000} />
           </label>
           <label className="space-y-1 sm:col-span-2">
-            <span className="type-xs text-[var(--text-muted)]">Policy document (JSON object)</span>
+            <span className="type-xs text-[var(--text-muted)]">Document de politique (objet JSON)</span>
             <textarea className={`${fieldControlClass} font-mono`} value={policyJson} onChange={(e) => setPolicyJson(e.target.value)} rows={8} spellCheck={false} />
           </label>
           <EdgePermissionGate permission="iam:policies:manage">
             <Button disabled={!code.trim() || !name.trim() || createVersion.isPending} loading={createVersion.isPending} onClick={() => createVersion.mutate()}>
-              Save draft version
+              Enregistrer la version brouillon
             </Button>
           </EdgePermissionGate>
         </div>
       </section>
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-        <h2 className="type-md font-semibold">Policy versions and approvals</h2>
+        <h2 className="type-md font-semibold">Versions et approbations de politique</h2>
         {policiesQuery.isPending ? <EdgeLoadingState /> : null}
         {policiesQuery.isError ? <EdgeErrorState description={message(policiesQuery.error)} onRetry={() => void policiesQuery.refetch()} /> : null}
         {policiesQuery.isSuccess && policiesQuery.data.length === 0 ? (
-          <EdgeEmptyState title="No IAM policy records" description="Create a documented draft to begin controlled policy versioning." />
+          <EdgeEmptyState title="Aucune politique IAM" description="Créez un brouillon documenté pour démarrer le versionnage contrôlé de la politique." />
         ) : null}
         {policiesQuery.isSuccess && policiesQuery.data.length > 0 ? (
           <ul className="divide-y divide-[var(--border)]">
@@ -184,13 +184,13 @@ export function IamPolicyConsole() {
                 <div>
                   <p className="font-medium">{policy.name ?? policy.code ?? policy.id}</p>
                   <p className="font-mono text-[var(--text-muted)]">
-                    {policy.code ?? policy.id} · draft v{policy.current_version ?? "?"} · {policy.status ?? "UNKNOWN"}
-                    {policy.active_version ? ` · enforced v${policy.active_version}` : ""}
+                    {policy.code ?? policy.id} · brouillon v{policy.current_version ?? "?"} · {policy.status ?? "UNKNOWN"}
+                    {policy.active_version ? ` · appliquée v${policy.active_version}` : ""}
                   </p>
-                  <p className="text-[var(--text-secondary)]">{policy.description || "No description"}</p>
+                  <p className="text-[var(--text-secondary)]">{policy.description || "Aucune description"}</p>
                   <p className="text-[var(--text-muted)]">
-                    {policy.effective_at ? `Effective ${new Date(policy.effective_at).toLocaleString()}` : "No effective date"}
-                    {policy.created_by ? ` · created by ${policy.created_by}` : ""}
+                    {policy.effective_at ? `En vigueur ${new Date(policy.effective_at).toLocaleString()}` : "Aucune date d’effet"}
+                    {policy.created_by ? ` · créé par ${policy.created_by}` : ""}
                   </p>
                 </div>
                 {policy.status === "DRAFT" ? (
@@ -202,7 +202,7 @@ export function IamPolicyConsole() {
                       loading={activatePolicy.isPending}
                       onClick={() => activatePolicy.mutate(policy.id)}
                     >
-                      Activate (second approver)
+                      Activer (second approbateur)
                     </Button>
                   </EdgePermissionGate>
                 ) : null}

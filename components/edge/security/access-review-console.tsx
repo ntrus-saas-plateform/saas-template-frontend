@@ -15,6 +15,7 @@ import { fieldControlClass } from "@/components/ui/field-control";
 import { EdgePermissionGate } from "@/components/edge/permission-gate";
 import { hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
+import { AddAccessReviewItemButton } from "@/components/edge/security/iam-governance-actions";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -43,8 +44,8 @@ function assignments(value: unknown): ReviewedAssignment[] {
     return [
       {
         assignmentId: row.assignmentId,
-        roleCode: text(row.roleCode, "Unknown role"),
-        roleName: text(row.roleName, text(row.roleCode, "Unknown role")),
+        roleCode: text(row.roleCode, "Rôle inconnu"),
+        roleName: text(row.roleName, text(row.roleCode, "Rôle inconnu")),
         verticalId: typeof row.verticalId === "string" ? row.verticalId : null,
       },
     ];
@@ -54,7 +55,7 @@ function assignments(value: unknown): ReviewedAssignment[] {
 function errorMessage(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 export function AccessReviewConsole() {
@@ -118,7 +119,7 @@ export function AccessReviewConsole() {
   };
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!name.trim()) throw new Error("Campaign name is required.");
+      if (!name.trim()) throw new Error("Le nom de la campagne est obligatoire.");
       const dueAt = dueDate
         ? new Date(`${dueDate}T23:59:59`).toISOString()
         : undefined;
@@ -150,7 +151,7 @@ export function AccessReviewConsole() {
         input.decision !== "KEEP" &&
         (!reason || reason.length < 8)
       )
-        throw new Error("Enter a reason of at least 8 characters.");
+        throw new Error("Saisissez un motif d’au moins 8 caractères.");
       await edgeApi.decideIamAccessReviewItem(
         input.itemId,
         input.decision,
@@ -181,7 +182,7 @@ export function AccessReviewConsole() {
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires iam:access-reviews:read." />
+      <EdgeForbiddenState description="Nécessite iam:access-reviews:read." />
     );
   }
 
@@ -196,15 +197,14 @@ export function AccessReviewConsole() {
           }}
         >
           <div className="sm:col-span-2">
-            <h2 className="type-md font-semibold">Launch an access review</h2>
+            <h2 className="type-md font-semibold">Lancer une revue d’accès</h2>
             <p className="mt-1 type-sm text-[var(--text-secondary)]">
-              The campaign snapshots active Edge role assignments when it is
-              created. Decisions apply to those exact assignments.
+              La campagne capture les attributions de rôles Edge actives à sa création. Les décisions s’appliquent à ces attributions précises.
             </p>
           </div>
           <label className="space-y-1">
             <span className="type-xs text-[var(--text-muted)]">
-              Campaign name
+              Nom de la campagne
             </span>
             <input
               className={fieldControlClass}
@@ -216,7 +216,7 @@ export function AccessReviewConsole() {
           </label>
           <label className="space-y-1">
             <span className="type-xs text-[var(--text-muted)]">
-              Department scope (optional)
+              Périmètre de service (facultatif)
             </span>
             <input
               className={fieldControlClass}
@@ -227,24 +227,24 @@ export function AccessReviewConsole() {
           </label>
           <label className="space-y-1">
             <span className="type-xs text-[var(--text-muted)]">
-              Reviewer administrator ID (optional)
+              ID de l’administrateur réviseur (facultatif)
             </span>
             <input
               className={fieldControlClass}
               value={reviewerId}
               onChange={(event) => setReviewerId(event.target.value)}
-              placeholder="Leave empty for any authorized reviewer"
+              placeholder="Laissez vide pour tout réviseur autorisé"
             />
           </label>
           <label className="space-y-1">
             <span className="type-xs text-[var(--text-muted)]">
-              Certification due date (optional)
+              Date limite de certification (facultatif)
             </span>
             <DateField
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
               min={new Date().toISOString().slice(0, 10)}
-              aria-label="Certification due date"
+              aria-label="Date limite de certification"
             />
           </label>
           {createMutation.isError ? (
@@ -257,7 +257,7 @@ export function AccessReviewConsole() {
               type="submit"
               disabled={!name.trim() || createMutation.isPending}
             >
-              {createMutation.isPending ? "Creating…" : "Create campaign"}
+              {createMutation.isPending ? "Création…" : "Créer une campagne"}
             </Button>
           </div>
         </form>
@@ -266,9 +266,9 @@ export function AccessReviewConsole() {
       <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="type-md font-semibold">Access review campaigns</h2>
+            <h2 className="type-md font-semibold">Campagnes de revue d’accès</h2>
             <p className="type-sm text-[var(--text-secondary)]">
-              Review and certify the assignments included in each campaign.
+              Revoyez et certifiez les attributions incluses dans chaque campagne.
             </p>
           </div>
           {selectedCampaignId &&
@@ -283,7 +283,7 @@ export function AccessReviewConsole() {
                   completeMutation.mutate(selectedCampaignId)
                 }
               >
-                Complete campaign
+                Terminer la campagne
               </Button>
             </EdgePermissionGate>
           ) : null}
@@ -297,8 +297,8 @@ export function AccessReviewConsole() {
         ) : null}
         {campaignsQuery.isSuccess && campaigns.length === 0 ? (
           <EdgeEmptyState
-            title="No access review campaigns"
-            description="Launch a campaign to certify current administrator role assignments."
+            title="Aucune campagne de revue d’accès"
+            description="Lancez une campagne pour certifier les attributions de rôles actuelles des administrateurs."
           />
         ) : null}
         {campaigns.length ? (
@@ -320,8 +320,8 @@ export function AccessReviewConsole() {
                     </span>
                     <span className="text-[var(--text-secondary)]">
                       {text(row.status, "UNKNOWN")} ·{" "}
-                      {Number(row.item_count ?? 0)} accounts ·{" "}
-                      {Number(row.pending_count ?? 0)} pending
+                      {Number(row.item_count ?? 0)} comptes ·{" "}
+                      {Number(row.pending_count ?? 0)} en attente
                     </span>
                   </button>
                 </li>
@@ -338,14 +338,21 @@ export function AccessReviewConsole() {
 
       {selectedCampaignId ? (
         <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
+          <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="type-md font-semibold">
-              Assignments under review
+              Attributions en revue
             </h2>
             <p className="type-sm text-[var(--text-secondary)]">
-              REMOVE revokes the captured assignments; REDUCE keeps only the
-              assignments checked below. Decisions require a justification.
+              RETIRER révoque les attributions capturées ; RÉDUIRE ne conserve que les attributions cochées ci-dessous. Les décisions exigent une justification.
             </p>
+          </div>
+          {String(selectedCampaignData.status ?? "").toUpperCase() === "ACTIVE" ? (
+            <AddAccessReviewItemButton
+              campaignId={selectedCampaignId}
+              onAdded={() => void refreshReview()}
+            />
+          ) : null}
           </div>
           {itemsQuery.isPending ? <EdgeLoadingState /> : null}
           {itemsQuery.isError ? (
@@ -356,8 +363,8 @@ export function AccessReviewConsole() {
           ) : null}
           {itemsQuery.isSuccess && itemsQuery.data.length === 0 ? (
             <EdgeEmptyState
-              title="No review items"
-              description="This campaign contains no captured assignments."
+              title="Aucun élément à revoir"
+              description="Cette campagne ne contient aucune attribution capturée."
             />
           ) : null}
           {itemsQuery.data?.map((value, index) => {
@@ -377,7 +384,7 @@ export function AccessReviewConsole() {
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
                     <p className="font-medium">
-                      {text(row.display_name, "Administrator")}
+                      {text(row.display_name, "Administrateur")}
                     </p>
                     <p className="type-xs text-[var(--text-muted)]">
                       {text(row.email, text(row.administrator_id, itemId))}
@@ -396,7 +403,7 @@ export function AccessReviewConsole() {
                       {!decided ? (
                         <input
                           type="checkbox"
-                          aria-label={`Keep ${assignment.roleName}`}
+                          aria-label={`Conserver ${assignment.roleName}`}
                           checked={selectedAssignments.includes(
                             assignment.assignmentId,
                           )}
@@ -426,7 +433,7 @@ export function AccessReviewConsole() {
                           {assignment.roleCode}
                         </span>
                         {assignment.verticalId
-                          ? ` · vertical ${assignment.verticalId}`
+                          ? ` · verticale ${assignment.verticalId}`
                           : " · global"}
                       </span>
                     </li>
@@ -437,7 +444,7 @@ export function AccessReviewConsole() {
                     <textarea
                       className={fieldControlClass}
                       rows={2}
-                      placeholder="Justification for reducing or removing access"
+                      placeholder="Justification de la réduction ou du retrait d’accès"
                       value={reasons[itemId] ?? ""}
                       onChange={(event) =>
                         setReasons((current) => ({
@@ -464,7 +471,7 @@ export function AccessReviewConsole() {
                             })
                           }
                         >
-                          Keep access
+                          Conserver l’accès
                         </Button>
                         <Button
                           size="sm"
@@ -484,7 +491,7 @@ export function AccessReviewConsole() {
                             })
                           }
                         >
-                          Reduce
+                          Réduire
                         </Button>
                         <Button
                           size="sm"
@@ -500,7 +507,7 @@ export function AccessReviewConsole() {
                             })
                           }
                         >
-                          Remove access
+                          Retirer l’accès
                         </Button>
                       </EdgePermissionGate>
                     </div>

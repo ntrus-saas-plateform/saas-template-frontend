@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  BillingProfileHistory,
+  FxRatesPanel,
+  RevenuePoliciesPanel,
+  SettlementsPanel,
+} from "@/components/edge/billing/billing-governance-panels";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,37 +45,37 @@ type Tab =
 const TABS: { id: Tab; label: string; permission: string }[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Vue d’ensemble",
     permission: "platform:billing:reports:read",
   },
   {
     id: "accounts",
-    label: "Accounts",
+    label: "Comptes",
     permission: "platform:billing:accounts:read",
   },
   {
     id: "invoices",
-    label: "Invoices",
+    label: "Factures",
     permission: "platform:billing:invoices:read",
   },
   {
     id: "payments",
-    label: "Payments",
+    label: "Paiements",
     permission: "platform:billing:payments:read",
   },
   {
     id: "collections",
-    label: "Collections",
+    label: "Recouvrement",
     permission: "platform:billing:collections:manage",
   },
   {
     id: "reconciliation",
-    label: "Reconciliation",
+    label: "Rapprochement",
     permission: "platform:billing:reconciliation:execute",
   },
   {
     id: "reports",
-    label: "Reports",
+    label: "Rapports",
     permission: "platform:billing:reports:read",
   },
   {
@@ -85,14 +91,14 @@ const BILLING_STUDIO_GROUPS: {
   title: string;
   itemIds: Tab[];
 }[] = [
-  { title: "Overview", itemIds: ["overview", "reports"] },
-  { title: "Accounts", itemIds: ["accounts"] },
-  { title: "Invoices & payments", itemIds: ["invoices", "payments"] },
+  { title: "Vue d’ensemble", itemIds: ["overview", "reports"] },
+  { title: "Comptes", itemIds: ["accounts"] },
+  { title: "Factures et paiements", itemIds: ["invoices", "payments"] },
   {
-    title: "Collections & disputes",
+    title: "Recouvrement et litiges",
     itemIds: ["collections", "reconciliation"],
   },
-  { title: "Schedules & tax", itemIds: ["configuration"] },
+  { title: "Échéanciers et taxes", itemIds: ["configuration"] },
 ];
 
 function unwrap<T>(payload: unknown): T | undefined {
@@ -114,7 +120,7 @@ function asRows(payload: unknown): Record<string, unknown>[] {
 
 export default function EdgeBillingPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading billing studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace facturation…" />}>
       <EdgeBillingStudio />
     </Suspense>
   );
@@ -144,7 +150,7 @@ function EdgeBillingStudio() {
   });
   const [previewForm, setPreviewForm] = useState({
     currency: "USD",
-    description: "Line item",
+    description: "Ligne",
     quantity: "1",
     unitPrice: "100",
   });
@@ -359,11 +365,6 @@ function EdgeBillingStudio() {
     enabled: tab === "configuration" && canReadAny,
   });
 
-  const fxRatesQuery = useQuery({
-    queryKey: ["edge", "billing", "fx", activeVerticalId],
-    queryFn: () => edgeApi.listBillingFxRates(),
-    enabled: tab === "configuration" && canReadAny,
-  });
 
   const accountDetailQuery = useQuery({
     queryKey: ["edge", "billing", "account", lookupAccountId],
@@ -467,7 +468,7 @@ function EdgeBillingStudio() {
     () =>
       asRows(collectionsQuery.data).map((c) => ({
         id: String(c.id),
-        label: `Case ${String(c.id).slice(0, 8)} · ${String(c.status ?? "")}`,
+        label: `Dossier ${String(c.id).slice(0, 8)} · ${String(c.status ?? "")}`,
       })),
     [collectionsQuery.data],
   );
@@ -700,7 +701,7 @@ function EdgeBillingStudio() {
   }, [permissions]);
 
   if (platformLoading) {
-    return <EdgeLoadingState label="Loading billing…" />;
+    return <EdgeLoadingState label="Chargement de la facturation…" />;
   }
   if (!canReadAny) return <EdgeForbiddenState />;
 
@@ -733,14 +734,13 @@ function EdgeBillingStudio() {
   const reconExceptions = asRows(reconExceptionsQuery.data);
   const policies = asRows(policiesQuery.data);
   const taxJurisdictions = asRows(taxJurisdictionsQuery.data);
-  const fxRates = asRows(fxRatesQuery.data);
   const serverPayments = asRows(paymentsQuery.data);
 
   return (
     <EdgeStudioShell
-      title="Billing studio"
-      domainLabel="Billing"
-      description="Billing accounts, invoicing, payment intents, and financial reporting. Collected = succeeded intents; recognized revenue follows the active policy (default CASH_BASED_NET after migrate 094)."
+      title="Espace facturation"
+      domainLabel="Facturation"
+      description="Comptes de facturation, facturation, intentions de paiement et rapports financiers. Encaissé = intentions réussies ; le revenu reconnu suit la politique active (CASH_BASED_NET par défaut après la migration 094)."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as Tab)}
@@ -751,24 +751,24 @@ function EdgeBillingStudio() {
             href="/edge/subscriptions"
             className="type-sm text-[var(--primary)] underline-offset-2 hover:underline"
           >
-            Subscriptions →
+            Abonnements →
           </Link>
           <Link
             href="/edge/billing/portal"
             className="type-sm text-[var(--primary)] underline-offset-2 hover:underline"
           >
-            Customer portal →
+            Portail client →
           </Link>
         </>
       }
     >
       {tab === "overview" || tab === "reports" ? (
         overviewQuery.isLoading && analyticsQuery.isLoading ? (
-          <EdgeLoadingState label="Loading financial snapshot…" />
+          <EdgeLoadingState label="Chargement de l’instantané financier…" />
         ) : overviewQuery.isError ? (
           <EdgeErrorState
             description={
-              (overviewQuery.error as EdgeApiError)?.message ?? "Overview failed"
+              (overviewQuery.error as EdgeApiError)?.message ?? "Échec de la vue d’ensemble"
             }
             onRetry={() => void overviewQuery.refetch()}
           />
@@ -776,34 +776,34 @@ function EdgeBillingStudio() {
           <section className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <MetricCard
-                label="Billing accounts"
+                label="Comptes de facturation"
                 value={overview?.accounts ?? null}
               />
               <MetricCard
-                label="Open invoices"
+                label="Factures ouvertes"
                 value={overview?.openInvoices ?? null}
               />
               <MoneyCard
-                label="Issued unpaid (AR)"
+                label="Émises impayées (créances)"
                 amount={overview?.issuedUnpaidTotal ?? "—"}
               />
               <MoneyCard
-                label="Collected (succeeded intents)"
+                label="Encaissé (intentions réussies)"
                 amount={overview?.collectedTotal ?? "—"}
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <MoneyCard
-                label={`Billed (${analytics?.currency ?? "USD"})`}
+                label={`Facturé (${analytics?.currency ?? "USD"})`}
                 amount={analytics?.billedTotal ?? "—"}
               />
               <MoneyCard
-                label={`Collected (${analytics?.currency ?? "USD"})`}
+                label={`Encaissé (${analytics?.currency ?? "USD"})`}
                 amount={analytics?.collectedTotal ?? "—"}
               />
               <div className="rounded-xl border border-border/70 p-4">
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Recognized ({overview?.recognitionMethod ?? analytics?.recognitionMethod ?? "—"})
+                  Reconnu ({overview?.recognitionMethod ?? analytics?.recognitionMethod ?? "—"})
                 </p>
                 <p className="mt-2 font-display text-3xl tabular-nums">
                   {overview?.recognizedRevenue ??
@@ -813,7 +813,7 @@ function EdgeBillingStudio() {
                 <p className="mt-2 text-xs text-muted-foreground">
                   {overview?.disclaimer ??
                     analytics?.disclaimer ??
-                    "Policy-driven recognition; not equated to billed revenue."}
+                    "Reconnaissance selon la politique ; distincte du revenu facturé."}
                 </p>
               </div>
             </div>
@@ -825,9 +825,7 @@ function EdgeBillingStudio() {
             />
             {tab === "reports" ? (
               <p className="text-sm text-muted-foreground">
-                Contracted ≠ invoiced ≠ collected ≠ recognized. Refunds are
-                subtracted under CASH_BASED_NET. DEFERRED_MANUAL leaves recognized
-                null.
+                Contracté ≠ facturé ≠ encaissé ≠ reconnu. Les remboursements sont déduits en CASH_BASED_NET. DEFERRED_MANUAL laisse le reconnu vide.
               </p>
             ) : null}
           </section>
@@ -840,7 +838,7 @@ function EdgeBillingStudio() {
             <EdgePermissionGate permission="platform:billing:accounts:create">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  Create billing account
+                  Créer un compte de facturation
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -851,7 +849,7 @@ function EdgeBillingStudio() {
                     }}
                     data-testid="create-billing-account-open"
                   >
-                    Create account
+                    Créer le compte
                   </Button>
                 </div>
               </div>
@@ -862,24 +860,24 @@ function EdgeBillingStudio() {
               value={lookupAccountId}
               onChange={setLookupAccountId}
               options={billingAccountPickOptions}
-              placeholder="Inspect billing account…"
-              fallbackPlaceholder="Billing account ID"
+              placeholder="Examiner un compte de facturation…"
+              fallbackPlaceholder="ID du compte de facturation"
             />
 
             {accountsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading accounts…" />
+              <EdgeLoadingState label="Chargement des comptes…" />
             ) : accountsQuery.isError ? (
               <EdgeErrorState
                 description={
                   (accountsQuery.error as EdgeApiError)?.message ??
-                  "Accounts failed"
+                  "Échec du chargement des comptes"
                 }
                 onRetry={() => void accountsQuery.refetch()}
               />
             ) : !accounts.length ? (
               <EdgeEmptyState
-                title="No billing accounts"
-                description="Create a billing account linked to a commercial account to start invoicing."
+                title="Aucun compte de facturation"
+                description="Créez un compte de facturation lié à un compte commercial pour commencer à facturer."
               />
             ) : (
               <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -903,7 +901,7 @@ function EdgeBillingStudio() {
                       variant="ghost"
                       onClick={() => setLookupAccountId(String(a.id))}
                     >
-                      Inspect
+                      Examiner
                     </Button>
                   </li>
                 ))}
@@ -912,12 +910,12 @@ function EdgeBillingStudio() {
 
             {lookupAccountId ? (
               accountDetailQuery.isLoading ? (
-                <EdgeLoadingState label="Loading account…" />
+                <EdgeLoadingState label="Chargement du compte…" />
               ) : accountDetailQuery.isError ? (
                 <EdgeErrorState
                   description={
                     (accountDetailQuery.error as EdgeApiError)?.message ??
-                    "Account lookup failed"
+                    "La recherche du compte a échoué"
                   }
                   onRetry={() => void accountDetailQuery.refetch()}
                 />
@@ -928,12 +926,14 @@ function EdgeBillingStudio() {
               )
             ) : null}
 
+            {lookupAccountId ? <BillingProfileHistory accountId={lookupAccountId} /> : null}
+
             {lookupAccountId ? (
               <div className="space-y-4 rounded-xl border border-border/70 p-4">
-                <h2 className="text-sm font-medium">Journal &amp; parties</h2>
+                <h2 className="text-sm font-medium">Journal et parties</h2>
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div>
-                    <p className="mb-2 text-xs text-muted-foreground">Ledger journal</p>
+                    <p className="mb-2 text-xs text-muted-foreground">Journal comptable</p>
                     {accountJournalQuery.isLoading ? (
                       <EdgeLoadingState label="Journal…" />
                     ) : (
@@ -967,7 +967,7 @@ function EdgeBillingStudio() {
                     onClick={() => setPartyOpen(true)}
                     data-testid="upsert-party-open"
                   >
-                    Upsert party
+                    Créer ou mettre à jour la partie
                   </Button>
                 </EdgePermissionGate>
               </div>
@@ -980,15 +980,13 @@ function EdgeBillingStudio() {
         <EdgePermissionGate permission="platform:billing:invoices:read">
           <section className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Preview totals, draft from subscription, lifecycle actions by ID,
-              mark overdue batch, and credit notes. Amount due / paid comes from
-              the API — we do not invent paid status.
+              Aperçu des totaux, brouillon depuis un abonnement, actions de cycle de vie par ID, traitement des retards et avoirs. Les montants dus et payés viennent de l’API — aucun statut payé n’est inventé.
             </p>
 
             <EdgePermissionGate permission="platform:billing:invoices:preview">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  Invoice preview
+                  Aperçu de la facture
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -1000,7 +998,7 @@ function EdgeBillingStudio() {
                     }}
                     data-testid="invoice-preview-open"
                   >
-                    Preview totals
+                    Aperçu des totaux
                   </Button>
                 </div>
               </div>
@@ -1009,7 +1007,7 @@ function EdgeBillingStudio() {
             <EdgePermissionGate permission="platform:billing:invoices:create">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  Draft invoice from subscription
+                  Brouillon de facture depuis un abonnement
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -1020,7 +1018,7 @@ function EdgeBillingStudio() {
                     }}
                     data-testid="draft-invoice-open"
                   >
-                    Create draft
+                    Créer un brouillon
                   </Button>
                 </div>
               </div>
@@ -1028,7 +1026,7 @@ function EdgeBillingStudio() {
 
             <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
               <h2 className="sm:col-span-2 text-sm font-medium">
-                Invoice lifecycle (by ID)
+                Cycle de vie de la facture (par ID)
               </h2>
               <ListOrUuidField
                 className="sm:col-span-2"
@@ -1037,15 +1035,15 @@ function EdgeBillingStudio() {
                   setInvoiceOps((s) => ({ ...s, invoiceId }))
                 }
                 options={invoicePickOptions}
-                placeholder="Select invoice"
-                fallbackPlaceholder="Invoice ID"
+                placeholder="Sélectionner une facture"
+                fallbackPlaceholder="ID de facture"
               />
               <EdgePermissionGate permission="platform:billing:invoices:approve">
                 <Button
                   disabled={!invoiceOps.invoiceId || approveInvoice.isPending}
                   onClick={() => approveInvoice.mutate()}
                 >
-                  Approve
+                  Approuver
                 </Button>
               </EdgePermissionGate>
               <EdgePermissionGate permission="platform:billing:invoices:issue">
@@ -1053,12 +1051,12 @@ function EdgeBillingStudio() {
                   disabled={!invoiceOps.invoiceId || issueInvoice.isPending}
                   onClick={() => issueInvoice.mutate()}
                 >
-                  Issue
+                  Émettre
                 </Button>
               </EdgePermissionGate>
               <input
                 className={fieldControlClass + " sm:col-span-2"}
-                placeholder="Void reason"
+                placeholder="Motif de l’annulation"
                 value={invoiceOps.voidReason}
                 onChange={(e) =>
                   setInvoiceOps((s) => ({ ...s, voidReason: e.target.value }))
@@ -1074,7 +1072,7 @@ function EdgeBillingStudio() {
                   }
                   onClick={() => voidInvoice.mutate()}
                 >
-                  Void
+                  Annuler la facture
                 </Button>
               </EdgePermissionGate>
               <EdgePermissionGate permission="platform:billing:invoices:issue">
@@ -1083,24 +1081,24 @@ function EdgeBillingStudio() {
                   disabled={markOverdue.isPending}
                   onClick={() => markOverdue.mutate()}
                 >
-                  Mark overdue invoices
+                  Marquer les factures en retard
                 </Button>
                 {markOverdue.isError ? (
                   <p className="sm:col-span-2 text-sm text-destructive">
                     {(markOverdue.error as EdgeApiError)?.message ??
-                      "Mark overdue failed"}
+                      "Le passage en retard a échoué"}
                   </p>
                 ) : null}
                 {markOverdue.isSuccess ? (
                   <p className="sm:col-span-2 text-xs text-muted-foreground">
-                    Overdue batch completed — invoice list refreshed.
+                    Traitement des retards terminé — liste des factures actualisée.
                   </p>
                 ) : null}
               </EdgePermissionGate>
             </div>
 
             {invoicesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading invoices…" />
+              <EdgeLoadingState label="Chargement des factures…" />
             ) : serverInvoices.length ? (
               <ul className="divide-y rounded-xl border border-border/70 text-sm">
                 {serverInvoices.map((inv) => (
@@ -1109,10 +1107,10 @@ function EdgeBillingStudio() {
                       {String(inv.invoiceNumber ?? inv.id)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Status <Badge tone="default">{String(inv.status)}</Badge>
+                      Statut <Badge tone="default">{String(inv.status)}</Badge>
                       · Total {String(inv.total ?? "—")}{" "}
-                      {String(inv.currency ?? "")} · Due{" "}
-                      {String(inv.amountDue ?? "—")} · Paid{" "}
+                      {String(inv.currency ?? "")} · Dû{" "}
+                      {String(inv.amountDue ?? "—")} · Payé{" "}
                       {String(inv.amountPaid ?? "0")}
                     </p>
                   </li>
@@ -1132,9 +1130,9 @@ function EdgeBillingStudio() {
                         {String(inv.invoiceNumber ?? inv.id)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Status <Badge tone="default">{String(inv.status)}</Badge>
-                        · Total {String(inv.total)} {String(inv.currency)} · Due{" "}
-                        {String(inv.amountDue)} · Paid{" "}
+                        Statut <Badge tone="default">{String(inv.status)}</Badge>
+                        · Total {String(inv.total)} {String(inv.currency)} · Dû{" "}
+                        {String(inv.amountDue)} · Payé{" "}
                         {String(inv.amountPaid ?? "0")}
                         {subId ? (
                           <>
@@ -1144,7 +1142,7 @@ function EdgeBillingStudio() {
                               href={`/edge/subscriptions/${encodeURIComponent(subId)}`}
                               className="text-primary underline-offset-2 hover:underline"
                             >
-                              Subscription
+                              Abonnement
                             </Link>
                           </>
                         ) : null}
@@ -1155,27 +1153,27 @@ function EdgeBillingStudio() {
               </ul>
             ) : (
               <EdgeEmptyState
-                title="No invoices"
-                description="Draft an invoice from a subscription or run lifecycle actions by ID."
+                title="Aucune facture"
+                description="Préparez une facture à partir d’un abonnement ou lancez des actions de cycle de vie par ID."
               />
             )}
 
             <div>
-              <h2 className="mb-2 text-sm font-medium">Credit notes</h2>
+              <h2 className="mb-2 text-sm font-medium">Avoirs</h2>
               {creditNotesQuery.isLoading ? (
-                <EdgeLoadingState label="Loading credit notes…" />
+                <EdgeLoadingState label="Chargement des avoirs…" />
               ) : creditNotesQuery.isError ? (
                 <EdgeErrorState
                   description={
                     (creditNotesQuery.error as EdgeApiError)?.message ??
-                    "Credit notes failed"
+                    "Échec du chargement des avoirs"
                   }
                   onRetry={() => void creditNotesQuery.refetch()}
                 />
               ) : !creditNotes.length ? (
                 <EdgeEmptyState
-                  title="No credit notes"
-                  description="Credit notes appear after void/credit actions on issued invoices."
+                  title="Aucun avoir"
+                  description="Les avoirs apparaissent après une annulation ou un avoir sur une facture émise."
                 />
               ) : (
                 <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1185,7 +1183,7 @@ function EdgeBillingStudio() {
                         {String(cn.creditNoteNumber ?? cn.id)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Invoice {String(cn.invoiceId ?? "—")} · Amount{" "}
+                        Facture {String(cn.invoiceId ?? "—")} · Montant{" "}
                         {String(cn.amount ?? cn.total ?? "—")}{" "}
                         {String(cn.currency ?? "")} ·{" "}
                         {String(cn.reason ?? "—")}
@@ -1203,15 +1201,14 @@ function EdgeBillingStudio() {
         <EdgePermissionGate permission="platform:billing:payments:read">
           <section className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Collected totals count only intents with status{" "}
-              <code className="text-xs">SUCCEEDED</code>. Geo methods are
-              beachhead availability — not cash proof.
+              Les totaux encaissés ne comptent que les intentions au statut{" "}
+              <code className="text-xs">SUCCEEDED</code>. Les moyens géographiques indiquent la disponibilité de lancement — pas une preuve d’encaissement.
             </p>
 
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
               <div className="flex flex-wrap items-end gap-2">
                 <label className="grid gap-1 text-sm">
-                  Country
+                  Pays
                   <input
                     className={fieldControlClass}
                     value={geoFilter.country}
@@ -1221,7 +1218,7 @@ function EdgeBillingStudio() {
                   />
                 </label>
                 <label className="grid gap-1 text-sm">
-                  Currency
+                  Devise
                   <input
                     className={fieldControlClass}
                     value={geoFilter.currency}
@@ -1232,7 +1229,7 @@ function EdgeBillingStudio() {
                 </label>
               </div>
               {geoMethodsQuery.isLoading ? (
-                <EdgeLoadingState label="Loading geo methods…" />
+                <EdgeLoadingState label="Chargement des moyens géographiques…" />
               ) : (
                 <ul className="divide-y rounded-xl border border-border/60 text-sm">
                   {(
@@ -1253,7 +1250,7 @@ function EdgeBillingStudio() {
             <EdgePermissionGate permission="platform:billing:payments:initiate">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  Register tokenized payment method (geo-gated)
+                  Enregistrer un moyen de paiement tokenisé (selon la zone)
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -1261,7 +1258,7 @@ function EdgeBillingStudio() {
                     onClick={() => setPmOpen(true)}
                     data-testid="register-payment-method-open"
                   >
-                    Register method
+                    Enregistrer le moyen
                   </Button>
                 </div>
               </div>
@@ -1270,7 +1267,7 @@ function EdgeBillingStudio() {
             <EdgePermissionGate permission="platform:billing:payments:initiate">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  Create payment intent
+                  Créer une intention de paiement
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -1278,7 +1275,7 @@ function EdgeBillingStudio() {
                     onClick={() => setPaymentIntentOpen(true)}
                     data-testid="payment-intent-open"
                   >
-                    Initiate
+                    Lancer
                   </Button>
                 </div>
               </div>
@@ -1291,14 +1288,14 @@ function EdgeBillingStudio() {
                   value={confirmIntentId}
                   onChange={setConfirmIntentId}
                   options={paymentIntentPickOptions}
-                  placeholder="Select payment intent"
-                  fallbackPlaceholder="Payment intent ID to confirm"
+                  placeholder="Sélectionner une intention de paiement"
+                  fallbackPlaceholder="ID de l’intention de paiement à confirmer"
                 />
                 <Button
                   disabled={!confirmIntentId || confirmPayment.isPending}
                   onClick={() => confirmPayment.mutate()}
                 >
-                  Confirm capture
+                  Confirmer la capture
                 </Button>
               </div>
             </EdgePermissionGate>
@@ -1306,8 +1303,7 @@ function EdgeBillingStudio() {
             <EdgePermissionGate permission="platform:billing:refunds:create">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <p className="sm:col-span-2 text-sm text-muted-foreground">
-                  Refunds require a SUCCEEDED intent — never invent collected
-                  cash.
+                  Un remboursement nécessite une intention SUCCEEDED — jamais d’encaissement inventé.
                 </p>
                 <div className="sm:col-span-2">
                   <Button
@@ -1315,7 +1311,7 @@ function EdgeBillingStudio() {
                     onClick={() => setRefundOpen(true)}
                     data-testid="request-refund-open"
                   >
-                    Request refund
+                    Demander un remboursement
                   </Button>
                 </div>
               </div>
@@ -1330,16 +1326,16 @@ function EdgeBillingStudio() {
                       <Badge tone="default">{String(pi.status)}</Badge> ·{" "}
                       {String(pi.amount)} {String(pi.currency)}
                       {pi.status === "SUCCEEDED"
-                        ? " · captured"
-                        : " · not counted in collected until SUCCEEDED"}
+                        ? " · capturé"
+                        : " · non compté dans l’encaissé avant SUCCEEDED"}
                     </p>
                   </li>
                 ))}
               </ul>
             ) : (
               <EdgeEmptyState
-                title="No session payment intents"
-                description="Initiate a payment intent; only SUCCEEDED intents count toward collected totals."
+                title="Aucune intention de paiement dans la session"
+                description="Lancez un paiement. Seuls les paiements réussis comptent comme encaissés."
               />
             )}
           </section>
@@ -1351,7 +1347,7 @@ function EdgeBillingStudio() {
           <section className="space-y-4">
             <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
               <h2 className="sm:col-span-2 text-sm font-medium">
-                Open collection case
+                Ouvrir un dossier de recouvrement
               </h2>
               <div className="sm:col-span-2">
                 <Button
@@ -1359,16 +1355,16 @@ function EdgeBillingStudio() {
                   onClick={() => setCollectionOpen(true)}
                   data-testid="collection-case-open"
                 >
-                  Open case
+                  Ouvrir le dossier
                 </Button>
               </div>
             </div>
             {collectionsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading collections…" />
+              <EdgeLoadingState label="Chargement du recouvrement…" />
             ) : !collections.length ? (
               <EdgeEmptyState
-                title="No collection cases"
-                description="Open a case for an overdue issued invoice to start dunning."
+                title="Aucun dossier de recouvrement"
+                description="Ouvrez un dossier pour une facture émise en retard afin de démarrer les relances."
               />
             ) : (
               <>
@@ -1382,7 +1378,7 @@ function EdgeBillingStudio() {
                         .then(() => collectionsQuery.refetch())
                     }
                   >
-                    Run dunning scan
+                    Lancer l’analyse des relances
                   </Button>
                 </div>
                 <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1393,11 +1389,11 @@ function EdgeBillingStudio() {
                     >
                       <div>
                         <p className="font-medium">
-                          Case {String(c.id).slice(0, 8)} ·{" "}
+                          Dossier {String(c.id).slice(0, 8)} ·{" "}
                           <Badge>{String(c.status)}</Badge>
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Invoice {String(c.invoiceId)} · policy{" "}
+                          Facture {String(c.invoiceId)} · politique{" "}
                           {String(c.policyCode ?? "—")}
                         </p>
                       </div>
@@ -1411,7 +1407,7 @@ function EdgeBillingStudio() {
                               .then(() => collectionsQuery.refetch())
                           }
                         >
-                          Apply policy
+                          Appliquer la politique
                         </Button>
                         <Button
                           size="sm"
@@ -1422,7 +1418,7 @@ function EdgeBillingStudio() {
                               .then(() => collectionsQuery.refetch())
                           }
                         >
-                          Notify
+                          Notifier
                         </Button>
                         <Button
                           size="sm"
@@ -1433,7 +1429,7 @@ function EdgeBillingStudio() {
                               .then(() => collectionsQuery.refetch())
                           }
                         >
-                          Escalate → suspend
+                          Escalader → suspendre
                         </Button>
                         <Button
                           size="sm"
@@ -1443,14 +1439,14 @@ function EdgeBillingStudio() {
                               .then(() => collectionsQuery.refetch())
                           }
                         >
-                          Resolve → reactivate
+                          Résoudre → réactiver
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => setCollectionInspectId(String(c.id))}
                         >
-                          Detail
+                          Détail
                         </Button>
                         <Button
                           size="sm"
@@ -1463,7 +1459,7 @@ function EdgeBillingStudio() {
                               .then(() => collectionsQuery.refetch())
                           }
                         >
-                          Log dunning
+                          Consigner une relance
                         </Button>
                       </div>
                     </li>
@@ -1474,13 +1470,13 @@ function EdgeBillingStudio() {
                   value={collectionInspectId}
                   onChange={setCollectionInspectId}
                   options={collectionCasePickOptions}
-                  placeholder="Inspect collection case…"
-                  fallbackPlaceholder="Collection case ID"
+                  placeholder="Examiner un dossier de recouvrement…"
+                  fallbackPlaceholder="ID du dossier de recouvrement"
                 />
                 {collectionInspectId ? (
                   <pre className="max-h-56 overflow-auto rounded-xl border border-border/70 bg-muted/30 p-3 text-xs">
                     {collectionDetailQuery.isLoading
-                      ? "Loading…"
+                      ? "Chargement…"
                       : JSON.stringify(
                           unwrap(collectionDetailQuery.data),
                           null,
@@ -1499,29 +1495,29 @@ function EdgeBillingStudio() {
           <section className="space-y-4">
             <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border/70 p-4">
               <label className="grid gap-1 text-sm">
-                Provider
+                Prestataire
                 <Select
                   value={reconProvider}
                   onChange={(e) => setReconProvider(e.target.value)}
                 >
                   <option value="http_webhook">http_webhook</option>
-                  <option value="unavailable">unavailable</option>
+                  <option value="unavailable">indisponible</option>
                 </Select>
               </label>
               <Button
                 onClick={() => runRecon.mutate()}
                 disabled={runRecon.isPending}
               >
-                Run reconciliation
+                Lancer le rapprochement
               </Button>
             </div>
             <div className="grid gap-4 lg:grid-cols-2">
               <div>
-                <h2 className="mb-2 text-sm font-medium">Runs</h2>
+                <h2 className="mb-2 text-sm font-medium">Exécutions</h2>
                 {!reconRuns.length ? (
                   <EdgeEmptyState
-                    title="No runs"
-                    description="Execute a reconciliation run against provider transaction mirrors."
+                    title="Aucune exécution"
+                    description="Lancez un rapprochement avec les relevés de transactions du prestataire."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1540,11 +1536,11 @@ function EdgeBillingStudio() {
                 )}
               </div>
               <div>
-                <h2 className="mb-2 text-sm font-medium">Open exceptions</h2>
+                <h2 className="mb-2 text-sm font-medium">Exceptions ouvertes</h2>
                 {!reconExceptions.length ? (
                   <EdgeEmptyState
-                    title="No open exceptions"
-                    description="Matched runs produce no open exceptions."
+                    title="Aucune exception ouverte"
+                    description="Les exécutions rapprochées ne génèrent aucune exception ouverte."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1570,7 +1566,7 @@ function EdgeBillingStudio() {
                               .then(() => reconExceptionsQuery.refetch())
                           }
                         >
-                          Resolve
+                          Résoudre
                         </Button>
                       </li>
                     ))}
@@ -1579,16 +1575,16 @@ function EdgeBillingStudio() {
               </div>
             </div>
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
-              <h2 className="text-sm font-medium">Payment disputes</h2>
+              <h2 className="text-sm font-medium">Litiges de paiement</h2>
               <Button
                 size="sm"
                 onClick={() => setDisputeOpen(true)}
                 data-testid="dispute-open"
               >
-                Open dispute
+                Ouvrir un litige
               </Button>
               {disputesQuery.isLoading ? (
-                <EdgeLoadingState label="Disputes…" />
+                <EdgeLoadingState label="Litiges…" />
               ) : (
                 <ul className="divide-y rounded-lg border border-border/70 text-sm">
                   {asRows(disputesQuery.data).map((d) => (
@@ -1611,19 +1607,20 @@ function EdgeBillingStudio() {
                               .then(() => disputesQuery.refetch())
                           }
                         >
-                          Resolve
+                          Résoudre
                         </Button>
                       ) : null}
                     </li>
                   ))}
                   {!asRows(disputesQuery.data).length ? (
                     <li className="p-3 text-xs text-muted-foreground">
-                      No disputes
+                      Aucun litige
                     </li>
                   ) : null}
                 </ul>
               )}
             </div>
+            <SettlementsPanel />
           </section>
         </EdgePermissionGate>
       ) : null}
@@ -1638,27 +1635,25 @@ function EdgeBillingStudio() {
                   void edgeApi.generateBillingExport({ exportType: "FULL" })
                 }
               >
-                Generate accounting export
+                Générer l’export comptable
               </Button>
               <Button
                 size="sm"
                 variant="secondary"
                 onClick={() => void edgeApi.processDueBillingSchedules()}
               >
-                Process due billing schedules
+                Traiter les échéanciers de facturation arrivés à échéance
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Billing policies, FX registry, revenue recognition, and ERP export
-              snapshots. Payment engine is pluggable via{" "}
+              Politiques de facturation, registre des taux de change, reconnaissance du revenu et instantanés d’export ERP. Le moteur de paiement est enfichable via{" "}
               <code>BILLING_PAYMENT_ADAPTER</code> (
-              <code>hyperswitch</code> = orchestration only, never catalogue
-              SoT).
+              <code>hyperswitch</code> = orchestration uniquement, jamais source de vérité du catalogue).
             </p>
             <EdgePermissionGate permission="platform:billing:schedules:manage">
               <div className="mb-4 grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 <p className="sm:col-span-2 lg:col-span-4 text-sm font-medium">
-                  Create billing schedule
+                  Créer un échéancier de facturation
                 </p>
                 <div className="sm:col-span-2">
                   <Button
@@ -1666,7 +1661,7 @@ function EdgeBillingStudio() {
                     onClick={() => setScheduleOpen(true)}
                     data-testid="billing-schedule-open"
                   >
-                    Create schedule
+                    Créer l’échéancier
                   </Button>
                 </div>
               </div>
@@ -1675,8 +1670,8 @@ function EdgeBillingStudio() {
                   value={scheduleLookupSubId}
                   onChange={setScheduleLookupSubId}
                   options={subscriptionPickOptions}
-                  placeholder="List schedules for subscription"
-                  fallbackPlaceholder="Subscription ID"
+                  placeholder="Lister les échéanciers de l’abonnement"
+                  fallbackPlaceholder="ID de l’abonnement"
                 />
                 <Button
                   type="button"
@@ -1685,7 +1680,7 @@ function EdgeBillingStudio() {
                   disabled={!scheduleLookupSubId.trim()}
                   onClick={() => void billingSchedulesQuery.refetch()}
                 >
-                  List schedules
+                  Lister les échéanciers
                 </Button>
               </div>
               {billingSchedulesQuery.data ? (
@@ -1699,7 +1694,7 @@ function EdgeBillingStudio() {
               ) : null}
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <p className="sm:col-span-2 text-sm font-medium">
-                  Cadence &amp; setup fee
+                  Fréquence et frais de mise en service
                 </p>
                 <div className="sm:col-span-2">
                   <Button
@@ -1707,20 +1702,20 @@ function EdgeBillingStudio() {
                     onClick={() => setCadenceOpen(true)}
                     data-testid="cadence-open"
                   >
-                    Save cadence
+                    Enregistrer la fréquence
                   </Button>
                 </div>
               </div>
             </EdgePermissionGate>
             <div className="grid gap-4 lg:grid-cols-2">
               <div>
-                <h2 className="mb-2 text-sm font-medium">Policies</h2>
+                <h2 className="mb-2 text-sm font-medium">Politiques</h2>
                 {policiesQuery.isLoading ? (
-                  <EdgeLoadingState label="Loading policies…" />
+                  <EdgeLoadingState label="Chargement des politiques…" />
                 ) : !policies.length ? (
                   <EdgeEmptyState
-                    title="No policies"
-                    description="No billing policies are configured."
+                    title="Aucune politique"
+                    description="Aucune politique de facturation n’est configurée."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1737,33 +1732,20 @@ function EdgeBillingStudio() {
                   </ul>
                 )}
               </div>
-              <div>
-                <h2 className="mb-2 text-sm font-medium">FX rates</h2>
-                {!fxRates.length ? (
-                  <EdgeEmptyState
-                    title="No FX rates"
-                    description="No exchange rates are configured."
-                  />
-                ) : (
-                  <ul className="divide-y rounded-xl border border-border/70 text-sm">
-                    {fxRates.map((fx) => (
-                      <li key={String(fx.id)} className="p-3">
-                        {String(fx.baseCurrency)}→{String(fx.quoteCurrency)} ={" "}
-                        {String(fx.rate)} ({String(fx.source)} v
-                        {String(fx.version)})
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              <div className="lg:col-span-2">
+                <FxRatesPanel />
               </div>
               <div className="lg:col-span-2">
-                <h2 className="mb-2 text-sm font-medium">Tax jurisdictions</h2>
+                <RevenuePoliciesPanel />
+              </div>
+              <div className="lg:col-span-2">
+                <h2 className="mb-2 text-sm font-medium">Juridictions fiscales</h2>
                 {taxJurisdictionsQuery.isLoading ? (
-                  <EdgeLoadingState label="Loading tax jurisdictions…" />
+                  <EdgeLoadingState label="Chargement des juridictions fiscales…" />
                 ) : !taxJurisdictions.length ? (
                   <EdgeEmptyState
-                    title="No tax jurisdictions"
-                    description="No tax jurisdictions are configured."
+                    title="Aucune juridiction fiscale"
+                    description="Aucune juridiction fiscale n’est configurée."
                   />
                 ) : (
                   <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -1788,7 +1770,7 @@ function EdgeBillingStudio() {
                 href="/edge/subscriptions"
                 className="text-primary underline-offset-2 hover:underline"
               >
-                Open Subscriptions console
+                Ouvrir la console des abonnements
               </Link>
             </p>
           </section>
@@ -1802,14 +1784,14 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={createAccountOpen}
             onOpenChange={setCreateAccountOpen}
-            title="Create billing account"
+            title="Créer un compte de facturation"
             onSubmit={() => createAccount.mutate()}
             submitting={createAccount.isPending}
-            submitLabel="Create account"
+            submitLabel="Créer le compte"
             error={
               createAccount.isError
                 ? ((createAccount.error as EdgeApiError)?.message ??
-                  "Create failed")
+                  "La création a échoué")
                 : null
             }
             testId="create-billing-account-form"
@@ -1820,13 +1802,13 @@ function EdgeBillingStudio() {
                 setAccountForm((s) => ({ ...s, commercialAccountId }))
               }
               options={commercialAccountPickOptions}
-              placeholder="Select commercial account…"
-              fallbackPlaceholder="Commercial account ID"
+              placeholder="Sélectionner un compte commercial…"
+              fallbackPlaceholder="ID du compte commercial"
               required
             />
             <input
               className={fieldControlClass}
-              placeholder="Currency"
+              placeholder="Devise"
               value={accountForm.currency}
               onChange={(e) =>
                 setAccountForm((s) => ({ ...s, currency: e.target.value }))
@@ -1834,7 +1816,7 @@ function EdgeBillingStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Payment terms (days)"
+              placeholder="Délai de paiement (jours)"
               value={accountForm.paymentTermsDays}
               onChange={(e) =>
                 setAccountForm((s) => ({
@@ -1850,7 +1832,7 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={partyOpen}
             onOpenChange={setPartyOpen}
-            title="Upsert party"
+            title="Créer ou mettre à jour la partie"
             onSubmit={() =>
               void edgeApi
                 .upsertBillingAccountParty(lookupAccountId, {
@@ -1861,10 +1843,10 @@ function EdgeBillingStudio() {
                 .then(() => accountPartiesQuery.refetch())
                 .then(() => setPartyOpen(false))
             }
-            submitLabel="Upsert party"
+            submitLabel="Créer ou mettre à jour la partie"
             testId="upsert-party-form"
           >
-            <Field label="Party role">
+            <Field label="Rôle de la partie">
               <Select
                 value={partyForm.partyRole}
                 onChange={(e) =>
@@ -1879,7 +1861,7 @@ function EdgeBillingStudio() {
                 <option value="LEGAL_ENTITY">LEGAL_ENTITY</option>
               </Select>
             </Field>
-            <Field label="Legal name" required>
+            <Field label="Raison sociale" required>
               <Input
                 value={partyForm.legalName}
                 onChange={(e) =>
@@ -1891,7 +1873,7 @@ function EdgeBillingStudio() {
                 required
               />
             </Field>
-            <Field label="Email">
+            <Field label="E-mail">
               <Input
                 value={partyForm.email}
                 onChange={(e) =>
@@ -1908,21 +1890,21 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={previewOpen}
             onOpenChange={setPreviewOpen}
-            title="Invoice preview"
+            title="Aperçu de la facture"
             onSubmit={() => previewInvoice.mutate()}
             submitting={previewInvoice.isPending}
-            submitLabel="Preview totals"
+            submitLabel="Aperçu des totaux"
             error={
               previewInvoice.isError
                 ? ((previewInvoice.error as EdgeApiError)?.message ??
-                  "Preview failed")
+                  "L’aperçu a échoué")
                 : null
             }
             testId="invoice-preview-form"
           >
             <input
               className={fieldControlClass}
-              placeholder="Currency"
+              placeholder="Devise"
               value={previewForm.currency}
               onChange={(e) =>
                 setPreviewForm((s) => ({ ...s, currency: e.target.value }))
@@ -1943,7 +1925,7 @@ function EdgeBillingStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Quantity"
+              placeholder="Quantité"
               value={previewForm.quantity}
               onChange={(e) =>
                 setPreviewForm((s) => ({ ...s, quantity: e.target.value }))
@@ -1952,7 +1934,7 @@ function EdgeBillingStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Unit price"
+              placeholder="Prix unitaire"
               value={previewForm.unitPrice}
               onChange={(e) =>
                 setPreviewForm((s) => ({ ...s, unitPrice: e.target.value }))
@@ -1971,14 +1953,14 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={draftOpen}
             onOpenChange={setDraftOpen}
-            title="Draft invoice from subscription"
+            title="Brouillon de facture depuis un abonnement"
             onSubmit={() => draftInvoice.mutate()}
             submitting={draftInvoice.isPending}
-            submitLabel="Create draft"
+            submitLabel="Créer un brouillon"
             error={
               draftInvoice.isError
                 ? ((draftInvoice.error as EdgeApiError)?.message ??
-                  "Draft failed")
+                  "Le brouillon a échoué")
                 : null
             }
             testId="draft-invoice-form"
@@ -1989,13 +1971,13 @@ function EdgeBillingStudio() {
                 setDraftInvoiceForm((s) => ({ ...s, subscriptionId }))
               }
               options={subscriptionPickOptions}
-              placeholder="Select subscription"
-              fallbackPlaceholder="Subscription ID"
+              placeholder="Sélectionner un abonnement"
+              fallbackPlaceholder="ID de l’abonnement"
               required
             />
             <input
               className={fieldControlClass}
-              placeholder="Period ID (optional)"
+              placeholder="ID de période (facultatif)"
               value={draftInvoiceForm.periodId}
               onChange={(e) =>
                 setDraftInvoiceForm((s) => ({
@@ -2013,7 +1995,7 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={pmOpen}
             onOpenChange={setPmOpen}
-            title="Register tokenized payment method (geo-gated)"
+            title="Enregistrer un moyen de paiement tokenisé (selon la zone)"
             onSubmit={() =>
               void edgeApi
                 .registerBillingPaymentMethod(pmForm.billingAccountId, {
@@ -2026,12 +2008,12 @@ function EdgeBillingStudio() {
                 })
                 .then(() => setPmOpen(false))
             }
-            submitLabel="Register method"
+            submitLabel="Enregistrer le moyen"
             testId="register-payment-method-form"
             steps={[
               {
                 id: "account-token",
-                label: "Account & token",
+                label: "Compte et jeton",
                 content: (
                   <>
                     <ListOrUuidField
@@ -2040,13 +2022,13 @@ function EdgeBillingStudio() {
                         setPmForm((s) => ({ ...s, billingAccountId }))
                       }
                       options={billingAccountPickOptions}
-                      placeholder="Select billing account"
-                      fallbackPlaceholder="Billing account ID"
+                      placeholder="Sélectionner un compte de facturation"
+                      fallbackPlaceholder="ID du compte de facturation"
                       required
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Provider method ref (token)"
+                      placeholder="Référence du moyen chez le prestataire (jeton)"
                       value={pmForm.providerMethodRef}
                       onChange={(e) =>
                         setPmForm((s) => ({
@@ -2061,10 +2043,10 @@ function EdgeBillingStudio() {
               },
               {
                 id: "method-details",
-                label: "Method details",
+                label: "Détails du moyen",
                 content: (
                   <>
-                    <Field label="Method type">
+                    <Field label="Type de moyen">
                       <Select
                         value={pmForm.methodType}
                         onChange={(e) =>
@@ -2082,7 +2064,7 @@ function EdgeBillingStudio() {
                     </Field>
                     <input
                       className={fieldControlClass}
-                      placeholder="Brand (MTN/ORANGE/WAVE/MOOV)"
+                      placeholder="Marque (MTN/ORANGE/WAVE/MOOV)"
                       value={pmForm.brand}
                       onChange={(e) =>
                         setPmForm((s) => ({ ...s, brand: e.target.value }))
@@ -2090,7 +2072,7 @@ function EdgeBillingStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Country"
+                      placeholder="Pays"
                       value={pmForm.country}
                       onChange={(e) =>
                         setPmForm((s) => ({ ...s, country: e.target.value }))
@@ -2098,7 +2080,7 @@ function EdgeBillingStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Currency"
+                      placeholder="Devise"
                       value={pmForm.currency}
                       onChange={(e) =>
                         setPmForm((s) => ({ ...s, currency: e.target.value }))
@@ -2115,15 +2097,15 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={paymentIntentOpen}
             onOpenChange={setPaymentIntentOpen}
-            title="Create payment intent"
+            title="Créer une intention de paiement"
             onSubmit={() => createPaymentIntent.mutate()}
             submitting={createPaymentIntent.isPending}
-            submitLabel="Initiate"
+            submitLabel="Lancer"
             testId="payment-intent-form"
             steps={[
               {
                 id: "billing-target",
-                label: "Billing target",
+                label: "Cible de facturation",
                 content: (
                   <>
                     <ListOrUuidField
@@ -2132,8 +2114,8 @@ function EdgeBillingStudio() {
                         setPaymentForm((s) => ({ ...s, billingAccountId }))
                       }
                       options={billingAccountPickOptions}
-                      placeholder="Select billing account"
-                      fallbackPlaceholder="Billing account ID"
+                      placeholder="Sélectionner un compte de facturation"
+                      fallbackPlaceholder="ID du compte de facturation"
                       required
                     />
                     <ListOrUuidField
@@ -2142,20 +2124,20 @@ function EdgeBillingStudio() {
                         setPaymentForm((s) => ({ ...s, invoiceId }))
                       }
                       options={invoicePickOptions}
-                      placeholder="Select invoice (optional)"
-                      fallbackPlaceholder="Invoice ID (optional)"
+                      placeholder="Sélectionner une facture (facultatif)"
+                      fallbackPlaceholder="ID de facture (facultatif)"
                     />
                   </>
                 ),
               },
               {
                 id: "amount",
-                label: "Amount",
+                label: "Montant",
                 content: (
                   <>
                     <input
                       className={fieldControlClass}
-                      placeholder="Amount (decimal string)"
+                      placeholder="Montant (chaîne décimale)"
                       value={paymentForm.amount}
                       onChange={(e) =>
                         setPaymentForm((s) => ({
@@ -2167,7 +2149,7 @@ function EdgeBillingStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Currency"
+                      placeholder="Devise"
                       value={paymentForm.currency}
                       onChange={(e) =>
                         setPaymentForm((s) => ({
@@ -2187,7 +2169,7 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={refundOpen}
             onOpenChange={setRefundOpen}
-            title="Request refund"
+            title="Demander un remboursement"
             onSubmit={() =>
               void edgeApi
                 .createBillingRefund({
@@ -2199,7 +2181,7 @@ function EdgeBillingStudio() {
                 .then(() => paymentsQuery.refetch())
                 .then(() => setRefundOpen(false))
             }
-            submitLabel="Request refund"
+            submitLabel="Demander un remboursement"
             testId="request-refund-form"
           >
             <ListOrUuidField
@@ -2208,13 +2190,13 @@ function EdgeBillingStudio() {
                 setRefundForm((s) => ({ ...s, paymentIntentId }))
               }
               options={paymentIntentPickOptions}
-              placeholder="Select payment intent"
-              fallbackPlaceholder="Payment intent ID"
+              placeholder="Sélectionner une intention de paiement"
+              fallbackPlaceholder="ID de l’intention de paiement"
               required
             />
             <input
               className={fieldControlClass}
-              placeholder="Amount"
+              placeholder="Montant"
               value={refundForm.amount}
               onChange={(e) =>
                 setRefundForm((s) => ({ ...s, amount: e.target.value }))
@@ -2223,7 +2205,7 @@ function EdgeBillingStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Currency"
+              placeholder="Devise"
               value={refundForm.currency}
               onChange={(e) =>
                 setRefundForm((s) => ({ ...s, currency: e.target.value }))
@@ -2231,7 +2213,7 @@ function EdgeBillingStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Reason"
+              placeholder="Motif"
               value={refundForm.reason}
               onChange={(e) =>
                 setRefundForm((s) => ({ ...s, reason: e.target.value }))
@@ -2245,10 +2227,10 @@ function EdgeBillingStudio() {
         <EdgeFormModal
           open={collectionOpen}
           onOpenChange={setCollectionOpen}
-          title="Open collection case"
+          title="Ouvrir un dossier de recouvrement"
           onSubmit={() => openCollection.mutate()}
           submitting={openCollection.isPending}
-          submitLabel="Open case"
+          submitLabel="Ouvrir le dossier"
           testId="collection-case-form"
         >
           <ListOrUuidField
@@ -2257,8 +2239,8 @@ function EdgeBillingStudio() {
               setCollectionForm((s) => ({ ...s, billingAccountId }))
             }
             options={billingAccountPickOptions}
-            placeholder="Billing account…"
-            fallbackPlaceholder="Billing account ID"
+            placeholder="Compte de facturation…"
+            fallbackPlaceholder="ID du compte de facturation"
             required
           />
           <ListOrUuidField
@@ -2267,8 +2249,8 @@ function EdgeBillingStudio() {
               setCollectionForm((s) => ({ ...s, invoiceId }))
             }
             options={invoicePickOptions}
-            placeholder="Invoice…"
-            fallbackPlaceholder="Invoice ID"
+            placeholder="Facture…"
+            fallbackPlaceholder="ID de facture"
             required
           />
         </EdgeFormModal>
@@ -2278,7 +2260,7 @@ function EdgeBillingStudio() {
         <EdgeFormModal
           open={disputeOpen}
           onOpenChange={setDisputeOpen}
-          title="Payment disputes"
+          title="Litiges de paiement"
           onSubmit={() =>
             void edgeApi
               .createBillingDispute({
@@ -2291,7 +2273,7 @@ function EdgeBillingStudio() {
               .then(() => disputesQuery.refetch())
               .then(() => setDisputeOpen(false))
           }
-          submitLabel="Open dispute"
+          submitLabel="Ouvrir un litige"
           testId="dispute-form"
         >
           <ListOrUuidField
@@ -2300,13 +2282,13 @@ function EdgeBillingStudio() {
               setDisputeForm((f) => ({ ...f, billingAccountId }))
             }
             options={billingAccountPickOptions}
-            placeholder="Billing account…"
-            fallbackPlaceholder="Billing account ID"
+            placeholder="Compte de facturation…"
+            fallbackPlaceholder="ID du compte de facturation"
             required
           />
           <input
             className={fieldControlClass}
-            placeholder="Amount"
+            placeholder="Montant"
             value={disputeForm.amount}
             onChange={(e) =>
               setDisputeForm((f) => ({ ...f, amount: e.target.value }))
@@ -2315,7 +2297,7 @@ function EdgeBillingStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="Currency"
+            placeholder="Devise"
             value={disputeForm.currency}
             onChange={(e) =>
               setDisputeForm((f) => ({ ...f, currency: e.target.value }))
@@ -2327,8 +2309,8 @@ function EdgeBillingStudio() {
               setDisputeForm((f) => ({ ...f, invoiceId }))
             }
             options={invoicePickOptions}
-            placeholder="Invoice (optional)"
-            fallbackPlaceholder="Invoice ID (optional)"
+            placeholder="Facture (facultatif)"
+            fallbackPlaceholder="ID de facture (facultatif)"
           />
         </EdgeFormModal>
       </EdgePermissionGate>
@@ -2338,7 +2320,7 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={scheduleOpen}
             onOpenChange={setScheduleOpen}
-            title="Create billing schedule"
+            title="Créer un échéancier de facturation"
             onSubmit={() =>
               void edgeApi
                 .createBillingSchedule({
@@ -2351,7 +2333,7 @@ function EdgeBillingStudio() {
                   setScheduleOpen(false);
                 })
             }
-            submitLabel="Create schedule"
+            submitLabel="Créer l’échéancier"
             testId="billing-schedule-form"
           >
             <ListOrUuidField
@@ -2360,8 +2342,8 @@ function EdgeBillingStudio() {
                 setScheduleForm((s) => ({ ...s, subscriptionId }))
               }
               options={subscriptionPickOptions}
-              placeholder="Select subscription"
-              fallbackPlaceholder="Subscription ID"
+              placeholder="Sélectionner un abonnement"
+              fallbackPlaceholder="ID de l’abonnement"
               required
             />
             <ListOrUuidField
@@ -2370,11 +2352,11 @@ function EdgeBillingStudio() {
                 setScheduleForm((s) => ({ ...s, billingAccountId }))
               }
               options={billingAccountPickOptions}
-              placeholder="Billing account…"
-              fallbackPlaceholder="Billing account ID"
+              placeholder="Compte de facturation…"
+              fallbackPlaceholder="ID du compte de facturation"
               required
             />
-            <Field label="Frequency">
+            <Field label="Fréquence">
               <Select
                 value={scheduleForm.frequency}
                 onChange={(e) =>
@@ -2391,7 +2373,7 @@ function EdgeBillingStudio() {
           <EdgeFormModal
             open={cadenceOpen}
             onOpenChange={setCadenceOpen}
-            title="Cadence & setup fee"
+            title="Fréquence et frais de mise en service"
             onSubmit={() =>
               void edgeApi
                 .configureBillingCadence({
@@ -2401,7 +2383,7 @@ function EdgeBillingStudio() {
                 })
                 .then(() => setCadenceOpen(false))
             }
-            submitLabel="Save cadence"
+            submitLabel="Enregistrer la fréquence"
             testId="cadence-form"
           >
             <ListOrUuidField
@@ -2410,11 +2392,11 @@ function EdgeBillingStudio() {
                 setCadenceForm((s) => ({ ...s, subscriptionId }))
               }
               options={subscriptionPickOptions}
-              placeholder="Select subscription"
-              fallbackPlaceholder="Subscription ID"
+              placeholder="Sélectionner un abonnement"
+              fallbackPlaceholder="ID de l’abonnement"
               required
             />
-            <Field label="Billing frequency">
+            <Field label="Fréquence de facturation">
               <Select
                 value={cadenceForm.billingFrequency}
                 onChange={(e) =>
@@ -2432,7 +2414,7 @@ function EdgeBillingStudio() {
                 <option value="ONE_TIME">ONE_TIME</option>
               </Select>
             </Field>
-            <Field label="Setup fee" hint="Optional, one-time">
+            <Field label="Frais de mise en service" hint="Facultatif, une seule fois">
               <Input
                 value={cadenceForm.setupFeeAmount}
                 onChange={(e) =>
@@ -2471,12 +2453,12 @@ function CashTruthPanel({
   onRetry: () => void;
 }) {
   if (loading) {
-    return <EdgeLoadingState label="Loading cash truth…" />;
+    return <EdgeLoadingState label="Chargement de la trésorerie…" />;
   }
   if (error) {
     return (
       <EdgeErrorState
-        description={(error as EdgeApiError)?.message ?? "Cash truth failed"}
+        description={(error as EdgeApiError)?.message ?? "Échec du chargement de la trésorerie"}
         onRetry={onRetry}
       />
     );
@@ -2486,22 +2468,22 @@ function CashTruthPanel({
   return (
     <div className="space-y-3 rounded-xl border border-border/70 p-4">
       <div>
-        <h2 className="text-sm font-medium">Cash truth</h2>
+        <h2 className="text-sm font-medium">Réalité de trésorerie</h2>
         <p className="text-xs text-muted-foreground">
-          Contracted ≠ invoiced ≠ collected ({currency})
+          Contracté ≠ facturé ≠ encaissé ({currency})
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <MoneyCard
-          label="Contracted (MRR)"
+          label="Contracté (MRR)"
           amount={formatCashBucket(truth.contracted)}
         />
         <MoneyCard
-          label="Invoiced"
+          label="Facturé"
           amount={formatCashBucket(truth.invoiced)}
         />
         <MoneyCard
-          label="Collected"
+          label="Encaissé"
           amount={formatCashBucket(truth.collected)}
         />
       </div>
@@ -2528,7 +2510,7 @@ function MetricCard({
             : "mt-2 font-display text-3xl tabular-nums"
         }
       >
-        {value == null ? "Unavailable" : value}
+        {value == null ? "Indisponible" : value}
       </p>
     </div>
   );

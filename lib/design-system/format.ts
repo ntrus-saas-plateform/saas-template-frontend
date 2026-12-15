@@ -19,7 +19,7 @@ export function formatMoney(
   if (amount == null || Number.isNaN(amount)) {
     return opts.empty ?? "—";
   }
-  const locale = opts.locale ?? "en-US";
+  const locale = opts.locale ?? "fr-FR";
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
@@ -37,7 +37,7 @@ export function formatPercent(
   opts?: { locale?: string; empty?: string; digits?: number },
 ): string {
   if (value == null || Number.isNaN(value)) return opts?.empty ?? "—";
-  const locale = opts?.locale ?? "en-US";
+  const locale = opts?.locale ?? "fr-FR";
   return new Intl.NumberFormat(locale, {
     style: "percent",
     maximumFractionDigits: opts?.digits ?? 1,
@@ -50,7 +50,7 @@ export function formatNumber(
   opts?: { locale?: string; empty?: string; digits?: number },
 ): string {
   if (value == null || Number.isNaN(value)) return opts?.empty ?? "—";
-  return new Intl.NumberFormat(opts?.locale ?? "en-US", {
+  return new Intl.NumberFormat(opts?.locale ?? "fr-FR", {
     maximumFractionDigits: opts?.digits ?? 0,
   }).format(value);
 }

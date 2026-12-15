@@ -1,0 +1,409 @@
+1260|Annuler cette demande…
+1261|Annulation
+1262|L’annulation a échoué
+1263|Annule uniquement la demande P7. Ne révoque pas l’autorisation P5, ne rembourse pas et ne détruit aucune ressource technique.
+1264|Confirmer l’annulation
+1265|Émetteur
+1266|Justification (obligatoire)
+1267|ID de clé
+1268|Dernière transition
+1269|Chargement de l’autorisation…
+1270|Permission de lecture du provisionnement manquante
+1271|Aucun résumé d’autorisation
+1272|Aucune entrée d’historique
+1273|Aucune demande de provisionnement ne correspond à cet identifiant.
+1274|Pas un locataire technique ACTIVE
+1275|Ouvrir le locataire →
+1276|Empreinte de la charge utile
+1277|Révocation
+1278|Espace de l’abonnement →
+1279|Cette demande n’a aucune autorisation liée.
+1280|Les transitions apparaîtront ici au fil de l’évolution de la demande.
+1281|Vérification
+1282|Autorisation vérifiée (sans secret)
+1283|Locataire de la verticale
+1284|— (non provisionné)
+1285|← Demandes de provisionnement
+1286|Une demande apparaît ici dès que son abonnement est autorisé.
+1288|Acceptée
+1289|ID du compte…
+1290|Tous les emplacements
+1291|Vers. d’autor.
+1292|File des autorisations
+1293|Demandes autorisées de création de locataire. Une demande acceptée n’est pas encore un locataire en service : suivez-la dans Exécutions de provisionnement.
+1295|Annulée
+1297|Emplacement d’environnement
+1299|Filtrer par statut
+1300|Chargement des statistiques…
+1301|Aucune demande de provisionnement
+1303|Demandes de provisionnement
+1304|Demandes de provisionnement
+1305|Les demandes de provisionnement nécessitent platform:provisioning_requests:read
+1308|Reçue
+1309|Rejetée
+1311|Emplacement
+1312|Emplacement :
+1313|Abonnement :
+1315|Verticale :
+1316|Agents de connectivité
+1317|Agents de connectivité | Console Edge
+1318|Algorithme
+1319|Candidats
+1320|Compat.
+1321|Décidé le
+1322|Décision
+1323|Le détail de la décision nécessite platform:placement:read.
+1324|Décision introuvable
+1325|Éligible
+1326|Instantanés d’évaluation
+1327|Échecs
+1328|ID complet
+1329|Chargement des candidats…
+1330|Chargement de la décision…
+1331|Non
+1332|Aucun candidat
+1333|Aucune décision de placement n’existe pour cet ID.
+1334|Décision de placement
+1335|Plateforme
+1336|Évaluation de la politique
+1337|Version de la politique
+1338|Rang
+1339|Registre / instantané d’évaluation
+1340|Rejet
+1341|Demande
+1342|Score
+1343|Environnement sélectionné
+1344|Cette décision n’a aucune évaluation de candidat enregistrée.
+1345|Oui
+1346|← Placement et capacité
+1347|Action
+1348|Version de l’algorithme
+1349|Tous les statuts de réservation
+1350|Alloué
+1351|Disponible
+1352|Besoin en CPU
+1353|Annuler
+1354|Annulé depuis la console
+1355|Capacité
+1356|Environnement de capacité
+1357|Plateforme de capacité
+1358|L’identité commerciale provient de la vue d’autorisation de provisionnement. Ne saisissez pas d’ID de locataire libre.
+1359|Confirmer
+1360|Contrat de contrôle
+1361|Contrat de contrôle…
+1362|Nombre
+1363|Créez une politique pour définir les contraintes strictes et les pondérations du scoring.
+1364|Créez une demande depuis l’onglet Demandes dès qu’une autorisation de provisionnement est prête.
+1365|Créez une demande liée à une autorisation de provisionnement acceptée et à des références du registre.
+1366|Créer une politique de placement
+1367|Créer une demande de placement
+1368|Créer la politique
+1369|Créer la demande
+1370|Déclarez l’inventaire avant d’évaluer les réservations de placement.
+1371|Modèle de déploiement
+1372|Profil de déploiement
+1373|Profil de déploiement…
+1374|Gestion de l’écosystème · Placement P7.3
+1375|Type d’environnement
+1376|Environnement…
+1377|Évaluez une demande de placement pour produire une décision.
+1378|Évaluez les demandes de placement par rapport aux instantanés du registre et à l’inventaire de capacité en direct. La confirmation réserve la capacité ; pas d’ID de locataire libre en guise d’autorisation.
+1379|Expire le
+1380|Filtrer l’inventaire / les réservations par statut
+1381|Filtrer les réservations par statut
+1382|Fraîcheur
+1383|De → Vers
+1384|Clé d’idempotence
+1385|Inventaire
+1386|Lignes d’inventaire
+1387|Chargement des décisions…
+1388|Chargement de l’inventaire…
+1389|Chargement de la vue d’ensemble…
+1390|Chargement des demandes…
+1391|Chargement des réservations…
+1392|Besoin en mémoire
+1393|Aucune capacité
+1394|Aucun inventaire de capacité
+1395|Aucune décision pour l’instant
+1396|Aucune ligne d’inventaire
+1397|Aucune politique de placement
+1398|Aucune demande de placement
+1399|Aucune réservation
+1400|Placement
+1401|Placement et capacité nécessite platform:placement:read, platform:capacity:read ou platform:placement_policy:read.
+1402|Espace placement et capacité
+1403|Plateforme / Env.
+1404|La plateforme et l’environnement sont obligatoires.
+1405|Plateforme…
+1406|Code de la politique
+1407|Nom de la politique
+1408|Statut de la politique
+1409|Plateforme préférée
+1410|Plateforme préférée (facultatif)…
+1411|Provisionnement
+1412|ID de la demande de provisionnement
+1413|ID de la demande de provisionnement (UUID)
+1414|La demande de provisionnement est obligatoire.
+1415|Quantités
+1416|Décisions récentes
+1417|Libérer
+1418|Libéré depuis la console
+1419|Région demandée (facultatif)
+1420|Demandes
+1421|Nécessite une revue
+1422|Réservations
+1423|Réservé
+1424|Ressource
+1425|Type de ressource
+1426|Enregistrer l’inventaire
+1427|Rechercher une capacité
+1428|Rechercher des demandes de placement
+1429|Rechercher des politiques
+1430|Sélectionnez une verticale, une version technique, un contrat et un profil de déploiement.
+1431|Sélectionner une demande de provisionnement…
+1432|Nombre par statut
+1433|Les évaluations réussies créent des réservations HELD jusqu’à confirmation ou annulation.
+1434|Version technique
+1435|Version technique…
+1436|Total
+1437|Capacité totale
+1438|Total des demandes
+1439|Unité
+1440|Mis à jour
+1441|Enregistrer l’inventaire de capacité
+1442|Enregistrez l’inventaire de capacité d’un environnement de plateforme avant de placer.
+1443|Utilisation
+1444|Résumé de l’utilisation
+1445|Valable jusqu’au
+1446|Versionnage
+1447|Registre des verticales
+1448|Registre des verticales…
+1449|Quand
+1450|jusqu’au
+1451|Compte / Abonnement
+1452|Motif de l’annulation
+1453|Annulé depuis le détail
+1454|Annulation…
+1455|Besoins en capacité
+1456|Confirmer le placement
+1457|Confirmation…
+1458|ID de la décision
+1459|Panneau de décision
+1460|Candidats éligibles (
+1461|Exclus / échecs bloquants (
+1462|Échecs / motif
+1463|Chargement de la demande de placement…
+1464|Aucune décision pour l’instant
+1465|Aucun candidat éligible dans cette évaluation.
+1466|Aucun candidat exclu.
+1467|Demande de placement
+1468|Le détail de la demande de placement nécessite platform:placement:read.
+1469|Demande de provisionnement
+1470|Région
+1471|Références d’instantané du registre
+1472|Demande introuvable
+1473|Réservation
+1474|Lancez l’évaluation pour produire une décision de placement et les scores des candidats.
+1475|Détail du scoring
+1476|Contrat sélectionné
+1477|Plateforme sélectionnée
+1478|Profil sélectionné
+1479|Cet ID de demande de placement n’a renvoyé aucun enregistrement.
+1480|Assemblage, certification et révocation du dossier de preuves via P7.4. Impossible de CERTIFIER si une preuve requise est MISSING ou FAILED. La révocation retire CERTIFIED. p714_agents facultatif pour le SaaS mutualisé. Migration 111.
+1481|Certification de production
+1482|Certification de production | Console Edge
+1483|Configuration et droits
+1484|Configuration et droits | Console Edge
+1485|Configuration des locataires, affectations et déploiement des droits
+1486|Visionneuse de preuves
+1487|Visionneuse de preuves | Console Edge
+1488|Profils d’expérience, applications, affectations aux locataires et domaines
+1489|Expérience de la verticale
+1490|Expérience de la verticale | Console Edge
+1491|Connectivité
+1492|Réf. d’identifiant
+1493|Ressource de base de données
+1494|Moteur
+1495|Historique
+1496|Isolation
+1497|Moindre privilège
+1498|Non (par défaut)
+1499|Non vérifié
+1500|Endpoint public
+1501|Renouveler les identifiants
+1502|TLS obligatoire
+1503|Locataire
+1504|Vérifier
+1506|Affectation
+1507|ID de l’autorisation
+1508|Sauvegarde
+1509|Sauvegarde et restauration
+1511|Conn.
+1512|Créer une sauvegarde
+1513|Créer un plan de ressources
+1514|Identifiant
+1515|BD prête
+1516|Base de données
+1517|Bases de données
+1518|Déprovisionner
+1519|Dérive
+1520|Moteurs
+1521|Échec
+1522|Filtrer les plans
+1523|Empreinte
+1524|Santé
+1525|Espace infrastructure
+1526|Nature
+1527|Aucune ressource de base de données
+1528|Aucune ressource d’infrastructure
+1529|Aucun fournisseur enregistré
+1530|Aucun plan de ressources
+1531|Aucune ressource à sauvegarder
+1532|ID de la décision de placement
+1533|Fournisseurs
+1534|Rapprocher
+1535|Références
+1536|Régions
+1537|ID de la réservation
+1538|Plans de ressources
+1539|Plans de ressources, bases de données des locataires, sauvegardes et contrôles de dérive. Les secrets ne sont jamais affichés.
+1540|Ressources
+1541|Sélectionner un locataire
+1542|ID du locataire (UUID)
+1543|Le locataire, la verticale et le fournisseur sont obligatoires.
+1544|Valider
+1545|Verticale (registre)
+1546|Sauvegardes
+1547|Protection contre la suppression
+1548|Désactivé
+1549|Ressource d’infrastructure
+1550|Dernier rapprochement
+1551|Aucune sauvegarde
+1552|Ressource du fournisseur
+1553|· intégrité=
+1554|Provisionnement de la topologie Keycloak
+1555|Provisionnement de la topologie Keycloak | Console Edge
+1556|Serveurs Keycloak et topologies de realms
+1557|Suspendre, reprendre ou supprimer des environnements de locataire
+1558|Cycle de vie technique des locataires
+1559|Cycle de vie technique des locataires | Console Edge
+1560|Opérations d’intégration
+1561|Opérations d’intégration | Console Edge
+1562|Vue d’ensemble du provisionnement | Console Edge
+1563|Provisionnement et cycle de vie des locataires clients
+1564|. Les mutations de contrôle sont bloquées.
+1565|Version d’API
+1566|Acteur
+1567|Tentatives
+1568|Profil d’authentification
+1569|URL de base
+1570|Vérifié
+1571|Contrat
+1572|Empreinte du contrat
+1573|Version du contrat
+1574|Déclaré
+1575|Découvrir les capacités
+1576|Découvrir le contrat
+1577|Découvert
+1578|Endpoint
+1579|Échanges de l’endpoint
+1580|Endpoint introuvable
+1581|Échanges
+1582|Les échanges apparaissent après des opérations de contrôle sur cet endpoint.
+1583|Négociation
+1584|Erreur de négociation
+1585|Statut de négociation
+1586|Santé et négociation
+1587|Contrôle de santé
+1588|Contrôles de santé
+1589|État de santé
+1590|Empreinte d’identité
+1591|Dernière négociation
+1592|Dernier contrôle de santé
+1593|Latence
+1594|Les actions de cycle de vie apparaîtront dans cette piste d’audit.
+1595|Chargement de l’espace endpoint…
+1596|Chargement de l’endpoint…
+1597|Chargement des échanges…
+1598|Chargement de l’historique…
+1599|Métadonnées (masquées)
+1600|Contrats négociés
+1601|Aucun échange
+1602|Aucun contrôle de santé
+1603|Aucun historique
+1604|Aucun contrat négocié
+1605|Opération
+1606|Opérations
+1607|Quarantaine
+1608|Motif de la quarantaine
+1609|Mis en quarantaine depuis la console
+1610|Échanges récents
+1611|Contrôles de santé récents
+1612|Source de l’enregistrement
+1613|Résultat
+1614|Lancez « Découvrir les capacités » pour lister les capacités déclarées de la verticale.
+1615|Lancez « Découvrir le contrat » pour capturer un instantané de compatibilité.
+1616|Lancez un contrôle de santé pour consigner les résultats de connectivité.
+1617|Cet ID d’endpoint de contrôle de verticale n’a renvoyé aucun enregistrement.
+1618|Cet endpoint est
+1619|Vous n’avez pas la permission d’accéder à cet endpoint de contrôle de verticale.
+1620|Échange de contrôle
+1621|Corrélation
+1622|ID de corrélation
+1623|Diagnostics (masqués)
+1624|Durée
+1625|Classe d’erreur
+1626|Échange
+1627|Échange introuvable
+1628|Statut HTTP
+1629|Chargement de l’espace échange…
+1630|Chargement de l’échange…
+1631|Charges utiles
+1632|Rapprochement…
+1633|ID de la demande
+1634|Empreinte de la demande
+1635|Charge utile de la demande (masquée)
+1636|Demandé
+1637|Répondu
+1638|Empreinte de la réponse
+1639|Charge utile de la réponse (masquée)
+1640|Relance possible
+1641|Cet ID d’échange de contrôle n’a renvoyé aucun enregistrement.
+1642|Workflow
+1643|Vous n’avez pas la permission d’accéder à cet échange de contrôle de verticale.
+1644|Espace BB · Contrôle des verticales
+1645|Lié
+1646|Le code, l’URL de base et la version du contrat sont obligatoires.
+1647|Les échanges de contrôle apparaîtront ici après les opérations de négociation, de découverte ou de santé.
+1648|Plan de contrôle
+1649|Pilotez les backends métier : endpoints, contrôles de connexion, échanges et identifiants. Les secrets ne sont jamais affichés.
+1650|Créer un endpoint
+1651|Les liaisons d’identifiants apparaissent lorsque des endpoints sont enregistrés avec une référence d’identifiant.
+1652|Référence d’identifiant
+1653|Référence d’identifiant (opaque)
+1654|Identifiants
+1655|Dégradés / indisponibles
+1656|Code de l’endpoint
+1657|Endpoints
+1658|Environnement (facultatif)…
+1659|Échanges en échec
+1660|Chargement des identifiants…
+1661|Chargement des endpoints…
+1662|Aucun endpoint de contrôle de verticale ne correspond aux filtres actuels.
+1663|Aucune liaison d’identifiant
+1664|Aucun endpoint
+1665|Seules des références d’identifiants opaques sont affichées. L’API ne renvoie jamais de secret.
+1666|En quarantaine / révoqués
+1667|Endpoints récents
+1668|Rapprochement requis
+1669|Actualisation…
+1670|Enregistrer
+1671|Enregistrez un endpoint de contrôle de verticale pour démarrer l’intégration.
+1672|Enregistrer l’endpoint
+1673|Rechercher des identifiants
+1674|Rechercher des endpoints
+1675|Rechercher des échanges
+1676|Sécurité
+1677|Sélectionnez une verticale dans le registre
+1678|Sélectionnez le produit, la plateforme et l’environnement dans le registre. Utilisez une référence d’identifiant opaque — ne collez jamais de secret.
+1679|La verticale et la plateforme sont obligatoires.

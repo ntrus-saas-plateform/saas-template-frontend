@@ -29,7 +29,7 @@ import { AdministratorActivityPanel } from "@/components/edge/security/administr
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 type TabId =
@@ -42,22 +42,22 @@ type TabId =
   | "activity";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "profile", label: "Profile" },
-  { id: "lifecycle", label: "Lifecycle" },
-  { id: "memberships", label: "Memberships" },
+  { id: "profile", label: "Profil" },
+  { id: "lifecycle", label: "Cycle de vie" },
+  { id: "memberships", label: "Appartenances" },
   { id: "permissions", label: "Permissions" },
-  { id: "roles", label: "Roles" },
+  { id: "roles", label: "Rôles" },
   { id: "sessions", label: "Sessions" },
-  { id: "activity", label: "Activity" },
+  { id: "activity", label: "Activité" },
 ];
 
 const ADMIN_DETAIL_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const ADMIN_DETAIL_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Identity", itemIds: ["profile"] },
-  { title: "Governance", itemIds: ["lifecycle", "memberships"] },
-  { title: "Authorization", itemIds: ["permissions", "roles"] },
-  { title: "Security & audit", itemIds: ["sessions", "activity"] },
+  { title: "Identité", itemIds: ["profile"] },
+  { title: "Gouvernance", itemIds: ["lifecycle", "memberships"] },
+  { title: "Autorisation", itemIds: ["permissions", "roles"] },
+  { title: "Sécurité et audit", itemIds: ["sessions", "activity"] },
 ];
 
 const ROLE_ASSIGNMENTS_PAGE_SIZE = 10;
@@ -65,7 +65,7 @@ const ROLE_ASSIGNMENTS_PAGE_SIZE = 10;
 export default function EdgeAdministratorDetailPage() {
   return (
     <Suspense
-      fallback={<EdgeLoadingState label="Loading administrator studio…" />}
+      fallback={<EdgeLoadingState label="Chargement de l’espace administrateurs…" />}
     >
       <EdgeAdministratorDetailStudio />
     </Suspense>
@@ -229,7 +229,7 @@ function EdgeAdministratorDetailStudio() {
     },
     onSuccess: async (_r, action) => {
       setErr(null);
-      setMsg(`Administrator ${action} succeeded.`);
+      setMsg(`Administrateur ${action} succeeded.`);
       setReason("");
       await invalidate();
     },
@@ -242,9 +242,9 @@ function EdgeAdministratorDetailStudio() {
   const assignRole = useMutation({
     mutationFn: async () => {
       const selectedRole = rolesQ.data?.find((role) => role.id === roleId);
-      if (!selectedRole) throw new Error("Select an active role.");
+      if (!selectedRole) throw new Error("Sélectionnez un rôle actif.");
       if (roleExpiresOn && !roleExpiresTime) {
-        throw new Error("Select an expiry time.");
+        throw new Error("Sélectionnez une heure d’expiration.");
       }
       const expiresAt = roleExpiresOn
         ? new Date(`${roleExpiresOn}T${roleExpiresTime}`).toISOString()
@@ -255,7 +255,7 @@ function EdgeAdministratorDetailStudio() {
             item.id === membershipId && item.status?.toUpperCase() === "ACTIVE",
         );
         if (!membership)
-          throw new Error("Select an active vertical membership.");
+          throw new Error("Sélectionnez une appartenance active à une verticale.");
         return edgeApi.assignEdgeRole({
           administratorId: id,
           roleId,
@@ -272,7 +272,7 @@ function EdgeAdministratorDetailStudio() {
     },
     onSuccess: async () => {
       setErr(null);
-      setMsg("Role assigned.");
+      setMsg("Rôle attribué.");
       setRoleId("");
       setRoleExpiresOn("");
       setRoleExpiresTime("");
@@ -291,7 +291,7 @@ function EdgeAdministratorDetailStudio() {
       edgeApi.revokeEdgeRoleAssignment(assignmentId),
     onSuccess: async () => {
       setErr(null);
-      setMsg("Role assignment revoked.");
+      setMsg("Attribution de rôle révoquée.");
       await invalidate();
     },
     onError: (e) => {
@@ -302,12 +302,12 @@ function EdgeAdministratorDetailStudio() {
 
   const inviteMembership = useMutation({
     mutationFn: () => {
-      if (!membershipVerticalId) throw new Error("Select a vertical.");
+      if (!membershipVerticalId) throw new Error("Sélectionnez une verticale.");
       return edgeApi.inviteAdministratorToVertical(membershipVerticalId, id);
     },
     onSuccess: async () => {
       setErr(null);
-      setMsg("Vertical membership invited.");
+      setMsg("Invitation dans la verticale envoyée.");
       setMembershipVerticalId("");
       await invalidate();
     },
@@ -341,7 +341,7 @@ function EdgeAdministratorDetailStudio() {
     },
     onSuccess: async (_result, variables) => {
       setErr(null);
-      setMsg(`Membership ${variables.action} succeeded.`);
+      setMsg(`Appartenance ${variables.action} succeeded.`);
       setMembershipReason("");
       await invalidate();
     },
@@ -353,7 +353,7 @@ function EdgeAdministratorDetailStudio() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:administrators:read." />
+      <EdgeForbiddenState description="Nécessite platform:administrators:read." />
     );
   }
 
@@ -368,7 +368,7 @@ function EdgeAdministratorDetailStudio() {
           description={
             query.error instanceof Error
               ? query.error.message
-              : "Failed to load administrator"
+              : "Impossible de charger l’administrateur"
           }
           onRetry={() => void query.refetch()}
         />
@@ -402,7 +402,7 @@ function EdgeAdministratorDetailStudio() {
                 {query.data.externalIdentityId ? (
                   <div>
                     <dt className="type-xs text-[var(--text-muted)]">
-                      External identity
+                      Identité externe
                     </dt>
                     <dd className="type-sm font-mono text-[var(--text-primary)]">
                       {query.data.externalIdentityId}
@@ -410,39 +410,39 @@ function EdgeAdministratorDetailStudio() {
                   </div>
                 ) : null}
                 <div>
-                  <dt className="type-xs text-[var(--text-muted)]">Email</dt>
+                  <dt className="type-xs text-[var(--text-muted)]">E-mail</dt>
                   <dd className="type-sm text-[var(--text-primary)]">
                     {query.data.email ?? "—"}
                   </dd>
                 </div>
                 <div>
                   <dt className="type-xs text-[var(--text-muted)]">
-                    Email verification
+                    Vérification de l’e-mail
                   </dt>
                   <dd className="type-sm text-[var(--text-primary)]">
-                    {query.data.emailVerified ? "Verified" : "Unverified"}
+                    {query.data.emailVerified ? "Vérifié" : "Non vérifié"}
                   </dd>
                 </div>
                 <div>
                   <dt className="type-xs text-[var(--text-muted)]">MFA</dt>
                   <dd className="type-sm text-[var(--text-primary)]">
-                    {query.data.mfaEnrolled ? "Enabled" : "Not enrolled"}
+                    {query.data.mfaEnrolled ? "Activé" : "Non inscrit"}
                   </dd>
                 </div>
                 <div>
                   <dt className="type-xs text-[var(--text-muted)]">
-                    Last access
+                    Dernier accès
                   </dt>
                   <dd className="type-sm text-[var(--text-primary)]">
                     {query.data.lastSuccessfulAccessAt
                       ? new Date(
                           query.data.lastSuccessfulAccessAt,
                         ).toLocaleString()
-                      : "Never"}
+                      : "Jamais"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="type-xs text-[var(--text-muted)]">Created</dt>
+                  <dt className="type-xs text-[var(--text-muted)]">Créé</dt>
                   <dd className="type-sm text-[var(--text-primary)]">
                     {query.data.createdAt
                       ? new Date(query.data.createdAt).toLocaleString()
@@ -454,7 +454,7 @@ function EdgeAdministratorDetailStudio() {
                 administrator={query.data}
                 onSaved={() => {
                   setErr(null);
-                  setMsg("Profile updated.");
+                  setMsg("Profil mis à jour.");
                 }}
                 onError={(message) => {
                   setMsg(null);
@@ -467,10 +467,10 @@ function EdgeAdministratorDetailStudio() {
 
           {tab === "lifecycle" ? (
             <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-              <h2 className="type-md font-semibold">Lifecycle</h2>
-              <Field label="Reason">
+              <h2 className="type-md font-semibold">Cycle de vie</h2>
+              <Field label="Motif">
                 <Input
-                  placeholder="Optional for suspend/deactivate"
+                  placeholder="Facultatif pour suspendre ou désactiver"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                 />
@@ -483,7 +483,7 @@ function EdgeAdministratorDetailStudio() {
                       disabled={lifecycle.isPending}
                       onClick={() => lifecycle.mutate("suspend")}
                     >
-                      Suspend
+                      Suspendre
                     </Button>
                   </EdgePermissionGate>
                 ) : null}
@@ -495,14 +495,14 @@ function EdgeAdministratorDetailStudio() {
                         disabled={lifecycle.isPending}
                         onClick={() => lifecycle.mutate("suspend")}
                       >
-                        Reapply suspension
+                        Réappliquer la suspension
                       </Button>
                       <Button
                         variant="outline"
                         disabled={lifecycle.isPending}
                         onClick={() => lifecycle.mutate("reinstate")}
                       >
-                        Reinstate
+                        Réintégrer
                       </Button>
                     </>
                   </EdgePermissionGate>
@@ -514,7 +514,7 @@ function EdgeAdministratorDetailStudio() {
                       disabled={lifecycle.isPending}
                       onClick={() => lifecycle.mutate("deactivate")}
                     >
-                      Deactivate
+                      Désactiver
                     </Button>
                   </EdgePermissionGate>
                 ) : null}
@@ -526,24 +526,24 @@ function EdgeAdministratorDetailStudio() {
             <EdgePermissionGate
               permission="membership:read"
               fallback={
-                <EdgeForbiddenState description="Requires membership:read." />
+                <EdgeForbiddenState description="Nécessite membership:read." />
               }
             >
               <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <h2 className="type-md font-semibold">
-                    Vertical memberships
+                    Appartenances aux verticales
                   </h2>
                   <EdgePermissionGate permission="membership:invite">
                     <div className="flex flex-wrap items-end gap-2">
-                      <Field label="Add vertical">
+                      <Field label="Ajouter une verticale">
                         <Select
                           value={membershipVerticalId}
                           onChange={(event) =>
                             setMembershipVerticalId(event.target.value)
                           }
                         >
-                          <option value="">Select vertical…</option>
+                          <option value="">Sélectionner une verticale…</option>
                           {(verticalsQ.data ?? [])
                             .filter(
                               (vertical) =>
@@ -572,7 +572,7 @@ function EdgeAdministratorDetailStudio() {
                         }
                         onClick={() => inviteMembership.mutate()}
                       >
-                        Invite to vertical
+                        Inviter dans la verticale
                       </Button>
                     </div>
                   </EdgePermissionGate>
@@ -585,17 +585,17 @@ function EdgeAdministratorDetailStudio() {
                 ) : null}
                 {membershipsQ.isSuccess && !(membershipsQ.data ?? []).length ? (
                   <EdgeEmptyState
-                    title="No memberships"
-                    description="Vertical memberships for this administrator."
+                    title="Aucune appartenance"
+                    description="Appartenances aux verticales de cet administrateur."
                   />
                 ) : null}
-                <Field label="Reason for suspend/revoke">
+                <Field label="Motif de la suspension ou de la révocation">
                   <Input
                     value={membershipReason}
                     onChange={(event) =>
                       setMembershipReason(event.target.value)
                     }
-                    placeholder="Optional"
+                    placeholder="Facultatif"
                   />
                 </Field>
                 <ul className="divide-y divide-[var(--border)]">
@@ -633,7 +633,7 @@ function EdgeAdministratorDetailStudio() {
                                 })
                               }
                             >
-                              Activate
+                              Activer
                             </Button>
                           </EdgePermissionGate>
                         ) : null}
@@ -650,7 +650,7 @@ function EdgeAdministratorDetailStudio() {
                                 })
                               }
                             >
-                              Suspend
+                              Suspendre
                             </Button>
                           </EdgePermissionGate>
                         ) : null}
@@ -667,7 +667,7 @@ function EdgeAdministratorDetailStudio() {
                                 })
                               }
                             >
-                              Reinstate
+                              Réintégrer
                             </Button>
                           </EdgePermissionGate>
                         ) : null}
@@ -686,7 +686,7 @@ function EdgeAdministratorDetailStudio() {
                                 })
                               }
                             >
-                              Revoke
+                              Révoquer
                             </Button>
                           </EdgePermissionGate>
                         ) : null}
@@ -702,19 +702,19 @@ function EdgeAdministratorDetailStudio() {
             <EdgePermissionGate
               permission="authorization:roles:read"
               fallback={
-                <EdgeForbiddenState description="Requires authorization:roles:read." />
+                <EdgeForbiddenState description="Nécessite authorization:roles:read." />
               }
             >
               <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-                <h2 className="type-md font-semibold">Effective permissions</h2>
-                <Field label="Permission context">
+                <h2 className="type-md font-semibold">Permissions effectives</h2>
+                <Field label="Contexte des permissions">
                   <Select
                     value={permissionVerticalId}
                     onChange={(event) =>
                       setPermissionVerticalId(event.target.value)
                     }
                   >
-                    <option value="">Global permissions only</option>
+                    <option value="">Permissions globales uniquement</option>
                     {(membershipsQ.data ?? [])
                       .filter(
                         (membership) =>
@@ -745,8 +745,8 @@ function EdgeAdministratorDetailStudio() {
                   <div className="space-y-3">
                     <p className="type-xs text-[var(--text-muted)]">
                       {permissionVerticalId
-                        ? "Global permissions plus this vertical only."
-                        : "Global permissions only; vertical permissions are never merged across workspaces."}
+                        ? "Permissions globales et de cette verticale uniquement."
+                        : "Permissions globales uniquement ; les permissions de verticale ne sont jamais fusionnées entre espaces de travail."}
                     </p>
                     {permsQ.data.permissions.length ? (
                       <ul className="grid gap-2 sm:grid-cols-2">
@@ -761,8 +761,8 @@ function EdgeAdministratorDetailStudio() {
                       </ul>
                     ) : (
                       <EdgeEmptyState
-                        title="No effective permissions"
-                        description="No active role grants permissions in this context."
+                        title="Aucune permission effective"
+                        description="Aucun rôle actif n’accorde de permission dans ce contexte."
                       />
                     )}
                   </div>
@@ -774,25 +774,24 @@ function EdgeAdministratorDetailStudio() {
           {tab === "roles" ? (
             <EdgePermissionGate permission="authorization:roles:read">
               <section className="space-y-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
-                <h2 className="type-md font-semibold">Role assignments</h2>
+                <h2 className="type-md font-semibold">Attributions de rôles</h2>
                 <EdgePermissionGate permission="authorization:roles:assign">
                   <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-[var(--space-3)]">
-                    <h3 className="type-sm font-semibold">Assign role</h3>
+                    <h3 className="type-sm font-semibold">Attribuer le rôle</h3>
                     <p className="type-xs text-[var(--text-secondary)]">
-                      Assign global access or choose an active membership for a
-                      vertical-scoped role.
+                      Attribuez un accès global ou choisissez une appartenance active pour un rôle limité à une verticale.
                     </p>
                     <div className="grid gap-[var(--space-3)] sm:grid-cols-2">
-                      <Field label="Role" required>
+                      <Field label="Rôle" required>
                         <Select
                           value={roleId}
                           onChange={(event) => {
                             setRoleId(event.target.value);
                             setMembershipId("");
                           }}
-                          aria-label="Select role"
+                          aria-label="Sélectionner un rôle"
                         >
-                          <option value="">Select role…</option>
+                          <option value="">Sélectionner un rôle…</option>
                           {(rolesQ.data ?? [])
                             .filter((role) => role.isActive)
                             .map((role) => (
@@ -804,15 +803,15 @@ function EdgeAdministratorDetailStudio() {
                       </Field>
                       {rolesQ.data?.find((role) => role.id === roleId)
                         ?.scope === "VERTICAL" ? (
-                        <Field label="Active vertical membership" required>
+                        <Field label="Appartenance active à une verticale" required>
                           <Select
                             value={membershipId}
                             onChange={(event) =>
                               setMembershipId(event.target.value)
                             }
-                            aria-label="Select active vertical membership"
+                            aria-label="Sélectionner l’appartenance active à une verticale"
                           >
-                            <option value="">Select membership…</option>
+                            <option value="">Sélectionner une appartenance…</option>
                             {(membershipsQ.data ?? [])
                               .filter(
                                 (membership) =>
@@ -837,7 +836,7 @@ function EdgeAdministratorDetailStudio() {
                           </Select>
                         </Field>
                       ) : null}
-                      <Field label="Expiry date (optional)">
+                      <Field label="Date d’expiration (facultatif)">
                         <Input
                           type="date"
                           value={roleExpiresOn}
@@ -848,7 +847,7 @@ function EdgeAdministratorDetailStudio() {
                         />
                       </Field>
                       <Field
-                        label="Expiry time"
+                        label="Heure d’expiration"
                         required={Boolean(roleExpiresOn)}
                       >
                         <Input
@@ -872,7 +871,7 @@ function EdgeAdministratorDetailStudio() {
                       }
                       onClick={() => assignRole.mutate()}
                     >
-                      {assignRole.isPending ? "Assigning…" : "Assign role"}
+                      {assignRole.isPending ? "Attribution…" : "Attribuer le rôle"}
                     </Button>
                   </div>
                 </EdgePermissionGate>
@@ -884,18 +883,18 @@ function EdgeAdministratorDetailStudio() {
                 ) : null}
                 {assignmentsQ.isSuccess && assignmentCount === 0 ? (
                   <EdgeEmptyState
-                    title="No role assignments"
-                    description="Assign global or vertical roles to grant Edge permissions."
+                    title="Aucune attribution de rôle"
+                    description="Attribuez des rôles globaux ou de verticale pour accorder des permissions Edge."
                   />
                 ) : null}
                 {assignmentsQ.isSuccess && assignmentCount > 0 ? (
                   <div className="space-y-[var(--space-3)]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="type-sm font-semibold">
-                        Current assignments
+                        Attributions actuelles
                       </h3>
                       <span className="type-xs text-[var(--text-muted)]">
-                        {assignmentCount} total
+                        {assignmentCount} au total
                       </span>
                     </div>
                     <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-sm)] border border-[var(--border)] px-[var(--space-3)]">
@@ -923,7 +922,7 @@ function EdgeAdministratorDetailStudio() {
                                     assignment.scopeVerticalId)
                                   : "Global"}
                                 {assignment.expiresAt
-                                  ? ` · Expires ${new Date(
+                                  ? ` · Expire le ${new Date(
                                       assignment.expiresAt,
                                     ).toLocaleDateString()}`
                                   : ""}
@@ -941,7 +940,7 @@ function EdgeAdministratorDetailStudio() {
                                       revokeRole.mutate(assignment.id)
                                     }
                                   >
-                                    Revoke
+                                    Révoquer
                                   </Button>
                                 </EdgePermissionGate>
                               ) : null}
@@ -953,7 +952,7 @@ function EdgeAdministratorDetailStudio() {
                     {assignmentCount > ROLE_ASSIGNMENTS_PAGE_SIZE ? (
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="type-xs text-[var(--text-muted)]">
-                          Showing{" "}
+                          Affichage de{" "}
                           {currentAssignmentPage * ROLE_ASSIGNMENTS_PAGE_SIZE +
                             1}
                           –
@@ -962,7 +961,7 @@ function EdgeAdministratorDetailStudio() {
                               ROLE_ASSIGNMENTS_PAGE_SIZE,
                             assignmentCount,
                           )}{" "}
-                          of {assignmentCount}
+                          sur {assignmentCount}
                         </span>
                         <div className="flex gap-2">
                           <Button
@@ -974,7 +973,7 @@ function EdgeAdministratorDetailStudio() {
                               setAssignmentPage(currentAssignmentPage - 1)
                             }
                           >
-                            Previous
+                            Précédent
                           </Button>
                           <Button
                             type="button"
@@ -987,7 +986,7 @@ function EdgeAdministratorDetailStudio() {
                               setAssignmentPage(currentAssignmentPage + 1)
                             }
                           >
-                            Next
+                            Suivant
                           </Button>
                         </div>
                       </div>
@@ -1081,37 +1080,37 @@ function AdministratorProfileEditor({
   return (
     <EdgePermissionGate permission="platform:administrators:update">
       <div className="grid max-w-3xl gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)] sm:grid-cols-2">
-        <Field label="Display name" required>
+        <Field label="Nom affiché" required>
           <Input
             value={profileName}
             onChange={(event) => setProfileName(event.target.value)}
           />
         </Field>
-        <Field label="Preferred language">
+        <Field label="Langue préférée">
           <Select
             value={profileLanguage}
             onChange={(event) => setProfileLanguage(event.target.value)}
           >
-            <option value="">Not set</option>
-            <option value="en">English</option>
+            <option value="">Non défini</option>
+            <option value="en">Anglais</option>
             <option value="fr">Français</option>
             <option value="sw">Kiswahili</option>
           </Select>
         </Field>
-        <Field label="Timezone">
+        <Field label="Fuseau horaire">
           <Input
             value={profileTimezone}
             onChange={(event) => setProfileTimezone(event.target.value)}
             placeholder="Africa/Nairobi"
           />
         </Field>
-        <Field label="Profile picture reference">
+        <Field label="Référence de la photo de profil">
           <Input
             value={profilePictureRef}
             onChange={(event) => setProfilePictureRef(event.target.value)}
           />
         </Field>
-        <Field label="Identity type">
+        <Field label="Type d’identité">
           <Select
             value={identityType}
             onChange={(event) =>
@@ -1120,44 +1119,44 @@ function AdministratorProfileEditor({
               )
             }
           >
-            <option value="HUMAN">Human administrator</option>
-            <option value="EXTERNAL">External administrator</option>
-            <option value="SERVICE">Service identity</option>
+            <option value="HUMAN">Administrateur humain</option>
+            <option value="EXTERNAL">Administrateur externe</option>
+            <option value="SERVICE">Identité de service</option>
           </Select>
         </Field>
-        <Field label="Department">
+        <Field label="Service">
           <Input
             value={department}
             onChange={(event) => setDepartment(event.target.value)}
           />
         </Field>
-        <Field label="Job title">
+        <Field label="Fonction">
           <Input
             value={jobTitle}
             onChange={(event) => setJobTitle(event.target.value)}
           />
         </Field>
-        <Field label="Phone">
+        <Field label="Téléphone">
           <Input
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
           />
         </Field>
-        <Field label="Manager administrator ID">
+        <Field label="ID de l’administrateur responsable">
           <Input
             value={managerAdministratorId}
             onChange={(event) => setManagerAdministratorId(event.target.value)}
-            placeholder="Administrator UUID"
+            placeholder="UUID de l’administrateur"
           />
         </Field>
-        <Field label="Account expires">
+        <Field label="Expiration du compte">
           <Input
             type="date"
             value={accountExpiresAt}
             onChange={(event) => setAccountExpiresAt(event.target.value)}
           />
         </Field>
-        <Field label="Administrative notes">
+        <Field label="Notes administratives">
           <Input
             value={administrativeNotes}
             onChange={(event) => setAdministrativeNotes(event.target.value)}
@@ -1168,7 +1167,7 @@ function AdministratorProfileEditor({
             disabled={!profileName.trim() || updateProfile.isPending}
             onClick={() => updateProfile.mutate()}
           >
-            {updateProfile.isPending ? "Saving…" : "Save profile"}
+            {updateProfile.isPending ? "Enregistrement…" : "Enregistrer le profil"}
           </Button>
         </div>
       </div>

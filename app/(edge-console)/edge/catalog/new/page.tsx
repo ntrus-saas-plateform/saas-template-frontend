@@ -16,6 +16,6 @@ export default function EdgeNewProductPage() {
   }, [router]);
 
   return (
-    <EdgeLoadingState label="Opening the vertical studio…" />
+    <EdgeLoadingState label="Ouverture de l’espace verticale…" />
   );
 }

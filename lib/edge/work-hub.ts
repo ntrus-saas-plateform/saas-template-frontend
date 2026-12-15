@@ -37,45 +37,45 @@ export type WorkJourneyTemplate = {
 export const WORK_JOURNEY_TEMPLATES: WorkJourneyTemplate[] = [
   {
     id: "customer-to-activation",
-    title: "Customer → Activation",
+    title: "Client → activation",
     description:
-      "Acquisition → offer → subscription → billing → tenant → provisioning → readiness → activation.",
+      "Acquisition → offre → abonnement → facturation → locataire → provisionnement → préparation → activation.",
     domains: ["P10", "P5", "P6", "P8", "P7"],
     monitorHref: "/edge/work?section=workflows",
     startHref: "/edge/acquisition",
   },
   {
     id: "subscription-change",
-    title: "Subscription change",
+    title: "Changement d’abonnement",
     description:
-      "Requested change → approvals → entitlements → billing → provisioning/config sync.",
+      "Changement demandé → approbations → droits → facturation → synchronisation provisionnement/configuration.",
     domains: ["P5", "P6", "P7"],
     monitorHref: "/edge/work?section=approvals",
     startHref: "/edge/subscriptions",
   },
   {
     id: "renewal",
-    title: "Renewal",
+    title: "Renouvellement",
     description:
-      "Renewal detection → commercial conditions → billing → subscription renew → entitlements.",
+      "Détection du renouvellement → conditions commerciales → facturation → renouvellement de l’abonnement → droits.",
     domains: ["P11", "P5", "P6"],
     monitorHref: "/edge/revenue?section=renewals",
     startHref: "/edge/revenue",
   },
   {
     id: "provisioning-recovery",
-    title: "Provisioning recovery",
+    title: "Reprise du provisionnement",
     description:
-      "Failed job → inspect → retry eligibility → authorized recovery → reconcile.",
+      "Tâche en échec → inspection → éligibilité à la relance → reprise autorisée → rapprochement.",
     domains: ["P7", "P9"],
     monitorHref: "/edge/work?section=exceptions",
     startHref: "/edge/provisioning-requests",
   },
   {
     id: "suspend-reactivate",
-    title: "Suspension / reactivation",
+    title: "Suspension / réactivation",
     description:
-      "Customer/tenant context → subscription + financial/security gates → domain operations.",
+      "Contexte client/locataire → abonnement + contrôles financiers/sécurité → opérations du domaine.",
     domains: ["P5", "P6", "P8"],
     monitorHref: "/edge/tenants",
     startHref: "/edge/subscriptions",
@@ -130,8 +130,8 @@ export function buildWorkflowJourneyTimeline(input: {
     events.push({
       id: `inst-created-${inst.id}`,
       at: inst.createdAt,
-      label: "Workflow instance created",
-      source: "P7 Workflow",
+      label: "Instance de workflow créée",
+      source: "Workflow P7",
       status: inst.state,
       href: `/edge/provisioning/workflows/${inst.id}`,
     });
@@ -140,8 +140,8 @@ export function buildWorkflowJourneyTimeline(input: {
     events.push({
       id: `inst-started-${inst.id}`,
       at: inst.startedAt,
-      label: "Execution started",
-      source: "P7 Workflow",
+      label: "Exécution démarrée",
+      source: "Workflow P7",
       status: inst.state,
     });
   }
@@ -151,8 +151,8 @@ export function buildWorkflowJourneyTimeline(input: {
     events.push({
       id: `step-${s.id}`,
       at,
-      label: `Step ${s.stepKey}${s.errorClass ? ` · ${s.errorClass}` : ""}`,
-      source: "P7 Step",
+      label: `Étape ${s.stepKey}${s.errorClass ? ` · ${s.errorClass}` : ""}`,
+      source: "Étape P7",
       status: s.status,
     });
   }
@@ -161,7 +161,7 @@ export function buildWorkflowJourneyTimeline(input: {
       id: `hist-${h.id}`,
       at: h.createdAt,
       label: `${h.action}${h.fromStatus || h.toStatus ? ` (${h.fromStatus ?? "?"}→${h.toStatus ?? "?"})` : ""}`,
-      source: "P7 History",
+      source: "Historique P7",
       status: h.toStatus ?? undefined,
     });
   }
@@ -169,8 +169,8 @@ export function buildWorkflowJourneyTimeline(input: {
     events.push({
       id: `inst-completed-${inst.id}`,
       at: inst.completedAt,
-      label: "Workflow completed",
-      source: "P7 Workflow",
+      label: "Workflow terminé",
+      source: "Workflow P7",
       status: inst.state,
     });
   }
@@ -178,7 +178,7 @@ export function buildWorkflowJourneyTimeline(input: {
     events.push({
       id: `link-sub-${inst.subscriptionId}`,
       at: inst.updatedAt || inst.createdAt || new Date(0).toISOString(),
-      label: "Related subscription",
+      label: "Abonnement lié",
       source: "P5",
       href: `/edge/subscriptions/${inst.subscriptionId}`,
     });
@@ -187,8 +187,8 @@ export function buildWorkflowJourneyTimeline(input: {
     events.push({
       id: `link-prov-${inst.provisioningRequestId}`,
       at: inst.updatedAt || inst.createdAt || new Date(0).toISOString(),
-      label: "Related provisioning request",
-      source: "P7 Prov",
+      label: "Demande de provisionnement liée",
+      source: "Prov. P7",
       href: `/edge/provisioning-requests/${inst.provisioningRequestId}`,
     });
   }
@@ -205,51 +205,51 @@ export const WORK_HUB_COMMAND_SHORTCUTS: Array<{
 }> = [
   {
     id: "cmd-work-overview",
-    label: "Open Work Hub",
+    label: "Ouvrir le centre de tâches",
     href: "/edge/work",
-    keywords: "work hub overview coordination",
+    keywords: "centre de tâches vue d’ensemble coordination work hub",
   },
   {
     id: "cmd-work-journeys",
-    label: "Open Journeys",
+    label: "Ouvrir les parcours",
     href: "/edge/work?section=journeys",
-    keywords: "journey activation renewal recovery",
+    keywords: "parcours activation renouvellement reprise journey renewal recovery",
   },
   {
     id: "cmd-work-workflows",
-    label: "Open Workflow Center",
+    label: "Ouvrir le centre des workflows",
     href: "/edge/work?section=workflows",
-    keywords: "workflow instances stages dlq",
+    keywords: "instances de workflow étapes lettres mortes workflow stages dlq",
   },
   {
     id: "cmd-work-actions",
-    label: "Open Action Center",
+    label: "Ouvrir le centre d’actions",
     href: "/edge/work?section=actions",
-    keywords: "tasks actions assign",
+    keywords: "tâches actions affecter tasks assign",
   },
   {
     id: "cmd-work-approvals",
-    label: "Open Approval Center",
+    label: "Ouvrir le centre d’approbation",
     href: "/edge/work?section=approvals",
-    keywords: "approvals decide governance",
+    keywords: "approbations décider gouvernance approvals",
   },
   {
     id: "cmd-work-exceptions",
-    label: "Open Exception Center",
+    label: "Ouvrir le centre des exceptions",
     href: "/edge/work?section=exceptions",
-    keywords: "exceptions recovery incidents",
+    keywords: "exceptions reprise incidents recovery",
   },
   {
     id: "cmd-work-notifications",
-    label: "Open Notifications",
+    label: "Ouvrir les notifications",
     href: "/edge/work?section=notifications",
-    keywords: "alerts notifications inbox",
+    keywords: "alertes notifications boîte de réception alerts inbox",
   },
   {
     id: "cmd-work-activity",
-    label: "Open Activity",
+    label: "Ouvrir l’activité",
     href: "/edge/work?section=activity",
-    keywords: "audit activity events",
+    keywords: "audit activité événements activity events",
   },
 ];
 

@@ -17,6 +17,7 @@ import {
   type StudioSectionGroup,
 } from "@/components/edge/studio";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { fieldControlClass } from "@/components/ui/field-control";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { NumberValue } from "@/components/ui/money-value";
@@ -31,11 +32,16 @@ import { AdministratorGroupsConsole } from "@/components/edge/security/administr
 import { AccessReviewConsole } from "@/components/edge/security/access-review-console";
 import { ServiceIdentitiesConsole } from "@/components/edge/security/service-identities-console";
 import { IamPolicyConsole } from "@/components/edge/security/iam-policy-console";
+import {
+  DelegationsPanel,
+  IamNotificationsPanel,
+  PrivilegedAccessPanel,
+} from "@/components/edge/security/iam-governance-actions";
 
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 type TabId =
@@ -50,41 +56,43 @@ type TabId =
   | "reviews"
   | "service-identities"
   | "policies"
-  | "dashboard";
+  | "dashboard"
+  | "notifications";
 
 const TABS: { id: TabId; label: string; permission?: string }[] = [
   { id: "sessions", label: "Sessions", permission: "security:sessions:read" },
   { id: "mfa", label: "MFA", permission: "security:policies:read" },
   {
     id: "emergency",
-    label: "Emergency",
+    label: "Urgence",
     permission: "emergency-access:request",
   },
-  { id: "delegations", label: "Delegations", permission: "delegation:read" },
-  { id: "audit", label: "Audit link" },
-  { id: "roles", label: "Roles", permission: "authorization:roles:read" },
-  { id: "groups", label: "Groups", permission: "authorization:roles:read" },
+  { id: "delegations", label: "Délégations", permission: "delegation:read" },
+  { id: "audit", label: "Lien d’audit" },
+  { id: "roles", label: "Rôles", permission: "authorization:roles:read" },
+  { id: "groups", label: "Groupes", permission: "authorization:roles:read" },
   {
     id: "privileged",
-    label: "Privileged access",
+    label: "Accès privilégié",
     permission: "emergency-access:approve",
   },
   {
     id: "reviews",
-    label: "Access reviews",
+    label: "Revues d’accès",
     permission: "iam:access-reviews:read",
   },
   {
     id: "service-identities",
-    label: "Service identities",
+    label: "Identités de service",
     permission: "platform:administrators:read",
   },
   {
     id: "policies",
-    label: "IAM policies",
+    label: "Politiques IAM",
     permission: "security:policies:read",
   },
-  { id: "dashboard", label: "IAM dashboard", permission: "audit:read" },
+  { id: "notifications", label: "Notifications", permission: "audit:read" },
+  { id: "dashboard", label: "Tableau de bord IAM", permission: "audit:read" },
 ];
 
 const SECURITY_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
@@ -93,18 +101,18 @@ const SECURITY_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
   { title: "Sessions", itemIds: ["sessions"] },
   { title: "Posture", itemIds: ["mfa"] },
   {
-    title: "Access",
+    title: "Accès",
     itemIds: ["emergency", "delegations", "privileged", "reviews"],
   },
-  { title: "Identity automation", itemIds: ["service-identities"] },
-  { title: "IAM policy", itemIds: ["policies", "dashboard"] },
-  { title: "Evidence", itemIds: ["audit"] },
-  { title: "Governance", itemIds: ["roles", "groups"] },
+  { title: "Automatisation des identités", itemIds: ["service-identities"] },
+  { title: "Politique IAM", itemIds: ["policies", "notifications", "dashboard"] },
+  { title: "Preuves", itemIds: ["audit"] },
+  { title: "Gouvernance", itemIds: ["roles", "groups"] },
 ];
 
 export default function EdgeSecurityPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading security studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace sécurité…" />}>
       <EdgeSecurityStudio />
     </Suspense>
   );
@@ -160,28 +168,7 @@ function EdgeSecurityStudio() {
     },
   });
 
-  const delegationsQ = useQuery({
-    queryKey: ["edge", "security", "delegations"],
-    enabled:
-      allowed &&
-      (!permissionKnown || hasEdgePermission(permissions, "delegation:read")),
-    queryFn: async () => {
-      const { data } = await edgeApi.listSecurityDelegations();
-      return Array.isArray(data) ? data : [];
-    },
-  });
 
-  const privilegedQ = useQuery({
-    queryKey: ["edge", "iam", "privileged"],
-    enabled:
-      allowed &&
-      (!permissionKnown ||
-        hasEdgePermission(permissions, "emergency-access:approve")),
-    queryFn: async () => {
-      const { data } = await edgeApi.listIamPrivilegedRequests();
-      return Array.isArray(data) ? data : [];
-    },
-  });
   const dashboardQ = useQuery({
     queryKey: ["edge", "iam", "dashboard"],
     enabled: allowed && (!permissionKnown || hasEdgePermission(permissions, "audit:read")),
@@ -196,7 +183,7 @@ function EdgeSecurityStudio() {
       edgeApi.revokeSecuritySession(sessionId, "console"),
     onSuccess: async () => {
       setErr(null);
-      setMsg("Session revoked.");
+      setMsg("Session révoquée.");
       await qc.invalidateQueries({
         queryKey: ["edge", "security", "sessions"],
       });
@@ -207,6 +194,8 @@ function EdgeSecurityStudio() {
     },
   });
 
+  const [confirmRevokeAll, setConfirmRevokeAll] = useState(false);
+  const [sessionToRevoke, setSessionToRevoke] = useState<string | null>(null);
   const revokeAll = useMutation({
     mutationFn: () =>
       edgeApi.revokeAllSecuritySessions({
@@ -215,7 +204,7 @@ function EdgeSecurityStudio() {
       }),
     onSuccess: async () => {
       setErr(null);
-      setMsg("All sessions revoked.");
+      setMsg("Toutes les sessions ont été révoquées.");
       await qc.invalidateQueries({
         queryKey: ["edge", "security", "sessions"],
       });
@@ -234,7 +223,7 @@ function EdgeSecurityStudio() {
       }),
     onSuccess: () => {
       setErr(null);
-      setMsg("Emergency access requested.");
+      setMsg("Accès d’urgence demandé.");
       setJustification("");
     },
     onError: (e) => {
@@ -263,14 +252,14 @@ function EdgeSecurityStudio() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires security:sessions:read." />
+      <EdgeForbiddenState description="Nécessite security:sessions:read." />
     );
   }
 
   return (
     <EdgeStudioShell
-      title="Security studio"
-      domainLabel="Platform security"
+      title="Espace sécurité"
+      domainLabel="Sécurité de la plateforme"
       forceMode="global"
       showContextBanner={false}
       className="space-y-[var(--space-3)]"
@@ -281,22 +270,47 @@ function EdgeSecurityStudio() {
       actions={
         <>
           <Button asChild variant="outline" size="sm">
-            <Link href="/edge/administrators">Administrators →</Link>
+            <Link href="/edge/administrators">Administrateurs →</Link>
           </Button>
           <EdgePermissionGate permission="security:sessions:revoke">
             <Button
               variant="outline"
               size="sm"
               disabled={revokeAll.isPending}
-              onClick={() => revokeAll.mutate()}
+              onClick={() => setConfirmRevokeAll(true)}
             >
-              Revoke all sessions
+              Révoquer toutes les sessions
             </Button>
           </EdgePermissionGate>
         </>
       }
     >
       {msg ? <p className="type-sm text-[var(--success)]">{msg}</p> : null}
+      <ConfirmDialog
+        open={confirmRevokeAll}
+        onOpenChange={setConfirmRevokeAll}
+        title="Révoquer toutes les sessions ?"
+        description="Toutes les sessions de console sont fermées, y compris la vôtre. Les administrateurs devront se reconnecter."
+        confirmLabel="Tout révoquer"
+        loading={revokeAll.isPending}
+        onConfirm={() =>
+          revokeAll.mutate(undefined, { onSettled: () => setConfirmRevokeAll(false) })
+        }
+      />
+      <ConfirmDialog
+        open={sessionToRevoke !== null}
+        onOpenChange={(open) => {
+          if (!open) setSessionToRevoke(null);
+        }}
+        title="Révoquer cette session ?"
+        description="L’administrateur qui l’utilise sera déconnecté à sa prochaine requête."
+        confirmLabel="Révoquer"
+        loading={revokeOne.isPending}
+        onConfirm={() => {
+          if (sessionToRevoke)
+            revokeOne.mutate(sessionToRevoke, { onSettled: () => setSessionToRevoke(null) });
+        }}
+      />
       {err ? (
         <p role="alert" className="type-sm text-[var(--danger)]">
           {err}
@@ -305,53 +319,66 @@ function EdgeSecurityStudio() {
 
       {tab === "sessions" ? (
         <section className="space-y-[var(--space-3)]">
-          <h2 className="type-md font-semibold">Active sessions</h2>
+          <h2 className="type-md font-semibold">Sessions de console</h2>
           {sessionsQ.isLoading ? <EdgeLoadingState /> : null}
           {sessionsQ.isError ? (
             <EdgeErrorState
               description={
                 sessionsQ.error instanceof Error
                   ? sessionsQ.error.message
-                  : "Failed to load security sessions"
+                  : "Impossible de charger les sessions de sécurité"
               }
               onRetry={() => void sessionsQ.refetch()}
             />
           ) : null}
           {sessionsQ.isSuccess && !sessionsQ.data.length ? (
             <EdgeEmptyState
-              title="No sessions listed"
-              description="Active Edge security sessions will appear here when available."
+              title="Aucune session listée"
+              description="Les sessions de sécurité Edge actives apparaîtront ici lorsqu’elles sont disponibles."
             />
           ) : null}
           {sessionsQ.isSuccess && sessionsQ.data.length ? (
             <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
               {sessionsQ.data.map((session) => {
+                const isActive = session.status === "ACTIVE";
+                const details = [
+                  session.deviceName,
+                  session.userAgent,
+                  session.ipAddress ? `IP ${session.ipAddress}` : null,
+                ].filter(Boolean);
                 return (
                   <li
                     key={session.id}
                     className="flex flex-wrap items-center justify-between gap-3 px-[var(--space-4)] py-[var(--space-3)] type-sm"
                   >
-                    <span>
-                      <span className="font-mono text-[var(--text-primary)]">
-                        {session.id}
-                      </span>
-                      {` · ${session.status}`}
-                      {session.ipAddress ? ` · IP ${session.ipAddress}` : ""}
-                      {session.deviceName ? ` · ${session.deviceName}` : ""}
-                      {session.userAgent ? ` · ${session.userAgent}` : ""}
-                      {session.lastSeenAt
-                        ? ` · seen ${new Date(session.lastSeenAt).toLocaleString()}`
-                        : ""}
-                    </span>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {details.length ? details.join(" · ") : "Session de console"}
+                        </span>
+                        <StatusBadge label={session.status} />
+                      </div>
+                      <p className="type-xs text-[var(--text-muted)]">
+                        {session.lastSeenAt
+                          ? `Vu pour la dernière fois ${new Date(session.lastSeenAt).toLocaleString("fr-FR")}`
+                          : `Démarrée ${new Date(session.createdAt).toLocaleString("fr-FR")}`}
+                        {" · "}
+                        <span className="font-mono" title={session.id}>
+                          {session.id.slice(0, 8)}
+                        </span>
+                      </p>
+                    </div>
                     <EdgePermissionGate permission="security:sessions:revoke">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={revokeOne.isPending}
-                        onClick={() => revokeOne.mutate(session.id)}
-                      >
-                        Revoke
-                      </Button>
+                      {isActive ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={revokeOne.isPending}
+                          onClick={() => setSessionToRevoke(session.id)}
+                        >
+                          Révoquer
+                        </Button>
+                      ) : null}
                     </EdgePermissionGate>
                   </li>
                 );
@@ -363,7 +390,7 @@ function EdgeSecurityStudio() {
 
       {tab === "mfa" ? (
         <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-          <h2 className="type-md font-semibold">MFA posture</h2>
+          <h2 className="type-md font-semibold">État de la MFA</h2>
           {mfaQ.isLoading ? <EdgeLoadingState /> : null}
           {mfaQ.isError ? (
             <EdgeErrorState
@@ -378,11 +405,11 @@ function EdgeSecurityStudio() {
       {tab === "emergency" ? (
         <EdgePermissionGate permission="emergency-access:request">
           <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-            <h2 className="type-md font-semibold">Emergency access</h2>
+            <h2 className="type-md font-semibold">Accès d’urgence</h2>
             <textarea
               className={fieldControlClass}
               rows={3}
-              placeholder="Justification (required)"
+              placeholder="Justification (obligatoire)"
               value={justification}
               onChange={(e) => setJustification(e.target.value)}
             />
@@ -390,74 +417,22 @@ function EdgeSecurityStudio() {
               disabled={justification.trim().length < 8 || emergency.isPending}
               onClick={() => emergency.mutate()}
             >
-              Request break-glass
+              Demander un accès d’urgence
             </Button>
           </section>
         </EdgePermissionGate>
       ) : null}
 
-      {tab === "delegations" ? (
-        <section className="space-y-[var(--space-3)]">
-          <h2 className="type-md font-semibold">Delegations</h2>
-          {delegationsQ.isLoading ? <EdgeLoadingState /> : null}
-          {delegationsQ.isError ? (
-            <EdgeErrorState
-              description={errMessage(delegationsQ.error)}
-              onRetry={() => void delegationsQ.refetch()}
-            />
-          ) : null}
-          {delegationsQ.isSuccess && !delegationsQ.data.length ? (
-            <EdgeEmptyState
-              title="No delegations"
-              description="Delegated operations for your administrator identity."
-            />
-          ) : null}
-          {delegationsQ.isSuccess && delegationsQ.data.length ? (
-            <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)]">
-              {delegationsQ.data.map((row, i) => {
-                const item = row as Record<string, unknown>;
-                const did = typeof item.id === "string" ? item.id : `d-${i}`;
-                return (
-                  <li
-                    key={did}
-                    className="flex items-center justify-between gap-3 px-4 py-3 type-sm"
-                  >
-                    <span className="font-mono">{did}</span>
-                    <EdgePermissionGate permission="delegation:revoke">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          void edgeApi
-                            .revokeSecurityDelegation(did)
-                            .then(() =>
-                              qc.invalidateQueries({
-                                queryKey: ["edge", "security", "delegations"],
-                              }),
-                            )
-                            .catch((e) => setErr(errMessage(e)));
-                        }}
-                      >
-                        Revoke
-                      </Button>
-                    </EdgePermissionGate>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
+      {tab === "delegations" ? <DelegationsPanel /> : null}
 
       {tab === "audit" ? (
         <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-          <h2 className="type-md font-semibold">Audit trail</h2>
+          <h2 className="type-md font-semibold">Piste d’audit</h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            Security and administration events live on the dedicated Audit
-            console (empty / error / export CSV).
+            Les événements de sécurité et d’administration se trouvent dans la console Audit dédiée (vide / erreur / export CSV).
           </p>
           <Button asChild>
-            <Link href="/edge/audit">Open audit →</Link>
+            <Link href="/edge/audit">Ouvrir l’audit →</Link>
           </Button>
         </section>
       ) : null}
@@ -466,59 +441,8 @@ function EdgeSecurityStudio() {
       {tab === "groups" ? (
         <AdministratorGroupsConsole />
       ) : null}
-      {tab === "privileged" ? (
-        <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-          <h2 className="type-md font-semibold">Privileged access requests</h2>
-          {privilegedQ.isLoading ? <EdgeLoadingState /> : null}
-          {privilegedQ.isSuccess && privilegedQ.data.length === 0 ? (
-            <EdgeEmptyState
-              title="No privileged access requests"
-              description="No elevation requests have been submitted."
-            />
-          ) : null}
-          {privilegedQ.isSuccess && privilegedQ.data.length > 0 ? (
-            <ul className="divide-y divide-[var(--border)]">
-              {privilegedQ.data.map((item, index) => {
-                const row = item as Record<string, unknown>;
-                const id =
-                  typeof row.id === "string" ? row.id : `request-${index}`;
-                return (
-                  <li
-                    key={id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 type-sm"
-                  >
-                    <span>
-                      <span className="font-mono">{id}</span>
-                      {typeof row.permission_code === "string"
-                        ? ` · ${row.permission_code}`
-                        : ""}
-                      {typeof row.status === "string" ? ` · ${row.status}` : ""}
-                    </span>
-                    {row.status === "REQUESTED" ? (
-                      <EdgePermissionGate permission="emergency-access:approve">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            try {
-                              await edgeApi.approveIamPrivilegedRequest(id, 60);
-                              await privilegedQ.refetch();
-                            } catch (e) {
-                              setErr(errMessage(e));
-                            }
-                          }}
-                        >
-                          Approve 60m
-                        </Button>
-                      </EdgePermissionGate>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
+      {tab === "privileged" ? <PrivilegedAccessPanel /> : null}
+      {tab === "notifications" ? <IamNotificationsPanel /> : null}
       {tab === "reviews" ? (
         <AccessReviewConsole />
       ) : null}
@@ -530,7 +454,7 @@ function EdgeSecurityStudio() {
       ) : null}
       {tab === "dashboard" ? (
         <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-5)]">
-          <h2 className="type-md font-semibold">Platform IAM dashboard</h2>
+          <h2 className="type-md font-semibold">Tableau de bord IAM de la plateforme</h2>
           {dashboardQ.isLoading ? <EdgeLoadingState /> : null}
           {dashboardQ.isSuccess ? (
             <KeyValueList
@@ -557,7 +481,7 @@ function MfaPosturePanel({ data }: { data: unknown }) {
   const raw =
     data && typeof data === "object" ? (data as Record<string, unknown>) : null;
   if (!raw || Object.keys(raw).length === 0) {
-    return <p className="type-sm text-[var(--text-muted)]">Unavailable</p>;
+    return <p className="type-sm text-[var(--text-muted)]">Indisponible</p>;
   }
   const mfaEnrolled = raw.mfaEnrolled;
   const emailVerified = raw.emailVerified;
@@ -602,8 +526,7 @@ function MfaPosturePanel({ data }: { data: unknown }) {
   if (!known) {
     return (
       <p className="type-sm text-[var(--text-muted)]">
-        MFA posture payload present but no recognized fields — raw data not
-        displayed as inventable metrics.
+        Des données sur l’état de la MFA existent mais aucun champ n’est reconnu — les données brutes ne sont pas présentées comme des métriques.
       </p>
     );
   }
@@ -615,7 +538,7 @@ function MfaPosturePanel({ data }: { data: unknown }) {
         {enforced != null ? (
           <StatusBadge
             tone={enforced ? "success" : "warning"}
-            label={enforced ? "Enforced for all" : "Not fully enforced"}
+            label={enforced ? "Imposé à tous" : "Pas entièrement imposée"}
           />
         ) : null}
       </div>
@@ -623,50 +546,50 @@ function MfaPosturePanel({ data }: { data: unknown }) {
         columns={2}
         items={[
           {
-            label: "Enrolled administrators",
+            label: "Administrateurs inscrits",
             value:
               enrolled != null ? (
                 <NumberValue value={enrolled} />
               ) : (
-                <span className="text-[var(--text-muted)]">Unavailable</span>
+                <span className="text-[var(--text-muted)]">Indisponible</span>
               ),
           },
           {
-            label: "Policy",
+            label: "Politique",
             value: policy ?? (
-              <span className="text-[var(--text-muted)]">Unavailable</span>
+              <span className="text-[var(--text-muted)]">Indisponible</span>
             ),
           },
           {
-            label: "Identity enabled",
+            label: "Identité activée",
             value:
               typeof identityEnabled === "boolean"
                 ? identityEnabled
-                  ? "Yes"
-                  : "No"
-                : "Unavailable",
+                  ? "Oui"
+                  : "Non"
+                : "Indisponible",
           },
           {
-            label: "MFA enrolled",
+            label: "MFA activée",
             value:
               typeof mfaEnrolled === "boolean"
                 ? mfaEnrolled
-                  ? "Yes"
-                  : "No"
-                : "Unavailable",
+                  ? "Oui"
+                  : "Non"
+                : "Indisponible",
           },
           {
-            label: "Email verified",
+            label: "E-mail vérifié",
             value:
               typeof emailVerified === "boolean"
                 ? emailVerified
-                  ? "Yes"
-                  : "No"
-                : "Unavailable",
+                  ? "Oui"
+                  : "Non"
+                : "Indisponible",
           },
           {
-            label: "Required actions",
-            value: requiredActions.length ? requiredActions.join(", ") : "None",
+            label: "Actions requises",
+            value: requiredActions.length ? requiredActions.join(", ") : "Aucun",
           },
         ]}
       />

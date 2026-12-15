@@ -22,11 +22,10 @@ export default function EdgeConsoleError({
   return (
     <div className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-start justify-center gap-4 p-6">
       <h1 className="type-xl font-semibold text-[var(--text-primary)]">
-        Something went wrong
+        Une erreur est survenue
       </h1>
       <p className="type-sm text-[var(--text-secondary)]">
-        The Edge console hit an unexpected error. You can retry or return to the
-        portfolio. No fabricated recovery data is shown.
+        La console Edge a rencontré une erreur inattendue. Vous pouvez réessayer ou revenir au portefeuille. Aucune donnée de récupération fictive n’est affichée.
       </p>
       {error.message ? (
         <pre className="max-w-full overflow-auto rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-muted)] p-3 font-mono type-xs text-[var(--text-secondary)]">
@@ -40,10 +39,10 @@ export default function EdgeConsoleError({
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => reset()}>
-          Try again
+          Réessayer
         </Button>
         <Button type="button" variant="outline" asChild>
-          <a href="/edge">Back to portfolio</a>
+          <a href="/edge">Retour au portefeuille</a>
         </Button>
       </div>
     </div>

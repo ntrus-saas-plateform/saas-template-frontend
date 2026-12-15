@@ -23,15 +23,15 @@ type SiteRow = Record<string, unknown> & {
 const SUBSCRIBER_STATUSES = ["active", "unsubscribed", "bounced"] as const;
 const PARTNER_WORKFLOW = ["in_review", "approved", "published"] as const;
 const PARTNER_WORKFLOW_LABELS: Record<(typeof PARTNER_WORKFLOW)[number], string> = {
-  in_review: "Submit review",
-  approved: "Approve",
-  published: "Publish",
+  in_review: "Soumettre à revue",
+  approved: "Approuver",
+  published: "Publier",
 };
 
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function asRows(data: unknown): SiteRow[] {
@@ -52,11 +52,11 @@ function parseJsonObject(raw: string, label: string): Record<string, unknown> {
   try {
     const parsed = JSON.parse(trimmed) as unknown;
     if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error(`${label} must be a JSON object`);
+      throw new Error(`${label} doit être un objet JSON`);
     }
     return parsed as Record<string, unknown>;
   } catch (e) {
-    if (e instanceof SyntaxError) throw new Error(`${label} must be valid JSON`);
+    if (e instanceof SyntaxError) throw new Error(`${label} doit être un JSON valide`);
     throw e;
   }
 }
@@ -87,7 +87,7 @@ function statusTone(
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error("Impossible de lire le fichier"));
     reader.onload = () => {
       const result = String(reader.result ?? "");
       const comma = result.indexOf(",");
@@ -148,7 +148,7 @@ export function SiteNewsletterPanel({
   const statusMutation = useMutation({
     mutationFn: async (input: { id: string; status: string }) =>
       edgeApi.site.updateNewsletterSubscriberStatus(input.id, input.status),
-    onSuccess: () => noteOk("Subscriber updated"),
+    onSuccess: () => noteOk("Abonné mis à jour"),
     onError: noteErr,
   });
 
@@ -165,22 +165,22 @@ export function SiteNewsletterPanel({
       setSubject("");
       setHtmlBody("");
       setTextBody("");
-      noteOk("Campaign created");
+      noteOk("Campagne créée");
     },
     onError: noteErr,
   });
 
   const sendMutation = useMutation({
     mutationFn: async (id: string) => edgeApi.site.sendNewsletterCampaign(id),
-    onSuccess: () => noteOk("Campaign send started (Resend)"),
+    onSuccess: () => noteOk("Envoi de la campagne lancé (Resend)"),
     onError: noteErr,
   });
 
   if (!canRead) {
     return (
       <EdgeEmptyState
-        title="Newsletter locked"
-        description="Requires platform:site:newsletter:read."
+        title="Newsletter verrouillée"
+        description="Nécessite platform:site:newsletter:read."
       />
     );
   }
@@ -202,14 +202,13 @@ export function SiteNewsletterPanel({
       ) : null}
 
       <p className="type-xs text-[var(--text-muted)]">
-        Campaign emails go through Resend using SITE_RESEND_FROM / MAIL_FROM on
-        the control plane.
+        Les e-mails de campagne passent par Resend avec SITE_RESEND_FROM / MAIL_FROM sur le plan de contrôle.
       </p>
 
       <div className="space-y-[var(--space-3)]">
-        <h3 className="type-sm font-medium">Subscribers</h3>
+        <h3 className="type-sm font-medium">Abonnés</h3>
         {subscribersQ.isLoading ? (
-          <EdgeLoadingState label="Loading subscribers…" />
+          <EdgeLoadingState label="Chargement des abonnés…" />
         ) : subscribersQ.isError ? (
           <EdgeErrorState
             description={errMessage(subscribersQ.error)}
@@ -217,17 +216,17 @@ export function SiteNewsletterPanel({
           />
         ) : subscribers.length === 0 ? (
           <EdgeEmptyState
-            title="No subscribers"
-            description="Public /newsletter/subscribe will appear here."
+            title="Aucun abonné"
+            description="Les inscriptions publiques /newsletter/subscribe apparaîtront ici."
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left type-sm">
               <thead>
                 <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                  <th className="py-2 pr-3 font-medium">Email</th>
-                  <th className="py-2 pr-3 font-medium">Locale</th>
-                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 pr-3 font-medium">E-mail</th>
+                  <th className="py-2 pr-3 font-medium">Langue</th>
+                  <th className="py-2 pr-3 font-medium">Statut</th>
                 </tr>
               </thead>
               <tbody>
@@ -249,7 +248,7 @@ export function SiteNewsletterPanel({
                             status: e.target.value,
                           })
                         }
-                        aria-label={`Subscriber status ${String(row.email ?? "")}`}
+                        aria-label={`Statut de l’abonné ${String(row.email ?? "")}`}
                       >
                         {SUBSCRIBER_STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -268,7 +267,7 @@ export function SiteNewsletterPanel({
 
       {canManage ? (
         <div className="max-w-2xl space-y-[var(--space-3)]">
-          <h3 className="type-sm font-medium">Create campaign</h3>
+          <h3 className="type-sm font-medium">Créer une campagne</h3>
           <label className="block space-y-1">
             <span className="type-xs text-[var(--text-muted)]">Code</span>
             <Input
@@ -278,7 +277,7 @@ export function SiteNewsletterPanel({
             />
           </label>
           <label className="block space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Subject</span>
+            <span className="type-xs text-[var(--text-muted)]">Sujet</span>
             <Input
               className={fieldControlClass}
               value={subject}
@@ -286,7 +285,7 @@ export function SiteNewsletterPanel({
             />
           </label>
           <label className="block space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">HTML body</span>
+            <span className="type-xs text-[var(--text-muted)]">Corps HTML</span>
             <Textarea
               className={`${fieldControlClass} min-h-28 font-mono type-xs`}
               value={htmlBody}
@@ -294,7 +293,7 @@ export function SiteNewsletterPanel({
             />
           </label>
           <label className="block space-y-1">
-            <span className="type-xs text-[var(--text-muted)]">Text body</span>
+            <span className="type-xs text-[var(--text-muted)]">Corps texte</span>
             <Textarea
               className={`${fieldControlClass} min-h-20 font-mono type-xs`}
               value={textBody}
@@ -308,15 +307,15 @@ export function SiteNewsletterPanel({
               createMutation.isPending || !code.trim() || !subject.trim()
             }
           >
-            {createMutation.isPending ? "Creating…" : "Create campaign"}
+            {createMutation.isPending ? "Création…" : "Créer une campagne"}
           </Button>
         </div>
       ) : null}
 
       <div className="space-y-[var(--space-3)]">
-        <h3 className="type-sm font-medium">Campaigns</h3>
+        <h3 className="type-sm font-medium">Campagnes</h3>
         {campaignsQ.isLoading ? (
-          <EdgeLoadingState label="Loading campaigns…" />
+          <EdgeLoadingState label="Chargement des campagnes…" />
         ) : campaignsQ.isError ? (
           <EdgeErrorState
             description={errMessage(campaignsQ.error)}
@@ -324,8 +323,8 @@ export function SiteNewsletterPanel({
           />
         ) : campaigns.length === 0 ? (
           <EdgeEmptyState
-            title="No campaigns"
-            description="Create a draft campaign above."
+            title="Aucune campagne"
+            description="Créez une campagne brouillon ci-dessus."
           />
         ) : (
           <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)]">
@@ -357,7 +356,7 @@ export function SiteNewsletterPanel({
                           sendMutation.mutate(String(campaign.id))
                         }
                       >
-                        Send
+                        Envoyer
                       </Button>
                     ) : null}
                   </div>
@@ -444,7 +443,7 @@ export function SitePartnersPanel({
 
   const buildBody = (): Record<string, unknown> => {
     if (useJson) {
-      return parseJsonObject(editorText, "Partner JSON");
+      return parseJsonObject(editorText, "Partenaire (JSON)");
     }
     return {
       ...(selected?.id ? { id: selected.id } : {}),
@@ -452,14 +451,14 @@ export function SitePartnersPanel({
       name: name.trim(),
       partnerType: partnerType.trim() || "technology",
       websiteUrl: websiteUrl.trim() || null,
-      summary: parseJsonObject(summaryJson, "Summary"),
+      summary: parseJsonObject(summaryJson, "Résumé"),
       publicationStatus,
     };
   };
 
   const saveMutation = useMutation({
     mutationFn: async () => edgeApi.site.upsertPartner(buildBody()),
-    onSuccess: () => noteOk("Partner saved"),
+    onSuccess: () => noteOk("Partenaire enregistré"),
     onError: noteErr,
   });
 
@@ -467,14 +466,14 @@ export function SitePartnersPanel({
     mutationFn: async (id: string) => edgeApi.site.deletePartner(id),
     onSuccess: () => {
       clearForm();
-      noteOk("Partner deleted");
+      noteOk("Partenaire supprimé");
     },
     onError: noteErr,
   });
 
   const logoMutation = useMutation({
     mutationFn: async (file: File) => {
-      if (!selected?.id) throw new Error("Select a saved partner first");
+      if (!selected?.id) throw new Error("Sélectionnez d’abord un partenaire enregistré");
       const base64 = await readFileAsBase64(file);
       return edgeApi.site.uploadPartnerLogo(String(selected.id), {
         filename: file.name,
@@ -482,13 +481,13 @@ export function SitePartnersPanel({
         base64,
       });
     },
-    onSuccess: () => noteOk("Logo uploaded (R2)"),
+    onSuccess: () => noteOk("Logo téléversé (R2)"),
     onError: noteErr,
   });
 
   const publishMutation = useMutation({
     mutationFn: async (status: string) => {
-      if (!selected) throw new Error("Select a partner first");
+      if (!selected) throw new Error("Sélectionnez d’abord un partenaire");
       const id = String(selected.id ?? selected.slug);
       try {
         return await edgeApi.site.transition("partner", id, status);
@@ -502,15 +501,15 @@ export function SitePartnersPanel({
         return edgeApi.site.upsertPartner(body);
       }
     },
-    onSuccess: (_d, status) => noteOk(`Partner → ${status}`),
+    onSuccess: (_d, status) => noteOk(`Partenaire → ${status}`),
     onError: noteErr,
   });
 
   if (!canRead) {
     return (
       <EdgeEmptyState
-        title="Partners locked"
-        description="Requires platform:site:read or partners:manage."
+        title="Partenaires verrouillés"
+        description="Nécessite platform:site:read ou partners:manage."
       />
     );
   }
@@ -529,7 +528,7 @@ export function SitePartnersPanel({
       ) : null}
 
       {listQ.isLoading ? (
-        <EdgeLoadingState label="Loading partners…" />
+        <EdgeLoadingState label="Chargement des partenaires…" />
       ) : listQ.isError ? (
         <EdgeErrorState
           description={errMessage(listQ.error)}
@@ -541,13 +540,13 @@ export function SitePartnersPanel({
             <div className="space-y-[var(--space-2)]">
               {canManage ? (
                 <Button type="button" variant="secondary" onClick={clearForm}>
-                  New partner
+                  Nouveau partenaire
                 </Button>
               ) : null}
               {rows.length === 0 ? (
                 <EdgeEmptyState
-                  title="No partners"
-                  description="Create a partner to publish on adge-site."
+                  title="Aucun partenaire"
+                  description="Créez un partenaire à publier sur adge-site."
                 />
               ) : (
                 <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-md)] border border-[var(--border)]">
@@ -592,7 +591,7 @@ export function SitePartnersPanel({
                     checked={useJson}
                     onChange={(e) => setUseJson(e.target.checked)}
                   />
-                  JSON editor
+                  Éditeur JSON
                 </label>
               </div>
 
@@ -601,7 +600,7 @@ export function SitePartnersPanel({
                   className={`${fieldControlClass} min-h-64 font-mono type-xs`}
                   value={editorText}
                   onChange={(e) => setEditorText(e.target.value)}
-                  aria-label="Partner JSON"
+                  aria-label="Partenaire (JSON)"
                 />
               ) : (
                 <div className="grid max-w-2xl gap-[var(--space-3)] sm:grid-cols-2">
@@ -614,7 +613,7 @@ export function SitePartnersPanel({
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="type-xs text-[var(--text-muted)]">Name</span>
+                    <span className="type-xs text-[var(--text-muted)]">Nom</span>
                     <Input
                       className={fieldControlClass}
                       value={name}
@@ -623,7 +622,7 @@ export function SitePartnersPanel({
                   </label>
                   <label className="block space-y-1">
                     <span className="type-xs text-[var(--text-muted)]">
-                      Partner type
+                      Type de partenaire
                     </span>
                     <Input
                       className={fieldControlClass}
@@ -633,7 +632,7 @@ export function SitePartnersPanel({
                   </label>
                   <label className="block space-y-1">
                     <span className="type-xs text-[var(--text-muted)]">
-                      Website URL
+                      URL du site web
                     </span>
                     <Input
                       className={fieldControlClass}
@@ -643,7 +642,7 @@ export function SitePartnersPanel({
                   </label>
                   <label className="block space-y-1 sm:col-span-2">
                     <span className="type-xs text-[var(--text-muted)]">
-                      Summary JSON
+                      Résumé (JSON)
                     </span>
                     <Textarea
                       className={`${fieldControlClass} min-h-24 font-mono type-xs`}
@@ -653,7 +652,7 @@ export function SitePartnersPanel({
                   </label>
                   <label className="block space-y-1">
                     <span className="type-xs text-[var(--text-muted)]">
-                      Publication status
+                      Statut de publication
                     </span>
                     <Select
                       className={fieldControlClass}
@@ -695,7 +694,7 @@ export function SitePartnersPanel({
                       (!useJson && (!slug.trim() || !name.trim()))
                     }
                   >
-                    Save
+                    Enregistrer
                   </Button>
                   {PARTNER_WORKFLOW.map((status) => (
                     <Button
@@ -714,7 +713,7 @@ export function SitePartnersPanel({
                         type="file"
                         accept="image/*"
                         className={fieldControlClass}
-                        aria-label="Partner logo"
+                        aria-label="Logo du partenaire"
                         disabled={logoMutation.isPending}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
@@ -730,7 +729,7 @@ export function SitePartnersPanel({
                           deleteMutation.mutate(String(selected.id))
                         }
                       >
-                        Delete
+                        Supprimer
                       </Button>
                     </>
                   ) : null}
@@ -760,7 +759,7 @@ export function SiteMediaUploadPanel({
 
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
-      if (!code.trim()) throw new Error("Code is required");
+      if (!code.trim()) throw new Error("Le code est obligatoire");
       const base64 = await readFileAsBase64(file);
       return edgeApi.site.uploadMedia({
         code: code.trim(),
@@ -774,7 +773,7 @@ export function SiteMediaUploadPanel({
       const data = (res as { data?: SiteRow }).data ?? {};
       const nextUrl = String((data as SiteRow).url ?? "");
       setUrl(nextUrl || null);
-      setMsg(nextUrl ? `Uploaded → ${nextUrl}` : "Uploaded");
+      setMsg(nextUrl ? `Téléversé → ${nextUrl}` : "Téléversé");
       setErr(null);
       void queryClient.invalidateQueries({ queryKey: ["edge", "site"] });
       if (nextUrl) onUploaded?.(nextUrl);
@@ -789,10 +788,9 @@ export function SiteMediaUploadPanel({
 
   return (
     <div className="max-w-2xl space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-3)]">
-      <p className="type-sm font-medium">R2 / S3 upload</p>
+      <p className="type-sm font-medium">Téléversement R2 / S3</p>
       <p className="type-xs text-[var(--text-muted)]">
-        Uploads via uploadMedia — public URL uses SITE_ASSET_PUBLIC_BASE_URL when
-        configured.
+        Téléversement via uploadMedia — l’URL publique utilise SITE_ASSET_PUBLIC_BASE_URL lorsqu’il est configuré.
       </p>
       <label className="block space-y-1">
         <span className="type-xs text-[var(--text-muted)]">Code</span>
@@ -800,11 +798,11 @@ export function SiteMediaUploadPanel({
           className={fieldControlClass}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="hero vertical image key"
+          placeholder="clé de l’image de la verticale (bannière)"
         />
       </label>
       <label className="block space-y-1">
-        <span className="type-xs text-[var(--text-muted)]">Alt (en)</span>
+        <span className="type-xs text-[var(--text-muted)]">Texte alternatif (en)</span>
         <Input
           className={fieldControlClass}
           value={altEn}
@@ -814,7 +812,7 @@ export function SiteMediaUploadPanel({
       <Input
         type="file"
         className={fieldControlClass}
-        aria-label="Upload media file"
+        aria-label="Téléverser un fichier média"
         disabled={uploadMutation.isPending || !code.trim()}
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -834,7 +832,7 @@ export function SiteMediaUploadPanel({
       ) : null}
       {url ? (
         <p className="type-xs text-[var(--text-muted)] break-all">
-          Public URL: {url}
+          URL publique : {url}
         </p>
       ) : null}
     </div>

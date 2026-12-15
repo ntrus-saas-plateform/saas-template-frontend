@@ -1,0 +1,433 @@
+## settings-panel.tsx
+4200|Vente par pays
+## provisioning-overview-module.tsx
+4201|30 derniers jours
+4202|7 derniers jours
+4203|90 derniers jours
+4204|Activations en attente
+4205|Actualiser
+4206|Alertes backends produits
+4207|Backends produits indisponibles
+4208|Basse
+4209|Critique
+4210|Cycle de vie ACTIVE
+4211|Demandes en attente
+4212|Environnement
+4213|Filtres
+4214|Haute
+4215|Hors P7
+4216|Indisponible
+4217|Intervention requise
+4218|Interventions humaines requises
+4219|Messages en dead-letter
+4220|Moyenne
+4221|Parc de tenants
+4222|Production
+4223|Provisioning en cours
+4224|Records d'activation ACTIVE
+4225|Reprise (DR)
+4226|Staging
+4227|Tenants actifs
+4228|Tenants suspendus
+4229|Test temporaire
+4230|Vue d'ensemble indisponible
+4231|Workflows non terminaux
+## edge-reconciliation-module.tsx
+4232|(drifts=
+4233|Choisir un run
+4234|Compare what was provisioned with what exists, then fix the differences. A resource that cannot be observed is shown as unknown, not as removed.
+4235|Create a run, then start an observation.
+4236|Evidence collected by this run.
+4237|Filtrer par run (optionnel)
+4238|Findings
+4239|GET /reconciliation/history
+4240|History (global)
+4241|Lancer remediate (evidence-only) ? Auto seulement si eligible+policy+reversible.
+4242|Loading reconciliation studio…
+4243|Nouveau run
+4244|Nouvelle policy
+4245|Observe
+4246|Quarantine UNKNOWN / uncertain from console
+4247|Reconciliation studio
+4248|Remediate
+4249|Remediations
+4250|Select tenant (optional)
+4251|Simuler providerUnreachable (⇒ UNKNOWN, jamais deleted)
+4252|Start an observation? The linked provisioning request is checked again first.
+4253|autoRemediate (seulement si finding eligible + reversible)
+4254|autoRemediate=
+4255|drifts=
+4256|policies
+4257|reversible=
+4258|tenantId (UUID)
+4259|· requireApproval=
+## shared.tsx
+4260|No further lifecycle transitions from
+4261|Search registry
+4262|Select target status…
+4263|Transitioning…
+## business-targets-panel.tsx
+4264|A target cannot be edited after creation; create a new one for a new period.
+4265|Choose a metric…
+4266|Choose the metric this target measures.
+4267|Code needs at least 2 characters.
+4268|Create a target to track a metric against a goal for a period.
+4269|Create target
+4270|Currency must be a three-letter ISO code.
+4271|Enter a numeric target value.
+4272|For example FY27_MRR
+4273|Give the target a name.
+4274|Goal
+4275|Goals set for a metric over a period. Progress is compared with recorded snapshots.
+4276|Loading metric definitions…
+4277|Loading targets…
+4278|New target
+4279|No metric is defined yet. Define one in the Metrics section first.
+4280|No targets yet
+4281|Period
+4282|Period end
+4283|Period start
+4284|Set the start and end of the period.
+4285|Target value
+4286|Targets
+4287|Targets could not be loaded.
+4288|The period must end after it starts.
+4289|The target could not be created.
+## edge-revenue-module.tsx
+4290|created (
+4291|opened (
+4292|) — full models deferred.
+4293|) — partner payouts deferred.
+4294|). No duplicate ledger — refs only.
+4295|); showing overview GRR/NRR only — GRR excludes expansion.
+4296|Acquisition spend
+4297|Aggregate
+4298|Amount unavailable: nothing to base it on
+4299|Approve (SoD)
+4300|Approved.
+4301|Approving...
+4302|As of
+4303|Assurance
+4304|Assurance scan requested.
+4305|Basis amount
+4306|Basis amount (optional)
+4307|Business alerts
+4308|Business decision recorded.
+4309|Business reports &amp; audit
+4310|CAC/LTV and margin stay UNAVAILABLE when costs are not supplied.
+4311|Calculation
+4312|Calculation key
+4313|Calculation period end
+4314|Calculation period start
+4315|Calculation plan id
+4316|Calculation recorded.
+4317|Case title
+4318|Cash
+4319|Cash compute failed
+4320|Cash currency
+4321|Cash period end
+4322|Cash period start
+4323|Choose a period. Without billing data, figures are shown as unavailable rather than zero.
+4324|Churn compute
+4325|Commission plan created.
+4326|Commissions
+4327|Compute
+4328|Compute cash
+4329|Compute churn
+4330|Compute failed
+4331|Contracted ≠ invoiced ≠ collected. Engine reads P6 invoice and payment refs only — unpaid never becomes collected. Manual cash snapshots require source=engine.
+4332|Create a DRAFT forecast below. Publish/approve and rich models are deferred.
+4333|Data quality
+4334|Days
+4335|Decision code
+4336|Def. ver.
+4337|Denominators must be supplied — never invented.
+4338|Detection source
+4339|Draft forecasts only — full scenario models &amp; SoD approve deferred.
+4340|Empty projection lines yield UNAVAILABLE buckets — never fabricated collected cash. Annual amounts normalize by /12.
+4341|Forecast
+4342|Forecast code
+4343|Forecast created.
+4344|Forecast name
+4345|Forecasts
+4346|GRR excludes expansion and reactivation. Missing snapshots → UNAVAILABLE — never invent 100%.
+4347|Horizon end
+4348|Horizon start
+4349|Invoiced / collected / receivables
+4350|Latest snapshot cells
+4351|Leakage case created.
+4352|Leakage cases store soft refs to P5/P6 only — P11 is not a second ledger. Evidence-driven detectors never invent missing fields.
+4353|Leakage title
+4354|List deferred; create + calculate available. No fabricated totals.
+4355|Loading forecasts...
+4356|Loading revenue studio…
+4357|MRR movement compute
+4358|Marked partial when subscription details are missing.
+4359|Metric definitions
+4360|Metrics
+4361|New customers
+4362|No MRR result yet
+4363|No calculation selected.
+4364|No cash result yet
+4365|No forecasts yet
+4366|No generated reports
+4367|No leakage list endpoint yet
+4368|No measured revenue snapshots
+4369|No metric definitions
+4370|No open alerts
+4371|No retention snapshot recorded yet.
+4372|No revenue snapshot recorded yet, so the overview is unavailable.
+4373|No upcoming renewals scored
+4374|Note
+4375|Open a DETECTED case manually. Case inventory UI deferred — no fabricated leakage totals.
+4376|Ops
+4377|P11 business audit trail is empty — nothing fabricated for reporting.
+4378|PP period end
+4379|PP period start
+4380|Plan
+4381|Plan id (uuid)
+4382|Plan id and calculation key are required.
+4383|Plan name
+4384|Provide a period and compute. Without source lines, buckets stay UNAVAILABLE.
+4385|Quality
+4386|Read-only P5 signals — P11 does not mutate renewal contracts.
+4387|Record decision
+4388|Record product profitability
+4389|Record unit economics
+4390|Register and publish definitions before recording snapshots.
+4391|Renewal intelligence
+4392|Report generation freezes metric definition versions — no live fabricated totals.
+4393|Requires platform:revenue:forecast.
+4394|Requires platform:revenue:read (or a scoped revenue/business permission for other tabs).
+4395|Requires platform:revenue:reconcile.
+4396|Retention
+4397|Retention (GRR / NRR)
+4398|Retention endpoint unavailable (
+4399|Retention unavailable
+4400|Revenue amount
+4401|Revenue analysis and forecasts. Contracted, invoiced and collected amounts are shown separately.
+4402|Revenue assurance
+4403|Revenue studio
+4404|Run scan
+4405|Showing overview GRR/NRR only — GRR excludes expansion.
+4406|Snapshot
+4407|Threshold policies evaluate stored snapshots only — no invented breaches.
+4408|UE currency
+4409|UE period end
+4410|UE period start
+4411|Unit economics & profitability
+4412|Unit-economics snapshot recorded (costs absent → UNAVAILABLE).
+4413|Vertical profitability snapshot recorded.
+4414|as of
+4415|quality
+## opportunity-edit-dialog.tsx
+4416|Best case
+4417|Commit
+4418|Currency must be a three-letter ISO code, for example USD.
+4419|Customer need
+4420|Edit details
+4421|Edit opportunity
+4422|Estimated value must be zero or more.
+4423|Expected close date
+4424|Forecast category
+4425|Give the opportunity a name.
+4426|Most likely
+4427|Omitted from forecast
+4428|Probability (%)
+4429|Probability must be between 0 and 100.
+4430|Reopen the opportunity to edit it.
+4431|Stage changes go through the stage transition below.
+4432|The opportunity could not be saved.
+## access-review-console.tsx
+4433|· global
+4434|Access review campaigns
+4435|Assignments under review
+4436|Campaign name
+4437|Campaign name is required.
+4438|Certification due date
+4439|Certification due date (optional)
+4440|Complete campaign
+4441|Creating…
+4442|Department scope (optional)
+4443|Enter a reason of at least 8 characters.
+4444|Justification for reducing or removing access
+4445|Keep
+4446|Keep access
+4447|Launch a campaign to certify current administrator role assignments.
+4448|Launch an access review
+4449|Leave empty for any authorized reviewer
+4450|No access review campaigns
+4451|No review items
+4452|REMOVE revokes the captured assignments; REDUCE keeps only the assignments checked below. Decisions require a justification.
+4453|Reduce
+4454|Remove access
+4455|Requires iam:access-reviews:read.
+4456|Review and certify the assignments included in each campaign.
+4457|Reviewer administrator ID (optional)
+4458|The campaign snapshots active Edge role assignments when it is created. Decisions apply to those exact assignments.
+4459|This campaign contains no captured assignments.
+4460|Unknown role
+4461|accounts ·
+4462|pending
+## administrator-activity-panel.tsx
+4463|Administrator activity
+4464|No Edge audit events are recorded for this administrator on this page.
+4465|No more activity
+4466|No recorded activity
+4467|Occurred
+4468|Recorded Edge control-plane actions. Sensitive audit details are not exposed in this view.
+4469|System
+## administrator-groups-console.tsx
+4470|— inactive
+4471|Administrator added to the group.
+4472|Administrator group
+4473|Administrator group created.
+4474|Administrator group updated.
+4475|Create a group to govern shared global roles and time-bound membership.
+4476|Create administrator group
+4477|Create group
+4478|Current members
+4479|Deactivate group
+4480|Group access and membership
+4481|Group code
+4482|Group governance requires authorization:roles:read.
+4483|Group membership revoked.
+4484|Group name
+4485|Group name is required.
+4486|Inherited global roles
+4487|Membership expiration must be a future date and time.
+4488|Membership expires (optional)
+4489|No active administrators are available to add.
+4490|No active global roles are available.
+4491|No administrator groups
+4492|No administrators are assigned to this group.
+4493|No purpose documented
+4494|Purpose / description
+4495|Reactivate group
+4496|Requires administrator read access
+4497|Save roles
+4498|Select active administrator
+4499|Select an administrator group.
+4500|Select an administrator.
+4501|Use 3–64 uppercase letters, digits or underscores for the group code.
+4502|member(s)
+## administrator-sessions-panel.tsx
+4503|active workspace sessions for this administrator.
+4504|workspace session
+4505|Active sessions
+4506|Confirm session revocation
+4507|Inspect and revoke this administrator's active vertical sessions.
+4508|Irreversible
+4509|Last renewed
+4510|Membership
+4511|No workspace sessions
+4512|Reason for revocation
+4513|Revoke all
+4514|Revoke all active
+4515|Revoke session
+4516|Revoke workspace session
+4517|Sessions created when this administrator enters a vertical will appear here.
+4518|The administrator will need to enter the vertical again to create a new workspace session.
+4519|Type "REVOKE" to confirm
+4520|Type "REVOKE" to confirm this action.
+4521|Vertical / membership
+4522|Workspace sessions
+## edge-role-studio.tsx
+4523|assignable permissions selected
+4524|custom role
+4525|custom role(s)
+4526|role(s) deleted. Failed:
+4527|role(s) updated. Failed:
+4528|Active roles
+4529|All role assignments will also be removed. Administrators with these roles will immediately lose their permissions.
+4530|All role types
+4531|Assigned permissions
+4532|Change your search or filters to see roles.
+4533|Create custom role
+4534|Create role
+4535|Custom
+4536|Custom role created.
+4537|Custom roles
+4538|Define the role details and choose the permissions it can grant.
+4539|Delete
+4540|Delete custom role?
+4541|Delete role
+4542|Delete selected custom roles?
+4543|Delete these
+4544|Deleting…
+4545|Edit
+4546|Filter by role type
+4547|Filter by scope
+4548|No Edge roles are currently available.
+4549|No assignable permissions match this scope and search.
+4550|No matching roles
+4551|No permissions assigned.
+4552|No permissions in this group you can assign.
+4553|Role active
+4554|Role changes saved.
+4555|Role code
+4556|Role definition, scope and assigned permissions.
+4557|Role details
+4558|Role type
+4559|Roles and permissions
+4560|Search name, code or description
+4561|Search permissions
+4562|Select a custom role to update.
+4563|Select all
+4564|Select all
+4565|Select at least one custom role to delete.
+4566|Selected custom roles are already
+4567|Showing
+4568|System roles cannot be changed
+4569|System roles cannot be deleted
+4570|This action cannot be undone.
+4571|Total roles
+4572|Update the role details and its assignable permissions.
+4573|View
+4574|You do not have permission to delete roles
+4575|You do not have permission to update roles
+4576|custom roles?
+4577|selected · only permissions you hold are assignable
+## iam-governance-actions.tsx
+4578|· expires
+4579|· until
+4580|Access approved for 60 minutes.
+4581|Access review reminder
+4582|Access revoked.
+4583|Add
+4584|Add an administrator
+4585|Add an administrator to the review
+4586|All administrators
+4587|Approve 60 min
+4588|Awaiting another administrator
+4589|Choose an administrator
+4590|Delegation approved.
+4591|Delegation revoked.
+4592|Delegations you grant or receive appear here.
+4593|Deny
+4594|Deny the request
+4595|General notice
+4596|IAM notifications
+4597|Leave empty to address every administrator.
+4598|MFA enrolment reminder
+4599|Message
+4600|No delegations
+4601|No elevation has been requested.
+4602|No notifications
+4603|No operation listed
+4604|No privileged access requests
+4605|Notification recorded.
+4606|Notifications sent to administrators appear here.
+4607|Operations one administrator lends another for a limited time. A delegation takes effect once a second administrator approves it.
+4608|Privileged access reminder
+4609|Privileged access requests
+4610|Recipient
+4611|Recorded in the audit trail.
+4612|Request denied.
+4613|Requested by
+4614|Revoke access
+4615|Revoke privileged access
+4616|Revoke this delegation?
+4617|Security notices addressed to administrators, with the events the platform raised itself.
+4618|Send
+4619|Send a notification

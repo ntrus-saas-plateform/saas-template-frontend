@@ -115,13 +115,13 @@ export default function EdgeCommercialPlanDetailPage() {
     onSuccess: (res) => {
       setError(null);
       setMessage(
-        `Readiness: ${res.data.result}. Blockers: ${(res.data.blockers ?? []).length}`,
+        `Préparation : ${res.data.result}. Blocages : ${(res.data.blockers ?? []).length}`,
       );
     },
     onError: (err) => {
       setMessage(null);
       setError(
-        err instanceof EdgeApiError ? err.message : "Readiness evaluation failed",
+        err instanceof EdgeApiError ? err.message : "L’évaluation de la préparation a échoué",
       );
     },
   });
@@ -133,7 +133,7 @@ export default function EdgeCommercialPlanDetailPage() {
       }),
     onSuccess: async () => {
       setError(null);
-      setMessage("Plan published with immutable snapshot.");
+      setMessage("Plan publié avec un instantané immuable.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "commercial", "plans", planId],
       });
@@ -144,7 +144,7 @@ export default function EdgeCommercialPlanDetailPage() {
     onError: (err) => {
       setMessage(null);
       setError(
-        err instanceof EdgeApiError ? err.message : "Publication refused",
+        err instanceof EdgeApiError ? err.message : "Publication refusée",
       );
     },
   });
@@ -180,23 +180,23 @@ export default function EdgeCommercialPlanDetailPage() {
       setError(
         err instanceof EdgeApiError
           ? err.message
-          : "Failed to link capability",
+          : "Impossible de lier la capacité",
       );
     },
   });
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires platform:commercial:plans:read." />
+      <EdgeForbiddenState description="Nécessite platform:commercial:plans:read." />
     );
   }
 
   if (planQuery.isLoading) return <EdgeLoadingState />;
   if (planQuery.isError) {
-    return <EdgeErrorState description="Unable to load plan." />;
+    return <EdgeErrorState description="Impossible de charger le plan." />;
   }
   if (!plan) {
-    return <EdgeErrorState description="Plan not found." />;
+    return <EdgeErrorState description="Plan introuvable." />;
   }
 
   return (
@@ -206,7 +206,7 @@ export default function EdgeCommercialPlanDetailPage() {
           href="/edge/commercial"
           className="type-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
-          ← Commercial catalog
+          ← Catalogue commercial
         </Link>
         <h1 className="type-xl font-semibold text-[var(--text-primary)]">
           {plan.name}
@@ -221,7 +221,7 @@ export default function EdgeCommercialPlanDetailPage() {
 
       <section className="max-w-2xl space-y-[var(--space-3)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="type-md font-semibold">Capabilities & quotas</h2>
+          <h2 className="type-md font-semibold">Capacités et quotas</h2>
           {canManage ? (
             <Button
               type="button"
@@ -232,18 +232,16 @@ export default function EdgeCommercialPlanDetailPage() {
                 setCapabilityOpen(true);
               }}
             >
-              Link capability
+              Lier la capacité
             </Button>
           ) : null}
         </div>
         <p className="type-sm text-[var(--text-secondary)]">
-          These inclusions project to BB entitlements (modules / quotas) when
-          the subscription is provisioned.
+          Ces inclusions deviennent des droits BB (modules / quotas) lors du provisionnement de l’abonnement.
         </p>
         {capabilities.length === 0 ? (
           <p className="type-sm text-[var(--text-muted)]">
-            No capability linked yet. Link feature flags and quota caps
-            (numericLimit) before publish.
+            Aucune capacité liée pour l’instant. Liez les fonctionnalités et les plafonds de quota (numericLimit) avant de publier.
           </p>
         ) : (
           <ul className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
@@ -271,20 +269,19 @@ export default function EdgeCommercialPlanDetailPage() {
       </section>
 
       <section className="max-w-lg space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Commercial readiness</h2>
+        <h2 className="type-md font-semibold">Préparation commerciale</h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          Publication is blocked unless product is published, capabilities are
-          P1-valid, and currency is present when a price book is attached.
+          La publication est bloquée tant que le produit n’est pas publié, que les capacités ne sont pas valides P1 et qu’aucune devise n’est définie lorsqu’une grille tarifaire est attachée.
         </p>
         <label className="block space-y-1 type-sm">
           <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Price book (optional)
+            Grille tarifaire (facultatif)
           </span>
           <Select
             value={priceBookId}
             onChange={(e) => setPriceBookId(e.target.value)}
           >
-            <option value="">None</option>
+            <option value="">Aucun</option>
             {(booksQuery.data ?? []).map((b) => (
               <option key={b.id} value={b.id}>
                 {b.code} ({b.currency})
@@ -300,7 +297,7 @@ export default function EdgeCommercialPlanDetailPage() {
               disabled={evaluate.isPending}
               onClick={() => evaluate.mutate()}
             >
-              Evaluate readiness
+              Évaluer la préparation
             </Button>
           ) : null}
           {canPublish ? (
@@ -309,7 +306,7 @@ export default function EdgeCommercialPlanDetailPage() {
               disabled={publish.isPending}
               onClick={() => publish.mutate()}
             >
-              Publish
+              Publier
             </Button>
           ) : null}
         </div>
@@ -327,34 +324,34 @@ export default function EdgeCommercialPlanDetailPage() {
         <EdgeFormModal
           open={capabilityOpen}
           onOpenChange={setCapabilityOpen}
-          title="Link capability to plan"
+          title="Lier une capacité au plan"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!capabilityForm.capabilityId.trim()) {
-              setError("Capability is required.");
+              setError("La capacité est obligatoire.");
               return;
             }
             linkCapability.mutate();
           }}
           submitting={linkCapability.isPending}
-          submitLabel="Link capability"
+          submitLabel="Lier la capacité"
           error={error}
           testId="plan-detail-capability-form"
         >
-          <Field label="Capability" required>
+          <Field label="Capacité" required>
             <ListOrUuidField
               value={capabilityForm.capabilityId}
               onChange={(capabilityId) =>
                 setCapabilityForm((c) => ({ ...c, capabilityId }))
               }
               options={capabilityPickOptions}
-              placeholder="Select capability"
-              fallbackPlaceholder="P1 capability ID"
+              placeholder="Sélectionner une capacité"
+              fallbackPlaceholder="ID de capacité P1"
               required
-              aria-label="Capability"
+              aria-label="Capacité"
             />
           </Field>
-          <Field label="Inclusion type">
+          <Field label="Type d’inclusion">
             <Select
               value={capabilityForm.inclusionType}
               onChange={(e) =>
@@ -371,7 +368,7 @@ export default function EdgeCommercialPlanDetailPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Numeric quota limit">
+          <Field label="Limite numérique du quota">
             <Input
               type="number"
               min={0}
@@ -383,7 +380,7 @@ export default function EdgeCommercialPlanDetailPage() {
                   numericLimit: e.target.value,
                 }))
               }
-              aria-label="Numeric limit"
+              aria-label="Limite numérique"
             />
           </Field>
         </EdgeFormModal>

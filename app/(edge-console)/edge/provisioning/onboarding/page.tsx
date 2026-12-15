@@ -3,7 +3,7 @@ import { LiveCompleteAdapterStatusBadge } from "@/components/edge/live-complete/
 import { EdgeOnboardingModule } from "@/components/edge/onboarding/edge-onboarding-module";
 
 export const metadata: Metadata = {
-  title: "Onboarding Operations | Edge Console",
+  title: "Opérations d’intégration | Console Edge",
 };
 
 /**
@@ -16,7 +16,7 @@ export default function EdgeOnboardingOperationsPage() {
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="type-xl font-semibold tracking-tight">
-            Onboarding Operations
+            Opérations d’intégration
           </h1>
           <LiveCompleteAdapterStatusBadge />
         </div>

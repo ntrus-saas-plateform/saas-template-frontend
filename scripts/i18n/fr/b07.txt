@@ -1,0 +1,404 @@
+2940|Espace agents
+2941|Choisir l’agent
+2942|Code ·
+2943|Commande + nonce
+2944|Commandes
+2945|Créez un agent.
+2946|Révocation en mode fermé — commandes actives → REVOKED.
+2947|GET /agent-history — pas un filtre client des preuves de l’agent.
+2948|Vu pour la dernière fois ·
+2949|Chargement de l’espace agents…
+2950|Nouveau
+2951|Nouvel agent
+2952|Révocation par l’opérateur
+2953|Enregistrer (P7.4)
+2955|Statut communiqué par les agents.
+2957|nom affiché
+2962|1 unité de la devise de base vaut le taux dans la devise de cotation.
+2963|Ajouter un taux
+2964|Ajouter un taux de change
+2965|Ajouter le taux
+2966|Ajoutez les taux dont votre facturation a besoin pour convertir les montants.
+2967|Les montants sont des nombres décimaux, par exemple 1250.00.
+2968|Référence bancaire
+2969|Devise de base
+2970|Historique du profil de facturation
+2971|Encaissement, net des frais
+2972|Rétrofacturations
+2973|Choisissez deux devises différentes.
+2974|Recopiez les chiffres du relevé de versement du prestataire. Le montant net est calculé.
+2975|Créez la politique qui encadre la reconnaissance du revenu.
+2976|Les devises sont des codes ISO à trois lettres, comme EUR ou XAF.
+2977|Date
+2978|Déductions
+2979|Différé, reconnu manuellement
+2980|Chaque changement de l’identité juridique ou des conditions crée une nouvelle version.
+2981|En vigueur
+2982|Taux de change
+2983|Frais
+2984|Par exemple REVENUE_DEFAULT.
+2985|Brut
+2986|Montant brut
+2987|Comment les montants facturés deviennent du revenu reconnu. Activer une politique désactive les autres.
+2988|Inactif
+2989|Compte marchand
+2990|Net
+2991|Montant net
+2992|Nouvelle politique
+2993|Aucun profil de facturation
+2994|Aucun taux de change
+2995|Aucune politique de revenu
+2996|Aucun règlement
+2997|Paire
+2998|Conditions de paiement
+2999|Versements déclarés par les prestataires de paiement, rapprochés des paiements lors du rapprochement.
+3000|Le prestataire et la date de règlement sont obligatoires.
+3001|Règlements des prestataires
+3002|Devise de cotation
+3003|Taux
+3004|Taux utilisés pour convertir les montants entre devises. Un nouveau taux pour une paire en devient la version suivante.
+3005|Méthode de reconnaissance
+3006|Enregistrer un règlement
+3007|Enregistrez chaque relevé de versement du prestataire pour le rapprocher.
+3008|Enregistrer le règlement
+3009|Remboursements
+3010|Reconnaissance du revenu
+3011|Politique de reconnaissance du revenu
+3012|Enregistrer la politique
+3013|L’enregistrement crée une nouvelle version de la politique.
+3014|Date de règlement
+3015|Le code utilise des majuscules, des chiffres et des tirets bas.
+3016|La devise est un code ISO à trois lettres.
+3017|Le taux est un nombre décimal positif.
+3018|La requête a échoué.
+3019|Ce compte n’a pas encore de profil de facturation.
+3020|Jusqu’à 8 décimales.
+3021|Valable à partir du
+3022|À la facturation
+3023|Provenance du taux.
+3024|· version
+3025|Assembler
+3026|Assemblez, certifiez ou révoquez des dossiers de preuves. Un dossier ne peut être certifié que lorsque toutes les preuves requises sont validées.
+3027|Joindre / vérifier
+3028|Historique des certifications
+3029|Espace certification
+3030|Certifier
+3031|Chargement des preuves…
+3032|Chargement de l’historique…
+3033|Choisir un dossier de certification
+3034|Créez un dossier pour assembler les preuves.
+3035|Éléments de preuve
+3036|Clé de la preuve
+3037|Visionneuse de preuves
+3039|Chargement de l’espace certification…
+3041|Nouveau dossier
+3043|Révoqué depuis la console
+3044|Réf. de la source
+3046|facultatif
+3047|dossiers — refus si une preuve requise est MISSING/FAILED
+3050|. Ouvrir
+3051|Espaces accessibles
+3052|Supervision de l’acquisition et des ventes
+3053|Acquisition · candidatures ouvertes
+3054|Abonnements actifs
+3055|Espace actif détecté. Les métriques de supervision ci-dessous restent
+3056|Rappel des responsabilités
+3057|Le commercial est responsable des définitions d’offres, plans et prix, et de la gouvernance commerciale.
+3058|Portefeuille commercial
+3059|Comptes clients
+3060|Clients
+3061|Plans brouillons
+3062|Grilles tarifaires brouillons
+3063|Brouillon ou publié — une offre non publiée ne doit pas être vendue.
+3064|Périmètre global
+3065|Destinations de gouvernance
+3066|Les prospects et opportunités se gèrent dans Acquisition et Ventes.
+3067|Chargement du portefeuille commercial…
+3068|Gérer les plans
+3069|Aucune permission sur la vue d’ensemble acquisition/ventes.
+3070|Aucune permission sur le catalogue commercial.
+3071|Aucune permission sur la vue d’ensemble abonnements/facturation/revenus.
+3072|Non visible des clients
+3073|Catalogue des offres
+3074|Préparation des offres et des prix
+3075|Un espace par verticale
+3076|Ouvrir l’acquisition
+3077|Ouvrir la facturation (autorité P6)
+3078|Ouvrir les clients
+3079|Ouvrir les revenus (P11) — aucun cumul inventé
+3080|Ouvrir les ventes
+3081|Ouvrir les abonnements
+3082|Vue PUBLISHED uniquement
+3083|Plans (tous statuts)
+3084|Plans publiés
+3085|Actualiser
+3086|Actualisé
+3087|Vue d’ensemble des revenus
+3088|Les revenus portent l’analytique du revenu reconnu — le pipeline n’est jamais présenté comme du revenu ici.
+3089|Les ventes portent les opportunités, devis et négociations.
+3090|Pipeline commercial
+3091|Relève des ventes ; pas de la facturation ni des revenus
+3092|Visibilité sur la passation abonnement et facturation
+3093|Abonnements (total)
+3094|Les abonnements et factures se gèrent dans leurs propres espaces ; cette vue suit la conversion.
+3095|Les abonnements portent le cycle de vie des abonnements ; la facturation porte les factures et paiements.
+3096|Le catalogue commercial n’a pas pu être chargé.
+3097|Identité de la verticale issue du registre des verticales ; offres issues du catalogue commercial.
+3098|Centre de tâches
+3099|Vue d’ensemble de l’espace
+3100|Session d’espace · les métriques restent globales
+3101|à l’échelle de l’écosystème
+3102|pour l’exécution commerciale propre à un produit ou une verticale (même périmètre).
+3103|Configuration appliquée (masquée)
+3104|Affectez un bundle publié à un locataire qui a une demande de provisionnement.
+3105|Bundle
+3106|Bundles
+3107|Somme de contrôle
+3108|Choisir une affectation
+3109|Code du bundle
+3110|Code du schéma
+3111|Code du modèle
+3112|Espace configuration
+3113|Déployer
+3114|Exécutions de déploiement (
+3115|Exécutions de déploiement et leurs preuves.
+3116|Charge utile brouillon (JSON)
+3117|Dérive :
+3118|Déploiements de droits (
+3119|Droits v
+3120|Schéma JSON
+3121|Chargement de l’espace configuration…
+3122|Nom du bundle
+3123|Nom du schéma
+3124|Nom du modèle
+3125|Nouveau bundle
+3126|Nouveau schéma de configuration
+3127|Nouveau modèle
+3129|Rapprocher les droits
+3130|Restaurer
+3131|Schémas
+3132|Schémas, modèles, bundles et affectations aux locataires. Les secrets ne sont jamais affichés.
+3133|Réf. de l’instantané
+3135|Modèle
+3136|Affectations aux locataires
+3137|Version du modèle
+3138|code (ex. runtime-knobs)
+3139|modèle(s)
+3141|— dérive
+3142|· échéance
+3143|· toute la plateforme
+3144|· listes en double mode sur toute la plateforme
+3145|· provisionnement
+3146|· limité par verticale
+3147|· abonnement
+3148|· verticale
+3149|(instantané P7 — pas une API de saga distincte)
+3150|. La responsabilité des domaines reste à P5–P12 — ce centre ne fait que coordonner.
+3151|. L’appartenance formelle aux astreintes reste dans Opérations · Astreinte — pas un second moteur d’escalade.
+3152|Prendre en compte
+3153|Centre d’actions
+3154|Alertes
+3155|Toutes les tâches
+3156|Le centre d’approbation regroupe les boîtes de chaque domaine. Les décisions appellent l’API de référence de chaque domaine — aucune approbation purement locale.
+3157|La ligne d’approbation n’a pas d’identifiant d’abonnement ou de changement
+3158|Approbations
+3159|Filtre d’affectation
+3160|Moteur de workflow P7 de référence
+3161|Lecture de référence des artefacts de saga P7 existants — pas un second moteur d’orchestration.
+3162|La liste d’étapes de référence est vide pour cette instance.
+3163|Les exceptions de rapprochement de facturation couvrent toute la plateforme (sans colonne verticale) — passez à la console globale pour les examiner.
+3164|Exceptions de rapprochement de facturation
+3165|L’invalidation du cache a lieu pendant le changement — le centre d’actions reflète ce cycle de vie côté client (pas une tâche serveur).
+3166|Changement
+3167|Points de reprise (
+3168|Prendre
+3169|Action client · changement d’espace (
+3170|Compensations (
+3171|Coordination
+3172|Chronologie de corrélation
+3173|Créé après le
+3174|Parcours inter-domaines
+3175|Lettres mortes
+3176|Notes de décision
+3177|Les états d’envoi proviennent du journal des notifications des opérations — créé/en file/envoyé/échoué tels que renvoyés par l’API.
+3178|Le centre de notifications Edge utilise les alertes opérationnelles et le journal d’envoi (P9). « Prendre en compte » met à jour le cycle de vie de l’alerte. Les comptes clients et les actions de la boîte d’identité restent gérés par le backend métier concerné, hors de la gestion des administrateurs Edge.
+3179|Tout ce qui vous attend dans les verticales : approbations, actions, exceptions et alertes.
+3180|Exceptions
+3181|Les exceptions restent la responsabilité de leur domaine. Fermer des lignes dans l’interface n’efface pas les échecs non résolus — utilisez les opérations de reprise de référence.
+3182|Clés du contexte d’exécution :
+3183|Faire expirer les exceptions de locataire échues
+3184|Filtrer les lignes visibles…
+3185|Filtrer les éléments de travail
+3186|Signaler les exceptions opérationnelles expirées
+3187|Instance
+3188|Parcours ·
+3189|Chargement des lettres mortes…
+3190|Chargement des artefacts de saga…
+3191|Chargement des étapes…
+3192|Chargement des instances de workflow…
+3193|Mode :
+3194|Surveiller
+3195|Mes tâches
+3196|Pas d’accès
+3197|Aucun événement d’audit dans ce périmètre
+3198|Aucune compensation
+3199|Aucune lettre morte
+3200|Aucune ligne d’envoi
+3201|Aucune alerte ouverte dans ce périmètre
+3202|Aucune exception opérationnelle ouverte
+3203|Aucune tâche opérationnelle ouverte
+3204|Aucune exception de rapprochement ouverte
+3205|Aucune exception de locataire ouverte
+3206|Aucune tâche de workflow ouverte
+3207|Aucune permission sur les changements opérationnels.
+3208|Aucune permission sur les tâches opérationnelles.
+3209|Aucune approbation de changement opérationnel en attente
+3210|Aucune approbation commerciale en attente
+3211|Aucune approbation de workflow en attente
+3212|Aucune permission pour consulter les files de travail inter-espaces.
+3213|Aucune opération de reprise dans ce périmètre
+3214|Aucune permission sur les approbations commerciales.
+3215|Aucune étape renvoyée
+3216|Aucune permission sur les approbations d’abonnement.
+3217|Aucune approbation d’abonnement renvoyée
+3218|Aucun événement de chronologie pour l’instant
+3219|Aucune instance de workflow
+3220|Aucune permission sur les tâches de workflow.
+3221|Pas une tâche serveur persistée. Attendez le passage de « synchronisation » à « inactif », ou réessayez depuis le sélecteur d’espace en cas d’erreur.
+3222|Rien dans la fenêtre d’instances récentes pour ce périmètre ou ce filtre.
+3223|Envois de notifications
+3224|Décalage
+3225|Actions ouvertes
+3226|Ouvrir le domaine
+3227|Alertes opérationnelles
+3228|Exceptions opérationnelles
+3229|Tâches opérationnelles
+3230|Approbations de changements opérationnels
+3231|Journal des opérations
+3232|En retard
+3233|Responsable
+3234|Audit P12
+3235|Ventes P4/P5
+3236|Abonnements P5
+3237|Rapprochement P6 · plateforme
+3238|Tâches P7
+3239|Workflow P7
+3240|Alertes P9
+3241|Changements P9
+3242|Envois P9
+3243|Opérations P9
+3244|Reprise P9
+3245|Permission
+3246|Projection de l’audit de sécurité — pas un registre complet de l’activité métier. L’activité des locataires reste sur leurs fiches détaillées.
+3247|Opérations de reprise
+3248|Le rejet n’est possible que pour les approbations de demandes de changement — ouvrez la fiche de l’abonnement.
+3249|Rejeté depuis le centre de tâches
+3250|Demandeur
+3251|Nécessite la lecture des tâches opérationnelles ou de workflow.
+3252|Nécessite platform:operations:alerts:read.
+3253|Nécessite platform:workflow:read.
+3254|Relancer (autorisé)
+3255|Points de reprise et compensations de saga
+3256|Inspection de saga (points de reprise / compensations P7)
+3257|Approbations commerciales
+3258|Rechercher
+3259|Événements d’audit de sécurité
+3260|Gravité
+3261|Signaux
+3262|Étapes et historique issus des API P7 de référence — aucun pourcentage d’avancement inventé.
+3263|Approbations d’abonnement
+3264|Équipe affectée
+3265|La file d’équipe utilise P9
+3266|Modèles de suivi des processus de bout en bout. Les services de domaine restent la référence — ce centre n’invente ni état d’orchestration ni achèvement.
+3267|Exceptions de locataire
+3268|Non affecté
+3269|Tâches d’approbation de workflow
+3270|Points de reprise de workflow
+3271|Compensations de workflow
+3272|Tâches humaines de workflow
+3273|Inspecteur de parcours de workflow
+3274|Workflows
+3275|Changement d’espace :
+3277|ouvrir l’espace
+3278|· tentatives
+3279|· Compte commercial (P4) — relation client SaaS, pas un locataire.
+3280|(actuel)
+3281|Compte 360
+3282|Détails du compte.
+3283|Compte introuvable
+3284|Responsable du compte
+3285|Sections du compte
+3286|Compte mis à jour
+3287|Chronologie d’activité
+3288|Comptes de facturation de ce client.
+3289|Facturation indisponible
+3290|Profil métier
+3291|Ville
+3292|Relations commerciales
+3293|Contact créé
+3294|Impossible de créer le contact
+3295|Impossible de définir le contact principal
+3296|Crée un contact commercial lié à ce compte. N’accorde aucun accès à Edge ni aux locataires.
+3297|Modifier le compte
+3298|Modifier le compte commercial
+3299|Prénom *
+3300|Nom *
+3301|Identifiant légal
+3302|Statut du cycle de vie
+3303|Chargement des locataires…
+3304|Permission de lecture des comptes de facturation manquante.
+3305|Permission de lecture des contacts manquante.
+3306|Permission de lecture des abonnements manquante.
+3307|Permission de lecture de la gestion des locataires manquante.
+3308|Aucun compte de facturation lié
+3309|Aucune opportunité liée
+3310|Aucun abonnement lié
+3311|Aucun locataire lié
+3312|Aucun événement de chronologie
+3313|Opportunités de ce compte ; modifiez-les dans Ventes.
+3314|Opportunités indisponibles
+3315|Contact principal mis à jour
+3316|Nécessite platform:sales:accounts:read.
+3317|Définir comme contact principal de ce compte
+3318|Définir comme principal
+3319|Parties prenantes de ce compte commercial. Les contacts ne sont pas des utilisateurs de la plateforme.
+3320|Abonnements de ce compte.
+3321|Abonnements indisponibles
+3322|Locataires de ce client ; gérez-les dans Gestion des locataires.
+3323|Locataires indisponibles
+3324|Sans périmètre (global)
+3325|La mise à jour a échoué
+3326|Met à jour uniquement le compte ; les abonnements et locataires ne sont pas touchés.
+3327|Périmètre de la verticale
+3328|Site web
+3329|Ce qui s’est passé sur ce compte, avec sa source.
+3330|compte(s) sélectionné(s). Chaque mise à jour est autorisée séparément ; les échecs partiels sont signalés.
+3331|compte(s) · limité(s) à l’espace actif
+3332|correspondance(s) possible(s). Vérifiez avant de forcer la création.
+3333|— ni des consommateurs finaux, ni des locataires.
+3334|Type de compte
+3335|Comptes dans le périmètre
+3336|Ajouter un client
+3337|Adresse
+3338|Tous les responsables
+3339|Appliquer la vue enregistrée
+3340|Affecter (
+3341|Affecter la sélection
+3342|Affecter un responsable en masse
+3343|Affecter des responsables en masse
+3344|Affectation en masse terminée
+3345|Vérifier les doublons
+3346|Compte commercial enregistré
+3347|Comptes commerciaux (P4) — ouvrez le module dédié pour la vue Compte 360.
+3348|Comptes commerciaux de tout l’écosystème. Préférez un espace de verticale pour un travail limité au portefeuille.
+3349|Impossible de créer le compte
+3350|Impossible d’exporter
+3351|Impossible d’enregistrer la vue
+3352|Crée un compte client. Aucun locataire ni abonnement n’est créé.
+3353|Client
+3354|Compte client créé
+3355|Client ≠ locataire ≠ organisation BB
+3356|Clients et comptes
+3357|Page de l’annuaire
+3358|La vérification des doublons a échoué
+3359|Saisissez d’abord une raison sociale.

@@ -14,7 +14,7 @@ export type FilterChip = {
 export function FilterBar({
   search,
   onSearchChange,
-  searchPlaceholder = "Search…",
+  searchPlaceholder = "Rechercher…",
   searchAriaLabel,
   chips = [],
   onClearAll,
@@ -68,7 +68,7 @@ export function FilterBar({
                   <button
                     type="button"
                     className="rounded-full p-0.5 hover:bg-[var(--border)]"
-                    aria-label={`Remove filter ${chip.label}`}
+                    aria-label={`Retirer le filtre ${chip.label}`}
                     onClick={chip.onRemove}
                   >
                     <X className="size-3" />
@@ -84,7 +84,7 @@ export function FilterBar({
                 className="h-7 px-2"
                 onClick={onClearAll}
               >
-                Clear filters
+                Effacer les filtres
               </Button>
             ) : null}
           </div>

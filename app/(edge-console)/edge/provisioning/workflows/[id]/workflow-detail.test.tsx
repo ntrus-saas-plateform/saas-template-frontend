@@ -253,27 +253,27 @@ describe("WorkflowInstanceDetailPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      screen.getByText(/requires platform:workflow:read/i),
+      screen.getByText(/Nécessite platform:workflow:read/i),
     ).toBeTruthy();
   });
 
   it("loads instance detail with timeline, steps and P7 refs", async () => {
     renderPage();
-    expect(await screen.findByText("Workflow instance")).toBeTruthy();
+    expect(await screen.findByText("Instance de workflow")).toBeTruthy();
     expect(screen.getAllByText("RUNNING").length).toBeGreaterThan(0);
     expect(screen.getByText(/pppppppp-pppp-4ppp-8ppp-pppppppppppp/)).toBeTruthy();
     expect(screen.getByText(/cccccccc-cccc-4ccc-8ccc-cccccccccccc/)).toBeTruthy();
-    expect(screen.getByText("Execution timeline")).toBeTruthy();
+    expect(screen.getByText("Chronologie d’exécution")).toBeTruthy();
     expect(screen.getByText("START")).toBeTruthy();
     expect(screen.getAllByText("checkpoint").length).toBeGreaterThan(0);
-    expect(screen.getByLabelText("Dependency graph")).toBeTruthy();
+    expect(screen.getByLabelText("Graphe des dépendances")).toBeTruthy();
   });
 
   it("redacts secrets in diagnostics", async () => {
     renderPage();
-    await screen.findByText("Workflow instance");
+    await screen.findByText("Instance de workflow");
     expect(
-      screen.getAllByText(/•••••••• \(ref present\)/).length,
+      screen.getAllByText(/•••••••• \(réf\. présente\)/).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByText("leak")).toBeNull();
     expect(screen.queryByText("nope")).toBeNull();
@@ -281,41 +281,41 @@ describe("WorkflowInstanceDetailPage", () => {
 
   it("gates pause/cancel by permission and calls APIs", async () => {
     renderPage();
-    await screen.findByText("Workflow instance");
-    fireEvent.change(screen.getByLabelText("Action reason"), {
+    await screen.findByText("Instance de workflow");
+    fireEvent.change(screen.getByLabelText("Motif de l’action"), {
       target: { value: "ops intervention" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mettre en pause" }));
     await waitFor(() => {
       expect(pauseWorkflow).toHaveBeenCalledWith(
         "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         { reason: "ops intervention" },
       );
     });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     await waitFor(() => {
       expect(cancelWorkflow).toHaveBeenCalled();
     });
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
     await waitFor(() => expect(retryWorkflow).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole("button", { name: "Reconcile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rapprocher" }));
     await waitFor(() => expect(reconcileWorkflow).toHaveBeenCalled());
   });
 
   it("hides pause without permission", async () => {
     platformState.permissions = ["platform:workflow:read"];
     renderPage();
-    await screen.findByText("Workflow instance");
-    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    await screen.findByText("Instance de workflow");
+    expect(screen.queryByRole("button", { name: "Mettre en pause" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
   });
 
   it("shows empty checkpoints/compensation and handles load error", async () => {
     listWorkflowCheckpoints.mockResolvedValue({ data: [] });
     listWorkflowCompensations.mockResolvedValue({ data: [] });
     renderPage();
-    expect(await screen.findByText("No checkpoints")).toBeTruthy();
-    expect(screen.getByText("No compensation records")).toBeTruthy();
+    expect(await screen.findByText("Aucun point de reprise")).toBeTruthy();
+    expect(screen.getByText("Aucune compensation")).toBeTruthy();
   });
 
   it("shows error state when instance fetch fails", async () => {

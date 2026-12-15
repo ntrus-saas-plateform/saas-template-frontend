@@ -192,7 +192,7 @@ describe("EdgeReconciliationModule (P7.13 console)", () => {
   it("shows the forbidden state without platform:reconciliation:read", async () => {
     platformState.permissions = [];
     renderModule();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders reconciliation module when permitted without inventing REMEDIATED", async () => {

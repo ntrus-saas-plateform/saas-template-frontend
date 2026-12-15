@@ -67,12 +67,12 @@ function asRecordList(data: unknown): Record<string, unknown>[] {
 const TABS: { id: Tab; label: string; permission: string }[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Vue d’ensemble",
     permission: "platform:sales:analytics:read",
   },
   {
     id: "accounts",
-    label: "Accounts",
+    label: "Comptes",
     permission: "platform:sales:accounts:read",
   },
   {
@@ -80,10 +80,10 @@ const TABS: { id: Tab; label: string; permission: string }[] = [
     label: "Contacts",
     permission: "platform:sales:contacts:read",
   },
-  { id: "leads", label: "Lead Inbox", permission: "platform:sales:leads:read" },
+  { id: "leads", label: "Boîte des prospects", permission: "platform:sales:leads:read" },
   {
     id: "opportunities",
-    label: "Opportunities",
+    label: "Opportunités",
     permission: "platform:sales:opportunities:read",
   },
   {
@@ -93,42 +93,42 @@ const TABS: { id: Tab; label: string; permission: string }[] = [
   },
   {
     id: "activities",
-    label: "Activities",
+    label: "Activités",
     permission: "platform:sales:activities:manage",
   },
   {
     id: "quotes",
-    label: "Quotes",
+    label: "Devis",
     permission: "platform:sales:quotes:read",
   },
   {
     id: "proposals",
-    label: "Proposals",
+    label: "Propositions",
     permission: "platform:sales:proposals:manage",
   },
   {
     id: "consulting",
-    label: "Consulting",
+    label: "Conseil",
     permission: "platform:sales:assessments:manage",
   },
   {
     id: "dealdesk",
-    label: "Deal Desk",
+    label: "Deal desk",
     permission: "platform:sales:discounts:request",
   },
   {
     id: "contracts",
-    label: "Contracts",
+    label: "Contrats",
     permission: "platform:sales:contracts:read",
   },
   {
     id: "orders",
-    label: "Orders",
+    label: "Commandes",
     permission: "platform:sales:orders:manage",
   },
   {
     id: "governance",
-    label: "Governance",
+    label: "Gouvernance",
     permission: "platform:sales:governance:manage",
   },
   {
@@ -136,15 +136,15 @@ const TABS: { id: Tab; label: string; permission: string }[] = [
     label: "Performance",
     permission: "platform:sales:analytics:read",
   },
-  { id: "teams", label: "Teams", permission: "platform:sales:teams:read" },
+  { id: "teams", label: "Équipes", permission: "platform:sales:teams:read" },
   {
     id: "partners",
-    label: "Partners",
+    label: "Partenaires",
     permission: "platform:sales:opportunities:read",
   },
   {
     id: "tasks",
-    label: "Tasks",
+    label: "Tâches",
     permission: "platform:sales:activities:manage",
   },
 ];
@@ -161,17 +161,17 @@ const SALES_STUDIO_GROUPS: {
   },
   { title: "CRM", itemIds: ["accounts", "contacts", "leads"] },
   {
-    title: "Quotes & orders",
+    title: "Devis et commandes",
     itemIds: ["quotes", "proposals", "dealdesk", "contracts", "orders"],
   },
-  { title: "Consulting", itemIds: ["consulting"] },
-  { title: "Governance", itemIds: ["governance", "performance"] },
-  { title: "Organization", itemIds: ["teams", "partners"] },
+  { title: "Conseil", itemIds: ["consulting"] },
+  { title: "Gouvernance", itemIds: ["governance", "performance"] },
+  { title: "Organisation", itemIds: ["teams", "partners"] },
 ];
 
 export default function EdgeSalesPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading sales studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace ventes…" />}>
       <EdgeSalesStudio />
     </Suspense>
   );
@@ -245,7 +245,7 @@ function EdgeSalesStudio() {
     opportunityId: "",
     offerConfigurationId: "",
     planId: "",
-    description: "Plan subscription",
+    description: "Abonnement au plan",
     quantity: "1",
     unitPrice: "1000",
   });
@@ -324,7 +324,7 @@ function EdgeSalesStudio() {
   const [orderOpsId, setOrderOpsId] = useState("");
   const [orderToStatus, setOrderToStatus] = useState("FULFILLED");
   const [orderLineForm, setOrderLineForm] = useState({
-    description: "Line 1",
+    description: "Ligne 1",
     quantity: "1",
     unitPrice: "100",
   });
@@ -965,7 +965,7 @@ function EdgeSalesStudio() {
       }),
     onSuccess: (res) => {
       const data = (res as { data?: Record<string, unknown> })?.data ?? res;
-      setEngineResult(`Lead score: ${JSON.stringify(data)}`);
+      setEngineResult(`Score du prospect : ${JSON.stringify(data)}`);
     },
   });
 
@@ -1039,7 +1039,7 @@ function EdgeSalesStudio() {
         opportunityId: "",
         offerConfigurationId: "",
         planId: "",
-        description: "Plan subscription",
+        description: "Abonnement au plan",
         quantity: "1",
         unitPrice: "1000",
       });
@@ -1094,16 +1094,16 @@ function EdgeSalesStudio() {
       try {
         const parsed = JSON.parse(questionnaireForm.questionsJson || "[]");
         if (!Array.isArray(parsed)) {
-          throw new Error("Questions must be a JSON array");
+          throw new Error("Les questions doivent être un tableau JSON");
         }
         questions = parsed;
       } catch (err) {
         throw new Error(
-          err instanceof Error ? err.message : "Invalid questions JSON",
+          err instanceof Error ? err.message : "JSON des questions non valide",
         );
       }
       if (!questions.length) {
-        throw new Error("At least one question is required");
+        throw new Error("Au moins une question est obligatoire");
       }
       return edgeApi.createSalesQuestionnaire({
         code: questionnaireForm.code.trim(),
@@ -1138,12 +1138,12 @@ function EdgeSalesStudio() {
         try {
           const parsed = JSON.parse(raw) as unknown;
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new Error("Changes must be a JSON object");
+            throw new Error("Les modifications doivent être un objet JSON");
           }
           changes = parsed as Record<string, unknown>;
         } catch (err) {
           throw new Error(
-            err instanceof Error ? err.message : "Invalid changes JSON",
+            err instanceof Error ? err.message : "JSON des modifications non valide",
           );
         }
       }
@@ -1477,7 +1477,7 @@ function EdgeSalesStudio() {
     }
     return [...ids].map((id) => ({
       id,
-      label: `${id.slice(0, 8)}… · marketing lead`,
+      label: `${id.slice(0, 8)}… · prospect marketing`,
     }));
   }, [leadsQuery.data]);
 
@@ -1491,7 +1491,7 @@ function EdgeSalesStudio() {
         if (!id) return null;
         return {
           id,
-          label: `Lead ${id.slice(0, 8)}… · ${String(l.status ?? "lead")}`,
+          label: `Prospect ${id.slice(0, 8)}… · ${String(l.status ?? "lead")}`,
         };
       })
       .filter((o): o is { id: string; label: string } => Boolean(o));
@@ -1533,7 +1533,7 @@ function EdgeSalesStudio() {
         if (!id) return null;
         return {
           id,
-          label: `${String(o.name ?? o.code ?? id).slice(0, 36)} · offer`,
+          label: `${String(o.name ?? o.code ?? id).slice(0, 36)} · offre`,
         };
       })
       .filter((o): o is { id: string; label: string } => Boolean(o));
@@ -1603,7 +1603,7 @@ function EdgeSalesStudio() {
     })).filter((g) => g.items.length > 0);
   }, [permissions]);
 
-  if (platformLoading) return <EdgeLoadingState label="Loading sales…" />;
+  if (platformLoading) return <EdgeLoadingState label="Chargement des ventes…" />;
   if (!canReadAny) return <EdgeForbiddenState />;
 
   const accounts = (accountsQuery.data as { items?: unknown[] } | undefined)
@@ -1696,28 +1696,28 @@ function EdgeSalesStudio() {
 
   return (
     <EdgeStudioShell
-      title="Sales studio"
-      domainLabel="Sales"
-      description="End-to-end commercial cycle: CRM, pipeline, quotes, deal desk, contracts, orders and handoff. Accounts are not tenants; provisioning stays outside P4."
+      title="Espace ventes"
+      domainLabel="Ventes"
+      description="Comptes, pipeline, devis, deal desk, contrats, commandes et passage au provisionnement."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as Tab)}
       actions={
         <input
           className={fieldControlClass + " min-w-[14rem]"}
-          placeholder="Search accounts, contacts, opps…"
+          placeholder="Rechercher comptes, contacts, opportunités…"
           value={searchQ}
           onChange={(e) => setSearchQ(e.target.value)}
-          aria-label="Global sales search"
+          aria-label="Recherche commerciale globale"
         />
       }
     >
       {searchQ.trim().length >= 2 ? (
         <ul className="max-h-48 overflow-auto rounded-[var(--radius-md)] border border-[var(--border)] type-sm">
           {searchQuery.isLoading ? (
-            <li className="p-3 text-[var(--text-muted)]">Searching…</li>
+            <li className="p-3 text-[var(--text-muted)]">Recherche…</li>
           ) : !((searchQuery.data?.data as unknown[] | undefined) ?? []).length ? (
-            <li className="p-3 text-[var(--text-muted)]">No matches</li>
+            <li className="p-3 text-[var(--text-muted)]">Aucun résultat</li>
           ) : (
             (
               (searchQuery.data?.data as Record<string, unknown>[] | undefined) ??
@@ -1739,13 +1739,13 @@ function EdgeSalesStudio() {
 
       {tab === "overview" ? (
         overviewQuery.isLoading ? (
-          <EdgeLoadingState label="Loading overview…" />
+          <EdgeLoadingState label="Chargement de la vue d’ensemble…" />
         ) : overviewQuery.isError ? (
           <EdgeErrorState
             description={
               overviewQuery.error instanceof Error
                 ? overviewQuery.error.message
-                : "Failed to load overview"
+                : "Impossible de charger la vue d’ensemble"
             }
             onRetry={() => void overviewQuery.refetch()}
           />
@@ -1753,35 +1753,35 @@ function EdgeSalesStudio() {
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <MetricCard
-                label="Accounts"
+                label="Comptes"
                 value={
                   overview?.accountsTotal != null
                     ? overview.accountsTotal
-                    : "Unavailable"
+                    : "Indisponible"
                 }
               />
               <MetricCard
-                label="Sales leads"
+                label="Prospects commerciaux"
                 value={
                   overview?.leadsTotal != null
                     ? overview.leadsTotal
-                    : "Unavailable"
+                    : "Indisponible"
                 }
               />
               <MetricCard
-                label="Inbox pending"
+                label="En attente dans la boîte"
                 value={
                   overview?.inboxPending != null
                     ? overview.inboxPending
-                    : "Unavailable"
+                    : "Indisponible"
                 }
               />
               <MetricCard
-                label="Open tasks"
+                label="Tâches ouvertes"
                 value={
                   overview?.openTasks != null
                     ? overview.openTasks
-                    : "Unavailable"
+                    : "Indisponible"
                 }
               />
               <p className="sm:col-span-2 lg:col-span-4 text-sm text-muted-foreground">
@@ -1793,9 +1793,9 @@ function EdgeSalesStudio() {
             </div>
 
             <section className="space-y-3 rounded-xl border border-border/70 p-4">
-              <h2 className="text-sm font-medium">Sales engine</h2>
+              <h2 className="text-sm font-medium">Moteur commercial</h2>
               <p className="text-xs text-muted-foreground">
-                Beachhead stages:{" "}
+                Étapes de lancement :{" "}
                 {(
                   (beachheadData as { pipeline?: { code?: string }[] })
                     ?.pipeline ?? []
@@ -1817,12 +1817,12 @@ function EdgeSalesStudio() {
                       setBantOpen(true);
                     }}
                   >
-                    Evaluate BANT
+                    Évaluer BANT
                   </Button>
                 </div>
                 <div className="grid gap-2 rounded-lg border border-border/50 p-3 sm:grid-cols-2">
                   <p className="sm:col-span-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Lead score
+                    Score du prospect
                   </p>
                   <div className="sm:col-span-2">
                     <Button
@@ -1833,7 +1833,7 @@ function EdgeSalesStudio() {
                         setLeadScoreOpen(true);
                       }}
                     >
-                      Score lead
+                      Noter le prospect
                     </Button>
                   </div>
                 </div>
@@ -1850,7 +1850,7 @@ function EdgeSalesStudio() {
             <EdgePermissionGate permission="platform:sales:accounts:update">
               <div className="grid gap-4 rounded-xl border border-border/70 p-4 lg:grid-cols-3">
                 <div className="space-y-3">
-                  <h2 className="text-sm font-medium">Find duplicates</h2>
+                  <h2 className="text-sm font-medium">Trouver les doublons</h2>
                   <Button
                     size="sm"
                     data-testid="find-duplicates-open"
@@ -1859,21 +1859,21 @@ function EdgeSalesStudio() {
                       setFindDuplicatesOpen(true);
                     }}
                   >
-                    Search duplicates
+                    Rechercher des doublons
                   </Button>
                 </div>
                 <div className="space-y-3">
-                  <h2 className="text-sm font-medium">Merge accounts</h2>
+                  <h2 className="text-sm font-medium">Fusionner des comptes</h2>
                   <Button
                     size="sm"
                     data-testid="merge-accounts-open"
                     onClick={() => setMergeAccountsOpen(true)}
                   >
-                    Merge
+                    Fusionner
                   </Button>
                 </div>
                 <div className="space-y-3">
-                  <h2 className="text-sm font-medium">Account relationship</h2>
+                  <h2 className="text-sm font-medium">Relation entre comptes</h2>
                   <Button
                     size="sm"
                     data-testid="add-relationship-open"
@@ -1882,7 +1882,7 @@ function EdgeSalesStudio() {
                       setAddRelationshipOpen(true);
                     }}
                   >
-                    Add relationship
+                    Ajouter une relation
                   </Button>
                 </div>
               </div>
@@ -1897,7 +1897,7 @@ function EdgeSalesStudio() {
             <EdgePermissionGate permission="platform:sales:contacts:manage">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  New contact
+                  Nouveau contact
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -1905,15 +1905,15 @@ function EdgeSalesStudio() {
                     data-testid="new-contact-open"
                     onClick={() => setNewContactOpen(true)}
                   >
-                    Create contact
+                    Créer un contact
                   </Button>
                 </div>
               </div>
             </EdgePermissionGate>
             {contactsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading contacts…" />
+              <EdgeLoadingState label="Chargement des contacts…" />
             ) : !contacts?.length ? (
-              <EdgeEmptyState title="No contacts yet" />
+              <EdgeEmptyState title="Aucun contact pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(contacts as Record<string, unknown>[]).map((c) => (
@@ -1946,13 +1946,13 @@ function EdgeSalesStudio() {
                     setReceiveLeadOpen(true);
                   }}
                 >
-                  Receive into inbox
+                  Recevoir dans la boîte
                 </Button>
               </div>
             </EdgePermissionGate>
 
             <div className="flex flex-wrap items-end gap-3">
-              <Field label="Reject reason code">
+              <Field label="Code du motif de rejet">
                 <Input
                   className="max-w-xs"
                   value={rejectReason}
@@ -1960,20 +1960,20 @@ function EdgeSalesStudio() {
                   placeholder="NO_FIT"
                 />
               </Field>
-              <Field label="Reject reason text">
+              <Field label="Texte du motif de rejet">
                 <Input
                   className="min-w-[16rem] max-w-md"
                   value={rejectReasonText}
                   onChange={(e) => setRejectReasonText(e.target.value)}
-                  placeholder="Optional explanation"
+                  placeholder="Explication facultative"
                 />
               </Field>
             </div>
 
             {leadsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading lead inbox…" />
+              <EdgeLoadingState label="Chargement de la boîte des prospects…" />
             ) : !leads?.length ? (
-              <EdgeEmptyState title="Sales lead inbox is empty" />
+              <EdgeEmptyState title="La boîte des prospects commerciaux est vide" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(leads as Record<string, unknown>[]).map((l) => (
@@ -1983,7 +1983,7 @@ function EdgeSalesStudio() {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-sm">
-                        Lead {String(l.id).slice(0, 8)}…
+                        Prospect {String(l.id).slice(0, 8)}…
                       </p>
                       <p className="text-xs text-muted-foreground">
                         Marketing {String(l.marketingLeadId).slice(0, 8)}… ·{" "}
@@ -1998,7 +1998,7 @@ function EdgeSalesStudio() {
                         disabled={acceptLead.isPending}
                         onClick={() => acceptLead.mutate(String(l.id))}
                       >
-                        Accept
+                        Accepter
                       </Button>
                     </EdgePermissionGate>
                     <EdgePermissionGate permission="platform:sales:leads:reject">
@@ -2008,7 +2008,7 @@ function EdgeSalesStudio() {
                         disabled={rejectLead.isPending}
                         onClick={() => rejectLead.mutate(String(l.id))}
                       >
-                        Reject
+                        Rejeter
                       </Button>
                     </EdgePermissionGate>
                     <EdgePermissionGate permission="platform:sales:leads:qualify">
@@ -2029,7 +2029,7 @@ function EdgeSalesStudio() {
                           setQualifyLeadOpen(true);
                         }}
                       >
-                        Qualify
+                        Qualifier
                       </Button>
                     </EdgePermissionGate>
                   </li>
@@ -2046,7 +2046,7 @@ function EdgeSalesStudio() {
             <EdgePermissionGate permission="platform:sales:opportunities:create">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  New opportunity
+                  Nouvelle opportunité
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -2057,15 +2057,15 @@ function EdgeSalesStudio() {
                       setNewOpportunityOpen(true);
                     }}
                   >
-                    Create opportunity
+                    Créer une opportunité
                   </Button>
                 </div>
               </div>
             </EdgePermissionGate>
             {opportunitiesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading opportunities…" />
+              <EdgeLoadingState label="Chargement des opportunités…" />
             ) : !opportunities?.length ? (
-              <EdgeEmptyState title="No opportunities yet" />
+              <EdgeEmptyState title="Aucune opportunité pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(opportunities as Record<string, unknown>[]).map((o) => (
@@ -2095,7 +2095,7 @@ function EdgeSalesStudio() {
         <EdgePermissionGate permission="platform:sales:opportunities:read">
           <section className="space-y-4">
             {pipelineQuery.isLoading ? (
-              <EdgeLoadingState label="Loading pipeline…" />
+              <EdgeLoadingState label="Chargement du pipeline…" />
             ) : pipelineQuery.isError ? (
               <EdgeErrorState
                 error={pipelineQuery.error}
@@ -2104,13 +2104,12 @@ function EdgeSalesStudio() {
             ) : boardUsable ? (
               <>
                 <p className="text-sm text-muted-foreground">
-                  {pipelineBoard?.pipeline?.name ?? "Pipeline"} — stage moves
-                  are validated server-side; Closed Won is gated.
+                  {pipelineBoard?.pipeline?.name ?? "Pipeline"} — les changements d’étape sont validés côté serveur ; Gagné est soumis à conditions.
                 </p>
                 {transitionOpp.isError ? (
                   <p className="text-sm text-destructive">
                     {(transitionOpp.error as EdgeApiError)?.message ??
-                      "Stage transition failed"}
+                      "Le changement d’étape a échoué"}
                   </p>
                 ) : null}
                 <div className="flex gap-3 overflow-x-auto pb-2">
@@ -2157,7 +2156,7 @@ function EdgeSalesStudio() {
                                   });
                                 }}
                               >
-                                <option value="">Move to…</option>
+                                <option value="">Déplacer vers…</option>
                                 {allBoardStages
                                   .filter((s) => s.id !== col.stage.id)
                                   .map((s) => (
@@ -2171,7 +2170,7 @@ function EdgeSalesStudio() {
                         ))}
                         {!col.opportunities.length ? (
                           <li className="text-xs text-muted-foreground">
-                            Empty
+                            Vide
                           </li>
                         ) : null}
                       </ul>
@@ -2182,13 +2181,12 @@ function EdgeSalesStudio() {
             ) : (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Pipeline board unavailable — showing opportunity list. Open an
-                  opportunity to transition stages.
+                  Tableau du pipeline indisponible — affichage de la liste des opportunités. Ouvrez une opportunité pour changer d’étape.
                 </p>
                 {opportunitiesQuery.isLoading ? (
-                  <EdgeLoadingState label="Loading opportunities…" />
+                  <EdgeLoadingState label="Chargement des opportunités…" />
                 ) : !opportunities?.length ? (
-                  <EdgeEmptyState title="No opportunities in pipeline" />
+                  <EdgeEmptyState title="Aucune opportunité dans le pipeline" />
                 ) : (
                   <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                     {(opportunities as Record<string, unknown>[]).map((o) => (
@@ -2204,7 +2202,7 @@ function EdgeSalesStudio() {
                             {String(o.name)}
                           </Link>
                           <p className="text-xs text-muted-foreground">
-                            {String(o.opportunityNumber)} · stage{" "}
+                            {String(o.opportunityNumber)} · étape{" "}
                             {String(o.stageId ?? "—").slice(0, 8)}
                           </p>
                         </div>
@@ -2223,7 +2221,7 @@ function EdgeSalesStudio() {
         <EdgePermissionGate permission="platform:sales:teams:read">
           <section className="space-y-6">
             <div className="space-y-4">
-              <h2 className="text-sm font-medium">Teams</h2>
+              <h2 className="text-sm font-medium">Équipes</h2>
               <EdgePermissionGate permission="platform:sales:teams:manage">
                 <div className="flex flex-wrap gap-3 rounded-xl border border-border/70 p-4">
                   <Button
@@ -2231,7 +2229,7 @@ function EdgeSalesStudio() {
                     data-testid="new-team-open"
                     onClick={() => setNewTeamOpen(true)}
                   >
-                    Create team
+                    Créer une équipe
                   </Button>
                   <Button
                     size="sm"
@@ -2241,12 +2239,12 @@ function EdgeSalesStudio() {
                       setAddTeamMemberOpen(true);
                     }}
                   >
-                    Add team member
+                    Ajouter un membre à l’équipe
                   </Button>
                 </div>
               </EdgePermissionGate>
               {!teams.length ? (
-                <EdgeEmptyState title="No sales teams yet" />
+                <EdgeEmptyState title="Aucune équipe commerciale pour l’instant" />
               ) : (
                 <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                   {(teams as Record<string, unknown>[]).map((t) => (
@@ -2262,7 +2260,7 @@ function EdgeSalesStudio() {
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-sm font-medium">Territories</h2>
+              <h2 className="text-sm font-medium">Territoires</h2>
               <EdgePermissionGate permission="platform:sales:teams:manage">
                 <div className="flex flex-wrap gap-3 rounded-xl border border-border/70 p-4">
                   <Button
@@ -2270,14 +2268,14 @@ function EdgeSalesStudio() {
                     data-testid="new-territory-open"
                     onClick={() => setNewTerritoryOpen(true)}
                   >
-                    Create territory
+                    Créer un territoire
                   </Button>
                 </div>
               </EdgePermissionGate>
               {territoriesQuery.isLoading ? (
-                <EdgeLoadingState label="Loading territories…" />
+                <EdgeLoadingState label="Chargement des territoires…" />
               ) : !territories.length ? (
-                <EdgeEmptyState title="No territories yet" />
+                <EdgeEmptyState title="Aucun territoire pour l’instant" />
               ) : (
                 <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                   {(territories as Record<string, unknown>[]).map((t) => (
@@ -2305,12 +2303,12 @@ function EdgeSalesStudio() {
                 data-testid="log-activity-open"
                 onClick={() => setLogActivityOpen(true)}
               >
-                Log activity
+                Consigner une activité
               </Button>
             </div>
 
             <div className="grid gap-3 rounded-xl border border-border/70 p-4 md:grid-cols-3">
-              <h2 className="md:col-span-3 text-sm font-medium">Add note</h2>
+              <h2 className="md:col-span-3 text-sm font-medium">Ajouter une note</h2>
               <div className="md:col-span-3">
                 <Button
                   size="sm"
@@ -2320,15 +2318,15 @@ function EdgeSalesStudio() {
                     setAddNoteOpen(true);
                   }}
                 >
-                  Save note
+                  Enregistrer la note
                 </Button>
               </div>
             </div>
 
             {activitiesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading activities…" />
+              <EdgeLoadingState label="Chargement des activités…" />
             ) : !activities.length ? (
-              <EdgeEmptyState title="No activities yet" />
+              <EdgeEmptyState title="Aucune activité pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(activities as Record<string, unknown>[]).map((a) => (
@@ -2355,14 +2353,14 @@ function EdgeSalesStudio() {
                   data-testid="new-quote-open"
                   onClick={() => setNewQuoteOpen(true)}
                 >
-                  Create quote
+                  Créer un devis
                 </Button>
               </div>
             </EdgePermissionGate>
             {quotesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading quotes…" />
+              <EdgeLoadingState label="Chargement des devis…" />
             ) : !quotes.length ? (
-              <EdgeEmptyState title="No quotes yet" />
+              <EdgeEmptyState title="Aucun devis pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(quotes as Record<string, unknown>[]).map((q) => (
@@ -2384,7 +2382,7 @@ function EdgeSalesStudio() {
                         variant="ghost"
                         onClick={() => setQuoteInspectId(String(q.id))}
                       >
-                        Detail
+                        Détail
                       </Button>
                     </div>
                   </li>
@@ -2393,9 +2391,9 @@ function EdgeSalesStudio() {
             )}
             {quoteInspectId ? (
               <div className="space-y-3 rounded-xl border border-border/70 p-4">
-                <h2 className="text-sm font-medium">Quote detail</h2>
+                <h2 className="text-sm font-medium">Détail du devis</h2>
                 {quoteDetailQuery.isLoading ? (
-                  <EdgeLoadingState label="Loading quote…" />
+                  <EdgeLoadingState label="Chargement du devis…" />
                 ) : quoteDetailQuery.isError ? (
                   <EdgeErrorState
                     error={quoteDetailQuery.error}
@@ -2421,7 +2419,7 @@ function EdgeSalesStudio() {
                       disabled={transitionQuote.isPending}
                       onClick={() => transitionQuote.mutate()}
                     >
-                      Transition quote
+                      Changer le statut du devis
                     </Button>
                   </div>
                 </EdgePermissionGate>
@@ -2435,9 +2433,9 @@ function EdgeSalesStudio() {
         <EdgePermissionGate permission="platform:sales:proposals:manage">
           <section className="space-y-4">
             {proposalsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading proposals…" />
+              <EdgeLoadingState label="Chargement des propositions…" />
             ) : !asRecordList(proposalsQuery.data).length ? (
-              <EdgeEmptyState title="No proposals yet" />
+              <EdgeEmptyState title="Aucune proposition pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {asRecordList(proposalsQuery.data).map(
@@ -2479,20 +2477,20 @@ function EdgeSalesStudio() {
                 data-testid="new-questionnaire-open"
                 onClick={() => setNewQuestionnaireOpen(true)}
               >
-                Create questionnaire
+                Créer un questionnaire
               </Button>
               <Button
                 size="sm"
                 data-testid="complete-assessment-open"
                 onClick={() => setCompleteAssessmentOpen(true)}
               >
-                Complete assessment
+                Terminer l’évaluation
               </Button>
             </div>
             {questionnairesQuery.isLoading ? (
-              <EdgeLoadingState label="Loading questionnaires…" />
+              <EdgeLoadingState label="Chargement des questionnaires…" />
             ) : !asRecordList(questionnairesQuery.data).length ? (
-              <EdgeEmptyState title="No discovery questionnaires yet" />
+              <EdgeEmptyState title="Aucun questionnaire de découverte pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {asRecordList(questionnairesQuery.data).map((q) => (
@@ -2513,9 +2511,9 @@ function EdgeSalesStudio() {
         <EdgePermissionGate permission="platform:sales:governance:manage">
           <section className="space-y-4">
             {approvalsQuery.isLoading ? (
-              <EdgeLoadingState label="Loading approvals…" />
+              <EdgeLoadingState label="Chargement des approbations…" />
             ) : !asRecordList(approvalsQuery.data).length ? (
-              <EdgeEmptyState title="No pending approvals" />
+              <EdgeEmptyState title="Aucune approbation en attente" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {asRecordList(approvalsQuery.data).map(
@@ -2543,7 +2541,7 @@ function EdgeSalesStudio() {
                           })
                         }
                       >
-                        Approve
+                        Approuver
                       </Button>
                       <Button
                         size="sm"
@@ -2556,7 +2554,7 @@ function EdgeSalesStudio() {
                           })
                         }
                       >
-                        Reject
+                        Rejeter
                       </Button>
                       <Button
                         size="sm"
@@ -2569,7 +2567,7 @@ function EdgeSalesStudio() {
                           })
                         }
                       >
-                        Request changes
+                        Demander des modifications
                       </Button>
                     </li>
                   ),
@@ -2579,18 +2577,18 @@ function EdgeSalesStudio() {
             {decideApproval.isError ? (
               <p className="text-sm text-destructive">
                 {(decideApproval.error as EdgeApiError)?.message ??
-                  "Decision failed"}
+                  "La décision a échoué"}
               </p>
             ) : null}
             <div className="space-y-3 rounded-xl border border-border/70 p-4">
-              <h3 className="font-medium">Record visibility grant</h3>
+              <h3 className="font-medium">Consigner un octroi de visibilité</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <Button
                   size="sm"
                   data-testid="grant-visibility-open"
                   onClick={() => setGrantVisibilityOpen(true)}
                 >
-                  Grant visibility
+                  Accorder la visibilité
                 </Button>
               </div>
               <EdgePermissionGate permission="platform:sales:accounts:read">
@@ -2603,7 +2601,7 @@ function EdgeSalesStudio() {
                   }
                   onClick={() => assertVisibility.mutate()}
                 >
-                  Assert access
+                  Vérifier l’accès
                 </Button>
                 {visibilityAssertResult ? (
                   <pre className="text-xs overflow-auto rounded border p-2">
@@ -2622,7 +2620,7 @@ function EdgeSalesStudio() {
             <EdgePermissionGate permission="platform:sales:opportunities:create">
               <div className="grid gap-3 rounded-xl border border-border/70 p-4 sm:grid-cols-2">
                 <h2 className="sm:col-span-2 text-sm font-medium">
-                  Register partner opportunity
+                  Enregistrer une opportunité partenaire
                 </h2>
                 <div className="sm:col-span-2">
                   <Button
@@ -2633,15 +2631,15 @@ function EdgeSalesStudio() {
                       setRegisterPartnerOpen(true);
                     }}
                   >
-                    Register
+                    Enregistrer
                   </Button>
                 </div>
               </div>
             </EdgePermissionGate>
             {partnersQuery.isLoading ? (
-              <EdgeLoadingState label="Loading partner opportunities…" />
+              <EdgeLoadingState label="Chargement des opportunités partenaires…" />
             ) : !partnerItems.length ? (
-              <EdgeEmptyState title="No partner opportunities" />
+              <EdgeEmptyState title="Aucune opportunité partenaire" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(partnerItems as Record<string, unknown>[]).map((p) => (
@@ -2672,7 +2670,7 @@ function EdgeSalesStudio() {
                               })
                             }
                           >
-                            Accept
+                            Accepter
                           </Button>
                           <Button
                             size="sm"
@@ -2685,7 +2683,7 @@ function EdgeSalesStudio() {
                               })
                             }
                           >
-                            Reject
+                            Rejeter
                           </Button>
                         </>
                       ) : null}
@@ -2701,7 +2699,7 @@ function EdgeSalesStudio() {
                             })
                           }
                         >
-                          Convert
+                          Convertir
                         </Button>
                       ) : null}
                     </EdgePermissionGate>
@@ -2722,11 +2720,11 @@ function EdgeSalesStudio() {
                 data-testid="request-discount-open"
                 onClick={() => setRequestDiscountOpen(true)}
               >
-                Request discount
+                Demander une remise
               </Button>
             </div>
             {!discounts.length ? (
-              <EdgeEmptyState title="No discount requests" />
+              <EdgeEmptyState title="Aucune demande de remise" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(discounts as Record<string, unknown>[]).map((d) => (
@@ -2735,7 +2733,7 @@ function EdgeSalesStudio() {
                       {String(d.discountPercent)}% · {String(d.status)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Level {String(d.requiredApprovalLevel)} ·{" "}
+                      Niveau {String(d.requiredApprovalLevel)} ·{" "}
                       {String(d.justification)}
                     </p>
                   </li>
@@ -2756,19 +2754,19 @@ function EdgeSalesStudio() {
                   data-testid="new-contract-open"
                   onClick={() => setNewContractOpen(true)}
                 >
-                  Create contract
+                  Créer un contrat
                 </Button>
                 <Button
                   size="sm"
                   data-testid="new-amendment-open"
                   onClick={() => setNewAmendmentOpen(true)}
                 >
-                  Create amendment
+                  Créer un avenant
                 </Button>
               </div>
             </EdgePermissionGate>
             {!contracts.length ? (
-              <EdgeEmptyState title="No contracts yet" />
+              <EdgeEmptyState title="Aucun contrat pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(contracts as Record<string, unknown>[]).map((c) => (
@@ -2789,7 +2787,7 @@ function EdgeSalesStudio() {
                   data-testid="execute-amendment-open"
                   onClick={() => setExecuteAmendmentOpen(true)}
                 >
-                  Execute amendment
+                  Exécuter l’avenant
                 </Button>
               </div>
             </EdgePermissionGate>
@@ -2806,7 +2804,7 @@ function EdgeSalesStudio() {
                 data-testid="new-order-open"
                 onClick={() => setNewOrderOpen(true)}
               >
-                Create order
+                Créer une commande
               </Button>
               <EdgePermissionGate permission="platform:sales:handoff:execute">
                 <Button
@@ -2817,12 +2815,12 @@ function EdgeSalesStudio() {
                     setReceiveProvisioningOpen(true);
                   }}
                 >
-                  Receive provisioning status
+                  Recevoir le statut de provisionnement
                 </Button>
               </EdgePermissionGate>
             </div>
             {!orders.length ? (
-              <EdgeEmptyState title="No sales orders yet" />
+              <EdgeEmptyState title="Aucune commande pour l’instant" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(orders as Record<string, unknown>[]).map((o) => (
@@ -2843,7 +2841,7 @@ function EdgeSalesStudio() {
                         variant="ghost"
                         onClick={() => setOrderOpsId(String(o.id))}
                       >
-                        Lines
+                        Lignes
                       </Button>
                       <EdgePermissionGate permission="platform:sales:handoff:execute">
                         <Button
@@ -2857,7 +2855,7 @@ function EdgeSalesStudio() {
                             setHandoffOpen(true);
                           }}
                         >
-                          Handoff
+                          Passation
                         </Button>
                       </EdgePermissionGate>
                     </div>
@@ -2867,9 +2865,9 @@ function EdgeSalesStudio() {
             )}
             {orderOpsId ? (
               <div className="space-y-3 rounded-xl border border-border/70 p-4">
-                <h2 className="text-sm font-medium">Order lines &amp; transition</h2>
+                <h2 className="text-sm font-medium">Lignes de commande et transition</h2>
                 {orderLinesQuery.isLoading ? (
-                  <EdgeLoadingState label="Loading lines…" />
+                  <EdgeLoadingState label="Chargement des lignes…" />
                 ) : (
                   <pre className="max-h-40 overflow-auto rounded-lg bg-muted/30 p-3 text-xs">
                     {JSON.stringify(orderLinesQuery.data ?? [], null, 2)}
@@ -2881,7 +2879,7 @@ function EdgeSalesStudio() {
                     data-testid="order-lines-open"
                     onClick={() => setOrderLinesOpen(true)}
                   >
-                    Save lines
+                    Enregistrer les lignes
                   </Button>
                 </div>
                 <div className="flex flex-wrap items-end gap-3">
@@ -2897,7 +2895,7 @@ function EdgeSalesStudio() {
                     disabled={transitionOrder.isPending}
                     onClick={() => transitionOrder.mutate()}
                   >
-                    Transition order
+                    Changer le statut de la commande
                   </Button>
                 </div>
               </div>
@@ -2910,10 +2908,10 @@ function EdgeSalesStudio() {
         <EdgePermissionGate permission="platform:sales:analytics:read">
           <section className="space-y-4">
             {performanceQuery.isLoading || forecastQuery.isLoading ? (
-              <EdgeLoadingState label="Loading performance…" />
+              <EdgeLoadingState label="Chargement de la performance…" />
             ) : performanceQuery.isError && forecastQuery.isError ? (
               <EdgeErrorState
-                description="Sales performance overview unavailable."
+                description="Vue d’ensemble de la performance commerciale indisponible."
                 onRetry={() => {
                   void performanceQuery.refetch();
                   void forecastQuery.refetch();
@@ -2923,11 +2921,11 @@ function EdgeSalesStudio() {
               <>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <MetricCard
-                    label="Open opps"
+                    label="Opp. ouvertes"
                     value={metricOrUnavailable(performance?.openOpportunities)}
                   />
                   <MetricCard
-                    label="Won"
+                    label="Gagné"
                     value={metricOrUnavailable(performance?.wonOpportunities)}
                   />
                   <MetricCard
@@ -2935,14 +2933,14 @@ function EdgeSalesStudio() {
                     value={metricOrUnavailable(performance?.pipelineValue)}
                   />
                   <MetricCard
-                    label="Weighted forecast"
+                    label="Prévision pondérée"
                     value={metricOrUnavailable(forecast?.amount)}
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {String(
                     performance?.disclaimer ??
-                      "Projections only — not recognized revenue.",
+                      "Projections uniquement — pas du revenu reconnu.",
                   )}
                 </p>
               </>
@@ -2960,11 +2958,11 @@ function EdgeSalesStudio() {
                 data-testid="add-task-open"
                 onClick={() => setAddTaskOpen(true)}
               >
-                Add task
+                Ajouter une tâche
               </Button>
             </div>
             {!tasks.length ? (
-              <EdgeEmptyState title="No open tasks" />
+              <EdgeEmptyState title="Aucune tâche ouverte" />
             ) : (
               <ul className="divide-y divide-border/60 rounded-xl border border-border/70">
                 {(tasks as Record<string, unknown>[]).map((t) => (
@@ -2984,7 +2982,7 @@ function EdgeSalesStudio() {
                       disabled={completeTask.isPending}
                       onClick={() => completeTask.mutate(String(t.id))}
                     >
-                      Complete
+                      Terminer
                     </Button>
                   </li>
                 ))}
@@ -3001,7 +2999,7 @@ function EdgeSalesStudio() {
         title="BANT"
         onSubmit={() => runBant.mutate()}
         submitting={runBant.isPending}
-        submitLabel="Evaluate BANT"
+        submitLabel="Évaluer BANT"
         testId="bant-form"
       >
         {(
@@ -3028,18 +3026,18 @@ function EdgeSalesStudio() {
       <EdgeFormModal
         open={leadScoreOpen}
         onOpenChange={setLeadScoreOpen}
-        title="Lead score"
+        title="Score du prospect"
         onSubmit={() => runLeadScore.mutate()}
         submitting={runLeadScore.isPending}
-        submitLabel="Score lead"
+        submitLabel="Noter le prospect"
         testId="lead-score-form"
       >
         {(
           [
-            ["fitScore", "Fit"],
-            ["intentScore", "Intent"],
+            ["fitScore", "Adéquation"],
+            ["intentScore", "Intention"],
             ["engagementScore", "Engagement"],
-            ["readinessScore", "Readiness"],
+            ["readinessScore", "Préparation"],
           ] as const
         ).map(([key, label]) => (
           <input
@@ -3064,14 +3062,14 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newAccountOpen}
             onOpenChange={setNewAccountOpen}
-            title="New commercial account"
+            title="Nouveau compte commercial"
             onSubmit={() => createAccount.mutate()}
             submitting={createAccount.isPending}
-            submitLabel="Create account"
+            submitLabel="Créer le compte"
             error={
               createAccount.isError
                 ? ((createAccount.error as EdgeApiError)?.message ??
-                  "Create failed")
+                  "La création a échoué")
                 : null
             }
             testId="new-account-form"
@@ -3079,18 +3077,18 @@ function EdgeSalesStudio() {
               index === 0
                 ? accountForm.legalName.trim()
                   ? true
-                  : "Legal name is required."
+                  : "La raison sociale est obligatoire."
                 : true
             }
             steps={[
               {
                 id: "identity",
-                label: "Identity",
+                label: "Identité",
                 content: (
                   <>
-                    <Field label="Legal name" required>
+                    <Field label="Raison sociale" required>
                       <Input
-                        placeholder="Legal name"
+                        placeholder="Raison sociale"
                         value={accountForm.legalName}
                         onChange={(e) =>
                           setAccountForm((s) => ({
@@ -3101,9 +3099,9 @@ function EdgeSalesStudio() {
                         required
                       />
                     </Field>
-                    <Field label="Trade name">
+                    <Field label="Nom commercial">
                       <Input
-                        placeholder="Trade / DBA name"
+                        placeholder="Nom commercial"
                         value={accountForm.tradeName}
                         onChange={(e) =>
                           setAccountForm((s) => ({
@@ -3113,9 +3111,9 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Country">
+                    <Field label="Pays">
                       <Input
-                        placeholder="Country"
+                        placeholder="Pays"
                         value={accountForm.country}
                         onChange={(e) =>
                           setAccountForm((s) => ({
@@ -3130,10 +3128,10 @@ function EdgeSalesStudio() {
               },
               {
                 id: "enrichment",
-                label: "Enrichment",
+                label: "Enrichissement",
                 content: (
                   <>
-                    <Field label="Email domain">
+                    <Field label="Domaine e-mail">
                       <Input
                         placeholder="company.com"
                         value={accountForm.emailDomain}
@@ -3145,9 +3143,9 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Industry">
+                    <Field label="Secteur">
                       <Input
-                        placeholder="Industry"
+                        placeholder="Secteur"
                         value={accountForm.industry}
                         onChange={(e) =>
                           setAccountForm((s) => ({
@@ -3157,7 +3155,7 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Company size">
+                    <Field label="Taille de l’entreprise">
                       <Select
                         value={accountForm.companySize}
                         onChange={(e) =>
@@ -3176,10 +3174,10 @@ function EdgeSalesStudio() {
                       </Select>
                     </Field>
                     <p className="type-xs text-[var(--text-muted)]">
-                      Vertical scope:{" "}
+                      Périmètre de la verticale :{" "}
                       {activeVerticalId
-                        ? `${activeVerticalId.slice(0, 8)}… (active workspace)`
-                        : "none — create from a Vertical Workspace to attach verticalId"}
+                        ? `${activeVerticalId.slice(0, 8)}… (espace actif)`
+                        : "aucun — créez depuis un espace de verticale pour rattacher verticalId"}
                     </p>
                   </>
                 ),
@@ -3191,15 +3189,15 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={findDuplicatesOpen}
             onOpenChange={setFindDuplicatesOpen}
-            title="Find duplicates"
+            title="Trouver les doublons"
             onSubmit={() => findDuplicates.mutate()}
             submitting={findDuplicates.isPending}
-            submitLabel="Search duplicates"
+            submitLabel="Rechercher des doublons"
             testId="find-duplicates-form"
           >
             <input
               className={fieldControlClass}
-              placeholder="Legal name"
+              placeholder="Raison sociale"
               value={duplicateSearch.legalName}
               onChange={(e) =>
                 setDuplicateSearch((s) => ({
@@ -3211,7 +3209,7 @@ function EdgeSalesStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Email domain (optional)"
+              placeholder="Domaine e-mail (facultatif)"
               value={duplicateSearch.emailDomain}
               onChange={(e) =>
                 setDuplicateSearch((s) => ({
@@ -3230,10 +3228,10 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={mergeAccountsOpen}
             onOpenChange={setMergeAccountsOpen}
-            title="Merge accounts"
+            title="Fusionner des comptes"
             onSubmit={() => mergeAccounts.mutate()}
             submitting={mergeAccounts.isPending}
-            submitLabel="Merge"
+            submitLabel="Fusionner"
             testId="merge-accounts-form"
           >
             <ListOrUuidField
@@ -3242,8 +3240,8 @@ function EdgeSalesStudio() {
                 setMergeForm((f) => ({ ...f, survivingAccountId }))
               }
               options={accountPickOptions}
-              placeholder="Survivor account"
-              fallbackPlaceholder="Survivor account ID"
+              placeholder="Compte conservé"
+              fallbackPlaceholder="ID du compte conservé"
               required
             />
             <ListOrUuidField
@@ -3252,13 +3250,13 @@ function EdgeSalesStudio() {
                 setMergeForm((f) => ({ ...f, mergedAccountId }))
               }
               options={accountPickOptions}
-              placeholder="Merged-away account"
-              fallbackPlaceholder="Merged account ID"
+              placeholder="Compte absorbé"
+              fallbackPlaceholder="ID du compte fusionné"
               required
             />
             <input
               className={fieldControlClass}
-              placeholder="Reason"
+              placeholder="Motif"
               value={mergeForm.reason}
               onChange={(e) =>
                 setMergeForm((f) => ({ ...f, reason: e.target.value }))
@@ -3270,44 +3268,44 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={addRelationshipOpen}
             onOpenChange={setAddRelationshipOpen}
-            title="Add account relationship"
-            description="Link two commercial accounts (parent, subsidiary, partner, etc.)."
+            title="Ajouter une relation entre comptes"
+            description="Liez deux comptes commerciaux (maison mère, filiale, partenaire, etc.)."
             onSubmit={() => addAccountRelationship.mutate()}
             submitting={addAccountRelationship.isPending}
-            submitLabel="Add relationship"
+            submitLabel="Ajouter une relation"
             error={
               addAccountRelationship.isError
                 ? ((addAccountRelationship.error as EdgeApiError)?.message ??
-                  "Relationship failed")
+                  "La relation a échoué")
                 : null
             }
             testId="add-relationship-form"
           >
-            <Field label="From account" required>
+            <Field label="Compte d’origine" required>
               <ListOrUuidField
                 value={relationshipForm.fromAccountId}
                 onChange={(fromAccountId) =>
                   setRelationshipForm((f) => ({ ...f, fromAccountId }))
                 }
                 options={accountPickOptions}
-                placeholder="Select from account"
-                fallbackPlaceholder="From account ID"
+                placeholder="Sélectionner le compte d’origine"
+                fallbackPlaceholder="ID du compte d’origine"
                 required
               />
             </Field>
-            <Field label="To account" required>
+            <Field label="Compte de destination" required>
               <ListOrUuidField
                 value={relationshipForm.toAccountId}
                 onChange={(toAccountId) =>
                   setRelationshipForm((f) => ({ ...f, toAccountId }))
                 }
                 options={accountPickOptions}
-                placeholder="Select to account"
-                fallbackPlaceholder="To account ID"
+                placeholder="Sélectionner le compte de destination"
+                fallbackPlaceholder="ID du compte de destination"
                 required
               />
             </Field>
-            <Field label="Relationship type" required>
+            <Field label="Type de relation" required>
               <Select
                 value={relationshipForm.relationshipType}
                 onChange={(e) =>
@@ -3328,7 +3326,7 @@ function EdgeSalesStudio() {
             </Field>
             <Field label="Notes">
               <Textarea
-                placeholder="Optional notes"
+                placeholder="Notes facultatives"
                 value={relationshipForm.notes}
                 onChange={(e) =>
                   setRelationshipForm((f) => ({ ...f, notes: e.target.value }))
@@ -3344,24 +3342,24 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newContactOpen}
             onOpenChange={setNewContactOpen}
-            title="New contact"
+            title="Nouveau contact"
             onSubmit={() => createContact.mutate()}
             submitting={createContact.isPending}
-            submitLabel="Create contact"
+            submitLabel="Créer un contact"
             testId="new-contact-form"
             validateStep={(index) =>
               index === 0
                 ? contactForm.accountId
                   ? true
-                  : "Select an account."
+                  : "Sélectionnez un compte."
                 : contactForm.firstName.trim() && contactForm.lastName.trim()
                   ? true
-                  : "First and last name are required."
+                  : "Le prénom et le nom sont obligatoires."
             }
             steps={[
               {
                 id: "account",
-                label: "Account",
+                label: "Compte",
                 content: (
                   <ListOrUuidField
                     value={contactForm.accountId}
@@ -3369,20 +3367,20 @@ function EdgeSalesStudio() {
                       setContactForm((s) => ({ ...s, accountId }))
                     }
                     options={accountPickOptions}
-                    placeholder="Select account"
-                    fallbackPlaceholder="Account ID"
+                    placeholder="Sélectionner un compte"
+                    fallbackPlaceholder="ID du compte"
                     required
                   />
                 ),
               },
               {
                 id: "identity",
-                label: "Identity",
+                label: "Identité",
                 content: (
                   <>
                     <input
                       className={fieldControlClass}
-                      placeholder="Email"
+                      placeholder="E-mail"
                       value={contactForm.email}
                       onChange={(e) =>
                         setContactForm((s) => ({ ...s, email: e.target.value }))
@@ -3390,7 +3388,7 @@ function EdgeSalesStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="First name"
+                      placeholder="Prénom"
                       value={contactForm.firstName}
                       onChange={(e) =>
                         setContactForm((s) => ({
@@ -3402,7 +3400,7 @@ function EdgeSalesStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Last name"
+                      placeholder="Nom"
                       value={contactForm.lastName}
                       onChange={(e) =>
                         setContactForm((s) => ({
@@ -3425,28 +3423,28 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={receiveLeadOpen}
             onOpenChange={setReceiveLeadOpen}
-            title="Receive lead"
+            title="Recevoir un prospect"
             onSubmit={() => receiveLead.mutate()}
             submitting={receiveLead.isPending}
-            submitLabel="Receive into inbox"
+            submitLabel="Recevoir dans la boîte"
             error={
               receiveLead.isError
                 ? ((receiveLead.error as EdgeApiError)?.message ??
-                  "Receive failed")
+                  "La réception a échoué")
                 : null
             }
             testId="receive-lead-form"
           >
             <div className="min-w-[16rem] flex-1 space-y-1">
               <label className="text-xs text-muted-foreground">
-                Marketing lead ID (P3)
+                ID du prospect marketing (P3)
               </label>
               <ListOrUuidField
                 value={receiveLeadId}
                 onChange={setReceiveLeadId}
                 options={marketingLeadPickOptions}
-                placeholder="Select marketing lead ID"
-                fallbackPlaceholder="UUID from marketing lead"
+                placeholder="Sélectionner un ID de prospect marketing"
+                fallbackPlaceholder="UUID du prospect marketing"
                 required
               />
             </div>
@@ -3457,15 +3455,15 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={qualifyLeadOpen}
             onOpenChange={setQualifyLeadOpen}
-            title="Qualify sales lead"
-            description="Confirm need, vertical fit, and decision capacity before qualifying."
+            title="Qualifier un prospect commercial"
+            description="Confirmez le besoin, l’adéquation à la verticale et la capacité de décision avant de qualifier."
             onSubmit={() => qualifyLead.mutate()}
             submitting={qualifyLead.isPending}
-            submitLabel="Qualify lead"
+            submitLabel="Qualifier le prospect"
             error={
               qualifyLead.isError
                 ? ((qualifyLead.error as EdgeApiError)?.message ??
-                  "Qualify failed")
+                  "La qualification a échoué")
                 : null
             }
             testId="qualify-lead-form"
@@ -3479,7 +3477,7 @@ function EdgeSalesStudio() {
                 }))
               }
             >
-              Need confirmed
+              Besoin confirmé
             </Checkbox>
             <Checkbox
               checked={qualifyForm.productFit}
@@ -3490,7 +3488,7 @@ function EdgeSalesStudio() {
                 }))
               }
             >
-              Vertical fit
+              Adéquation à la verticale
             </Checkbox>
             <Checkbox
               checked={qualifyForm.decisionCapacity}
@@ -3501,11 +3499,11 @@ function EdgeSalesStudio() {
                 }))
               }
             >
-              Decision capacity
+              Capacité de décision
             </Checkbox>
-            <Field label="Budget indicative">
+            <Field label="Budget indicatif">
               <Input
-                placeholder="e.g. 50k ARR"
+                placeholder="ex. 50 k d’ARR"
                 value={qualifyForm.budgetIndicative}
                 onChange={(e) =>
                   setQualifyForm((s) => ({
@@ -3515,9 +3513,9 @@ function EdgeSalesStudio() {
                 }
               />
             </Field>
-            <Field label="Decision timeline">
+            <Field label="Calendrier de décision">
               <Input
-                placeholder="e.g. Q2 / 30 days"
+                placeholder="ex. T2 / 30 jours"
                 value={qualifyForm.decisionTimeline}
                 onChange={(e) =>
                   setQualifyForm((s) => ({
@@ -3536,14 +3534,14 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newOpportunityOpen}
             onOpenChange={setNewOpportunityOpen}
-            title="New opportunity"
+            title="Nouvelle opportunité"
             onSubmit={() => createOpportunity.mutate()}
             submitting={createOpportunity.isPending}
-            submitLabel="Create opportunity"
+            submitLabel="Créer une opportunité"
             error={
               createOpportunity.isError
                 ? ((createOpportunity.error as EdgeApiError)?.message ??
-                  "Create failed")
+                  "La création a échoué")
                 : null
             }
             testId="new-opportunity-form"
@@ -3551,7 +3549,7 @@ function EdgeSalesStudio() {
               index === 0
                 ? oppForm.name.trim() && oppForm.accountId
                   ? true
-                  : "Name and account are required."
+                  : "Le nom et le compte sont obligatoires."
                 : true
             }
             steps={[
@@ -3560,9 +3558,9 @@ function EdgeSalesStudio() {
                 label: "Identification",
                 content: (
                   <>
-                    <Field label="Opportunity name" required>
+                    <Field label="Nom de l’opportunité" required>
                       <Input
-                        placeholder="Opportunity name"
+                        placeholder="Nom de l’opportunité"
                         value={oppForm.name}
                         onChange={(e) =>
                           setOppForm((s) => ({ ...s, name: e.target.value }))
@@ -3570,38 +3568,38 @@ function EdgeSalesStudio() {
                         required
                       />
                     </Field>
-                    <Field label="Account" required>
+                    <Field label="Compte" required>
                       <ListOrUuidField
                         value={oppForm.accountId}
                         onChange={(accountId) =>
                           setOppForm((s) => ({ ...s, accountId }))
                         }
                         options={accountPickOptions}
-                        placeholder="Select account"
-                        fallbackPlaceholder="Account ID"
+                        placeholder="Sélectionner un compte"
+                        fallbackPlaceholder="ID du compte"
                         required
                       />
                     </Field>
-                    <Field label="Sales lead">
+                    <Field label="Prospect commercial">
                       <ListOrUuidField
                         value={oppForm.salesLeadId}
                         onChange={(salesLeadId) =>
                           setOppForm((s) => ({ ...s, salesLeadId }))
                         }
                         options={salesLeadPickOptions}
-                        placeholder="Select sales lead (optional)"
-                        fallbackPlaceholder="Sales lead ID"
+                        placeholder="Sélectionner un prospect commercial (facultatif)"
+                        fallbackPlaceholder="ID du prospect commercial"
                       />
                     </Field>
-                    <Field label="Vertical">
+                    <Field label="Verticale">
                       <ListOrUuidField
                         value={oppForm.productId}
                         onChange={(productId) =>
                           setOppForm((s) => ({ ...s, productId }))
                         }
                         options={productPickOptions}
-                        placeholder="Select vertical (optional)"
-                        fallbackPlaceholder="Vertical ID"
+                        placeholder="Sélectionner une verticale (facultatif)"
+                        fallbackPlaceholder="ID de la verticale"
                       />
                     </Field>
                   </>
@@ -3612,9 +3610,9 @@ function EdgeSalesStudio() {
                 label: "Estimation",
                 content: (
                   <>
-                    <Field label="Estimated value">
+                    <Field label="Valeur estimée">
                       <Input
-                        placeholder="Estimated value"
+                        placeholder="Valeur estimée"
                         value={oppForm.estimatedValue}
                         onChange={(e) =>
                           setOppForm((s) => ({
@@ -3624,7 +3622,7 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Currency">
+                    <Field label="Devise">
                       <Input
                         placeholder="USD"
                         value={oppForm.currency}
@@ -3636,9 +3634,9 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Need summary">
+                    <Field label="Résumé du besoin">
                       <Textarea
-                        placeholder="Need summary"
+                        placeholder="Résumé du besoin"
                         value={oppForm.needSummary}
                         onChange={(e) =>
                           setOppForm((s) => ({
@@ -3657,14 +3655,14 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={registerPartnerOpen}
             onOpenChange={setRegisterPartnerOpen}
-            title="Register partner opportunity"
+            title="Enregistrer une opportunité partenaire"
             onSubmit={() => registerPartner.mutate()}
             submitting={registerPartner.isPending}
-            submitLabel="Register"
+            submitLabel="Enregistrer"
             error={
               registerPartner.isError
                 ? ((registerPartner.error as EdgeApiError)?.message ??
-                  "Register failed")
+                  "L’enregistrement a échoué")
                 : null
             }
             testId="register-partner-form"
@@ -3673,18 +3671,18 @@ function EdgeSalesStudio() {
                 ? partnerForm.partnerCode.trim() &&
                   partnerForm.accountName.trim()
                   ? true
-                  : "Partner code and account name are required."
+                  : "Le code partenaire et le nom du compte sont obligatoires."
                 : true
             }
             steps={[
               {
                 id: "partner",
-                label: "Partner",
+                label: "Partenaire",
                 content: (
                   <>
                     <input
                       className={fieldControlClass}
-                      placeholder="Partner code"
+                      placeholder="Code partenaire"
                       value={partnerForm.partnerCode}
                       onChange={(e) =>
                         setPartnerForm((s) => ({
@@ -3696,7 +3694,7 @@ function EdgeSalesStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Account name"
+                      placeholder="Nom du compte"
                       value={partnerForm.accountName}
                       onChange={(e) =>
                         setPartnerForm((s) => ({
@@ -3711,12 +3709,12 @@ function EdgeSalesStudio() {
               },
               {
                 id: "territory",
-                label: "Territory & MRR",
+                label: "Territoire et MRR",
                 content: (
                   <>
                     <input
                       className={fieldControlClass}
-                      placeholder="Territory code"
+                      placeholder="Code du territoire"
                       value={partnerForm.territoryCode}
                       onChange={(e) =>
                         setPartnerForm((s) => ({
@@ -3727,7 +3725,7 @@ function EdgeSalesStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Estimated MRR"
+                      placeholder="MRR estimé"
                       value={partnerForm.estimatedMrr}
                       onChange={(e) =>
                         setPartnerForm((s) => ({
@@ -3749,10 +3747,10 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newTeamOpen}
             onOpenChange={setNewTeamOpen}
-            title="Create team"
+            title="Créer une équipe"
             onSubmit={() => createTeam.mutate()}
             submitting={createTeam.isPending}
-            submitLabel="Create team"
+            submitLabel="Créer une équipe"
             testId="new-team-form"
           >
             <input
@@ -3766,7 +3764,7 @@ function EdgeSalesStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Name"
+              placeholder="Nom"
               value={teamForm.name}
               onChange={(e) =>
                 setTeamForm((s) => ({ ...s, name: e.target.value }))
@@ -3778,10 +3776,10 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newTerritoryOpen}
             onOpenChange={setNewTerritoryOpen}
-            title="Create territory"
+            title="Créer un territoire"
             onSubmit={() => createTerritory.mutate()}
             submitting={createTerritory.isPending}
-            submitLabel="Create territory"
+            submitLabel="Créer un territoire"
             testId="new-territory-form"
           >
             <input
@@ -3798,7 +3796,7 @@ function EdgeSalesStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Name"
+              placeholder="Nom"
               value={territoryForm.name}
               onChange={(e) =>
                 setTerritoryForm((s) => ({
@@ -3810,7 +3808,7 @@ function EdgeSalesStudio() {
             />
             <input
               className={fieldControlClass}
-              placeholder="Country"
+              placeholder="Pays"
               value={territoryForm.country}
               onChange={(e) =>
                 setTerritoryForm((s) => ({
@@ -3824,44 +3822,44 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={addTeamMemberOpen}
             onOpenChange={setAddTeamMemberOpen}
-            title="Add team member"
-            description="Assign an administrator to a sales team with an optional territory."
+            title="Ajouter un membre à l’équipe"
+            description="Affectez un administrateur à une équipe commerciale, avec un territoire facultatif."
             onSubmit={() => addTeamMember.mutate()}
             submitting={addTeamMember.isPending}
-            submitLabel="Add member"
+            submitLabel="Ajouter un membre"
             error={
               addTeamMember.isError
                 ? ((addTeamMember.error as EdgeApiError)?.message ??
-                  "Add member failed")
+                  "L’ajout du membre a échoué")
                 : null
             }
             testId="add-team-member-form"
           >
-            <Field label="Team" required>
+            <Field label="Équipe" required>
               <ListOrUuidField
                 value={teamMemberForm.teamId}
                 onChange={(teamId) =>
                   setTeamMemberForm((f) => ({ ...f, teamId }))
                 }
                 options={teamPickOptions}
-                placeholder="Select team"
-                fallbackPlaceholder="Team ID"
+                placeholder="Sélectionner une équipe"
+                fallbackPlaceholder="ID de l’équipe"
                 required
               />
             </Field>
-            <Field label="Administrator" required>
+            <Field label="Administrateur" required>
               <ListOrUuidField
                 value={teamMemberForm.administratorId}
                 onChange={(administratorId) =>
                   setTeamMemberForm((f) => ({ ...f, administratorId }))
                 }
                 options={administratorPickOptions}
-                placeholder="Select administrator"
-                fallbackPlaceholder="Administrator ID"
+                placeholder="Sélectionner un administrateur"
+                fallbackPlaceholder="ID de l’administrateur"
                 required
               />
             </Field>
-            <Field label="Member role">
+            <Field label="Rôle du membre">
               <Select
                 value={teamMemberForm.memberRole}
                 onChange={(e) =>
@@ -3877,15 +3875,15 @@ function EdgeSalesStudio() {
                 <option value="OBSERVER">OBSERVER</option>
               </Select>
             </Field>
-            <Field label="Territory">
+            <Field label="Territoire">
               <ListOrUuidField
                 value={teamMemberForm.territoryId}
                 onChange={(territoryId) =>
                   setTeamMemberForm((f) => ({ ...f, territoryId }))
                 }
                 options={territoryPickOptions}
-                placeholder="Select territory (optional)"
-                fallbackPlaceholder="Territory ID (optional)"
+                placeholder="Sélectionner un territoire (facultatif)"
+                fallbackPlaceholder="ID du territoire (facultatif)"
               />
             </Field>
           </EdgeFormModal>
@@ -3896,10 +3894,10 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={logActivityOpen}
           onOpenChange={setLogActivityOpen}
-          title="Log activity"
+          title="Consigner une activité"
           onSubmit={() => createActivity.mutate()}
           submitting={createActivity.isPending}
-          submitLabel="Log activity"
+          submitLabel="Consigner une activité"
           testId="log-activity-form"
         >
           <Select
@@ -3911,14 +3909,14 @@ function EdgeSalesStudio() {
               }))
             }
           >
-            <option value="CALL">Call</option>
-            <option value="MEETING">Meeting</option>
-            <option value="DEMO">Demo</option>
-            <option value="EMAIL">Email</option>
-            <option value="FOLLOW_UP">Follow-up</option>
+            <option value="CALL">Appel</option>
+            <option value="MEETING">Réunion</option>
+            <option value="DEMO">Démo</option>
+            <option value="EMAIL">E-mail</option>
+            <option value="FOLLOW_UP">Relance</option>
           </Select>
           <Input
-            placeholder="Subject"
+            placeholder="Sujet"
             value={activityForm.subject}
             onChange={(e) =>
               setActivityForm((f) => ({ ...f, subject: e.target.value }))
@@ -3931,21 +3929,21 @@ function EdgeSalesStudio() {
               setActivityForm((f) => ({ ...f, opportunityId }))
             }
             options={opportunityPickOptions}
-            placeholder="Select opportunity"
-            fallbackPlaceholder="Opportunity ID"
+            placeholder="Sélectionner une opportunité"
+            fallbackPlaceholder="ID de l’opportunité"
           />
         </EdgeFormModal>
 
         <EdgeFormModal
           open={addNoteOpen}
           onOpenChange={setAddNoteOpen}
-          title="Add note"
+          title="Ajouter une note"
           onSubmit={() => createNote.mutate()}
           submitting={createNote.isPending}
-          submitLabel="Save note"
+          submitLabel="Enregistrer la note"
           error={
             createNote.isError
-              ? ((createNote.error as EdgeApiError)?.message ?? "Note failed")
+              ? ((createNote.error as EdgeApiError)?.message ?? "La note a échoué")
               : null
           }
           testId="add-note-form"
@@ -3956,12 +3954,12 @@ function EdgeSalesStudio() {
               setNoteForm((s) => ({ ...s, accountId }))
             }
             options={accountPickOptions}
-            placeholder="Select account (optional)"
-            fallbackPlaceholder="Account ID (optional)"
+            placeholder="Sélectionner un compte (facultatif)"
+            fallbackPlaceholder="ID du compte (facultatif)"
           />
           <input
             className={fieldControlClass + " md:col-span-2"}
-            placeholder="Note body"
+            placeholder="Texte de la note"
             value={noteForm.body}
             onChange={(e) =>
               setNoteForm((s) => ({ ...s, body: e.target.value }))
@@ -3969,27 +3967,27 @@ function EdgeSalesStudio() {
             required
           />
           {createNote.isSuccess ? (
-            <p className="mt-2 text-sm text-muted-foreground">Note saved.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Note enregistrée.</p>
           ) : null}
         </EdgeFormModal>
 
         <EdgeFormModal
           open={addTaskOpen}
           onOpenChange={setAddTaskOpen}
-          title="Add task"
+          title="Ajouter une tâche"
           onSubmit={() => createTask.mutate()}
           submitting={createTask.isPending}
-          submitLabel="Add task"
+          submitLabel="Ajouter une tâche"
           error={
             createTask.isError
-              ? ((createTask.error as EdgeApiError)?.message ?? "Task failed")
+              ? ((createTask.error as EdgeApiError)?.message ?? "La tâche a échoué")
               : null
           }
           testId="add-task-form"
         >
-          <Field label="Title" required>
+          <Field label="Titre" required>
             <Input
-              placeholder="Task title"
+              placeholder="Titre de la tâche"
               value={taskForm.title}
               onChange={(e) =>
                 setTaskForm((s) => ({ ...s, title: e.target.value }))
@@ -3997,29 +3995,29 @@ function EdgeSalesStudio() {
               required
             />
           </Field>
-          <Field label="Account">
+          <Field label="Compte">
             <ListOrUuidField
               value={taskForm.accountId}
               onChange={(accountId) =>
                 setTaskForm((s) => ({ ...s, accountId }))
               }
               options={accountPickOptions}
-              placeholder="Select account (optional)"
-              fallbackPlaceholder="Account ID"
+              placeholder="Sélectionner un compte (facultatif)"
+              fallbackPlaceholder="ID du compte"
             />
           </Field>
-          <Field label="Sales lead">
+          <Field label="Prospect commercial">
             <ListOrUuidField
               value={taskForm.salesLeadId}
               onChange={(salesLeadId) =>
                 setTaskForm((s) => ({ ...s, salesLeadId }))
               }
               options={salesLeadPickOptions}
-              placeholder="Select sales lead (optional)"
-              fallbackPlaceholder="Sales lead ID"
+              placeholder="Sélectionner un prospect commercial (facultatif)"
+              fallbackPlaceholder="ID du prospect commercial"
             />
           </Field>
-          <Field label="Priority">
+          <Field label="Priorité">
             <Select
               value={taskForm.priority}
               onChange={(e) =>
@@ -4032,7 +4030,7 @@ function EdgeSalesStudio() {
               <option value="URGENT">URGENT</option>
             </Select>
           </Field>
-          <Field label="Due at">
+          <Field label="Échéance">
             <Input
               type="datetime-local"
               value={taskForm.dueAt}
@@ -4049,14 +4047,14 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newQuoteOpen}
             onOpenChange={setNewQuoteOpen}
-            title="Create quote"
+            title="Créer un devis"
             onSubmit={() => createQuote.mutate()}
             submitting={createQuote.isPending}
-            submitLabel="Create quote"
+            submitLabel="Créer un devis"
             error={
               createQuote.isError
                 ? ((createQuote.error as EdgeApiError)?.message ??
-                  "Create failed")
+                  "La création a échoué")
                 : null
             }
             testId="new-quote-form"
@@ -4064,19 +4062,19 @@ function EdgeSalesStudio() {
               index === 0
                 ? quoteForm.opportunityId
                   ? true
-                  : "Select an opportunity."
+                  : "Sélectionnez une opportunité."
                 : quoteForm.description.trim() &&
                     Number(quoteForm.quantity) > 0
                   ? true
-                  : "Description and quantity are required."
+                  : "La description et la quantité sont obligatoires."
             }
             steps={[
               {
                 id: "opportunity",
-                label: "Opportunity & offer",
+                label: "Opportunité et offre",
                 content: (
                   <>
-                    <Field label="Opportunity" required>
+                    <Field label="Opportunité" required>
                       <ListOrUuidField
                         value={quoteForm.opportunityId}
                         onChange={(opportunityId) =>
@@ -4087,14 +4085,14 @@ function EdgeSalesStudio() {
                           }))
                         }
                         options={opportunityPickOptions}
-                        placeholder="Select opportunity"
-                        fallbackPlaceholder="Opportunity ID"
+                        placeholder="Sélectionner une opportunité"
+                        fallbackPlaceholder="ID de l’opportunité"
                         required
                       />
                     </Field>
                     <Field
-                      label="Offer configuration"
-                      hint="Optional — from opportunity offers"
+                      label="Configuration de l’offre"
+                      hint="Facultatif — parmi les offres de l’opportunité"
                     >
                       <ListOrUuidField
                         value={quoteForm.offerConfigurationId}
@@ -4105,8 +4103,8 @@ function EdgeSalesStudio() {
                           }))
                         }
                         options={offerPickOptions}
-                        placeholder="Select offer (optional)"
-                        fallbackPlaceholder="Offer configuration ID"
+                        placeholder="Sélectionner une offre (facultatif)"
+                        fallbackPlaceholder="ID de la configuration de l’offre"
                       />
                     </Field>
                   </>
@@ -4114,23 +4112,23 @@ function EdgeSalesStudio() {
               },
               {
                 id: "line",
-                label: "Quote line",
+                label: "Ligne de devis",
                 content: (
                   <>
-                    <Field label="Plan" hint="Optional commercial plan ref">
+                    <Field label="Plan" hint="Réf. de plan commercial facultative">
                       <ListOrUuidField
                         value={quoteForm.planId}
                         onChange={(planId) =>
                           setQuoteForm((f) => ({ ...f, planId }))
                         }
                         options={planPickOptions}
-                        placeholder="Select plan (optional)"
-                        fallbackPlaceholder="Plan ID"
+                        placeholder="Sélectionner un plan (facultatif)"
+                        fallbackPlaceholder="ID du plan"
                       />
                     </Field>
-                    <Field label="Line description" required>
+                    <Field label="Description de la ligne" required>
                       <Input
-                        placeholder="Line description"
+                        placeholder="Description de la ligne"
                         value={quoteForm.description}
                         onChange={(e) =>
                           setQuoteForm((f) => ({
@@ -4140,12 +4138,12 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Quantity" required>
+                    <Field label="Quantité" required>
                       <Input
                         type="number"
                         min={1}
                         step={1}
-                        placeholder="Qty"
+                        placeholder="Qté"
                         value={quoteForm.quantity}
                         onChange={(e) =>
                           setQuoteForm((f) => ({
@@ -4155,12 +4153,12 @@ function EdgeSalesStudio() {
                         }
                       />
                     </Field>
-                    <Field label="Unit price / amount" required>
+                    <Field label="Prix unitaire / montant" required>
                       <Input
                         type="number"
                         min={0}
                         step="0.01"
-                        placeholder="Unit price"
+                        placeholder="Prix unitaire"
                         value={quoteForm.unitPrice}
                         onChange={(e) =>
                           setQuoteForm((f) => ({
@@ -4182,14 +4180,14 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={newQuestionnaireOpen}
           onOpenChange={setNewQuestionnaireOpen}
-          title="Create discovery questionnaire"
+          title="Créer un questionnaire de découverte"
           onSubmit={() => createQuestionnaire.mutate()}
           submitting={createQuestionnaire.isPending}
-          submitLabel="Create questionnaire"
+          submitLabel="Créer un questionnaire"
           error={
             createQuestionnaire.isError
               ? ((createQuestionnaire.error as EdgeApiError)?.message ??
-                "Create questionnaire failed")
+                "La création du questionnaire a échoué")
               : null
           }
           testId="new-questionnaire-form"
@@ -4200,21 +4198,21 @@ function EdgeSalesStudio() {
               onChange={(e) =>
                 setQuestionnaireForm((f) => ({ ...f, code: e.target.value }))
               }
-              placeholder="e.g. DISCOVERY_V1"
+              placeholder="ex. DISCOVERY_V1"
               required
             />
           </Field>
-          <Field label="Name" required>
+          <Field label="Nom" required>
             <Input
               value={questionnaireForm.name}
               onChange={(e) =>
                 setQuestionnaireForm((f) => ({ ...f, name: e.target.value }))
               }
-              placeholder="Questionnaire name"
+              placeholder="Nom du questionnaire"
               required
             />
           </Field>
-          <Field label="Status" required>
+          <Field label="Statut" required>
             <Select
               value={questionnaireForm.status}
               onChange={(e) =>
@@ -4227,18 +4225,18 @@ function EdgeSalesStudio() {
               <option value="INACTIVE">INACTIVE</option>
             </Select>
           </Field>
-          <Field label="Vertical">
+          <Field label="Verticale">
             <ListOrUuidField
               value={questionnaireForm.productId}
               onChange={(productId) =>
                 setQuestionnaireForm((f) => ({ ...f, productId }))
               }
               options={productPickOptions}
-              placeholder="Select vertical (optional)"
-              fallbackPlaceholder="Vertical ID"
+              placeholder="Sélectionner une verticale (facultatif)"
+              fallbackPlaceholder="ID de la verticale"
             />
           </Field>
-          <Field label="Questions (JSON array)" required>
+          <Field label="Questions (tableau JSON)" required>
             <Textarea
               value={questionnaireForm.questionsJson}
               onChange={(e) =>
@@ -4257,18 +4255,18 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={completeAssessmentOpen}
           onOpenChange={setCompleteAssessmentOpen}
-          title="Complete assessment"
+          title="Terminer l’évaluation"
           onSubmit={() => completeAssessment.mutate()}
           submitting={completeAssessment.isPending}
-          submitLabel="Complete assessment"
+          submitLabel="Terminer l’évaluation"
           testId="complete-assessment-form"
         >
           <ListOrUuidField
             value={assessmentActionId}
             onChange={setAssessmentActionId}
             options={assessmentPickOptions}
-            placeholder="Select assessment"
-            fallbackPlaceholder="Assessment ID"
+            placeholder="Sélectionner une évaluation"
+            fallbackPlaceholder="ID de l’évaluation"
             required
           />
           <Select
@@ -4289,7 +4287,7 @@ function EdgeSalesStudio() {
             }
             onClick={() => validateSolutionFit.mutate()}
           >
-            Validate solution fit
+            Valider l’adéquation de la solution
           </Button>
         </EdgeFormModal>
       </EdgePermissionGate>
@@ -4298,19 +4296,19 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={grantVisibilityOpen}
           onOpenChange={setGrantVisibilityOpen}
-          title="Record visibility grant"
+          title="Consigner un octroi de visibilité"
           onSubmit={() => grantVisibility.mutate()}
           submitting={grantVisibility.isPending}
-          submitLabel="Grant visibility"
+          submitLabel="Accorder la visibilité"
           error={
             grantVisibility.isError
               ? ((grantVisibility.error as EdgeApiError)?.message ??
-                "Grant failed")
+                "L’octroi a échoué")
               : null
           }
           testId="grant-visibility-form"
         >
-          <Field label="Subject type" required>
+          <Field label="Type de sujet" required>
             <Select
               value={visibilitySubjectType}
               onChange={(e) => setVisibilitySubjectType(e.target.value)}
@@ -4323,24 +4321,24 @@ function EdgeSalesStudio() {
               <option value="CONTRACT">CONTRACT</option>
             </Select>
           </Field>
-          <Field label="Subject" required>
+          <Field label="Sujet" required>
             <ListOrUuidField
               value={visibilitySubjectId}
               onChange={setVisibilitySubjectId}
               options={visibilitySubjectPickOptions}
-              placeholder="Select subject"
-              fallbackPlaceholder="Subject ID"
+              placeholder="Sélectionner un sujet"
+              fallbackPlaceholder="ID du sujet"
               required
             />
           </Field>
-          <Field label="Grantee administrator ID">
+          <Field label="ID de l’administrateur bénéficiaire">
             <Input
-              placeholder="Grantee administrator ID (optional)"
+              placeholder="ID de l’administrateur bénéficiaire (facultatif)"
               value={visibilityGranteeAdminId}
               onChange={(e) => setVisibilityGranteeAdminId(e.target.value)}
             />
           </Field>
-          <Field label="Access level" required>
+          <Field label="Niveau d’accès" required>
             <Select
               value={visibilityAccessLevel}
               onChange={(e) => setVisibilityAccessLevel(e.target.value)}
@@ -4358,55 +4356,55 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={handoffOpen}
           onOpenChange={setHandoffOpen}
-          title="Request sales handoff"
-          description="Hand off this order into provisioning / subscription intake."
+          title="Demander une passation commerciale"
+          description="Transmettez cette commande au provisionnement / à la prise en charge de l’abonnement."
           onSubmit={() => requestHandoff.mutate()}
           submitting={requestHandoff.isPending}
-          submitLabel="Request handoff"
+          submitLabel="Demander la passation"
           error={
             requestHandoff.isError
               ? ((requestHandoff.error as EdgeApiError)?.message ??
-                "Handoff failed")
+                "La passation a échoué")
               : null
           }
           testId="request-handoff-form"
         >
           <p className="type-sm text-[var(--text-secondary)]">
-            Order {handoffOrderId ? `${handoffOrderId.slice(0, 8)}…` : "—"}
+            Ordre {handoffOrderId ? `${handoffOrderId.slice(0, 8)}…` : "—"}
           </p>
           <Checkbox
             checked={handoffRequireContract}
             onChange={(e) => setHandoffRequireContract(e.target.checked)}
           >
-            Require contract
+            Exiger un contrat
           </Checkbox>
         </EdgeFormModal>
 
         <EdgeFormModal
           open={receiveProvisioningOpen}
           onOpenChange={setReceiveProvisioningOpen}
-          title="Receive provisioning status"
-          description="Record provisioning confirmation for a sales handoff (does not fake fulfillment)."
+          title="Recevoir le statut de provisionnement"
+          description="Consignez la confirmation de provisionnement d’une passation commerciale (ne simule pas l’exécution)."
           onSubmit={() => receiveProvisioningStatus.mutate()}
           submitting={receiveProvisioningStatus.isPending}
-          submitLabel="Submit status"
+          submitLabel="Envoyer le statut"
           error={
             receiveProvisioningStatus.isError
               ? ((receiveProvisioningStatus.error as EdgeApiError)?.message ??
-                "Provisioning status failed")
+                "Le statut de provisionnement a échoué")
               : null
           }
           testId="receive-provisioning-form"
         >
-          <Field label="Handoff" required>
+          <Field label="Passation" required>
             <ListOrUuidField
               value={provisioningStatusForm.handoffId}
               onChange={(handoffId) =>
                 setProvisioningStatusForm((f) => ({ ...f, handoffId }))
               }
               options={handoffPickOptions}
-              placeholder="Select handoff"
-              fallbackPlaceholder="Handoff ID"
+              placeholder="Sélectionner une passation"
+              fallbackPlaceholder="ID de la passation"
               required
             />
           </Field>
@@ -4419,11 +4417,11 @@ function EdgeSalesStudio() {
               }))
             }
           >
-            Provisioning confirmed
+            Provisionnement confirmé
           </Checkbox>
-          <Field label="External system">
+          <Field label="Système externe">
             <Input
-              placeholder="e.g. subscription-platform"
+              placeholder="ex. plateforme-abonnement"
               value={provisioningStatusForm.externalSystem}
               onChange={(e) =>
                 setProvisioningStatusForm((f) => ({
@@ -4433,9 +4431,9 @@ function EdgeSalesStudio() {
               }
             />
           </Field>
-          <Field label="External reference">
+          <Field label="Référence externe">
             <Input
-              placeholder="External ref (optional)"
+              placeholder="Réf. externe (facultatif)"
               value={provisioningStatusForm.externalRef}
               onChange={(e) =>
                 setProvisioningStatusForm((f) => ({
@@ -4452,24 +4450,24 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={requestDiscountOpen}
           onOpenChange={setRequestDiscountOpen}
-          title="Request discount"
+          title="Demander une remise"
           onSubmit={() => createDiscount.mutate()}
           submitting={createDiscount.isPending}
-          submitLabel="Request discount"
+          submitLabel="Demander une remise"
           testId="request-discount-form"
           validateStep={(index) =>
             index === 0
               ? discountForm.opportunityId
                 ? true
-                : "Select an opportunity."
+                : "Sélectionnez une opportunité."
               : discountForm.justification.trim()
                 ? true
-                : "Justification is required."
+                : "La justification est obligatoire."
           }
           steps={[
             {
               id: "opportunity",
-              label: "Opportunity",
+              label: "Opportunité",
               content: (
                 <ListOrUuidField
                   value={discountForm.opportunityId}
@@ -4477,20 +4475,20 @@ function EdgeSalesStudio() {
                     setDiscountForm((f) => ({ ...f, opportunityId }))
                   }
                   options={opportunityPickOptions}
-                  placeholder="Select opportunity"
-                  fallbackPlaceholder="Opportunity ID"
+                  placeholder="Sélectionner une opportunité"
+                  fallbackPlaceholder="ID de l’opportunité"
                   required
                 />
               ),
             },
             {
               id: "amounts",
-              label: "Amounts & justification",
+              label: "Montants et justification",
               content: (
                 <>
                   <input
                     className={fieldControlClass}
-                    placeholder="List amount"
+                    placeholder="Montant catalogue"
                     value={discountForm.listAmount}
                     onChange={(e) =>
                       setDiscountForm((f) => ({
@@ -4501,7 +4499,7 @@ function EdgeSalesStudio() {
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Requested amount"
+                    placeholder="Montant demandé"
                     value={discountForm.requestedAmount}
                     onChange={(e) =>
                       setDiscountForm((f) => ({
@@ -4534,10 +4532,10 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newContractOpen}
             onOpenChange={setNewContractOpen}
-            title="Create contract"
+            title="Créer un contrat"
             onSubmit={() => createContract.mutate()}
             submitting={createContract.isPending}
-            submitLabel="Create contract"
+            submitLabel="Créer un contrat"
             testId="new-contract-form"
           >
             <ListOrUuidField
@@ -4546,13 +4544,13 @@ function EdgeSalesStudio() {
                 setContractForm((f) => ({ ...f, opportunityId }))
               }
               options={opportunityPickOptions}
-              placeholder="Select opportunity"
-              fallbackPlaceholder="Opportunity ID"
+              placeholder="Sélectionner une opportunité"
+              fallbackPlaceholder="ID de l’opportunité"
               required
             />
             <input
               className={fieldControlClass}
-              placeholder="Contract value"
+              placeholder="Valeur du contrat"
               value={contractForm.contractValue}
               onChange={(e) =>
                 setContractForm((f) => ({
@@ -4566,41 +4564,41 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={newAmendmentOpen}
             onOpenChange={setNewAmendmentOpen}
-            title="Create contract amendment"
+            title="Créer un avenant au contrat"
             onSubmit={() => createAmendment.mutate()}
             submitting={createAmendment.isPending}
-            submitLabel="Create amendment"
+            submitLabel="Créer un avenant"
             error={
               createAmendment.isError
                 ? ((createAmendment.error as EdgeApiError)?.message ??
-                  "Create amendment failed")
+                  "La création de l’avenant a échoué")
                 : null
             }
             testId="new-amendment-form"
           >
-            <Field label="Contract" required>
+            <Field label="Contrat" required>
               <ListOrUuidField
                 value={amendmentForm.contractId}
                 onChange={(contractId) =>
                   setAmendmentForm((f) => ({ ...f, contractId }))
                 }
                 options={contractPickOptions}
-                placeholder="Select contract"
-                fallbackPlaceholder="Contract ID"
+                placeholder="Sélectionner un contrat"
+                fallbackPlaceholder="ID du contrat"
                 required
               />
             </Field>
-            <Field label="Summary" required>
+            <Field label="Résumé" required>
               <Textarea
                 value={amendmentForm.summary}
                 onChange={(e) =>
                   setAmendmentForm((f) => ({ ...f, summary: e.target.value }))
                 }
-                placeholder="Amendment summary"
+                placeholder="Résumé de l’avenant"
                 required
               />
             </Field>
-            <Field label="Changes (JSON object)">
+            <Field label="Modifications (objet JSON)">
               <Textarea
                 value={amendmentForm.changesJson}
                 onChange={(e) =>
@@ -4613,7 +4611,7 @@ function EdgeSalesStudio() {
                 rows={4}
               />
             </Field>
-            <Field label="Idempotency key">
+            <Field label="Clé d’idempotence">
               <Input
                 value={amendmentForm.idempotencyKey}
                 onChange={(e) =>
@@ -4622,7 +4620,7 @@ function EdgeSalesStudio() {
                     idempotencyKey: e.target.value,
                   }))
                 }
-                placeholder="Optional Idempotency-Key header"
+                placeholder="En-tête Idempotency-Key facultatif"
               />
             </Field>
           </EdgeFormModal>
@@ -4631,10 +4629,10 @@ function EdgeSalesStudio() {
           <EdgeFormModal
             open={executeAmendmentOpen}
             onOpenChange={setExecuteAmendmentOpen}
-            title="Execute amendment"
+            title="Exécuter l’avenant"
             onSubmit={() => executeAmendment.mutate()}
             submitting={executeAmendment.isPending}
-            submitLabel="Execute amendment"
+            submitLabel="Exécuter l’avenant"
             testId="execute-amendment-form"
           >
             <ListOrUuidField
@@ -4642,8 +4640,8 @@ function EdgeSalesStudio() {
               value={amendmentExecuteId}
               onChange={setAmendmentExecuteId}
               options={amendmentPickOptions}
-              placeholder="Select amendment"
-              fallbackPlaceholder="Amendment ID to execute"
+              placeholder="Sélectionner un avenant"
+              fallbackPlaceholder="ID de l’avenant à exécuter"
               required
             />
           </EdgeFormModal>
@@ -4654,10 +4652,10 @@ function EdgeSalesStudio() {
         <EdgeFormModal
           open={newOrderOpen}
           onOpenChange={setNewOrderOpen}
-          title="Create order"
+          title="Créer une commande"
           onSubmit={() => createOrder.mutate()}
           submitting={createOrder.isPending}
-          submitLabel="Create order"
+          submitLabel="Créer une commande"
           testId="new-order-form"
         >
           <ListOrUuidField
@@ -4666,8 +4664,8 @@ function EdgeSalesStudio() {
               setOrderForm((f) => ({ ...f, contractId }))
             }
             options={contractPickOptions}
-            placeholder="Select contract"
-            fallbackPlaceholder="Contract ID (executed)"
+            placeholder="Sélectionner un contrat"
+            fallbackPlaceholder="ID du contrat (signé)"
           />
           <ListOrUuidField
             value={orderForm.opportunityId}
@@ -4675,18 +4673,18 @@ function EdgeSalesStudio() {
               setOrderForm((f) => ({ ...f, opportunityId }))
             }
             options={opportunityPickOptions}
-            placeholder="Select opportunity"
-            fallbackPlaceholder="Opportunity ID (optional)"
+            placeholder="Sélectionner une opportunité"
+            fallbackPlaceholder="ID de l’opportunité (facultatif)"
           />
         </EdgeFormModal>
 
         <EdgeFormModal
           open={orderLinesOpen}
           onOpenChange={setOrderLinesOpen}
-          title="Order lines"
+          title="Lignes de commande"
           onSubmit={() => setOrderLines.mutate()}
           submitting={setOrderLines.isPending}
-          submitLabel="Save lines"
+          submitLabel="Enregistrer les lignes"
           testId="order-lines-form"
         >
           <input
@@ -4731,7 +4729,7 @@ function metricOrUnavailable(value: unknown): number | string {
   if (typeof value === "string" && value.trim() !== "" && !Number.isNaN(Number(value))) {
     return Number(value);
   }
-  return "Unavailable";
+  return "Indisponible";
 }
 
 function MetricCard({

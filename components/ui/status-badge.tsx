@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeCode } from "@/lib/edge/labels";
 import { cn } from "@/lib/utils";
 import {
   feedbackToneClasses,
@@ -57,6 +58,11 @@ export function StatusDot({
   );
 }
 
+/** API codes ("PENDING_REVIEW") read as words ("Pending review"); written labels are kept. */
+function readable(label: string | undefined): string | undefined {
+  return label && /^[A-Z][A-Z0-9_]*$/.test(label) ? humanizeCode(label) : label;
+}
+
 export function StatusBadge({
   status,
   label,
@@ -92,7 +98,7 @@ export function StatusBadge({
         {withDot ? (
           <span className="size-1.5 rounded-full bg-current" aria-hidden />
         ) : null}
-        {label ?? tone}
+        {readable(label) ?? tone}
       </span>
     );
   }
@@ -112,12 +118,12 @@ export function StatusBadge({
         classes.fg,
         className,
       )}
-      aria-label={label ?? visual.label}
+      aria-label={readable(label) ?? visual.label}
     >
       {withDot ? (
         <span className="size-1.5 rounded-full bg-current" aria-hidden />
       ) : null}
-      {label ?? visual.label}
+      {readable(label) ?? visual.label}
     </span>
   );
 }

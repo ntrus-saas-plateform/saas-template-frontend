@@ -12,8 +12,8 @@ function EdgeLoaderMark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
     size === "lg"
       ? "size-9 text-[12px]"
       : size === "sm"
-        ? "size-6 text-[9px]"
-        : "size-7 text-[10px]";
+        ? "size-6 text-[11px]"
+        : "size-7 text-[11px]";
 
   return (
     <div className={cn("relative grid place-items-center", dim)} aria-hidden>
@@ -54,7 +54,7 @@ function EdgeIndeterminateBar({ className }: { className?: string }) {
 }
 
 export function EdgeLoadingState({
-  label = "Loading…",
+  label = "Chargement…",
   hint,
   variant = "panel",
   className,
@@ -174,7 +174,7 @@ export function EdgeEmptyState({
 }
 
 export function EdgeErrorState({
-  title = "Something went wrong",
+  title = "Une erreur est survenue",
   description,
   error,
   onRetry,
@@ -191,7 +191,7 @@ export function EdgeErrorState({
       ? error.message
       : error != null
         ? String(error)
-        : "Something went wrong");
+        : "Une erreur est survenue");
   return (
     <ErrorState
       title={title}
@@ -202,8 +202,8 @@ export function EdgeErrorState({
 }
 
 export function EdgeForbiddenState({
-  title = "Access restricted",
-  description = "You do not have permission to view this area.",
+  title = "Accès restreint",
+  description = "Vous n’avez pas la permission de consulter ce domaine.",
 }: {
   title?: string;
   description?: string;
@@ -233,7 +233,7 @@ export function EdgeAlertError(props: {
       <AlertCircle className="size-4 shrink-0 text-[var(--danger)]" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="type-sm font-semibold text-[var(--danger)]">
-          {props.title ?? "Error"}
+          {props.title ?? "Erreur"}
         </p>
         {props.description ? (
           <p className="type-sm text-[var(--text-secondary)]">
@@ -247,7 +247,7 @@ export function EdgeAlertError(props: {
             className="mt-2"
             onClick={props.onRetry}
           >
-            Retry
+            Relancer
           </Button>
         ) : null}
       </div>

@@ -25,7 +25,7 @@ import type { EdgeProductMarketReadinessAssessment } from "@/types/edge";
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function unwrapList<T>(res: { data?: T } | T): T {
@@ -146,7 +146,7 @@ export function EdgeProductMarketReadinessPanel() {
   if (!canRead) {
     return (
       <p className="type-sm text-[var(--text-muted)]">
-        You do not have permission to view vertical-market readiness.
+        Vous n’avez pas la permission de consulter la préparation verticale-marché.
       </p>
     );
   }
@@ -155,14 +155,12 @@ export function EdgeProductMarketReadinessPanel() {
     <div className="space-y-[var(--space-4)]">
       <div>
         <h2 className="type-md font-semibold text-[var(--text-primary)]">
-          Vertical × Market readiness
+          Préparation verticale × marché
         </h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          Explicit vertical-market targeting with backend-evaluated assessments.
-          Mandatory blockers cannot be approved from the UI. Publication readiness
-          remains under{" "}
+          Ciblage explicite verticale-marché avec des évaluations faites par le backend. Les blocages obligatoires ne peuvent pas être approuvés depuis l’interface. La préparation à la publication reste dans{" "}
           <Link href="/edge/readiness" className="text-[var(--primary)] underline">
-            Vertical readiness
+            Préparation de la verticale
           </Link>
           .
         </p>
@@ -170,13 +168,13 @@ export function EdgeProductMarketReadinessPanel() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1" data-testid="pm-readiness-product">
-          <span className="type-xs uppercase text-[var(--text-muted)]">Vertical</span>
+          <span className="type-xs uppercase text-[var(--text-muted)]">Verticale</span>
           <Select
             className={fieldControlClass}
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
           >
-            <option value="">All / select…</option>
+            <option value="">Tous / sélectionner…</option>
             {(productsQ.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({p.code})
@@ -185,13 +183,13 @@ export function EdgeProductMarketReadinessPanel() {
           </Select>
         </label>
         <label className="space-y-1" data-testid="pm-readiness-market">
-          <span className="type-xs uppercase text-[var(--text-muted)]">Market</span>
+          <span className="type-xs uppercase text-[var(--text-muted)]">Marché</span>
           <Select
             className={fieldControlClass}
             value={marketId}
             onChange={(e) => setMarketId(e.target.value)}
           >
-            <option value="">All / select…</option>
+            <option value="">Tous / sélectionner…</option>
             {marketItems.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name} ({m.code})
@@ -209,7 +207,7 @@ export function EdgeProductMarketReadinessPanel() {
               onClick={() => evaluateMut.mutate()}
               data-testid="pm-readiness-evaluate"
             >
-              Evaluate pair
+              Évaluer la paire
             </Button>
           </div>
         ) : null}
@@ -220,7 +218,7 @@ export function EdgeProductMarketReadinessPanel() {
       ) : null}
 
       {assessmentsQ.isLoading ? (
-        <EdgeLoadingState label="Loading vertical-market assessments…" />
+        <EdgeLoadingState label="Chargement des évaluations verticale-marché…" />
       ) : null}
       {assessmentsQ.isError ? (
         <EdgeErrorState
@@ -231,8 +229,8 @@ export function EdgeProductMarketReadinessPanel() {
 
       {assessmentsQ.isSuccess && rows.length === 0 ? (
         <EdgeEmptyState
-          title="No vertical-market assessments"
-          description="Select a vertical and market, then evaluate. Mandatory market dimensions (regulatory, localization, currency) require assessments with sourceRef."
+          title="Aucune évaluation verticale-marché"
+          description="Sélectionnez une verticale et un marché, puis évaluez. Les dimensions de marché obligatoires (réglementation, localisation, devise) exigent des évaluations avec sourceRef."
         />
       ) : null}
 
@@ -268,20 +266,20 @@ export function EdgeProductMarketReadinessPanel() {
           <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-4">
             {!selected ? (
               <p className="type-sm text-[var(--text-muted)]">
-                Select an assessment to inspect checks and transitions.
+                Sélectionnez une évaluation pour examiner ses contrôles et transitions.
               </p>
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={selected.status} />
                   <span className="type-caption">
-                    result={selected.result ?? "—"} · row v{selected.rowVersion}
+                    résultat={selected.result ?? "—"} · ligne v{selected.rowVersion}
                   </span>
                 </div>
                 {selected.blockers?.length ? (
                   <div>
                     <p className="type-xs uppercase text-[var(--danger)]">
-                      Blockers
+                      Blocages
                     </p>
                     <ul className="type-sm list-disc pl-4 text-[var(--danger)]">
                       {selected.blockers.map((b) => (
@@ -293,7 +291,7 @@ export function EdgeProductMarketReadinessPanel() {
                 {selected.warnings?.length ? (
                   <div>
                     <p className="type-xs uppercase text-[var(--warning)]">
-                      Warnings
+                      Avertissements
                     </p>
                     <ul className="type-sm list-disc pl-4">
                       {selected.warnings.map((w) => (
@@ -355,7 +353,7 @@ export function EdgeProductMarketReadinessPanel() {
                         });
                       }}
                     >
-                      Apply
+                      Appliquer
                     </Button>
                   </div>
                 ) : null}

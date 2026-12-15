@@ -43,22 +43,22 @@ import type {
 type TabId = "journeys" | "templates" | "history" | "cs";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "journeys", label: "Journeys", permission: "platform:onboarding:read" },
-  { id: "templates", label: "Templates", permission: "platform:onboarding:read" },
+  { id: "journeys", label: "Parcours", permission: "platform:onboarding:read" },
+  { id: "templates", label: "Modèles", permission: "platform:onboarding:read" },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:onboarding:history:read",
   },
-  { id: "cs", label: "CS / Aha", permission: "platform:onboarding:read" },
+  { id: "cs", label: "Succès client / « aha »", permission: "platform:onboarding:read" },
 ];
 
 const OB_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const OB_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Operations", itemIds: ["journeys", "templates"] },
-  { title: "History", itemIds: ["history"] },
-  { title: "Customer success", itemIds: ["cs"] },
+  { title: "Opérations", itemIds: ["journeys", "templates"] },
+  { title: "Historique", itemIds: ["history"] },
+  { title: "Succès client", itemIds: ["cs"] },
 ];
 
 function statusTone(
@@ -97,7 +97,7 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function EdgeOnboardingModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading onboarding studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace intégration…" />}>
       <EdgeOnboardingStudio />
     </Suspense>
   );
@@ -444,9 +444,9 @@ function EdgeOnboardingStudio() {
 
   return (
     <EdgeStudioShell
-      title="Onboarding studio"
-      domainLabel="Onboarding"
-      description="Templates, journeys, and CS signals — API state only; never invent CLOSED/PASSED."
+      title="Espace intégration"
+      domainLabel="Intégration"
+      description="Modèles d’intégration, parcours clients et signaux de succès."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -469,13 +469,13 @@ function EdgeOnboardingStudio() {
             <div className="flex flex-col gap-[var(--space-4)]">
               <div className="flex items-center justify-between">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {journeys.total} parcours onboarding
+                  {journeys.total} parcours d’intégration
                 </p>
               </div>
 
               {canStart ? (
                 <Card>
-                  <CardHeader title="Nouveau parcours (depuis Activation ACTIVE)" />
+                  <CardHeader title="Nouveau parcours (depuis une activation ACTIVE)" />
                   <CardBody>
                     <Button
                       type="button"
@@ -492,14 +492,14 @@ function EdgeOnboardingStudio() {
               {journeys.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun parcours onboarding"
-                  description="Créez un parcours lié à une Activation Record ACTIVE (P7.10). Pas de CRM / invites business."
+                  description="Créez un parcours pour un locataire activé."
                 />
               ) : (
                 <>
                   <Select
                     value={selectedJourneyId}
                     onChange={(e) => setSelectedJourneyId(e.target.value)}
-                    aria-label="Choisir un parcours onboarding"
+                    aria-label="Choisir un parcours d’intégration"
                   >
                     <option value="">Choisir un parcours</option>
                     {journeys.items.map((j) => (
@@ -512,7 +512,7 @@ function EdgeOnboardingStudio() {
                   {!selectedJourneyId ? (
                     <EdgeEmptyState
                       title="Sélectionnez un parcours"
-                      description="Start / Advance / Approve / Close via workflows P7.4 uniquement."
+                      description="Démarrez, faites avancer, approuvez ou clôturez un parcours via son workflow."
                     />
                   ) : journeyDetailQ.isLoading ? (
                     <EdgeLoadingState label="Chargement du détail..." />
@@ -539,22 +539,22 @@ function EdgeOnboardingStudio() {
 
                       <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
                         <div>
-                          <dt className="text-[var(--text-muted)]">Tenant</dt>
+                          <dt className="text-[var(--text-muted)]">Locataire</dt>
                           <dd>{selectedJourney.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Vertical</dt>
+                          <dt className="text-[var(--text-muted)]">Verticale</dt>
                           <dd>{selectedJourney.productId}</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Activation record
+                            Enregistrement d’activation
                           </dt>
                           <dd>{selectedJourney.activationRecordId}</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Current step
+                            Étape en cours
                           </dt>
                           <dd>{selectedJourney.currentStepKey ?? "—"}</dd>
                         </div>
@@ -564,7 +564,7 @@ function EdgeOnboardingStudio() {
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Handover ref
+                            Réf. de la passation
                           </dt>
                           <dd>
                             {selectedJourney.handoverEvidenceRef ?? "—"}
@@ -575,7 +575,7 @@ function EdgeOnboardingStudio() {
                       {journeyDetail?.steps && journeyDetail.steps.length > 0 ? (
                         <Card>
                           <CardHeader
-                            title={`Steps (${journeyDetail.steps.length})`}
+                            title={`Étapes (${journeyDetail.steps.length})`}
                           />
                           <CardBody>
                             <ul
@@ -595,7 +595,7 @@ function EdgeOnboardingStudio() {
                                     {s.stepStatus}
                                   </Badge>
                                   {s.required ? (
-                                    <Badge tone="info">required</Badge>
+                                    <Badge tone="info">obligatoire</Badge>
                                   ) : null}
                                 </li>
                               ))}
@@ -612,7 +612,7 @@ function EdgeOnboardingStudio() {
                             disabled={startJourney.isPending}
                             onClick={() => confirmStart(selectedJourney.id)}
                           >
-                            Start
+                            Démarrer
                           </Button>
                         ) : null}
                         {canAdvance ? (
@@ -622,7 +622,7 @@ function EdgeOnboardingStudio() {
                             disabled={advanceJourney.isPending}
                             onClick={() => confirmAdvance(selectedJourney.id)}
                           >
-                            Advance
+                            Avancer
                           </Button>
                         ) : null}
                         {canClose ? (
@@ -632,7 +632,7 @@ function EdgeOnboardingStudio() {
                             disabled={closeJourney.isPending}
                             onClick={() => confirmClose(selectedJourney.id)}
                           >
-                            Close
+                            Clôturer
                           </Button>
                         ) : null}
                       </div>
@@ -661,7 +661,7 @@ function EdgeOnboardingStudio() {
                                       })
                                     }
                                   >
-                                    Approve
+                                    Approuver
                                   </Button>
                                   <Button
                                     type="button"
@@ -676,14 +676,13 @@ function EdgeOnboardingStudio() {
                                       })
                                     }
                                   >
-                                    Reject
+                                    Rejeter
                                   </Button>
                                 </li>
                               ))}
                             </ul>
                             <p className="mt-[var(--space-2)] type-xs text-[var(--text-muted)]">
-                              L&apos;approbation humaine ne contourne pas P7.1 —
-                              revalidation obligatoire.
+                              L’approbation humaine ne contourne pas P7.1 — revalidation obligatoire.
                             </p>
                           </CardBody>
                         </Card>
@@ -707,13 +706,13 @@ function EdgeOnboardingStudio() {
             <div className="flex flex-col gap-[var(--space-4)]">
               <div className="flex items-center justify-between">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {templates.total} template(s)
+                  {templates.total} modèle(s)
                 </p>
               </div>
 
               {canStart ? (
                 <Card>
-                  <CardHeader title="Nouveau template DRAFT" />
+                  <CardHeader title="Nouveau modèle DRAFT" />
                   <CardBody>
                     <Button
                       type="button"
@@ -763,7 +762,7 @@ function EdgeOnboardingStudio() {
                                   disabled={publishTemplate.isPending}
                                   onClick={() => publishTemplate.mutate(t)}
                                 >
-                                  Publish
+                                  Publier
                                 </Button>
                               ) : null}
                             </div>
@@ -798,12 +797,12 @@ function EdgeOnboardingStudio() {
             {!historyJourneyId ? (
               <EdgeEmptyState
                 title="Sélectionnez un parcours"
-                description="Runs et evidence onboarding (P7.12)."
+                description="Exécutions d’intégration et leurs preuves."
               />
             ) : (
               <>
                 <Card>
-                  <CardHeader title={`Runs (${runs.total})`} />
+                  <CardHeader title={`Exécutions (${runs.total})`} />
                   <CardBody>
                     {runsQ.isLoading ? (
                       <EdgeLoadingState label="Chargement des runs..." />
@@ -825,10 +824,10 @@ function EdgeOnboardingStudio() {
                   </CardBody>
                 </Card>
                 <Card>
-                  <CardHeader title={`Evidence (${evidence.total})`} />
+                  <CardHeader title={`Preuves (${evidence.total})`} />
                   <CardBody>
                     {evidenceQ.isLoading ? (
-                      <EdgeLoadingState label="Chargement evidence..." />
+                      <EdgeLoadingState label="Chargement des preuves…" />
                     ) : evidence.items.length === 0 ? (
                       <EdgeEmptyState
                         title="Aucune evidence"
@@ -872,28 +871,28 @@ function EdgeOnboardingStudio() {
                     )
                   }
                 >
-                  <option value="RETAIL_PHARMACY">Retail Pharmacy</option>
-                  <option value="WHOLESALE">Wholesale</option>
+                  <option value="RETAIL_PHARMACY">Pharmacie de détail</option>
+                  <option value="WHOLESALE">Commerce de gros</option>
                   <option value="RESTAURANT">Restaurant</option>
                 </Select>
               </label>
               <label className="flex flex-col gap-1 type-sm min-w-[16rem]">
-                Subscription ID
+                ID de l’abonnement
                 <ListOrUuidField
                   value={csSubscriptionId}
                   onChange={setCsSubscriptionId}
                   options={subscriptionPickOptions}
-                  placeholder="Select subscription"
-                  fallbackPlaceholder="UUID subscription"
+                  placeholder="Sélectionner un abonnement"
+                  fallbackPlaceholder="UUID de l’abonnement"
                 />
               </label>
             </div>
 
             <Card>
-              <CardHeader title="Aha moments (registry)" />
+              <CardHeader title="Moments « aha » (registre)" />
               <CardBody>
                 {ahaQ.isLoading ? (
-                  <EdgeLoadingState label="Chargement Aha..." />
+                  <EdgeLoadingState label="Chargement des moments « aha »…" />
                 ) : ahaQ.isError ? (
                   <EdgeErrorState description={(ahaQ.error as Error).message} />
                 ) : (
@@ -920,11 +919,11 @@ function EdgeOnboardingStudio() {
             </Card>
 
             <Card>
-              <CardHeader title="Ingestion adoption (BB → Edge)" />
+              <CardHeader title="Adoption remontée (BB → Edge)" />
               <CardBody>
                 <div className="flex flex-wrap items-end gap-[var(--space-3)]">
                   <label className="flex flex-col gap-1 type-sm min-w-[14rem]">
-                    Event code
+                    Code de l’événement
                     <input
                       className={fieldControlClass}
                       value={csIngestCode}
@@ -940,12 +939,12 @@ function EdgeOnboardingStudio() {
                     }
                     onClick={() => ingestAdoption.mutate()}
                   >
-                    Ingest event
+                    Enregistrer un événement
                   </Button>
                 </div>
                 {adoptionQ.data?.data?.ahaCompletion ? (
                   <p className="type-sm text-[var(--text-muted)] mt-[var(--space-3)]">
-                    Aha completion:{" "}
+                    Moments « aha » atteints :{" "}
                     {String(
                       (
                         adoptionQ.data.data.ahaCompletion as {
@@ -965,27 +964,27 @@ function EdgeOnboardingStudio() {
                 disabled={!canAnalytics || runHealth.isPending}
                 onClick={() => runHealth.mutate()}
               >
-                Health score
+                Score de santé
               </Button>
               <Button
                 type="button"
                 disabled={!canAnalytics || runChurn.isPending}
                 onClick={() => runChurn.mutate()}
               >
-                Churn risk
+                Risque d’attrition
               </Button>
               <Button
                 type="button"
                 disabled={!canAnalytics || runExpansion.isPending}
                 onClick={() => runExpansion.mutate()}
               >
-                Expansion signals
+                Signaux d’expansion
               </Button>
             </div>
 
             {csHealthResult ? (
               <Card>
-                <CardHeader title="Health" />
+                <CardHeader title="Santé" />
                 <CardBody>
                   <pre className="type-xs overflow-auto">
                     {JSON.stringify(csHealthResult, null, 2)}
@@ -995,7 +994,7 @@ function EdgeOnboardingStudio() {
             ) : null}
             {csChurnResult ? (
               <Card>
-                <CardHeader title="Churn risk" />
+                <CardHeader title="Risque d’attrition" />
                 <CardBody>
                   <pre className="type-xs overflow-auto">
                     {JSON.stringify(csChurnResult, null, 2)}
@@ -1005,7 +1004,7 @@ function EdgeOnboardingStudio() {
             ) : null}
             {csExpansionResult ? (
               <Card>
-                <CardHeader title="Expansion (quote path only)" />
+                <CardHeader title="Expansion (par devis uniquement)" />
                 <CardBody>
                   <pre className="type-xs overflow-auto">
                     {JSON.stringify(csExpansionResult, null, 2)}
@@ -1023,7 +1022,7 @@ function EdgeOnboardingStudio() {
         <EdgeFormModal
           open={journeyFormOpen}
           onOpenChange={setJourneyFormOpen}
-          title="Nouveau parcours (depuis Activation ACTIVE)"
+          title="Nouveau parcours (depuis une activation ACTIVE)"
           onSubmit={onCreateJourney}
           submitting={createJourney.isPending}
           submitLabel="Créer"
@@ -1040,11 +1039,11 @@ function EdgeOnboardingStudio() {
                 activationRecordId: e.target.value,
               }))
             }
-            aria-label="Activation Record ID"
+            aria-label="ID de l’enregistrement d’activation"
           />
           <input
             className={fieldControlClass}
-            placeholder="templateId (optionnel, PUBLISHED)"
+            placeholder="templateId (facultatif, PUBLISHED)"
             value={journeyForm.templateId}
             onChange={(e) =>
               setJourneyForm((f) => ({
@@ -1052,14 +1051,14 @@ function EdgeOnboardingStudio() {
                 templateId: e.target.value,
               }))
             }
-            aria-label="Template ID"
+            aria-label="ID du modèle"
           />
         </EdgeFormModal>
 
         <EdgeFormModal
           open={templateFormOpen}
           onOpenChange={setTemplateFormOpen}
-          title="Nouveau template DRAFT"
+          title="Nouveau modèle DRAFT"
           onSubmit={onCreateTemplate}
           submitting={createTemplate.isPending}
           submitLabel="Créer"
@@ -1076,7 +1075,7 @@ function EdgeOnboardingStudio() {
                 code: e.target.value,
               }))
             }
-            aria-label="Template code"
+            aria-label="Code du modèle"
           />
           <input
             className={fieldControlClass}
@@ -1089,7 +1088,7 @@ function EdgeOnboardingStudio() {
                 name: e.target.value,
               }))
             }
-            aria-label="Template name"
+            aria-label="Nom du modèle"
           />
           <input
             className={fieldControlClass}
@@ -1101,7 +1100,7 @@ function EdgeOnboardingStudio() {
                 description: e.target.value,
               }))
             }
-            aria-label="Template description"
+            aria-label="Description du modèle"
           />
         </EdgeFormModal>
       </EdgePermissionGate>

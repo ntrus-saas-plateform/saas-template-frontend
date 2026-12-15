@@ -36,7 +36,7 @@ import type {
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 function parseJsonObject(
@@ -52,12 +52,12 @@ function parseJsonObject(
       typeof parsed !== "object" ||
       Array.isArray(parsed)
     ) {
-      throw new Error(`${label} must be a JSON object`);
+      throw new Error(`${label} doit être un objet JSON`);
     }
     return parsed as Record<string, unknown>;
   } catch (e) {
     if (e instanceof SyntaxError) {
-      throw new Error(`${label} must be valid JSON`);
+      throw new Error(`${label} doit être un JSON valide`);
     }
     throw e;
   }
@@ -72,26 +72,26 @@ type TabId =
   | "contracts";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "markets", label: "Commercial markets" },
+  { id: "markets", label: "Marchés commerciaux" },
   { id: "segments", label: "Segments" },
-  { id: "profiles", label: "Business profiles" },
-  { id: "models", label: "Operating models" },
-  { id: "capabilities", label: "Capabilities" },
-  { id: "contracts", label: "Integration contracts" },
+  { id: "profiles", label: "Profils métier" },
+  { id: "models", label: "Modèles opérationnels" },
+  { id: "capabilities", label: "Capacités" },
+  { id: "contracts", label: "Contrats d’intégration" },
 ];
 
 const MARKET_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const MARKET_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Markets", itemIds: ["markets"] },
-  { title: "Taxonomy", itemIds: ["segments", "capabilities"] },
-  { title: "Profiles", itemIds: ["profiles", "models"] },
-  { title: "Contracts", itemIds: ["contracts"] },
+  { title: "Marchés", itemIds: ["markets"] },
+  { title: "Taxonomie", itemIds: ["segments", "capabilities"] },
+  { title: "Profils", itemIds: ["profiles", "models"] },
+  { title: "Contrats", itemIds: ["contracts"] },
 ];
 
 export default function EdgeMarketsPage() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading markets studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace marchés…" />}>
       <EdgeMarketsStudio />
     </Suspense>
   );
@@ -266,7 +266,7 @@ function EdgeMarketsStudio() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      const metadata = parseJsonObject(metadataText, "Metadata");
+      const metadata = parseJsonObject(metadataText, "Métadonnées");
       return edgeApi.createMarketSegment({
         code: code.trim(),
         name: name.trim(),
@@ -284,7 +284,7 @@ function EdgeMarketsStudio() {
       setMetadataText("");
       setCreateError(null);
       setSegmentOpen(false);
-      setMsg("Segment created.");
+      setMsg("Segment créé.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "market-segments", verticalId],
       });
@@ -294,8 +294,8 @@ function EdgeMarketsStudio() {
 
   const updateMutation = useMutation({
     mutationFn: async () => {
-      if (!editId) throw new Error("No segment selected");
-      const metadata = parseJsonObject(editMetadataText, "Metadata");
+      if (!editId) throw new Error("Aucun segment sélectionné");
+      const metadata = parseJsonObject(editMetadataText, "Métadonnées");
       return edgeApi.updateMarketSegment(editId, {
         name: editName.trim() || undefined,
         status: editStatus.trim() || undefined,
@@ -307,7 +307,7 @@ function EdgeMarketsStudio() {
     onSuccess: async () => {
       setEditId(null);
       setSegmentEditOpen(false);
-      setMsg("Segment updated.");
+      setMsg("Segment mis à jour.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "market-segments", verticalId],
       });
@@ -319,7 +319,7 @@ function EdgeMarketsStudio() {
     mutationFn: async () => {
       const attributesSchema = parseJsonObject(
         profileAttributesSchema,
-        "Attributes schema",
+        "Schéma des attributs",
       );
       return edgeApi.createBusinessProfile({
         code: profileCode.trim(),
@@ -337,7 +337,7 @@ function EdgeMarketsStudio() {
       setProfileSegmentId("");
       setProfileAttributesSchema("");
       setProfileOpen(false);
-      setMsg("Business profile created.");
+      setMsg("Profil métier créé.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "business-profiles", verticalId],
       });
@@ -347,8 +347,8 @@ function EdgeMarketsStudio() {
 
   const updateProfile = useMutation({
     mutationFn: async () => {
-      if (!profileEditId) throw new Error("No profile selected");
-      const metadata = parseJsonObject(profileEditMetadata, "Metadata");
+      if (!profileEditId) throw new Error("Aucun profil sélectionné");
+      const metadata = parseJsonObject(profileEditMetadata, "Métadonnées");
       return edgeApi.updateBusinessProfile(profileEditId, {
         name: profileEditName.trim() || undefined,
         status: profileEditStatus.trim() || undefined,
@@ -360,7 +360,7 @@ function EdgeMarketsStudio() {
     onSuccess: async () => {
       setProfileEditId(null);
       setProfileEditOpen(false);
-      setMsg("Business profile updated (get-started metadata).");
+      setMsg("Profil métier mis à jour (métadonnées de démarrage).");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "business-profiles", verticalId],
       });
@@ -383,7 +383,7 @@ function EdgeMarketsStudio() {
       setModelDescription("");
       setModelDimension("");
       setModelOpen(false);
-      setMsg("Operating model created.");
+      setMsg("Modèle opérationnel créé.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "operating-models", verticalId],
       });
@@ -411,7 +411,7 @@ function EdgeMarketsStudio() {
       setCapCommercialAvailability("");
       setCapOwnerRef("");
       setCapabilityOpen(false);
-      setMsg("Capability created.");
+      setMsg("Capacité créée.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "capabilities"],
       });
@@ -447,7 +447,7 @@ function EdgeMarketsStudio() {
       setContractStatus("");
       setContractEffectiveFrom("");
       setContractOpen(false);
-      setMsg("Integration contract created.");
+      setMsg("Contrat d’intégration créé.");
       await queryClient.invalidateQueries({
         queryKey: ["edge", "integration-contracts"],
       });
@@ -457,7 +457,7 @@ function EdgeMarketsStudio() {
 
   if (!allowed) {
     return (
-      <EdgeForbiddenState description="Requires platform:taxonomy:read (or profiles/contracts/capabilities manage)." />
+      <EdgeForbiddenState description="Nécessite platform:taxonomy:read (ou la gestion des profils/contrats/capacités)." />
     );
   }
 
@@ -465,11 +465,11 @@ function EdgeMarketsStudio() {
     e.preventDefault();
     setCreateError(null);
     if (!verticalId || !code.trim() || !name.trim()) {
-      setCreateError("Vertical, code, and name are required.");
+      setCreateError("La verticale, le code et le nom sont obligatoires.");
       return;
     }
     try {
-      parseJsonObject(metadataText, "Metadata");
+      parseJsonObject(metadataText, "Métadonnées");
     } catch (err) {
       setCreateError(errMessage(err));
       return;
@@ -529,9 +529,9 @@ function EdgeMarketsStudio() {
 
   return (
     <EdgeStudioShell
-      title="Markets"
-      domainLabel="Verticals & Markets"
-      description="Commercial market registry and market taxonomy. Markets are not verticals; segments are not market readiness."
+      title="Marchés"
+      domainLabel="Verticales et marchés"
+      description="Registre des marchés commerciaux et taxonomie des marchés. Les marchés ne sont pas des verticales ; les segments ne sont pas la préparation au marché."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -547,14 +547,14 @@ function EdgeMarketsStudio() {
       {tab !== "contracts" && tab !== "markets" && tab !== "capabilities" ? (
         <label className="block max-w-md space-y-1">
           <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Vertical
+            Verticale
           </span>
           <Select
             value={verticalId}
             onChange={(e) => setVerticalId(e.target.value)}
             disabled={verticalsQuery.isLoading}
           >
-            <option value="">Select vertical…</option>
+            <option value="">Sélectionner une verticale…</option>
             {(verticalsQuery.data ?? []).map((v) => (
               <option key={v.id} value={v.id}>
                 {v.displayName ?? v.name ?? v.code ?? v.id}
@@ -568,8 +568,8 @@ function EdgeMarketsStudio() {
         <>
           {!verticalId ? (
             <EdgeEmptyState
-              title="Choose a vertical"
-              description="Market segments are listed per vertical."
+              title="Choisissez une verticale"
+              description="Les segments de marché sont listés par verticale."
             />
           ) : null}
           {verticalId && segmentsQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -583,8 +583,8 @@ function EdgeMarketsStudio() {
           segmentsQuery.isSuccess &&
           !segmentsQuery.data.length ? (
             <EdgeEmptyState
-              title="No segments"
-              description="Create a market segment for this vertical."
+              title="Aucun segment"
+              description="Créez un segment de marché pour cette verticale."
             />
           ) : null}
           {verticalId && segmentsQuery.data?.length ? (
@@ -614,7 +614,7 @@ function EdgeMarketsStudio() {
                           onClick={() => openSegmentEdit(segment)}
                           data-testid="segment-edit-open"
                         >
-                          Edit
+                          Modifier
                         </Button>
                       ) : null}
                     </div>
@@ -628,7 +628,7 @@ function EdgeMarketsStudio() {
             {canManageTaxonomy && verticalId ? (
               <div className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
                 <h2 className="type-sm font-semibold text-[var(--text-primary)]">
-                  Create segment
+                  Créer un segment
                 </h2>
                 <Button
                   size="sm"
@@ -639,7 +639,7 @@ function EdgeMarketsStudio() {
                   }}
                   data-testid="segment-open"
                 >
-                  Create segment
+                  Créer un segment
                 </Button>
               </div>
             ) : null}
@@ -650,9 +650,9 @@ function EdgeMarketsStudio() {
       {tab === "profiles" ? (
         <section className="space-y-4">
           {!canProfiles ? (
-            <EdgeForbiddenState description="Requires platform:profiles:manage." />
+            <EdgeForbiddenState description="Nécessite platform:profiles:manage." />
           ) : !verticalId ? (
-            <EdgeEmptyState title="Choose a vertical" description="Required." />
+            <EdgeEmptyState title="Choisissez une verticale" description="Obligatoire." />
           ) : (
             <>
               {profilesQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -669,7 +669,7 @@ function EdgeMarketsStudio() {
                           {" "}
                           · {p.code}
                           {typeof p.metadata?.slug === "string"
-                            ? ` · slug:${p.metadata.slug}`
+                            ? ` · slug :${p.metadata.slug}`
                             : ""}
                         </span>
                       </div>
@@ -692,7 +692,7 @@ function EdgeMarketsStudio() {
                         data-testid={`profile-edit-${p.code}`}
                         onClick={() => openProfileEdit(p)}
                       >
-                        Edit get-started
+                        Modifier le démarrage
                       </Button>
                     </div>
                   </li>
@@ -700,8 +700,8 @@ function EdgeMarketsStudio() {
               </ul>
               {!profilesQuery.data?.length && profilesQuery.isSuccess ? (
                 <EdgeEmptyState
-                  title="No profiles"
-                  description="Create a business profile for this vertical."
+                  title="Aucun profil"
+                  description="Créez un profil métier pour cette verticale."
                 />
               ) : null}
               <div className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-4 sm:grid-cols-2">
@@ -714,7 +714,7 @@ function EdgeMarketsStudio() {
                   }}
                   data-testid="profile-open"
                 >
-                  Create profile
+                  Créer un profil
                 </Button>
               </div>
             </>
@@ -725,9 +725,9 @@ function EdgeMarketsStudio() {
       {tab === "models" ? (
         <section className="space-y-4">
           {!canProfiles ? (
-            <EdgeForbiddenState description="Requires platform:profiles:manage." />
+            <EdgeForbiddenState description="Nécessite platform:profiles:manage." />
           ) : !verticalId ? (
-            <EdgeEmptyState title="Choose a vertical" description="Required." />
+            <EdgeEmptyState title="Choisissez une verticale" description="Obligatoire." />
           ) : (
             <>
               {modelsQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -753,7 +753,7 @@ function EdgeMarketsStudio() {
                   }}
                   data-testid="model-open"
                 >
-                  Create operating model
+                  Créer un modèle opérationnel
                 </Button>
               </div>
             </>
@@ -764,7 +764,7 @@ function EdgeMarketsStudio() {
       {tab === "capabilities" ? (
         <section className="space-y-4">
           {!canCapabilitiesRead ? (
-            <EdgeForbiddenState description="Requires platform:capabilities:read." />
+            <EdgeForbiddenState description="Nécessite platform:capabilities:read." />
           ) : (
             <>
               {capabilitiesQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -789,8 +789,8 @@ function EdgeMarketsStudio() {
               {!capabilitiesQuery.data?.length &&
               capabilitiesQuery.isSuccess ? (
                 <EdgeEmptyState
-                  title="No capabilities"
-                  description="Register a technical capability for vertical mappings."
+                  title="Aucune capacité"
+                  description="Enregistrez une capacité technique pour les associations de verticale."
                 />
               ) : null}
               {canCapabilitiesManage ? (
@@ -804,7 +804,7 @@ function EdgeMarketsStudio() {
                     }}
                     data-testid="capability-open"
                   >
-                    Create capability
+                    Créer une capacité
                   </Button>
                 </div>
               ) : null}
@@ -816,7 +816,7 @@ function EdgeMarketsStudio() {
       {tab === "contracts" ? (
         <section className="space-y-4">
           {!canContracts ? (
-            <EdgeForbiddenState description="Requires platform:contracts:manage." />
+            <EdgeForbiddenState description="Nécessite platform:contracts:manage." />
           ) : (
             <>
               {contractsQuery.isLoading ? <EdgeLoadingState /> : null}
@@ -840,8 +840,8 @@ function EdgeMarketsStudio() {
               </ul>
               {!contractsQuery.data?.length && contractsQuery.isSuccess ? (
                 <EdgeEmptyState
-                  title="No contracts"
-                  description="Register an integration contract for BB compatibility."
+                  title="Aucun contrat"
+                  description="Déclarez le contrat d’intégration qu’un backend métier doit prendre en charge."
                 />
               ) : null}
               <div className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-4 sm:grid-cols-3">
@@ -854,7 +854,7 @@ function EdgeMarketsStudio() {
                   }}
                   data-testid="contract-open"
                 >
-                  Create contract
+                  Créer un contrat
                 </Button>
               </div>
             </>
@@ -870,10 +870,10 @@ function EdgeMarketsStudio() {
           <EdgeFormModal
             open={segmentOpen}
             onOpenChange={setSegmentOpen}
-            title="Create segment"
+            title="Créer un segment"
             onSubmit={onCreate}
             submitting={createMutation.isPending}
-            submitLabel="Add segment"
+            submitLabel="Ajouter un segment"
             error={createError}
             size="md"
             testId="segment-form"
@@ -892,7 +892,7 @@ function EdgeMarketsStudio() {
               </label>
               <label className="block space-y-1">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Name
+                  Nom
                 </span>
                 <input
                   className={fieldControlClass}
@@ -913,13 +913,13 @@ function EdgeMarketsStudio() {
               </label>
               <label className="block space-y-1 sm:col-span-2">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Parent segment
+                  Segment parent
                 </span>
                 <Select
                   value={parentSegmentId}
                   onChange={(e) => setParentSegmentId(e.target.value)}
                 >
-                  <option value="">None</option>
+                  <option value="">Aucun</option>
                   {(segmentsQuery.data ?? []).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} ({s.code})
@@ -929,7 +929,7 @@ function EdgeMarketsStudio() {
               </label>
               <label className="block space-y-1 sm:col-span-2">
                 <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Metadata (JSON object)
+                  Métadonnées (objet JSON)
                 </span>
                 <Textarea
                   value={metadataText}
@@ -950,12 +950,12 @@ function EdgeMarketsStudio() {
             setSegmentEditOpen(open);
             if (!open) setEditId(null);
           }}
-          title="Edit segment"
+          title="Modifier le segment"
           onSubmit={(e) => {
             e.preventDefault();
             setCreateError(null);
             try {
-              parseJsonObject(editMetadataText, "Metadata");
+              parseJsonObject(editMetadataText, "Métadonnées");
             } catch (err) {
               setCreateError(errMessage(err));
               return;
@@ -963,7 +963,7 @@ function EdgeMarketsStudio() {
             updateMutation.mutate();
           }}
           submitting={updateMutation.isPending}
-          submitLabel="Save"
+          submitLabel="Enregistrer"
           error={createError}
           size="md"
           testId="segment-edit-form"
@@ -971,7 +971,7 @@ function EdgeMarketsStudio() {
           <div className="grid gap-[var(--space-3)]">
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -981,7 +981,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Status
+                Statut
               </span>
               <input
                 className={fieldControlClass}
@@ -1001,13 +1001,13 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Parent segment
+                Segment parent
               </span>
               <Select
                 value={editParentSegmentId}
                 onChange={(e) => setEditParentSegmentId(e.target.value)}
               >
-                <option value="">None</option>
+                <option value="">Aucun</option>
                 {parentOptions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.code})
@@ -1017,7 +1017,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Metadata (JSON object)
+                Métadonnées (objet JSON)
               </span>
               <Textarea
                 value={editMetadataText}
@@ -1050,12 +1050,12 @@ function EdgeMarketsStudio() {
             setProfileEditOpen(open);
             if (!open) setProfileEditId(null);
           }}
-          title="Edit profile (get-started)"
+          title="Modifier le profil (démarrage)"
           onSubmit={(e) => {
             e.preventDefault();
             setCreateError(null);
             try {
-              parseJsonObject(profileEditMetadata, "Metadata");
+              parseJsonObject(profileEditMetadata, "Métadonnées");
             } catch (err) {
               setCreateError(errMessage(err));
               return;
@@ -1063,7 +1063,7 @@ function EdgeMarketsStudio() {
             updateProfile.mutate();
           }}
           submitting={updateProfile.isPending}
-          submitLabel="Save"
+          submitLabel="Enregistrer"
           error={createError}
           size="md"
           testId="profile-edit-form"
@@ -1071,7 +1071,7 @@ function EdgeMarketsStudio() {
           <div className="grid gap-[var(--space-3)]">
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -1081,7 +1081,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Status
+                Statut
               </span>
               <input
                 className={fieldControlClass}
@@ -1101,7 +1101,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Metadata (slug, labels, getStartedActivity)
+                Métadonnées (slug, libellés, getStartedActivity)
               </span>
               <Textarea
                 value={profileEditMetadata}
@@ -1118,16 +1118,16 @@ function EdgeMarketsStudio() {
         <EdgeFormModal
           open={profileOpen}
           onOpenChange={setProfileOpen}
-          title="Create profile"
+          title="Créer un profil"
           onSubmit={(e) => {
             e.preventDefault();
             setCreateError(null);
             if (!profileCode.trim() || !profileName.trim()) {
-              setCreateError("Code and name are required.");
+              setCreateError("Le code et le nom sont obligatoires.");
               return;
             }
             try {
-              parseJsonObject(profileAttributesSchema, "Attributes schema");
+              parseJsonObject(profileAttributesSchema, "Schéma des attributs");
             } catch (err) {
               setCreateError(errMessage(err));
               return;
@@ -1135,7 +1135,7 @@ function EdgeMarketsStudio() {
             createProfile.mutate();
           }}
           submitting={createProfile.isPending}
-          submitLabel="Create profile"
+          submitLabel="Créer un profil"
           error={createError}
           size="md"
           testId="profile-form"
@@ -1154,7 +1154,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -1181,7 +1181,7 @@ function EdgeMarketsStudio() {
                 value={profileSegmentId}
                 onChange={(e) => setProfileSegmentId(e.target.value)}
               >
-                <option value="">None</option>
+                <option value="">Aucun</option>
                 {(segmentsQuery.data ?? []).map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.code})
@@ -1191,7 +1191,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1 sm:col-span-2">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Attributes schema (JSON object)
+                Schéma des attributs (objet JSON)
               </span>
               <Textarea
                 value={profileAttributesSchema}
@@ -1208,18 +1208,18 @@ function EdgeMarketsStudio() {
         <EdgeFormModal
           open={modelOpen}
           onOpenChange={setModelOpen}
-          title="Create operating model"
+          title="Créer un modèle opérationnel"
           onSubmit={(e) => {
             e.preventDefault();
             setCreateError(null);
             if (!modelCode.trim() || !modelName.trim()) {
-              setCreateError("Code and name are required.");
+              setCreateError("Le code et le nom sont obligatoires.");
               return;
             }
             createModel.mutate();
           }}
           submitting={createModel.isPending}
-          submitLabel="Create operating model"
+          submitLabel="Créer un modèle opérationnel"
           error={createError}
           size="md"
           testId="model-form"
@@ -1238,7 +1238,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -1265,7 +1265,7 @@ function EdgeMarketsStudio() {
                 className={fieldControlClass}
                 value={modelDimension}
                 onChange={(e) => setModelDimension(e.target.value)}
-                placeholder="e.g. channel, fulfillment"
+                placeholder="ex. canal, exécution"
               />
             </label>
           </div>
@@ -1276,18 +1276,18 @@ function EdgeMarketsStudio() {
         <EdgeFormModal
           open={capabilityOpen}
           onOpenChange={setCapabilityOpen}
-          title="Create capability"
+          title="Créer une capacité"
           onSubmit={(e) => {
             e.preventDefault();
             setCreateError(null);
             if (!capCode.trim() || !capName.trim()) {
-              setCreateError("Code and name are required.");
+              setCreateError("Le code et le nom sont obligatoires.");
               return;
             }
             createCapability.mutate();
           }}
           submitting={createCapability.isPending}
-          submitLabel="Create capability"
+          submitLabel="Créer une capacité"
           error={createError}
           size="md"
           testId="capability-form"
@@ -1306,7 +1306,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -1327,7 +1327,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Category
+                Catégorie
               </span>
               <input
                 className={fieldControlClass}
@@ -1337,7 +1337,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Technical status
+                Statut technique
               </span>
               <input
                 className={fieldControlClass}
@@ -1347,7 +1347,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Commercial availability
+                Disponibilité commerciale
               </span>
               <input
                 className={fieldControlClass}
@@ -1357,7 +1357,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Owner ref
+                Réf. du responsable
               </span>
               <input
                 className={fieldControlClass}
@@ -1373,7 +1373,7 @@ function EdgeMarketsStudio() {
         <EdgeFormModal
           open={contractOpen}
           onOpenChange={setContractOpen}
-          title="Create contract"
+          title="Créer un contrat"
           onSubmit={(e) => {
             e.preventDefault();
             setCreateError(null);
@@ -1382,13 +1382,13 @@ function EdgeMarketsStudio() {
               !contractName.trim() ||
               !contractVersion.trim()
             ) {
-              setCreateError("Code, name, and version are required.");
+              setCreateError("Le code, le nom et la version sont obligatoires.");
               return;
             }
             createContract.mutate();
           }}
           submitting={createContract.isPending}
-          submitLabel="Create contract"
+          submitLabel="Créer un contrat"
           error={createError}
           size="lg"
           testId="contract-form"
@@ -1407,7 +1407,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -1429,7 +1429,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Contract type
+                Type de contrat
               </span>
               <input
                 className={fieldControlClass}
@@ -1449,7 +1449,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Owner ref
+                Réf. du responsable
               </span>
               <input
                 className={fieldControlClass}
@@ -1459,7 +1459,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Schema ref
+                Réf. du schéma
               </span>
               <input
                 className={fieldControlClass}
@@ -1469,7 +1469,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Compatibility policy
+                Politique de compatibilité
               </span>
               <input
                 className={fieldControlClass}
@@ -1481,7 +1481,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Documentation ref
+                Réf. de documentation
               </span>
               <input
                 className={fieldControlClass}
@@ -1491,7 +1491,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Status
+                Statut
               </span>
               <input
                 className={fieldControlClass}
@@ -1501,7 +1501,7 @@ function EdgeMarketsStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Effective from
+                En vigueur le
               </span>
               <input
                 className={fieldControlClass}

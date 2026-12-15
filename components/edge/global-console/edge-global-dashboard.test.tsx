@@ -48,7 +48,7 @@ vi.mock("@/providers/edge-platform-provider", () => ({
 }));
 
 vi.mock("@/providers/edge-session-provider", () => ({
-  useEdgeSession: () => ({ user: { email: "admin@okapi.test", name: "Admin" } }),
+  useEdgeSession: () => ({ user: { email: "admin@okapi.test", name: "Admin." } }),
 }));
 
 let mockPlatform: Record<string, unknown> = {};
@@ -163,7 +163,7 @@ describe("EdgeGlobalDashboard", () => {
     renderDash();
 
     await waitFor(() => {
-      expect(screen.getByText("Ecosystem")).toBeTruthy();
+      expect(screen.getByText("Écosystème")).toBeTruthy();
     });
 
     await waitFor(() => {
@@ -184,25 +184,25 @@ describe("EdgeGlobalDashboard", () => {
     getSubscriptionOverview.mockRejectedValue(new Error("boom"));
     renderDash();
     await waitFor(() => {
-      expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Indisponible").length).toBeGreaterThan(0);
     });
   });
 
   it("surfaces Work Hub workflow and exception attention counts", async () => {
     renderDash();
     await waitFor(() => {
-      expect(screen.getByText("Work Hub & workflows")).toBeTruthy();
+      expect(screen.getByText("Centre de tâches et workflows")).toBeTruthy();
     });
     expect(listWorkflowTasks).toHaveBeenCalled();
     expect(listOperationalExceptions).toHaveBeenCalled();
     await waitFor(() => {
-      expect(screen.getByText("Open workflow tasks")).toBeTruthy();
-      expect(screen.getByText("Open exceptions")).toBeTruthy();
+      expect(screen.getByText("Tâches de workflow ouvertes")).toBeTruthy();
+      expect(screen.getByText("Exceptions ouvertes")).toBeTruthy();
     });
     expect(screen.getAllByText("3").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("link", { name: /Open Work Hub/i }).getAttribute("href"),
+      screen.getByRole("link", { name: /Ouvrir le centre de tâches/i }).getAttribute("href"),
     ).toBe("/edge/work");
   });
 
@@ -212,7 +212,10 @@ describe("EdgeGlobalDashboard", () => {
       expect(getRevenueOverview).toHaveBeenCalled();
     });
     await waitFor(() => {
-      expect(screen.getByText(/no invented rollups/i)).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Ouvrir les revenus" })).toBeTruthy();
     });
+    const card = screen.getByRole("link", { name: "Ouvrir les revenus" }).closest("div");
+    expect(card?.parentElement?.textContent).toMatch(/Indisponible/i);
+    expect(card?.parentElement?.textContent).not.toMatch(/\$\s?\d/);
   });
 });

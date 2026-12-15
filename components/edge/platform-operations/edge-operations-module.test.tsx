@@ -202,10 +202,10 @@ describe("EdgeOperationsModule", () => {
     renderModule();
     expect(await screen.findByTestId("edge-operations-module")).toBeInTheDocument();
     const overview = await screen.findByTestId("ops-overview");
-    expect(within(overview).getByText(/Operations overview/i)).toBeInTheDocument();
+    expect(within(overview).getByText(/Vue d’ensemble des opérations/i)).toBeInTheDocument();
     expect(within(overview).getByText(/catalog only/i)).toBeInTheDocument();
-    expect(within(overview).getByText(/Alerts active: 0/i)).toBeInTheDocument();
-    expect(within(overview).getAllByText(/Incidents open: 0/i).length).toBeGreaterThan(0);
+    expect(within(overview).getByText(/Alertes actives : 0/i)).toBeInTheDocument();
+    expect(within(overview).getAllByText(/Incidents ouverts : 0/i).length).toBeGreaterThan(0);
     expect(within(overview).getByText(/P9_ALERT: UNAVAILABLE/i)).toBeInTheDocument();
     expect(within(overview).getByText(/P9_INCIDENT: UNAVAILABLE/i)).toBeInTheDocument();
   });
@@ -221,7 +221,7 @@ describe("EdgeOperationsModule", () => {
     await screen.findByTestId("edge-operations-module");
     navigateToSection("services");
     expect(
-      await screen.findByText(/No platform services registered/i),
+      await screen.findByText(/Aucun service de plateforme enregistré/i),
     ).toBeInTheDocument();
     expect(edgeApiMocks.listPlatformServices).toHaveBeenCalled();
   });
@@ -230,7 +230,7 @@ describe("EdgeOperationsModule", () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
     navigateToSection("alerts");
-    expect(await screen.findByText(/No alerts/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^Aucune alerte$/i)).toBeInTheDocument();
     expect(edgeApiMocks.listOperationalAlerts).toHaveBeenCalled();
   });
 
@@ -238,7 +238,7 @@ describe("EdgeOperationsModule", () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
     navigateToSection("automation");
-    expect(await screen.findByText(/No automations/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Aucune automatisation/i)).toBeInTheDocument();
     expect(edgeApiMocks.listAutomations).toHaveBeenCalled();
   });
 
@@ -246,7 +246,7 @@ describe("EdgeOperationsModule", () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
     navigateToSection("releases");
-    expect(await screen.findByText(/No releases/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^Aucune mise en production$/i)).toBeInTheDocument();
     expect(edgeApiMocks.listReleases).toHaveBeenCalled();
     expect(edgeApiMocks.listChanges).not.toHaveBeenCalled();
   });
@@ -255,7 +255,7 @@ describe("EdgeOperationsModule", () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
     navigateToSection("notifications");
-    expect(await screen.findByText(/No notification deliveries/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Aucun envoi de notification/i)).toBeInTheDocument();
     expect(edgeApiMocks.listNotificationDeliveries).toHaveBeenCalled();
   });
 
@@ -263,7 +263,7 @@ describe("EdgeOperationsModule", () => {
     renderModule();
     await screen.findByTestId("edge-operations-module");
     navigateToSection("alerts");
-    expect(await screen.findByText(/No probe results/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^Aucun résultat de sonde$/i)).toBeInTheDocument();
     expect(edgeApiMocks.listMonitoringProbes).toHaveBeenCalled();
     expect(screen.queryByTestId("ops-probes-table")).not.toBeInTheDocument();
   });

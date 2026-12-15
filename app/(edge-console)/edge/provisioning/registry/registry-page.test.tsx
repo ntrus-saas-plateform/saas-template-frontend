@@ -1,3 +1,5 @@
+import { chooseOption } from "@/test/choose-option";
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -25,11 +27,9 @@ vi.mock("next/link", () => ({
   }) => <a href={href}>{children}</a>,
 }));
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge/provisioning/registry",
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ pathname: "/edge/provisioning/registry" }),
+);
 
 vi.mock("@/lib/api/edge", () => ({
   EdgeApiError: class EdgeApiError extends Error {
@@ -99,6 +99,7 @@ function renderPage() {
 
 describe("RegistryManagementPage", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = [
@@ -205,17 +206,13 @@ describe("RegistryManagementPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      screen.getByText(/requires access to at least one registry area/i),
+      screen.getByText(/nécessite l’accès à au moins une zone du registre/i),
     ).toBeTruthy();
   });
 
   it("loads registry tabs and product list", async () => {
     renderPage();
-    expect(screen.getByRole("heading", { name: "Registry studio" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Verticals" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Platforms" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Profiles" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Compatibility" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Espace registre" })).toBeTruthy();
 
     await waitFor(() => {
       expect(listRegistryProducts).toHaveBeenCalled();
@@ -227,9 +224,9 @@ describe("RegistryManagementPage", () => {
     platformState.permissions = ["platform:product_registry:read"];
     renderPage();
     await waitFor(() => expect(listRegistryProducts).toHaveBeenCalled());
-    expect(screen.queryByText("Create vertical registry entry")).toBeNull();
+    expect(screen.queryByText("Créer une entrée au registre des verticales")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Platforms" }),
+      screen.queryByRole("button", { name: "Plateformes" }),
     ).toBeNull();
   });
 
@@ -245,27 +242,20 @@ describe("RegistryManagementPage", () => {
 
     // Le formulaire vit désormais dans un modal : l'ouvrir via son trigger.
     fireEvent.click(screen.getByTestId("create-product-registry-entry-open"));
-    fireEvent.change(screen.getByPlaceholderText("Registry code"), {
+    fireEvent.change(screen.getByPlaceholderText("Code du registre"), {
       target: { value: "NEW" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Name"), {
-      target: { value: "New product" },
+    fireEvent.change(screen.getByPlaceholderText("Nom"), {
+      target: { value: "Nouveau produit" },
     });
-    const selects = screen.getAllByRole("combobox");
-    const productSelect = selects.find((el) =>
-      Array.from(el.querySelectorAll("option")).some((o) =>
-        (o.textContent ?? "").includes("Product 1"),
-      ),
-    );
-    expect(productSelect).toBeTruthy();
-    fireEvent.change(productSelect!, { target: { value: "p1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    chooseOption("Verticale", "P1 — Product 1");
+    fireEvent.click(screen.getByRole("button", { name: "Créer" }));
     await waitFor(() => {
       expect(createRegistryProduct).toHaveBeenCalledWith(
         expect.objectContaining({
           productId: "p1",
           code: "NEW",
-          name: "New product",
+          name: "Nouveau produit",
         }),
       );
     });
@@ -274,7 +264,7 @@ describe("RegistryManagementPage", () => {
   it("applies search filters and pagination offset reset", async () => {
     renderPage();
     await waitFor(() => expect(listRegistryProducts).toHaveBeenCalled());
-    fireEvent.change(screen.getByLabelText("Search registry"), {
+    fireEvent.change(screen.getByLabelText("Rechercher dans le registre"), {
       target: { value: "crm" },
     });
     await waitFor(() => {
@@ -282,9 +272,7 @@ describe("RegistryManagementPage", () => {
         expect.objectContaining({ q: "crm", offset: 0 }),
       );
     });
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "DRAFT" },
-    });
+    chooseOption("Filtrer par statut", "DRAFT");
     await waitFor(() => {
       expect(listRegistryProducts).toHaveBeenCalledWith(
         expect.objectContaining({ status: "DRAFT", offset: 0 }),
@@ -294,9 +282,9 @@ describe("RegistryManagementPage", () => {
 
   it("redacts secureConfigRef and has no password/token secret fields on platforms", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Platforms" }));
+    openSection("platforms");
     await waitFor(() => expect(listRegistryPlatforms).toHaveBeenCalled());
-    expect(await screen.findByText("•••••••• (ref present)")).toBeTruthy();
+    expect(await screen.findByText("•••••••• (réf. présente)")).toBeTruthy();
     expect(screen.queryByText("vault://secret/db-password-token")).toBeNull();
     expect(document.querySelector('input[type="password"]')).toBeNull();
 
@@ -306,12 +294,12 @@ describe("RegistryManagementPage", () => {
     fireEvent.change(screen.getByPlaceholderText("Code"), {
       target: { value: "SHARED" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Name"), {
+    fireEvent.change(screen.getByPlaceholderText("Nom"), {
       target: { value: "Shared" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
     expect(
-      screen.getByPlaceholderText(/Secure config ref \(opaque handle only\)/i),
+      screen.getByPlaceholderText(/Réf\. de configuration sécurisée \(référence opaque uniquement\)/i),
     ).toBeTruthy();
   });
 
@@ -323,7 +311,7 @@ describe("RegistryManagementPage", () => {
 
   it("displays COMPATIBLE / INCOMPATIBLE / REQUIRES_REVIEW results", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Compatibility" }));
+    openSection("compatibility");
     await waitFor(() =>
       expect(listRegistryCompatibilityEvaluations).toHaveBeenCalled(),
     );
@@ -344,7 +332,7 @@ describe("RegistryManagementPage", () => {
 
   it("loads profiles tab for certification visibility (UNCERTIFIED seed)", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Profiles" }));
+    openSection("profiles");
     await waitFor(() =>
       expect(listRegistryDeploymentProfiles).toHaveBeenCalled(),
     );

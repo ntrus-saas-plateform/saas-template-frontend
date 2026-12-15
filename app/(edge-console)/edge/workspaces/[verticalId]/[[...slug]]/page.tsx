@@ -55,7 +55,7 @@ export default function EdgeWorkspacePrefixedDeepLinkPage() {
       .catch((err: unknown) => {
         startedRef.current = false;
         setError(
-          err instanceof Error ? err.message : "Could not activate workspace",
+          err instanceof Error ? err.message : "Impossible d’activer l’espace",
         );
       });
   }, [
@@ -71,8 +71,8 @@ export default function EdgeWorkspacePrefixedDeepLinkPage() {
   if (!verticalId) {
     return (
       <EdgeEmptyState
-        title="Missing workspace id"
-        description="Prefixed deep links require /edge/workspaces/{verticalId}/…"
+        title="ID de l’espace manquant"
+        description="Les liens profonds préfixés exigent /edge/workspaces/{verticalId}/…"
       />
     );
   }
@@ -80,9 +80,9 @@ export default function EdgeWorkspacePrefixedDeepLinkPage() {
   if (!isLoading && !known) {
     return (
       <EdgeEmptyState
-        title="Workspace not available"
-        description="This vertical is not in your membership list, or it is not operational."
-        actionLabel="Open portfolio"
+        title="Espace indisponible"
+        description="Cette verticale ne figure pas dans vos appartenances, ou elle n’est pas opérationnelle."
+        actionLabel="Ouvrir le portefeuille"
         onAction={() => router.push("/edge")}
       />
     );
@@ -92,7 +92,7 @@ export default function EdgeWorkspacePrefixedDeepLinkPage() {
     return (
       <div className="space-y-[var(--space-4)]">
         <EdgeErrorState
-          title="Could not open workspace link"
+          title="Impossible d’ouvrir le lien de l’espace"
           description={error}
           onRetry={() => {
             setError(null);
@@ -100,7 +100,7 @@ export default function EdgeWorkspacePrefixedDeepLinkPage() {
           }}
         />
         <Button type="button" variant="outline" onClick={() => router.push("/edge")}>
-          Back to portfolio
+          Retour au portefeuille
         </Button>
       </div>
     );
@@ -110,8 +110,8 @@ export default function EdgeWorkspacePrefixedDeepLinkPage() {
     <EdgeLoadingState
       label={
         isContextSwitching || activeVerticalId !== verticalId
-          ? "Activating workspace…"
-          : "Opening…"
+          ? "Activation de l’espace…"
+          : "Ouverture…"
       }
     />
   );

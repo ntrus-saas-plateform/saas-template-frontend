@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EdgeCertificationModule } from "@/components/edge/certification/edge-certification-module";
 
 export const metadata: Metadata = {
-  title: "Production Certification | Edge Console",
+  title: "Certification de production | Console Edge",
 };
 
 /**
@@ -14,12 +14,10 @@ export default function EdgeCertificationPage() {
     <div className="space-y-6 p-6" data-testid="edge-certification-page">
       <header className="space-y-1">
         <h1 className="type-xl font-semibold tracking-tight">
-          Production Certification
+          Certification de production
         </h1>
         <p className="type-sm text-[var(--text-muted)]">
-          Evidence pack assemble / certify / revoke via P7.4. Cannot CERTIFY if
-          required evidence is MISSING or FAILED. Revoke clears CERTIFIED.
-          p714_agents optional for Shared SaaS. Migration 111.
+          Assemblage, certification et révocation du dossier de preuves via P7.4. Impossible de CERTIFIER si une preuve requise est MISSING ou FAILED. La révocation retire CERTIFIED. p714_agents facultatif pour le SaaS mutualisé. Migration 111.
         </p>
       </header>
       <EdgeCertificationModule />

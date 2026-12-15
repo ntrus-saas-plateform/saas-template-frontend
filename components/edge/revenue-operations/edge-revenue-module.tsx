@@ -22,6 +22,7 @@ import {
   type StudioSectionGroup,
 } from "@/components/edge/studio";
 import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
+import { BusinessTargetsPanel } from "@/components/edge/revenue-operations/business-targets-panel";
 import { edgeApi } from "@/lib/api/edge";
 import { hasAnyEdgePermission, hasEdgePermission } from "@/lib/edge/permissions";
 import { useEdgePlatform } from "@/providers/edge-platform-provider";
@@ -42,35 +43,37 @@ type TabId =
   | "retention"
   | "renewals"
   | "forecasts"
+  | "targets"
   | "assurance"
   | "commissions"
   | "alerts"
   | "reports";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "overview", label: "Overview", permission: "platform:revenue:read" },
-  { id: "metrics", label: "Metrics", permission: "platform:revenue:read" },
+  { id: "overview", label: "Vue d’ensemble", permission: "platform:revenue:read" },
+  { id: "metrics", label: "Métriques", permission: "platform:revenue:read" },
   { id: "mrr", label: "MRR", permission: "platform:revenue:read" },
-  { id: "cash", label: "Cash", permission: "platform:revenue:read" },
-  { id: "retention", label: "Retention", permission: "platform:revenue:read" },
-  { id: "renewals", label: "Renewals", permission: "platform:revenue:read" },
-  { id: "forecasts", label: "Forecasts", permission: "platform:revenue:forecast" },
+  { id: "cash", label: "Trésorerie", permission: "platform:revenue:read" },
+  { id: "retention", label: "Rétention", permission: "platform:revenue:read" },
+  { id: "renewals", label: "Renouvellements", permission: "platform:revenue:read" },
+  { id: "forecasts", label: "Prévisions", permission: "platform:revenue:forecast" },
+  { id: "targets", label: "Objectifs", permission: "platform:business:read" },
   { id: "assurance", label: "Assurance", permission: "platform:revenue:reconcile" },
   { id: "commissions", label: "Commissions", permission: "platform:commission:read" },
-  { id: "alerts", label: "Alerts", permission: "platform:business:read" },
-  { id: "reports", label: "Reports", permission: "platform:business:governance:manage" },
+  { id: "alerts", label: "Alertes", permission: "platform:business:read" },
+  { id: "reports", label: "Rapports", permission: "platform:business:governance:manage" },
 ];
 
 const REV_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const REV_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["overview", "metrics"] },
+  { title: "Vue d’ensemble", itemIds: ["overview", "metrics"] },
   {
-    title: "Revenue",
-    itemIds: ["mrr", "cash", "retention", "renewals", "forecasts"],
+    title: "Revenus",
+    itemIds: ["mrr", "cash", "retention", "renewals", "forecasts", "targets"],
   },
   { title: "Assurance", itemIds: ["assurance", "commissions"] },
-  { title: "Ops", itemIds: ["alerts", "reports"] },
+  { title: "Opérations", itemIds: ["alerts", "reports"] },
 ];
 
 const READ_ANY = [
@@ -208,7 +211,7 @@ function QueryShell({
 }) {
   if (loading) return <EdgeLoadingState />;
   if (error) {
-    return <EdgeErrorState title="Unavailable" description={errMsg(error)} />;
+    return <EdgeErrorState title="Indisponible" description={errMsg(error)} />;
   }
   if (empty) {
     return <EdgeEmptyState title={emptyTitle} description={emptyDescription} />;
@@ -237,7 +240,7 @@ function MetricRow({ m }: { m: RevenueOverviewMetric }) {
 
 export function EdgeRevenueModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading revenue studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace revenus…" />}>
       <EdgeRevenueStudio />
     </Suspense>
   );
@@ -322,8 +325,8 @@ function EdgeRevenueStudio() {
             snapshots: [],
             note:
               err instanceof Error
-                ? `Retention endpoint unavailable (${err.message}); showing overview GRR/NRR only — GRR excludes expansion.`
-                : "Showing overview GRR/NRR only — GRR excludes expansion.",
+                ? `Endpoint de rétention indisponible (${err.message}) ; affichage du GRR/NRR de la vue d’ensemble uniquement — le GRR exclut l’expansion.`
+                : "Affichage du GRR/NRR de la vue d’ensemble uniquement — le GRR exclut l’expansion.",
           },
         };
       }
@@ -474,8 +477,8 @@ function EdgeRevenueStudio() {
       const f = unwrapData<{ id: string; code: string; status: string }>(res);
       setForecastMsg(
         f
-          ? `Forecast ${f.code} created (${f.status}) — full models deferred.`
-          : "Forecast created.",
+          ? `Prévision ${f.code} créé (${f.status}) — modèles complets reportés.`
+          : "Prévision créée.",
       );
       void qc.invalidateQueries({ queryKey: ["edge", "revenue", "forecasts"] });
     },
@@ -498,8 +501,8 @@ function EdgeRevenueStudio() {
       const c = unwrapData<{ caseNumber: string; status: string }>(res);
       setLeakMsg(
         c
-          ? `Case ${c.caseNumber} opened (${c.status}). No duplicate ledger — refs only.`
-          : "Leakage case created.",
+          ? `Dossier ${c.caseNumber} ouvert (${c.status}). Pas de registre en double — références uniquement.`
+          : "Dossier de fuite de revenu créé.",
       );
       setLeakTitle("");
     },
@@ -564,7 +567,7 @@ function EdgeRevenueStudio() {
         newCustomers: ueCustomers ? Number(ueCustomers) : null,
       }),
     onSuccess: () => {
-      setUeMsg("Unit-economics snapshot recorded (costs absent → UNAVAILABLE).");
+      setUeMsg("Instantané d’économie unitaire enregistré (coûts absents → UNAVAILABLE).");
     },
     onError: (e) => setUeMsg(errMsg(e)),
   });
@@ -579,7 +582,7 @@ function EdgeRevenueStudio() {
         revenueDataQuality: "MEASURED",
       }),
     onSuccess: () => {
-      setPpMsg("Vertical profitability snapshot recorded.");
+      setPpMsg("Instantané de rentabilité de la verticale enregistré.");
     },
     onError: (e) => setPpMsg(errMsg(e)),
   });
@@ -591,7 +594,7 @@ function EdgeRevenueStudio() {
         title: decisionTitle.trim(),
       }),
     onSuccess: () => {
-      setDecisionMsg("Business decision recorded.");
+      setDecisionMsg("Décision métier enregistrée.");
       setDecisionCode("");
       setDecisionTitle("");
     },
@@ -610,8 +613,8 @@ function EdgeRevenueStudio() {
       const p = unwrapData<{ code: string; status: string }>(res);
       setPlanMsg(
         p
-          ? `Plan ${p.code} (${p.status}) — partner payouts deferred.`
-          : "Commission plan created.",
+          ? `Plan ${p.code} (${p.status}) — versements aux partenaires reportés.`
+          : "Plan de commissions créé.",
       );
       void qc.invalidateQueries({ queryKey: ["edge", "revenue", "commission"] });
     },
@@ -632,8 +635,8 @@ function EdgeRevenueStudio() {
       setCalculation(c);
       setCalcMsg(
         c
-          ? `Snapshot ${c.id.slice(0, 8)} — ${c.status} (${c.dataQuality}).`
-          : "Calculation recorded.",
+          ? `Instantané ${c.id.slice(0, 8)} — ${c.status} (${c.dataQuality}).`
+          : "Calcul enregistré.",
       );
       setApproveMsg(null);
     },
@@ -642,7 +645,7 @@ function EdgeRevenueStudio() {
 
   const approveMutation = useMutation({
     mutationFn: () => {
-      if (!calculation) throw new Error("No calculation selected.");
+      if (!calculation) throw new Error("Aucun calcul sélectionné.");
       return edgeApi.approveCommissionCalculation(calculation.id, {
         expectedVersion: calculation.version,
       });
@@ -650,7 +653,7 @@ function EdgeRevenueStudio() {
     onSuccess: (res) => {
       const c = unwrapData<CommissionCalculation>(res);
       if (c) setCalculation(c);
-      setApproveMsg(c ? `Calculation ${c.status.toLowerCase()}.` : "Approved.");
+      setApproveMsg(c ? `Calcul ${c.status.toLowerCase()}.` : "Approuvé.");
       void qc.invalidateQueries({ queryKey: ["edge", "revenue", "commission"] });
     },
     onError: (e) => setApproveMsg(errMsg(e)),
@@ -671,7 +674,7 @@ function EdgeRevenueStudio() {
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires platform:revenue:read (or a scoped revenue/business permission for other tabs)." />
+      <EdgeForbiddenState description="Nécessite platform:revenue:read (ou une permission revenus/métier limitée pour les autres onglets)." />
     );
   }
 
@@ -688,9 +691,9 @@ function EdgeRevenueStudio() {
 
   return (
     <EdgeStudioShell
-      title="Revenue studio"
-      domainLabel="Revenue"
-      description="Analytics & workflows only — no invoice/payment/subscription writes. Contracted ≠ invoiced ≠ collected. GRR excludes expansion."
+      title="Espace revenus"
+      domainLabel="Revenus"
+      description="Analyse et prévisions des revenus. Les montants contractés, facturés et encaissés sont présentés séparément."
       groups={studioGroups}
       section={activeTab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -698,21 +701,21 @@ function EdgeRevenueStudio() {
     >
       {activeTab === "overview" ? (
         <section className="space-y-3" data-testid="rev-overview">
-          <h2 className="type-md font-semibold">Revenue overview</h2>
+          <h2 className="type-md font-semibold">Vue d’ensemble des revenus</h2>
           <QueryShell
             loading={overviewQuery.isLoading}
             error={overviewQuery.error}
             empty={!overview || overviewUnavailable}
-            emptyTitle="No measured revenue snapshots"
+            emptyTitle="Aucun instantané de revenu mesuré"
             emptyDescription={
               overview?.note ??
-              "Overview is UNAVAILABLE — stored snapshots only; amounts are never invented."
+              "Aucun instantané de revenu enregistré pour l’instant : la vue d’ensemble est indisponible."
             }
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="info">{overview?.availability ?? "—"}</Badge>
               <span className="type-xs text-[var(--text-muted)]">
-                as of {formatWhen(overview?.asOf)}
+                au {formatWhen(overview?.asOf)}
               </span>
               {overview?.note ? (
                 <span className="type-xs text-[var(--text-muted)]">{overview.note}</span>
@@ -720,11 +723,11 @@ function EdgeRevenueStudio() {
             </div>
             <DenseTable
               headers={[
-                "Metric",
-                "Value",
-                "Data quality",
-                "As of",
-                "Def. ver.",
+                "Métrique",
+                "Valeur",
+                "Qualité des données",
+                "Au",
+                "Vers. déf.",
                 "Note",
               ]}
               testId="rev-overview-table"
@@ -739,16 +742,16 @@ function EdgeRevenueStudio() {
 
       {activeTab === "metrics" ? (
         <section className="space-y-3" data-testid="rev-metrics">
-          <h2 className="type-md font-semibold">Metric definitions</h2>
+          <h2 className="type-md font-semibold">Définitions de métriques</h2>
           <QueryShell
             loading={metricsQuery.isLoading}
             error={metricsQuery.error}
             empty={metricDefs.items.length === 0}
-            emptyTitle="No metric definitions"
-            emptyDescription="Register and publish definitions before recording snapshots."
+            emptyTitle="Aucune définition de métrique"
+            emptyDescription="Enregistrez et publiez des définitions avant d’enregistrer des instantanés."
           >
             <DenseTable
-              headers={["Code", "Name", "Status", "Version", "Actions"]}
+              headers={["Code", "Nom", "Statut", "Version", "Actions"]}
               testId="rev-metrics-table"
             >
               {metricDefs.items.map((d) => (
@@ -777,7 +780,7 @@ function EdgeRevenueStudio() {
                         onClick={() => publishMutation.mutate(d.id)}
                         data-testid={`publish-metric-${d.code}`}
                       >
-                        Publish
+                        Publier
                       </Button>
                     ) : (
                       <span className="text-[var(--text-muted)]">—</span>
@@ -789,8 +792,8 @@ function EdgeRevenueStudio() {
           </QueryShell>
           {overview && !overviewUnavailable ? (
             <div className="space-y-2">
-              <h3 className="type-sm font-semibold">Latest snapshot cells</h3>
-              <DenseTable headers={["Code", "Value", "Quality"]}>
+              <h3 className="type-sm font-semibold">Cellules du dernier instantané</h3>
+              <DenseTable headers={["Code", "Valeur", "Qualité"]}>
                 {overview.metrics.map((m) => (
                   <tr key={`snap-${m.metricCode}`}>
                     <td className="px-3 py-2">{m.metricCode}</td>
@@ -807,41 +810,41 @@ function EdgeRevenueStudio() {
           ) : null}
           {hasEdgePermission(permissions, "platform:business:metrics:manage") ? (
             <div className="space-y-3 border-t border-[var(--border)] pt-[var(--space-4)]">
-              <h3 className="type-sm font-semibold">Unit economics & profitability</h3>
+              <h3 className="type-sm font-semibold">Économie unitaire et rentabilité</h3>
               <p className="type-xs text-[var(--text-muted)]">
-                CAC/LTV and margin stay UNAVAILABLE when costs are not supplied.
+                Le CAC/LTV et la marge restent UNAVAILABLE lorsque les coûts ne sont pas fournis.
               </p>
               <div className="flex flex-wrap gap-2">
                 <input
                   className={fieldControlClass}
                   type="date"
-                  aria-label="UE period start"
+                  aria-label="Début de période EU"
                   value={uePeriodStart}
                   onChange={(e) => setUePeriodStart(e.target.value)}
                 />
                 <input
                   className={fieldControlClass}
                   type="date"
-                  aria-label="UE period end"
+                  aria-label="Fin de période EU"
                   value={uePeriodEnd}
                   onChange={(e) => setUePeriodEnd(e.target.value)}
                 />
                 <input
                   className={fieldControlClass}
                   maxLength={3}
-                  aria-label="UE currency"
+                  aria-label="Devise EU"
                   value={ueCurrency}
                   onChange={(e) => setUeCurrency(e.target.value)}
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="Acquisition spend"
+                  placeholder="Dépenses d’acquisition"
                   value={ueSpend}
                   onChange={(e) => setUeSpend(e.target.value)}
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="New customers"
+                  placeholder="Nouveaux clients"
                   value={ueCustomers}
                   onChange={(e) => setUeCustomers(e.target.value)}
                 />
@@ -853,7 +856,7 @@ function EdgeRevenueStudio() {
                   }
                   onClick={() => recordUeMutation.mutate()}
                 >
-                  Record unit economics
+                  Enregistrer l’économie unitaire
                 </Button>
               </div>
               {ueMsg ? (
@@ -863,20 +866,20 @@ function EdgeRevenueStudio() {
                 <input
                   className={fieldControlClass}
                   type="date"
-                  aria-label="PP period start"
+                  aria-label="Début de période PP"
                   value={ppPeriodStart}
                   onChange={(e) => setPpPeriodStart(e.target.value)}
                 />
                 <input
                   className={fieldControlClass}
                   type="date"
-                  aria-label="PP period end"
+                  aria-label="Fin de période PP"
                   value={ppPeriodEnd}
                   onChange={(e) => setPpPeriodEnd(e.target.value)}
                 />
                 <input
                   className={fieldControlClass}
-                  placeholder="Revenue amount"
+                  placeholder="Montant du revenu"
                   value={ppRevenue}
                   onChange={(e) => setPpRevenue(e.target.value)}
                 />
@@ -895,7 +898,7 @@ function EdgeRevenueStudio() {
                   }
                   onClick={() => recordPpMutation.mutate()}
                 >
-                  Record product profitability
+                  Enregistrer la rentabilité produit
                 </Button>
               </div>
               {ppMsg ? (
@@ -908,29 +911,28 @@ function EdgeRevenueStudio() {
 
       {activeTab === "mrr" ? (
         <section className="space-y-3" data-testid="rev-mrr">
-          <h2 className="type-md font-semibold">MRR movement compute</h2>
+          <h2 className="type-md font-semibold">Calcul des mouvements de MRR</h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            Empty projection lines yield UNAVAILABLE buckets — never fabricated
-            collected cash. Annual amounts normalize by /12.
+            Des lignes de projection vides donnent des tranches UNAVAILABLE — jamais d’encaissement inventé. Les montants annuels sont ramenés au mois (/12).
           </p>
           <div className="flex flex-wrap gap-2">
             <input
               className={fieldControlClass}
               type="datetime-local"
-              aria-label="Period start"
+              aria-label="Début de période"
               value={mrrPeriodStart}
               onChange={(e) => setMrrPeriodStart(e.target.value)}
             />
             <input
               className={fieldControlClass}
               type="datetime-local"
-              aria-label="Period end"
+              aria-label="Fin de période"
               value={mrrPeriodEnd}
               onChange={(e) => setMrrPeriodEnd(e.target.value)}
             />
             <input
               className={fieldControlClass}
-              aria-label="Currency"
+              aria-label="Devise"
               value={mrrCurrency}
               onChange={(e) => setMrrCurrency(e.target.value)}
               maxLength={3}
@@ -942,11 +944,11 @@ function EdgeRevenueStudio() {
               onClick={() => computeMrrMutation.mutate()}
               data-testid="compute-mrr"
             >
-              Compute
+              Calculer
             </Button>
           </div>
           {mrrError ? (
-            <EdgeErrorState title="Compute failed" description={mrrError} />
+            <EdgeErrorState title="Le calcul a échoué" description={mrrError} />
           ) : null}
           {mrrResult ? (
             <pre
@@ -957,8 +959,8 @@ function EdgeRevenueStudio() {
             </pre>
           ) : (
             <EdgeEmptyState
-              title="No MRR result yet"
-              description="Provide a period and compute. Without source lines, buckets stay UNAVAILABLE."
+              title="Aucun résultat de MRR pour l’instant"
+              description="Indiquez une période et lancez le calcul. Sans lignes sources, les tranches restent UNAVAILABLE."
             />
           )}
         </section>
@@ -967,31 +969,29 @@ function EdgeRevenueStudio() {
       {activeTab === "cash" ? (
         <section className="space-y-3" data-testid="rev-cash">
           <h2 className="type-md font-semibold">
-            Invoiced / collected / receivables
+            Facturé / encaissé / créances
           </h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            Contracted ≠ invoiced ≠ collected. Engine reads P6 invoice and
-            payment refs only — unpaid never becomes collected. Manual cash
-            snapshots require source=engine.
+            Contracté ≠ facturé ≠ encaissé. Le moteur lit uniquement les références de factures et paiements P6 — un impayé ne devient jamais encaissé. Les instantanés de trésorerie manuels exigent source=engine.
           </p>
           <div className="flex flex-wrap gap-2">
             <input
               className={fieldControlClass}
               type="datetime-local"
-              aria-label="Cash period start"
+              aria-label="Début de la période de trésorerie"
               value={cashPeriodStart}
               onChange={(e) => setCashPeriodStart(e.target.value)}
             />
             <input
               className={fieldControlClass}
               type="datetime-local"
-              aria-label="Cash period end"
+              aria-label="Fin de la période de trésorerie"
               value={cashPeriodEnd}
               onChange={(e) => setCashPeriodEnd(e.target.value)}
             />
             <input
               className={fieldControlClass}
-              aria-label="Cash currency"
+              aria-label="Devise de trésorerie"
               value={cashCurrency}
               onChange={(e) => setCashCurrency(e.target.value)}
               maxLength={3}
@@ -1005,11 +1005,11 @@ function EdgeRevenueStudio() {
               onClick={() => computeCashMutation.mutate()}
               data-testid="compute-cash"
             >
-              Compute cash
+              Calculer la trésorerie
             </Button>
           </div>
           {cashError ? (
-            <EdgeErrorState title="Cash compute failed" description={cashError} />
+            <EdgeErrorState title="Le calcul de trésorerie a échoué" description={cashError} />
           ) : null}
           {cashResult ? (
             <pre
@@ -1020,8 +1020,8 @@ function EdgeRevenueStudio() {
             </pre>
           ) : (
             <EdgeEmptyState
-              title="No cash result yet"
-              description="Provide a period. Empty P6 feeds stay UNAVAILABLE — never silent zero."
+              title="Aucun résultat de trésorerie pour l’instant"
+              description="Choisissez une période. Sans données de facturation, les chiffres sont affichés comme indisponibles plutôt que zéro."
             />
           )}
         </section>
@@ -1029,15 +1029,14 @@ function EdgeRevenueStudio() {
 
       {activeTab === "retention" ? (
         <section className="space-y-3" data-testid="rev-retention">
-          <h2 className="type-md font-semibold">Retention (GRR / NRR)</h2>
+          <h2 className="type-md font-semibold">Rétention (GRR / NRR)</h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            GRR excludes expansion and reactivation. Missing snapshots →
-            UNAVAILABLE — never invent 100%.
+            Le GRR exclut l’expansion et la réactivation. Instantanés manquants → UNAVAILABLE — jamais 100 % inventé.
           </p>
           <div className="space-y-2 border-b border-[var(--border)] pb-[var(--space-4)]">
-            <h3 className="type-sm font-semibold">Churn compute</h3>
+            <h3 className="type-sm font-semibold">Calcul de l’attrition</h3>
             <p className="type-xs text-[var(--text-muted)]">
-              Denominators must be supplied — never invented.
+              Les dénominateurs doivent être fournis — jamais inventés.
             </p>
             <div className="flex flex-wrap gap-2">
               <input
@@ -1058,7 +1057,7 @@ function EdgeRevenueStudio() {
                 }
                 onClick={() => computeChurnMutation.mutate()}
               >
-                Compute churn
+                Calculer l’attrition
               </Button>
             </div>
             {churnResult ? (
@@ -1075,10 +1074,10 @@ function EdgeRevenueStudio() {
               unwrapData<{ availability: string }>(retentionQuery.data)
                 ?.availability === "UNAVAILABLE"
             }
-            emptyTitle="Retention unavailable"
+            emptyTitle="Rétention indisponible"
             emptyDescription={
               unwrapData<{ note?: string }>(retentionQuery.data)?.note ??
-              "No GRR/NRR retention snapshots stored — values not invented."
+              "Aucun instantané de rétention enregistré pour l’instant."
             }
           >
             {(() => {
@@ -1095,7 +1094,7 @@ function EdgeRevenueStudio() {
                   <div className="flex flex-wrap gap-2">
                     <Badge tone="info">{r.availability}</Badge>
                     <span className="type-xs text-[var(--text-muted)]">
-                      as of {formatWhen(r.asOf)}
+                      au {formatWhen(r.asOf)}
                     </span>
                     {r.note ? (
                       <span className="type-xs text-[var(--text-muted)]">
@@ -1103,7 +1102,7 @@ function EdgeRevenueStudio() {
                       </span>
                     ) : null}
                   </div>
-                  <DenseTable headers={["Metric", "Value", "Quality", "Note"]}>
+                  <DenseTable headers={["Métrique", "Valeur", "Qualité", "Note"]}>
                     {[r.grr, r.nrr].filter(Boolean).map((m) => (
                       <MetricRow key={m!.metricCode} m={m!} />
                     ))}
@@ -1117,45 +1116,45 @@ function EdgeRevenueStudio() {
 
       {activeTab === "forecasts" ? (
         <section className="space-y-3" data-testid="rev-forecasts">
-          <h2 className="type-md font-semibold">Forecasts</h2>
+          <h2 className="type-md font-semibold">Prévisions</h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            Draft forecasts only — full scenario models &amp; SoD approve deferred.
+            Prévisions brouillon uniquement — les modèles de scénarios complets et l’approbation avec séparation des tâches sont reportés.
           </p>
           {!canForecast ? (
-            <EdgeForbiddenState description="Requires platform:revenue:forecast." />
+            <EdgeForbiddenState description="Nécessite platform:revenue:forecast." />
           ) : (
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass}
                 placeholder="Code"
-                aria-label="Forecast code"
+                aria-label="Code de la prévision"
                 value={forecastCode}
                 onChange={(e) => setForecastCode(e.target.value)}
               />
               <input
                 className={fieldControlClass}
-                placeholder="Name"
-                aria-label="Forecast name"
+                placeholder="Nom"
+                aria-label="Nom de la prévision"
                 value={forecastName}
                 onChange={(e) => setForecastName(e.target.value)}
               />
               <input
                 className={fieldControlClass}
                 type="datetime-local"
-                aria-label="Horizon start"
+                aria-label="Début de l’horizon"
                 value={forecastStart}
                 onChange={(e) => setForecastStart(e.target.value)}
               />
               <input
                 className={fieldControlClass}
                 type="datetime-local"
-                aria-label="Horizon end"
+                aria-label="Fin de l’horizon"
                 value={forecastEnd}
                 onChange={(e) => setForecastEnd(e.target.value)}
               />
               <input
                 className={fieldControlClass}
-                aria-label="Currency"
+                aria-label="Devise"
                 value={forecastCurrency}
                 onChange={(e) => setForecastCurrency(e.target.value)}
                 maxLength={3}
@@ -1171,7 +1170,7 @@ function EdgeRevenueStudio() {
                 onClick={() => createForecastMutation.mutate()}
                 data-testid="create-forecast"
               >
-                Create draft
+                Créer un brouillon
               </Button>
             </div>
           )}
@@ -1179,11 +1178,11 @@ function EdgeRevenueStudio() {
             <p className="type-sm text-[var(--text-secondary)]">{forecastMsg}</p>
           ) : null}
           {forecastsQuery.isLoading ? (
-            <EdgeLoadingState label="Loading forecasts..." />
+            <EdgeLoadingState label="Chargement des prévisions…" />
           ) : forecastItems.length === 0 ? (
             <EdgeEmptyState
-              title="No forecasts yet"
-              description="Create a DRAFT forecast below. Publish/approve and rich models are deferred."
+              title="Aucune prévision pour l’instant"
+              description="Créez une prévision DRAFT ci-dessous. La publication/approbation et les modèles avancés sont reportés."
             />
           ) : (
             <ul className="space-y-2" data-testid="forecasts-list">
@@ -1208,9 +1207,9 @@ function EdgeRevenueStudio() {
 
       {activeTab === "renewals" ? (
         <section className="space-y-3" data-testid="rev-renewals">
-          <h2 className="type-md font-semibold">Renewal intelligence</h2>
+          <h2 className="type-md font-semibold">Analyse des renouvellements</h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            Read-only P5 signals — P11 does not mutate renewal contracts.
+            Signaux P5 en lecture seule — P11 ne modifie pas les contrats de renouvellement.
           </p>
           <QueryShell
             loading={renewalsQuery.isLoading}
@@ -1220,11 +1219,11 @@ function EdgeRevenueStudio() {
               !unwrapData<{ items?: unknown[]; note?: string }>(renewalsQuery.data)
                 ?.items?.length
             }
-            emptyTitle="No upcoming renewals scored"
-            emptyDescription="PARTIAL when P5 fields are missing — scores are never invented."
+            emptyTitle="Aucun renouvellement à venir évalué"
+            emptyDescription="Marqué partiel lorsque des détails d’abonnement manquent."
           >
             <DenseTable
-              headers={["Subscription", "Days", "Score", "Severity", "Reasons"]}
+              headers={["Abonnement", "Jours", "Score", "Gravité", "Motifs"]}
               testId="rev-renewals-table"
             >
               {(
@@ -1266,26 +1265,25 @@ function EdgeRevenueStudio() {
 
       {activeTab === "assurance" ? (
         <section className="space-y-3" data-testid="rev-assurance">
-          <h2 className="type-md font-semibold">Revenue assurance</h2>
+          <h2 className="type-md font-semibold">Assurance du revenu</h2>
           <p className="type-sm text-[var(--text-secondary)]">
-            Leakage cases store soft refs to P5/P6 only — P11 is not a second
-            ledger. Evidence-driven detectors never invent missing fields.
+            Les dossiers de fuite stockent uniquement des références souples vers P5/P6 — P11 n’est pas un second registre. Les détecteurs fondés sur les preuves n’inventent jamais de champ manquant.
           </p>
           {!canReconcile ? (
-            <EdgeForbiddenState description="Requires platform:revenue:reconcile." />
+            <EdgeForbiddenState description="Nécessite platform:revenue:reconcile." />
           ) : (
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass}
-                placeholder="Case title"
-                aria-label="Leakage title"
+                placeholder="Titre du dossier"
+                aria-label="Titre de la fuite"
                 value={leakTitle}
                 onChange={(e) => setLeakTitle(e.target.value)}
               />
               <input
                 className={fieldControlClass}
-                placeholder="Detection source"
-                aria-label="Detection source"
+                placeholder="Source de détection"
+                aria-label="Source de détection"
                 value={leakSource}
                 onChange={(e) => setLeakSource(e.target.value)}
               />
@@ -1294,7 +1292,7 @@ function EdgeRevenueStudio() {
                 onClick={() => createLeakMutation.mutate()}
                 data-testid="create-leakage"
               >
-                Open case
+                Ouvrir le dossier
               </Button>
               <Button
                 variant="secondary"
@@ -1302,12 +1300,12 @@ function EdgeRevenueStudio() {
                 onClick={() => {
                   void edgeApi
                     .runRevenueAssuranceScan()
-                    .then(() => setLeakMsg("Assurance scan requested."))
+                    .then(() => setLeakMsg("Analyse d’assurance demandée."))
                     .catch((e) => setLeakMsg(errMsg(e)));
                 }}
                 data-testid="run-assurance-scan"
               >
-                Run scan
+                Lancer l’analyse
               </Button>
             </div>
           )}
@@ -1315,8 +1313,8 @@ function EdgeRevenueStudio() {
             <p className="type-sm text-[var(--text-secondary)]">{leakMsg}</p>
           ) : (
             <EdgeEmptyState
-              title="No leakage list endpoint yet"
-              description="Open a DETECTED case manually. Case inventory UI deferred — no fabricated leakage totals."
+              title="Pas encore d’endpoint de liste des fuites"
+              description="Ouvrez manuellement un dossier DETECTED. L’inventaire des dossiers est reporté — aucun total de fuite inventé."
             />
           )}
         </section>
@@ -1345,7 +1343,7 @@ function EdgeRevenueStudio() {
                     </Badge>
                     <span className="type-sm text-[var(--text-secondary)]">
                       {placeholder?.note ??
-                        "List deferred; create + calculate available. No fabricated totals."}
+                        "Liste reportée ; création et calcul disponibles. Aucun total inventé."}
                     </span>
                   </div>
                 </div>
@@ -1356,22 +1354,22 @@ function EdgeRevenueStudio() {
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass}
-                placeholder="Plan code"
-                aria-label="Plan code"
+                placeholder="Code du plan"
+                aria-label="Code du plan"
                 value={planCode}
                 onChange={(e) => setPlanCode(e.target.value)}
               />
               <input
                 className={fieldControlClass}
-                placeholder="Plan name"
-                aria-label="Plan name"
+                placeholder="Nom du plan"
+                aria-label="Nom du plan"
                 value={planName}
                 onChange={(e) => setPlanName(e.target.value)}
               />
               <input
                 className={fieldControlClass}
                 type="datetime-local"
-                aria-label="Effective from"
+                aria-label="En vigueur le"
                 value={planFrom}
                 onChange={(e) => setPlanFrom(e.target.value)}
               />
@@ -1385,13 +1383,13 @@ function EdgeRevenueStudio() {
                 onClick={() => createPlanMutation.mutate()}
                 data-testid="create-commission-plan"
               >
-                Create plan
+                Créer un plan
               </Button>
             </div>
           ) : null}
           {canCommissionCalc ? (
             <div className="space-y-[var(--space-2)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-3)]">
-              <p className="type-sm font-semibold">Calculate snapshot</p>
+              <p className="type-sm font-semibold">Calculer l’instantané</p>
               <Button
                 size="sm"
                 onClick={() => {
@@ -1402,7 +1400,7 @@ function EdgeRevenueStudio() {
                 }}
                 data-testid="commission-calc-open"
               >
-                Calculate snapshot
+                Calculer l’instantané
               </Button>
             </div>
           ) : null}
@@ -1414,16 +1412,16 @@ function EdgeRevenueStudio() {
 
       {activeTab === "alerts" ? (
         <section className="space-y-3" data-testid="rev-alerts">
-          <h2 className="type-md font-semibold">Business alerts</h2>
+          <h2 className="type-md font-semibold">Alertes métier</h2>
           <QueryShell
             loading={alertsQuery.isLoading}
             error={alertsQuery.error}
             empty={unwrapPage(alertsQuery.data).items.length === 0}
-            emptyTitle="No open alerts"
-            emptyDescription="Threshold policies evaluate stored snapshots only — no invented breaches."
+            emptyTitle="Aucune alerte ouverte"
+            emptyDescription="Les politiques de seuil évaluent uniquement les instantanés enregistrés — aucun dépassement inventé."
           >
             <DenseTable
-              headers={["Code", "Title", "Severity", "Status", "Metric"]}
+              headers={["Code", "Titre", "Gravité", "Statut", "Métrique"]}
               testId="rev-alerts-table"
             >
               {unwrapPage<{
@@ -1451,9 +1449,13 @@ function EdgeRevenueStudio() {
         </section>
       ) : null}
 
+      {activeTab === "targets" ? (
+        <BusinessTargetsPanel verticalId={activeVerticalId} />
+      ) : null}
+
       {activeTab === "reports" ? (
         <section className="space-y-3" data-testid="rev-reports">
-          <h2 className="type-md font-semibold">Business reports &amp; audit</h2>
+          <h2 className="type-md font-semibold">Rapports métier et audit</h2>
           {hasEdgePermission(permissions, "platform:business:manage") ? (
             <div className="flex flex-wrap gap-2 rounded border border-[var(--border)] p-3">
               <Button
@@ -1464,7 +1466,7 @@ function EdgeRevenueStudio() {
                 }}
                 data-testid="record-decision-open"
               >
-                Record decision
+                Enregistrer la décision
               </Button>
             </div>
           ) : null}
@@ -1472,11 +1474,11 @@ function EdgeRevenueStudio() {
             loading={reportsQuery.isLoading}
             error={reportsQuery.error}
             empty={unwrapPage(reportsQuery.data).items.length === 0}
-            emptyTitle="No generated reports"
-            emptyDescription="Report generation freezes metric definition versions — no live fabricated totals."
+            emptyTitle="Aucun rapport généré"
+            emptyDescription="La génération d’un rapport fige les versions des définitions de métriques — aucun total inventé en direct."
           >
             <DenseTable
-              headers={["Code", "Title", "Type", "As of", "Status"]}
+              headers={["Code", "Titre", "Type", "Au", "Statut"]}
               testId="rev-reports-table"
             >
               {unwrapPage<{
@@ -1501,11 +1503,11 @@ function EdgeRevenueStudio() {
             loading={auditQuery.isLoading}
             error={auditQuery.error}
             empty={unwrapPage(auditQuery.data).items.length === 0}
-            emptyTitle="No audit events"
-            emptyDescription="P11 business audit trail is empty — nothing fabricated for reporting."
+            emptyTitle="Aucun événement d’audit"
+            emptyDescription="La piste d’audit métier P11 est vide — rien n’est inventé pour les rapports."
           >
             <DenseTable
-              headers={["When", "Type", "Aggregate", "Actor"]}
+              headers={["Quand", "Type", "Agréger", "Acteur"]}
               testId="rev-audit-table"
             >
               {unwrapPage<{
@@ -1535,7 +1537,7 @@ function EdgeRevenueStudio() {
         <EdgeFormModal
           open={calcOpen}
           onOpenChange={setCalcOpen}
-          title="Calculate snapshot"
+          title="Calculer l’instantané"
           onSubmit={() => {
             // Same guard as the original disabled Calculate button.
             if (
@@ -1550,13 +1552,13 @@ function EdgeRevenueStudio() {
             calculateMutation.mutate();
           }}
           submitting={calculateMutation.isPending}
-          submitLabel="Calculate"
+          submitLabel="Calculer"
           size="md"
           testId="commission-calc-panel"
           validateStep={(index) => {
             if (index !== 0) return true;
             if (!calcPlanId.trim() || !calcKey.trim()) {
-              return "Plan id and calculation key are required.";
+              return "L’ID du plan et la clé de calcul sont obligatoires.";
             }
             return true;
           }}
@@ -1568,15 +1570,15 @@ function EdgeRevenueStudio() {
                 <div className="flex flex-wrap gap-2">
                   <input
                     className={fieldControlClass}
-                    placeholder="Plan id (uuid)"
-                    aria-label="Calculation plan id"
+                    placeholder="ID du plan (uuid)"
+                    aria-label="ID du plan de calcul"
                     value={calcPlanId}
                     onChange={(e) => setCalcPlanId(e.target.value)}
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Calculation key"
-                    aria-label="Calculation key"
+                    placeholder="Clé de calcul"
+                    aria-label="Clé de calcul"
                     value={calcKey}
                     onChange={(e) => setCalcKey(e.target.value)}
                   />
@@ -1585,29 +1587,29 @@ function EdgeRevenueStudio() {
             },
             {
               id: "period",
-              label: "Period",
+              label: "Période",
               content: (
                 <div className="space-y-[var(--space-2)]">
                   <div className="flex flex-wrap gap-2">
                     <input
                       className={fieldControlClass}
                       type="date"
-                      aria-label="Calculation period start"
+                      aria-label="Début de la période de calcul"
                       value={calcStart}
                       onChange={(e) => setCalcStart(e.target.value)}
                     />
                     <input
                       className={fieldControlClass}
                       type="date"
-                      aria-label="Calculation period end"
+                      aria-label="Fin de la période de calcul"
                       value={calcEnd}
                       onChange={(e) => setCalcEnd(e.target.value)}
                     />
                     <input
                       className={fieldControlClass}
                       type="number"
-                      placeholder="Basis amount (optional)"
-                      aria-label="Basis amount"
+                      placeholder="Montant de base (facultatif)"
+                      aria-label="Montant de base"
                       value={calcBasis}
                       onChange={(e) => setCalcBasis(e.target.value)}
                     />
@@ -1638,10 +1640,10 @@ function EdgeRevenueStudio() {
                         <span className="type-sm font-mono">
                           {calculation.totalAmount != null
                             ? `${calculation.totalAmount} ${calculation.currency}`
-                            : "Amount unavailable — no basis (never invented)"}
+                            : "Montant indisponible : aucune base de calcul"}
                         </span>
                         <span className="type-xs text-[var(--text-muted)]">
-                          quality {calculation.dataQuality} · v
+                          qualité {calculation.dataQuality} · v
                           {calculation.version}
                         </span>
                       </div>
@@ -1656,8 +1658,8 @@ function EdgeRevenueStudio() {
                           data-testid="approve-commission"
                         >
                           {approveMutation.isPending
-                            ? "Approving..."
-                            : "Approve (SoD)"}
+                            ? "Approbation…"
+                            : "Approuver (séparation des tâches)"}
                         </Button>
                       ) : null}
                       {approveMsg ? (
@@ -1678,23 +1680,23 @@ function EdgeRevenueStudio() {
         <EdgeFormModal
           open={decisionOpen}
           onOpenChange={setDecisionOpen}
-          title="Record decision"
+          title="Enregistrer la décision"
           onSubmit={() => createDecisionMutation.mutate()}
           submitting={createDecisionMutation.isPending}
-          submitLabel="Record decision"
+          submitLabel="Enregistrer la décision"
           size="sm"
           testId="record-decision-form"
         >
           <input
             className={fieldControlClass}
-            placeholder="Decision code"
+            placeholder="Code de la décision"
             value={decisionCode}
             onChange={(e) => setDecisionCode(e.target.value)}
             required
           />
           <input
             className={fieldControlClass}
-            placeholder="Title"
+            placeholder="Titre"
             value={decisionTitle}
             onChange={(e) => setDecisionTitle(e.target.value)}
             required

@@ -10,6 +10,11 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  clearBootstrapCache,
+  readBootstrapCache,
+  writeBootstrapCache,
+} from "@/lib/edge/bootstrap-cache";
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import { resolveConfirmedVerticalId } from "@/lib/edge/resolve-active-vertical";
 import {
@@ -101,9 +106,18 @@ export function EdgePlatformProvider({ children }: { children: ReactNode }) {
     queryKey: ["edge", "bootstrap"],
     enabled: authenticated,
     queryFn: async () => {
-      const { data } = await edgeApi.bootstrap();
-      return data;
+      try {
+        const { data } = await edgeApi.bootstrap();
+        writeBootstrapCache(data);
+        return data;
+      } catch (error) {
+        clearBootstrapCache();
+        throw error;
+      }
     },
+    // Draw the console from this tab's last copy while a fresh one loads (it is always refetched).
+    initialData: () => readBootstrapCache()?.data,
+    initialDataUpdatedAt: () => readBootstrapCache()?.savedAt,
     staleTime: 30_000,
   });
 

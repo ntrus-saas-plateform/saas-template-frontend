@@ -49,13 +49,13 @@ type Panel =
   | "activity";
 
 const PANELS: { id: Panel; label: string }[] = [
-  { id: "overview", label: "Overview" },
+  { id: "overview", label: "Vue d’ensemble" },
   { id: "contacts", label: "Contacts" },
   { id: "commercial", label: "Commercial" },
-  { id: "subscriptions", label: "Subscriptions" },
-  { id: "billing", label: "Billing" },
-  { id: "tenants", label: "Tenants" },
-  { id: "activity", label: "Activity" },
+  { id: "subscriptions", label: "Abonnements" },
+  { id: "billing", label: "Facturation" },
+  { id: "tenants", label: "Locataires" },
+  { id: "activity", label: "Activité" },
 ];
 
 function PanelShell({
@@ -278,7 +278,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
         queryKey: ["edge", "sales", "accounts"],
       });
       toast.push({
-        title: "Account updated",
+        title: "Compte mis à jour",
         tone: "success",
       });
     },
@@ -323,7 +323,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
       void queryClient.invalidateQueries({
         queryKey: ["edge", "sales", "contacts", accountId],
       });
-      toast.push({ title: "Contact created", tone: "success" });
+      toast.push({ title: "Contact créé", tone: "success" });
     },
   });
 
@@ -338,13 +338,13 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
       void queryClient.invalidateQueries({
         queryKey: ["edge", "sales", "contacts", accountId],
       });
-      toast.push({ title: "Primary contact updated", tone: "success" });
+      toast.push({ title: "Contact principal mis à jour", tone: "success" });
     },
     onError: (err) => {
       toast.push({
-        title: "Could not set primary contact",
+        title: "Impossible de définir le contact principal",
         description:
-          err instanceof EdgeApiError ? err.message : "Request failed",
+          err instanceof EdgeApiError ? err.message : "La requête a échoué",
         tone: "danger",
       });
     },
@@ -365,20 +365,20 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
   };
 
   if (platformLoading) {
-    return <EdgeLoadingState label="Loading workspace…" />;
+    return <EdgeLoadingState label="Chargement de l’espace…" />;
   }
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires platform:sales:accounts:read." />
+      <EdgeForbiddenState description="Nécessite platform:sales:accounts:read." />
     );
   }
   if (accountQuery.isLoading) {
-    return <EdgeLoadingState label="Loading account…" />;
+    return <EdgeLoadingState label="Chargement du compte…" />;
   }
   if (accountQuery.isError || !account) {
     return (
       <EdgeErrorState
-        error={accountQuery.error ?? new Error("Account not found")}
+        error={accountQuery.error ?? new Error("Compte introuvable")}
         onRetry={() => void accountQuery.refetch()}
       />
     );
@@ -391,11 +391,11 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
       className="space-y-[var(--space-5)]"
       data-testid="edge-customer-detail"
     >
-      <EdgeContextModeBanner domainLabel="Account 360" />
+      <EdgeContextModeBanner domainLabel="Compte 360" />
       <PageHeader
         title={accountDisplayName(account)}
-        description={`${account.accountNumber} · Commercial account (P4) — SaaS customer relationship, not a tenant.`}
-        back={{ href: "/edge/customers", label: "Customers" }}
+        description={`${account.accountNumber} · Compte commercial (P4) — relation client SaaS, pas un locataire.`}
+        back={{ href: "/edge/customers", label: "Clients" }}
         actions={
           <div className="flex flex-wrap gap-2">
             {canUpdate ? (
@@ -404,14 +404,14 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                 variant="outline"
                 onClick={() => openEdit(account)}
               >
-                Edit account
+                Modifier le compte
               </Button>
             ) : null}
             <Button asChild size="sm" variant="outline">
-              <Link href={`/edge/sales?section=opportunities`}>Sales</Link>
+              <Link href={`/edge/sales?section=opportunities`}>Ventes</Link>
             </Button>
             <Button asChild size="sm" variant="outline">
-              <Link href="/edge/work">Work Hub</Link>
+              <Link href="/edge/work">Centre de tâches</Link>
             </Button>
           </div>
         }
@@ -434,7 +434,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       <nav
         className="flex flex-wrap gap-1 border-b border-[var(--border)] pb-2"
-        aria-label="Account sections"
+        aria-label="Sections du compte"
       >
         {PANELS.map((p) => (
           <button
@@ -456,28 +456,28 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       {panel === "overview" ? (
         <PanelShell
-          title="Business profile"
-          description="Authoritative P4 commercial account fields."
+          title="Profil métier"
+          description="Détails du compte."
         >
           <KeyValueList
             columns={2}
             items={[
-              { label: "Legal name", value: account.legalName },
-              { label: "Trade name", value: account.tradeName ?? "—" },
+              { label: "Raison sociale", value: account.legalName },
+              { label: "Nom commercial", value: account.tradeName ?? "—" },
               {
-                label: "Lifecycle",
+                label: "Cycle de vie",
                 value: accountStatusLabel(account.status),
               },
               {
                 label: "Type",
                 value: accountTypeLabel(account.accountType),
               },
-              { label: "Country", value: account.country ?? "—" },
-              { label: "City", value: account.city ?? "—" },
-              { label: "Industry", value: account.industry ?? "—" },
-              { label: "Company size", value: account.companySize ?? "—" },
+              { label: "Pays", value: account.country ?? "—" },
+              { label: "Ville", value: account.city ?? "—" },
+              { label: "Secteur", value: account.industry ?? "—" },
+              { label: "Taille de l’entreprise", value: account.companySize ?? "—" },
               {
-                label: "Legal ID",
+                label: "Identifiant légal",
                 value: account.legalIdentifier
                   ? `${account.legalIdentifier}${
                       account.legalIdentifierType
@@ -487,29 +487,29 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                   : "—",
               },
               {
-                label: "Email domain",
+                label: "Domaine e-mail",
                 value: account.emailDomainNormalized ?? "—",
               },
-              { label: "Website", value: account.website ?? "—" },
+              { label: "Site web", value: account.website ?? "—" },
               {
-                label: "Owner",
+                label: "Responsable",
                 value: account.ownerAdministratorId
                   ? admins.find((a) => a.id === account.ownerAdministratorId)
                       ?.label ?? account.ownerAdministratorId
-                  : "Unassigned",
+                  : "Non affecté",
               },
               {
-                label: "Vertical scope",
-                value: account.verticalId ?? "Unscoped (global)",
+                label: "Périmètre de la verticale",
+                value: account.verticalId ?? "Sans périmètre (global)",
               },
               {
-                label: "Created",
+                label: "Créé",
                 value: account.createdAt
                   ? new Date(account.createdAt).toLocaleString()
                   : "—",
               },
               {
-                label: "Updated",
+                label: "Mis à jour",
                 value: account.updatedAt
                   ? new Date(account.updatedAt).toLocaleString()
                   : "—",
@@ -522,14 +522,14 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
       {panel === "contacts" ? (
         <PanelShell
           title="Contacts"
-          description="Stakeholders for this commercial account. Contacts are not platform users."
+          description="Parties prenantes de ce compte commercial. Les contacts ne sont pas des utilisateurs de la plateforme."
         >
           {!canContacts ? (
             <p className="type-sm text-[var(--text-muted)]">
-              Missing contacts read permission.
+              Permission de lecture des contacts manquante.
             </p>
           ) : contactsQuery.isLoading ? (
-            <EdgeLoadingState label="Loading contacts…" />
+            <EdgeLoadingState label="Chargement des contacts…" />
           ) : contactsQuery.isError ? (
             <EdgeErrorState
               error={contactsQuery.error}
@@ -545,11 +545,11 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                     setContactOpen(true);
                   }}
                 >
-                  Add contact
+                  Ajouter un contact
                 </Button>
               ) : null}
               {!contacts.length ? (
-                <EdgeEmptyState title="No contacts yet" />
+                <EdgeEmptyState title="Aucun contact pour l’instant" />
               ) : (
                 <ul className="divide-y divide-[var(--border)] rounded-[var(--radius-sm)] border border-[var(--border)]">
                   {contacts.map((c) => (
@@ -575,7 +575,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                           disabled={setPrimaryMutation.isPending}
                           onClick={() => setPrimaryMutation.mutate(c.id)}
                         >
-                          Set primary
+                          Définir comme principal
                         </Button>
                       ) : null}
                     </li>
@@ -589,20 +589,20 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       {panel === "commercial" ? (
         <PanelShell
-          title="Commercial relationships"
-          description="Opportunities remain owned by Sales (P4). This panel is a read model."
+          title="Relations commerciales"
+          description="Opportunités de ce compte ; modifiez-les dans Ventes."
         >
           {opportunitiesQuery.isLoading ? (
-            <EdgeLoadingState label="Loading opportunities…" />
+            <EdgeLoadingState label="Chargement des opportunités…" />
           ) : opportunitiesQuery.isError ? (
             <p className="type-sm text-[var(--warning)]" role="status">
-              Opportunities unavailable
+              Opportunités indisponibles
               {opportunitiesQuery.error instanceof EdgeApiError
                 ? `: ${opportunitiesQuery.error.message}`
                 : ""}
             </p>
           ) : !opportunities.length ? (
-            <EdgeEmptyState title="No linked opportunities" />
+            <EdgeEmptyState title="Aucune opportunité liée" />
           ) : (
             <ul className="space-y-2">
               {opportunities.map((o) => (
@@ -627,21 +627,21 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       {panel === "subscriptions" ? (
         <PanelShell
-          title="Subscriptions"
-          description="Authoritative subscription records from P5 — not duplicated here."
+          title="Abonnements"
+          description="Abonnements de ce compte."
         >
           {!hasEdgePermission(permissions, "platform:subscriptions:read") ? (
             <p className="type-sm text-[var(--text-muted)]">
-              Missing subscriptions read permission.
+              Permission de lecture des abonnements manquante.
             </p>
           ) : subscriptionsQuery.isLoading ? (
-            <EdgeLoadingState label="Loading subscriptions…" />
+            <EdgeLoadingState label="Chargement des abonnements…" />
           ) : subscriptionsQuery.isError ? (
             <p className="type-sm text-[var(--warning)]" role="status">
-              Subscriptions unavailable
+              Abonnements indisponibles
             </p>
           ) : !subscriptions.length ? (
-            <EdgeEmptyState title="No linked subscriptions" />
+            <EdgeEmptyState title="Aucun abonnement lié" />
           ) : (
             <ul className="space-y-2">
               {subscriptions.map((s) => (
@@ -666,21 +666,21 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       {panel === "billing" ? (
         <PanelShell
-          title="Billing"
-          description="Billing accounts linked by commercialAccountId (P6 SoT)."
+          title="Facturation"
+          description="Comptes de facturation de ce client."
         >
           {!hasEdgePermission(permissions, "platform:billing:accounts:read") ? (
             <p className="type-sm text-[var(--text-muted)]">
-              Missing billing accounts read permission.
+              Permission de lecture des comptes de facturation manquante.
             </p>
           ) : billingQuery.isLoading ? (
-            <EdgeLoadingState label="Loading billing…" />
+            <EdgeLoadingState label="Chargement de la facturation…" />
           ) : billingQuery.isError ? (
             <p className="type-sm text-[var(--warning)]" role="status">
-              Billing unavailable
+              Facturation indisponible
             </p>
           ) : !billingAccounts.length ? (
-            <EdgeEmptyState title="No linked billing accounts" />
+            <EdgeEmptyState title="Aucun compte de facturation lié" />
           ) : (
             <ul className="space-y-2">
               {billingAccounts.map((b) => (
@@ -705,24 +705,24 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       {panel === "tenants" ? (
         <PanelShell
-          title="Tenants"
-          description="Provisioned vertical environments referencing this account. Tenant Management remains SoT."
+          title="Locataires"
+          description="Locataires de ce client ; gérez-les dans Gestion des locataires."
         >
           {!hasEdgePermission(
             permissions,
             "platform:tenant_management:search",
           ) ? (
             <p className="type-sm text-[var(--text-muted)]">
-              Missing tenant management read permission.
+              Permission de lecture de la gestion des locataires manquante.
             </p>
           ) : tenantsQuery.isLoading ? (
-            <EdgeLoadingState label="Loading tenants…" />
+            <EdgeLoadingState label="Chargement des locataires…" />
           ) : tenantsQuery.isError ? (
             <p className="type-sm text-[var(--warning)]" role="status">
-              Tenants unavailable
+              Locataires indisponibles
             </p>
           ) : !tenants.length ? (
-            <EdgeEmptyState title="No linked tenants" />
+            <EdgeEmptyState title="Aucun locataire lié" />
           ) : (
             <ul className="space-y-2">
               {tenants.map((t) => (
@@ -747,18 +747,18 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
 
       {panel === "activity" ? (
         <PanelShell
-          title="Activity timeline"
-          description="Provenanced P4 timeline events for this account."
+          title="Chronologie d’activité"
+          description="Ce qui s’est passé sur ce compte, avec sa source."
         >
           {timelineQuery.isLoading ? (
-            <EdgeLoadingState label="Loading activity…" />
+            <EdgeLoadingState label="Chargement de l’activité…" />
           ) : timelineQuery.isError ? (
             <EdgeErrorState
               error={timelineQuery.error}
               onRetry={() => void timelineQuery.refetch()}
             />
           ) : !timeline.length ? (
-            <EdgeEmptyState title="No timeline events" />
+            <EdgeEmptyState title="Aucun événement de chronologie" />
           ) : (
             <ol className="space-y-3">
               {timeline.map((ev) => (
@@ -791,15 +791,15 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
         <EdgeFormModal
           open={editOpen}
           onOpenChange={setEditOpen}
-          title="Edit commercial account"
-          description="Updates P4 account fields only. Does not suspend subscriptions or tenants."
+          title="Modifier le compte commercial"
+          description="Met à jour uniquement le compte ; les abonnements et locataires ne sont pas touchés."
           submitting={updateMutation.isPending}
-          submitLabel="Save changes"
+          submitLabel="Enregistrer les modifications"
           error={
             updateMutation.error instanceof EdgeApiError
               ? updateMutation.error.message
               : updateMutation.error
-                ? "Update failed"
+                ? "La mise à jour a échoué"
                 : null
           }
           onSubmit={(e) => {
@@ -809,7 +809,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 sm:col-span-2">
-              <span className="type-xs font-medium">Legal name</span>
+              <span className="type-xs font-medium">Raison sociale</span>
               <input
                 className={fieldControlClass}
                 value={editForm.legalName}
@@ -819,7 +819,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Trade name</span>
+              <span className="type-xs font-medium">Nom commercial</span>
               <input
                 className={fieldControlClass}
                 value={editForm.tradeName}
@@ -829,7 +829,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Lifecycle status</span>
+              <span className="type-xs font-medium">Statut du cycle de vie</span>
               <Select
                 value={editForm.status}
                 onChange={(e) =>
@@ -837,7 +837,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                 }
               >
                 <option value={account.status}>
-                  {accountStatusLabel(account.status)} (current)
+                  {accountStatusLabel(account.status)} (actuel)
                 </option>
                 {nextStatuses.map((s) => (
                   <option key={s} value={s}>
@@ -847,7 +847,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               </Select>
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Industry</span>
+              <span className="type-xs font-medium">Secteur</span>
               <input
                 className={fieldControlClass}
                 value={editForm.industry}
@@ -857,7 +857,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Country</span>
+              <span className="type-xs font-medium">Pays</span>
               <input
                 className={fieldControlClass}
                 value={editForm.country}
@@ -867,7 +867,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1 sm:col-span-2">
-              <span className="type-xs font-medium">Website</span>
+              <span className="type-xs font-medium">Site web</span>
               <input
                 className={fieldControlClass}
                 value={editForm.website}
@@ -877,7 +877,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1 sm:col-span-2">
-              <span className="type-xs font-medium">Account owner</span>
+              <span className="type-xs font-medium">Responsable du compte</span>
               <Select
                 value={editForm.ownerAdministratorId}
                 onChange={(e) =>
@@ -886,9 +886,9 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                     ownerAdministratorId: e.target.value,
                   }))
                 }
-                aria-label="Account owner"
+                aria-label="Responsable du compte"
               >
-                <option value="">Unassigned</option>
+                <option value="">Non affecté</option>
                 {admins.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.label}
@@ -904,15 +904,15 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
         <EdgeFormModal
           open={contactOpen}
           onOpenChange={setContactOpen}
-          title="Add contact"
-          description="Creates a sales contact linked to this account. Does not grant Edge or tenant access."
+          title="Ajouter un contact"
+          description="Crée un contact commercial lié à ce compte. N’accorde aucun accès à Edge ni aux locataires."
           submitting={createContactMutation.isPending}
-          submitLabel="Create contact"
+          submitLabel="Créer un contact"
           error={
             createContactMutation.error instanceof EdgeApiError
               ? createContactMutation.error.message
               : createContactMutation.error
-                ? "Could not create contact"
+                ? "Impossible de créer le contact"
                 : null
           }
           onSubmit={(e) => {
@@ -922,7 +922,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="type-xs font-medium">First name *</span>
+              <span className="type-xs font-medium">Prénom *</span>
               <input
                 required
                 className={fieldControlClass}
@@ -933,7 +933,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Last name *</span>
+              <span className="type-xs font-medium">Nom *</span>
               <input
                 required
                 className={fieldControlClass}
@@ -944,7 +944,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Email</span>
+              <span className="type-xs font-medium">E-mail</span>
               <input
                 type="email"
                 className={fieldControlClass}
@@ -955,7 +955,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs font-medium">Job title</span>
+              <span className="type-xs font-medium">Fonction</span>
               <input
                 className={fieldControlClass}
                 value={contactForm.jobTitle}
@@ -965,7 +965,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
               />
             </label>
             <label className="space-y-1 sm:col-span-2">
-              <span className="type-xs font-medium">Role</span>
+              <span className="type-xs font-medium">Rôle</span>
               <Select
                 value={contactForm.stakeholderType}
                 onChange={(e) =>
@@ -993,7 +993,7 @@ export function EdgeCustomerDetailModule({ accountId }: { accountId: string }) {
                   }))
                 }
               />
-              Set as primary contact role for this account
+              Définir comme contact principal de ce compte
             </label>
           </div>
         </EdgeFormModal>

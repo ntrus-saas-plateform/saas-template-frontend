@@ -25,7 +25,7 @@ export function G11ProductBadge({
       : badge.tone === "partial"
         ? "G11 PARTIAL"
         : badge.tone === "blocked"
-          ? "Not sellable"
+          ? "Non vendable"
           : "G11 ?"
     : badge.label;
   return (

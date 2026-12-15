@@ -109,7 +109,7 @@ describe("work-hub helpers", () => {
         },
       ],
     });
-    expect(events[0]?.label).toMatch(/created/i);
+    expect(events[0]?.label).toMatch(/Créé/i);
     expect(events.some((e) => e.href?.includes("/subscriptions/sub-1"))).toBe(
       true,
     );

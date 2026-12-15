@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EdgeAgentsModule } from "@/components/edge/agents/edge-agents-module";
 
 export const metadata: Metadata = {
-  title: "Connectivity Agents | Edge Console",
+  title: "Agents de connectivité | Console Edge",
 };
 
 /**
@@ -14,7 +14,7 @@ export default function EdgeConnectivityAgentsPage() {
     <div className="space-y-6 p-6" data-testid="edge-agents-page">
       <header className="space-y-1">
         <h1 className="type-xl font-semibold tracking-tight">
-          Connectivity Agents
+          Agents de connectivité
         </h1>
         <p className="type-sm text-[var(--text-muted)]">
           Registre d&apos;agents outbound-only. Clés vault uniquement. Commandes

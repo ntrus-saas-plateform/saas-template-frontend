@@ -61,20 +61,20 @@ type TabId =
   | "backups";
 
 const TABS: { id: TabId; label: string; permissions: string[] }[] = [
-  { id: "overview", label: "Overview", permissions: ["platform:infrastructure:read"] },
-  { id: "providers", label: "Providers", permissions: ["platform:infrastructure:read"] },
-  { id: "plans", label: "Resource Plans", permissions: ["platform:infrastructure:read"] },
-  { id: "resources", label: "Resources", permissions: ["platform:infrastructure:read"] },
-  { id: "databases", label: "Databases", permissions: ["platform:database:read"] },
-  { id: "backups", label: "Backup & Restore", permissions: ["platform:database:backup"] },
+  { id: "overview", label: "Vue d’ensemble", permissions: ["platform:infrastructure:read"] },
+  { id: "providers", label: "Fournisseurs", permissions: ["platform:infrastructure:read"] },
+  { id: "plans", label: "Plans de ressources", permissions: ["platform:infrastructure:read"] },
+  { id: "resources", label: "Ressources", permissions: ["platform:infrastructure:read"] },
+  { id: "databases", label: "Bases de données", permissions: ["platform:database:read"] },
+  { id: "backups", label: "Sauvegarde et restauration", permissions: ["platform:database:backup"] },
 ];
 
 const INFRA_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const INFRA_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["overview"] },
-  { title: "Registry", itemIds: ["providers", "plans"] },
-  { title: "Resources", itemIds: ["resources", "databases"] },
+  { title: "Vue d’ensemble", itemIds: ["overview"] },
+  { title: "Registre", itemIds: ["providers", "plans"] },
+  { title: "Ressources", itemIds: ["resources", "databases"] },
   { title: "Actions", itemIds: ["backups"] },
 ];
 
@@ -259,8 +259,8 @@ function InfrastructureStudio() {
 
   return (
     <EdgeStudioShell
-      title="Infrastructure studio"
-      description="Resource plans, local-managed provisioning, dedicated tenant databases, backups and reconciliation. Secrets are never displayed."
+      title="Espace infrastructure"
+      description="Plans de ressources, bases de données des locataires, sauvegardes et contrôles de dérive. Les secrets ne sont jamais affichés."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => {
@@ -277,12 +277,12 @@ function InfrastructureStudio() {
             <InfraError message={infrastructureErrMessage(providersQ.error)} />
           ) : (
             <div className="grid gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-4">
-              <InfraCountCard label="Providers" value={counts.providers} />
+              <InfraCountCard label="Fournisseurs" value={counts.providers} />
               <InfraCountCard label="Plans" value={counts.plans} />
-              <InfraCountCard label="Resources" value={counts.resources} />
-              <InfraCountCard label="DB Ready" value={counts.readyDatabases} />
-              <InfraCountCard label="Drift" value={counts.drift} />
-              <InfraCountCard label="Failed" value={counts.failed} />
+              <InfraCountCard label="Ressources" value={counts.resources} />
+              <InfraCountCard label="BD prête" value={counts.readyDatabases} />
+              <InfraCountCard label="Dérive" value={counts.drift} />
+              <InfraCountCard label="Échec" value={counts.failed} />
             </div>
           )}
         </EdgePermissionGate>
@@ -295,10 +295,10 @@ function InfrastructureStudio() {
           ) : providersQ.isError ? (
             <InfraError message={infrastructureErrMessage(providersQ.error)} />
           ) : providersList.items.length === 0 ? (
-            <InfraEmpty title="No providers registered" />
+            <InfraEmpty title="Aucun fournisseur enregistré" />
           ) : (
             <InfraTableShell
-              headers={["Code", "Kind", "Status", "Engines", "Regions", "Version"]}
+              headers={["Code", "Nature", "Statut", "Moteurs", "Régions", "Version"]}
             >
               {providersList.items.map((p) => (
                 <tr key={p.id} className="border-t border-[var(--border)]">
@@ -332,7 +332,7 @@ function InfrastructureStudio() {
               setStatus(v);
               setOffset(0);
             }}
-            searchLabel="Filter plans"
+            searchLabel="Filtrer les plans"
           />
           {canManage ? (
             <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
@@ -344,7 +344,7 @@ function InfrastructureStudio() {
                 }}
                 data-testid="create-plan-open"
               >
-                Create resource plan
+                Créer un plan de ressources
               </Button>
             </div>
           ) : null}
@@ -353,17 +353,17 @@ function InfrastructureStudio() {
           ) : plansQ.isError ? (
             <InfraError message={infrastructureErrMessage(plansQ.error)} />
           ) : plans.items.length === 0 ? (
-            <InfraEmpty title="No resource plans" />
+            <InfraEmpty title="Aucun plan de ressources" />
           ) : (
             <>
               <InfraTableShell
                 headers={[
                   "Plan",
-                  "Tenant",
-                  "Engine",
-                  "Region",
-                  "Status",
-                  "Fingerprint",
+                  "Locataire",
+                  "Moteur",
+                  "Région",
+                  "Statut",
+                  "Empreinte",
                   "Actions",
                 ]}
               >
@@ -400,7 +400,7 @@ function InfrastructureStudio() {
                             disabled={validatePlan.isPending}
                             onClick={() => validatePlan.mutate(p.id)}
                           >
-                            Validate
+                            Valider
                           </Button>
                         )}
                       </td>
@@ -435,17 +435,17 @@ function InfrastructureStudio() {
           ) : resourcesQ.isError ? (
             <InfraError message={infrastructureErrMessage(resourcesQ.error)} />
           ) : resources.items.length === 0 ? (
-            <InfraEmpty title="No infrastructure resources" />
+            <InfraEmpty title="Aucune ressource d’infrastructure" />
           ) : (
             <>
               <InfraTableShell
                 headers={[
-                  "Resource",
+                  "Ressource",
                   "Type",
-                  "Status",
-                  "Health",
-                  "Drift",
-                  "Updated",
+                  "Statut",
+                  "Santé",
+                  "Dérive",
+                  "Mis à jour",
                   "Actions",
                 ]}
               >
@@ -479,7 +479,7 @@ function InfrastructureStudio() {
                           variant="outline"
                           onClick={() => reconcile.mutate(r.id)}
                         >
-                          Reconcile
+                          Rapprocher
                         </Button>
                       )}
                       {hasEdgePermission(
@@ -492,7 +492,7 @@ function InfrastructureStudio() {
                           variant="outline"
                           onClick={() => setConfirmDeprovisionId(r.id)}
                         >
-                          Deprovision
+                          Déprovisionner
                         </Button>
                       )}
                     </td>
@@ -551,18 +551,18 @@ function InfrastructureStudio() {
           ) : databasesQ.isError ? (
             <InfraError message={infrastructureErrMessage(databasesQ.error)} />
           ) : databases.items.length === 0 ? (
-            <InfraEmpty title="No database resources" />
+            <InfraEmpty title="Aucune ressource de base de données" />
           ) : (
             <>
               <InfraTableShell
                 headers={[
-                  "Database",
-                  "Engine",
-                  "Name",
-                  "Status",
-                  "Conn",
+                  "Base de données",
+                  "Moteur",
+                  "Nom",
+                  "Statut",
+                  "Conn.",
                   "Isolation",
-                  "Credential",
+                  "Identifiant",
                   "Actions",
                 ]}
               >
@@ -598,7 +598,7 @@ function InfrastructureStudio() {
                           variant="outline"
                           onClick={() => edgeApi.verifyDatabaseResource(d.id)}
                         >
-                          Verify
+                          Vérifier
                         </Button>
                       )}
                     </td>
@@ -619,9 +619,9 @@ function InfrastructureStudio() {
       {tab === "backups" && (
         <EdgePermissionGate permission="platform:database:backup">
           {resources.items.length === 0 ? (
-            <InfraEmpty title="No resources to back up" />
+            <InfraEmpty title="Aucune ressource à sauvegarder" />
           ) : (
-            <InfraTableShell headers={["Resource", "Type", "Status", "Backup"]}>
+            <InfraTableShell headers={["Ressource", "Type", "Statut", "Sauvegarde"]}>
               {resources.items.map((r) => (
                 <tr key={r.id} className="border-t border-[var(--border)]">
                   <td className="px-3 py-2">{shortId(r.id)}</td>
@@ -637,7 +637,7 @@ function InfrastructureStudio() {
                       disabled={backup.isPending}
                       onClick={() => backup.mutate(r.id)}
                     >
-                      Create backup
+                      Créer une sauvegarde
                     </Button>
                   </td>
                 </tr>
@@ -653,10 +653,10 @@ function InfrastructureStudio() {
           <EdgeFormModal
             open={planOpen}
             onOpenChange={setPlanOpen}
-            title="Create resource plan"
+            title="Créer un plan de ressources"
             onSubmit={onCreatePlan}
             submitting={createPlan.isPending}
-            submitLabel="Create plan"
+            submitLabel="Créer un plan"
             error={
               createPlan.isError
                 ? infrastructureErrMessage(createPlan.error)
@@ -671,14 +671,14 @@ function InfrastructureStudio() {
                   !planForm.productId ||
                   !planForm.providerId)
               ) {
-                return "Tenant, vertical and provider are required.";
+                return "Le locataire, la verticale et le fournisseur sont obligatoires.";
               }
               return true;
             }}
             steps={[
               {
                 id: "assignment",
-                label: "Assignment",
+                label: "Affectation",
                 content: (
                   <div className="grid gap-[var(--space-3)] lg:grid-cols-3">
                     <ListOrUuidField
@@ -687,8 +687,8 @@ function InfrastructureStudio() {
                         setPlanForm((s) => ({ ...s, tenantId: v }))
                       }
                       options={tenantPickOptions}
-                      placeholder="Select tenant"
-                      fallbackPlaceholder="Tenant ID (UUID)"
+                      placeholder="Sélectionner un locataire"
+                      fallbackPlaceholder="ID du locataire (UUID)"
                       required
                     />
                     <Select
@@ -702,7 +702,7 @@ function InfrastructureStudio() {
                       }
                       required
                     >
-                      <option value="">Vertical (registry)</option>
+                      <option value="">Verticale (registre)</option>
                       {products.items.map((p) => (
                         <option key={p.id} value={p.productId}>
                           {p.code} — {p.name}
@@ -720,7 +720,7 @@ function InfrastructureStudio() {
                       }
                       required
                     >
-                      <option value="">Provider</option>
+                      <option value="">Prestataire</option>
                       {providersList.items.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code}
@@ -732,7 +732,7 @@ function InfrastructureStudio() {
               },
               {
                 id: "references",
-                label: "References",
+                label: "Références",
                 content: (
                   <div className="grid gap-[var(--space-3)] lg:grid-cols-3">
                     <Select
@@ -753,7 +753,7 @@ function InfrastructureStudio() {
                     </Select>
                     <input
                       className={fieldControlClass}
-                      placeholder="Authorization ID"
+                      placeholder="ID de l’autorisation"
                       value={planForm.authorizationId}
                       onChange={(e) =>
                         setPlanForm((s) => ({
@@ -765,7 +765,7 @@ function InfrastructureStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Placement decision ID"
+                      placeholder="ID de la décision de placement"
                       value={planForm.placementDecisionId}
                       onChange={(e) =>
                         setPlanForm((s) => ({
@@ -777,7 +777,7 @@ function InfrastructureStudio() {
                     />
                     <input
                       className={fieldControlClass}
-                      placeholder="Reservation ID"
+                      placeholder="ID de la réservation"
                       value={planForm.reservationId}
                       onChange={(e) =>
                         setPlanForm((s) => ({

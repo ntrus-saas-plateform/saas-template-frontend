@@ -8,10 +8,10 @@ export const STAGE_LABELS: Record<string, { label: string; hint: string }> = {
   PLACEMENT: { label: "Placement", hint: "Plateforme, environnement et capacité réservés" },
   INFRASTRUCTURE: { label: "Infrastructure", hint: "Runtime du produit vérifié ou provisionné" },
   IDENTITY: { label: "Identité", hint: "Organisation Keycloak du tenant" },
-  BUSINESS_BACKEND: { label: "Business Backend", hint: "Création du tenant côté produit" },
+  BUSINESS_BACKEND: { label: "Backend métier", hint: "Création du tenant côté produit" },
   CONFIGURATION: { label: "Configuration", hint: "Paramètres et droits envoyés au produit, puis relus" },
   EXPERIENCE: { label: "Expérience", hint: "Applications et client de connexion du tenant" },
-  READINESS: { label: "Readiness", hint: "Preuves exigées avant activation" },
+  READINESS: { label: "Préparation", hint: "Preuves exigées avant activation" },
   ACTIVATION: { label: "Activation", hint: "Activation technique" },
   REGISTRY: { label: "Registre", hint: "Inscription au cycle de vie des tenants" },
 };

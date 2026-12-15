@@ -53,45 +53,45 @@ const SECTION_META: Record<
   }
 > = {
   products: {
-    title: "Vertical registry",
+    title: "Registre des verticales",
     read: "platform:product_registry:read",
     manage: "platform:product_registry:manage",
     certify: "platform:product_registry:certify",
     transitionKind: "product",
   },
   versions: {
-    title: "Technical version",
+    title: "Version technique",
     read: "platform:product_registry:read",
     manage: "platform:product_registry:manage",
     transitionKind: "version",
   },
   platforms: {
-    title: "Platform",
+    title: "Plateforme",
     read: "platform:product_platforms:read",
     manage: "platform:product_platforms:manage",
     transitionKind: "platform",
   },
   environments: {
-    title: "Runtime environment",
+    title: "Environnement d’exécution",
     read: "platform:runtime_environments:read",
     manage: "platform:runtime_environments:manage",
     transitionKind: "environment",
   },
   profiles: {
-    title: "Deployment profile",
+    title: "Profil de déploiement",
     read: "platform:deployment_profiles:read",
     manage: "platform:deployment_profiles:manage",
     transitionKind: "profile",
   },
   contracts: {
-    title: "Control contract",
+    title: "Contrat de contrôle",
     read: "platform:product_control_contracts:read",
     manage: "platform:product_control_contracts:manage",
     certify: "platform:product_control_contracts:certify",
     transitionKind: "contract",
   },
   compatibility: {
-    title: "Compatibility evaluation",
+    title: "Évaluation de compatibilité",
     read: "platform:registry_compatibility:evaluate",
   },
 };
@@ -122,6 +122,11 @@ export default function RegistryDetailPage() {
   const [editDescription, setEditDescription] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [draftOpen, setDraftOpen] = useState(false);
+  const [draftSummary, setDraftSummary] = useState("");
+  const [draftFrom, setDraftFrom] = useState("");
+  const [draftSupportEnds, setDraftSupportEnds] = useState("");
+  const [draftError, setDraftError] = useState<string | null>(null);
 
   const detailQuery = useQuery({
     queryKey: ["edge", "registry", section, id],
@@ -142,7 +147,7 @@ export default function RegistryDetailPage() {
         case "compatibility":
           return edgeApi.getRegistryCompatibilityEvaluation(id);
         default:
-          throw new Error("Unknown section");
+          throw new Error("Section inconnue");
       }
     },
     enabled: Boolean(section && canRead && id),
@@ -193,7 +198,7 @@ export default function RegistryDetailPage() {
         case "contracts":
           return edgeApi.transitionRegistryControlContract(id, body);
         default:
-          throw new Error("Transitions not supported");
+          throw new Error("Transitions non prises en charge");
       }
     },
     onSuccess: async () => {
@@ -243,7 +248,7 @@ export default function RegistryDetailPage() {
             schemaVersion: editDescription.trim() || undefined,
           });
         default:
-          throw new Error("Update not supported");
+          throw new Error("Mise à jour non prise en charge");
       }
     },
     onSuccess: async () => {
@@ -256,19 +261,58 @@ export default function RegistryDetailPage() {
     onError: (err) => setActionError(registryErrMessage(err)),
   });
 
+  const isDraftVersion =
+    section === "versions" &&
+    String(record?.versionStatus ?? "").toUpperCase() === "DRAFT";
+
+  function openDraftEditor() {
+    const toDay = (v: unknown) =>
+      typeof v === "string" && v.length >= 10 ? v.slice(0, 10) : "";
+    setDraftSummary(String(record?.changeSummary ?? ""));
+    setDraftFrom(toDay(record?.availableFrom));
+    setDraftSupportEnds(toDay(record?.supportEndsAt));
+    setDraftError(null);
+    setDraftOpen(true);
+  }
+
+  const draftMutation = useMutation({
+    mutationFn: () => {
+      if (draftFrom && draftSupportEnds && draftSupportEnds < draftFrom) {
+        throw new Error("Le support doit se terminer après la mise à disposition de la version.");
+      }
+      return edgeApi.patchRegistryVersion(id, {
+        changeSummary: draftSummary.trim() || undefined,
+        availableFrom: draftFrom
+          ? new Date(`${draftFrom}T00:00:00.000Z`).toISOString()
+          : undefined,
+        supportEndsAt: draftSupportEnds
+          ? new Date(`${draftSupportEnds}T00:00:00.000Z`).toISOString()
+          : undefined,
+      });
+    },
+    onSuccess: async () => {
+      setDraftOpen(false);
+      setDraftError(null);
+      await queryClient.invalidateQueries({
+        queryKey: ["edge", "registry", section, id],
+      });
+    },
+    onError: (err) => setDraftError(registryErrMessage(err)),
+  });
+
   if (platformLoading) return <EdgeLoadingState />;
   if (!section || !meta) {
     return (
       <EdgeEmptyState
-        title="Unknown registry section"
-        description="Use the Registry Management tabs to open a valid resource."
+        title="Section du registre inconnue"
+        description="Utilisez les onglets de gestion du registre pour ouvrir une ressource valide."
       />
     );
   }
   if (!canRead) {
     return (
       <EdgeForbiddenState
-        description={`Missing permission ${meta.read}`}
+        description={`Permission manquante ${meta.read}`}
       />
     );
   }
@@ -300,7 +344,7 @@ export default function RegistryDetailPage() {
           href="/edge/provisioning/registry"
           className="type-sm text-[var(--primary)] underline-offset-2 hover:underline"
         >
-          ← Registry Management
+          ← Gestion du registre
         </Link>
       </div>
 
@@ -313,8 +357,8 @@ export default function RegistryDetailPage() {
         />
       ) : !record ? (
         <EdgeEmptyState
-          title="Not found"
-          description="No registry resource matches this identifier."
+          title="Introuvable"
+          description="Aucune ressource du registre ne correspond à cet identifiant."
         />
       ) : (
         <>
@@ -352,14 +396,14 @@ export default function RegistryDetailPage() {
             <EdgePermissionGate permission={meta.manage!}>
               <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="type-md font-semibold">Update</h2>
+                  <h2 className="type-md font-semibold">Mettre à jour</h2>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={loadCurrentValues}
                   >
-                    Load current values
+                    Charger les valeurs actuelles
                   </Button>
                 </div>
                 <Button
@@ -370,7 +414,31 @@ export default function RegistryDetailPage() {
                   }}
                   data-testid="update-record-open"
                 >
-                  Edit
+                  Modifier
+                </Button>
+              </section>
+            </EdgePermissionGate>
+          ) : null}
+
+          {canManage && section === "versions" ? (
+            <EdgePermissionGate permission={meta.manage!}>
+              <section className="flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
+                <div>
+                  <h2 className="type-md font-semibold">Détails du brouillon</h2>
+                  <p className="type-sm text-[var(--text-secondary)]">
+                    {isDraftVersion
+                      ? "Le résumé des changements et les dates de disponibilité sont modifiables tant que la version est un brouillon."
+                      : "Cette version n’est plus un brouillon : ses détails sont verrouillés."}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={!isDraftVersion}
+                  onClick={openDraftEditor}
+                  data-testid="edit-version-draft-open"
+                >
+                  Modifier le brouillon
                 </Button>
               </section>
             </EdgePermissionGate>
@@ -379,7 +447,7 @@ export default function RegistryDetailPage() {
           {canManage && meta.transitionKind ? (
             <EdgePermissionGate permission={meta.manage!}>
               <section className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-                <h2 className="type-md font-semibold">Lifecycle transition</h2>
+                <h2 className="type-md font-semibold">Transition de cycle de vie</h2>
                 <RegistryTransitionForm
                   kind={meta.transitionKind}
                   currentStatus={currentStatus}
@@ -401,6 +469,54 @@ export default function RegistryDetailPage() {
         </>
       )}
 
+      {canManage && section === "versions" ? (
+        <EdgeFormModal
+          open={draftOpen}
+          onOpenChange={setDraftOpen}
+          title="Modifier la version brouillon"
+          description="Seules les versions brouillon sont modifiables. Les dates sont enregistrées en UTC."
+          onSubmit={() => draftMutation.mutate()}
+          submitting={draftMutation.isPending}
+          submitLabel="Enregistrer le brouillon"
+          error={draftError}
+          size="sm"
+          testId="edit-version-draft-form"
+        >
+          <div className="grid gap-[var(--space-3)]">
+            <label className="grid gap-1 type-sm">
+              <span className="font-medium">Résumé des changements</span>
+              <textarea
+                className={fieldControlClass}
+                rows={4}
+                maxLength={4000}
+                value={draftSummary}
+                onChange={(e) => setDraftSummary(e.target.value)}
+              />
+            </label>
+            <div className="grid gap-[var(--space-3)] md:grid-cols-2">
+              <label className="grid gap-1 type-sm">
+                <span className="font-medium">Disponible à partir du</span>
+                <input
+                  type="date"
+                  className={fieldControlClass}
+                  value={draftFrom}
+                  onChange={(e) => setDraftFrom(e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 type-sm">
+                <span className="font-medium">Fin du support</span>
+                <input
+                  type="date"
+                  className={fieldControlClass}
+                  value={draftSupportEnds}
+                  onChange={(e) => setDraftSupportEnds(e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+        </EdgeFormModal>
+      ) : null}
+
       {/* Update modal lives outside the record/section conditional so its
           open state survives loading, error, and section changes. */}
       {canManage &&
@@ -410,10 +526,10 @@ export default function RegistryDetailPage() {
           <EdgeFormModal
             open={updateOpen}
             onOpenChange={setUpdateOpen}
-            title="Update"
+            title="Mettre à jour"
             onSubmit={onUpdate}
             submitting={updateMutation.isPending}
-            submitLabel="Save changes"
+            submitLabel="Enregistrer les modifications"
             error={actionError}
             size="sm"
             testId="update-record-form"
@@ -421,8 +537,11 @@ export default function RegistryDetailPage() {
             <div className="grid gap-[var(--space-3)] md:grid-cols-2">
               <input
                 className={fieldControlClass}
+                aria-label={
+                  section === "contracts" ? "Modèle de connectivité" : "Nom"
+                }
                 placeholder={
-                  section === "contracts" ? "Connectivity model" : "Name"
+                  section === "contracts" ? "Modèle de connectivité" : "Nom"
                 }
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
@@ -430,9 +549,14 @@ export default function RegistryDetailPage() {
               {section !== "environments" ? (
                 <input
                   className={fieldControlClass}
+                  aria-label={
+                    section === "contracts"
+                      ? "Version du schéma"
+                      : "Description"
+                  }
                   placeholder={
                     section === "contracts"
-                      ? "Schema version"
+                      ? "Version du schéma"
                       : "Description"
                   }
                   value={editDescription}
@@ -458,19 +582,19 @@ function DetailFields({
     const r = record as unknown as ProductRegistryRecord;
     return (
       <>
-        <RegistryInfoCard title="Identity">
+        <RegistryInfoCard title="Identité">
           <RegistryRow label="Code" value={r.code} />
-          <RegistryRow label="Name" value={r.name} />
-          <RegistryRow label="Vertical ID" value={r.productId} mono />
+          <RegistryRow label="Nom" value={r.name} />
+          <RegistryRow label="ID de la verticale" value={r.productId} mono />
           <RegistryRow
-            label="Vertical category"
+            label="Catégorie de verticale"
             value={r.verticalCategory ?? "—"}
           />
           <RegistryRow label="Description" value={r.description ?? "—"} />
         </RegistryInfoCard>
-        <RegistryInfoCard title="Lifecycle">
+        <RegistryInfoCard title="Cycle de vie">
           <RegistryRow
-            label="Registry status"
+            label="Statut dans le registre"
             value={<RegistryStatusBadge status={r.registryStatus} />}
           />
           <RegistryRow
@@ -478,12 +602,12 @@ function DetailFields({
             value={<RegistryStatusBadge status={r.certificationStatus} />}
           />
           <RegistryRow
-            label="Provisionable"
-            value={r.provisionable ? "Yes" : "No"}
+            label="Provisionnable"
+            value={r.provisionable ? "Oui" : "Non"}
           />
           <RegistryRow label="Version" value={String(r.version)} />
           <RegistryRow
-            label="Updated"
+            label="Mis à jour"
             value={formatRegistryDate(r.updatedAt)}
           />
         </RegistryInfoCard>
@@ -496,31 +620,31 @@ function DetailFields({
     return (
       <>
         <RegistryInfoCard title="Version">
-          <RegistryRow label="Technical version" value={r.technicalVersion} />
-          <RegistryRow label="Release channel" value={r.releaseChannel} />
+          <RegistryRow label="Version technique" value={r.technicalVersion} />
+          <RegistryRow label="Canal de diffusion" value={r.releaseChannel} />
           <RegistryRow
-            label="Vertical registry"
+            label="Registre des verticales"
             value={r.productRegistryId}
             mono
           />
-          <RegistryRow label="Change summary" value={r.changeSummary ?? "—"} />
+          <RegistryRow label="Résumé des changements" value={r.changeSummary ?? "—"} />
         </RegistryInfoCard>
-        <RegistryInfoCard title="Lifecycle">
+        <RegistryInfoCard title="Cycle de vie">
           <RegistryRow
-            label="Status"
+            label="Statut"
             value={<RegistryStatusBadge status={r.versionStatus} />}
           />
           <RegistryRow
-            label="Available from"
+            label="Disponible à partir du"
             value={formatRegistryDate(r.availableFrom)}
           />
           <RegistryRow
-            label="Support ends"
+            label="Fin du support"
             value={formatRegistryDate(r.supportEndsAt)}
           />
           <RegistryRow
-            label="Immutable after publish"
-            value={r.immutableAfterPublish ? "Yes" : "No"}
+            label="Immuable après publication"
+            value={r.immutableAfterPublish ? "Oui" : "Non"}
           />
         </RegistryInfoCard>
       </>
@@ -531,28 +655,28 @@ function DetailFields({
     const r = record as unknown as ProductPlatform;
     return (
       <>
-        <RegistryInfoCard title="Platform">
+        <RegistryInfoCard title="Plateforme">
           <RegistryRow label="Code" value={r.code} />
-          <RegistryRow label="Name" value={r.name} />
+          <RegistryRow label="Nom" value={r.name} />
           <RegistryRow label="Type" value={r.platformType} />
           <RegistryRow label="Description" value={r.description ?? "—"} />
           <RegistryRow
-            label="Business backend"
+            label="Backend métier"
             value={r.businessBackendId ?? "—"}
             mono
           />
           <RegistryRow
-            label="Secure config ref"
+            label="Réf. de configuration sécurisée"
             value={redactSecureConfigRef(r.secureConfigRef)}
           />
           <RegistryRow
-            label="Connectivity reference"
+            label="Référence de connectivité"
             value={r.connectivityReference ?? "—"}
           />
         </RegistryInfoCard>
-        <RegistryInfoCard title="Lifecycle">
+        <RegistryInfoCard title="Cycle de vie">
           <RegistryRow
-            label="Operational status"
+            label="Statut opérationnel"
             value={<RegistryStatusBadge status={r.operationalStatus} />}
           />
           <RegistryRow
@@ -561,7 +685,7 @@ function DetailFields({
           />
           <RegistryRow label="Version" value={String(r.version)} />
           <RegistryRow
-            label="Updated"
+            label="Mis à jour"
             value={formatRegistryDate(r.updatedAt)}
           />
         </RegistryInfoCard>
@@ -573,25 +697,25 @@ function DetailFields({
     const r = record as unknown as RuntimeEnvironment;
     return (
       <>
-        <RegistryInfoCard title="Environment">
+        <RegistryInfoCard title="Environnement">
           <RegistryRow label="Code" value={r.code} />
-          <RegistryRow label="Name" value={r.name} />
+          <RegistryRow label="Nom" value={r.name} />
           <RegistryRow label="Type" value={r.environmentType} />
-          <RegistryRow label="Platform" value={r.platformId} mono />
-          <RegistryRow label="Region" value={r.region ?? "—"} />
-          <RegistryRow label="Geo zone" value={r.geoZone ?? "—"} />
+          <RegistryRow label="Plateforme" value={r.platformId} mono />
+          <RegistryRow label="Région" value={r.region ?? "—"} />
+          <RegistryRow label="Zone géographique" value={r.geoZone ?? "—"} />
         </RegistryInfoCard>
-        <RegistryInfoCard title="Lifecycle">
+        <RegistryInfoCard title="Cycle de vie">
           <RegistryRow
-            label="Status"
+            label="Statut"
             value={<RegistryStatusBadge status={r.environmentStatus} />}
           />
           <RegistryRow
-            label="Security classification"
+            label="Classification de sécurité"
             value={r.securityClassification ?? "—"}
           />
           <RegistryRow
-            label="Data classification"
+            label="Classification des données"
             value={r.dataClassification ?? "—"}
           />
           <RegistryRow label="Version" value={String(r.version)} />
@@ -604,16 +728,16 @@ function DetailFields({
     const r = record as unknown as DeploymentProfile;
     return (
       <>
-        <RegistryInfoCard title="Profile">
+        <RegistryInfoCard title="Profil">
           <RegistryRow label="Code" value={r.code} />
-          <RegistryRow label="Name" value={r.name} />
+          <RegistryRow label="Nom" value={r.name} />
           <RegistryRow label="Description" value={r.description ?? "—"} />
           <RegistryRow label="Isolation" value={r.isolationModel} />
-          <RegistryRow label="Connectivity" value={r.connectivityModel} />
+          <RegistryRow label="Connectivité" value={r.connectivityModel} />
         </RegistryInfoCard>
-        <RegistryInfoCard title="Lifecycle">
+        <RegistryInfoCard title="Cycle de vie">
           <RegistryRow
-            label="Status"
+            label="Statut"
             value={<RegistryStatusBadge status={r.profileStatus} />}
           />
           <RegistryRow
@@ -621,7 +745,7 @@ function DetailFields({
             value={<RegistryStatusBadge status={r.certificationStatus} />}
           />
           <RegistryRow
-            label="Profile version"
+            label="Version du profil"
             value={String(r.profileVersion)}
           />
         </RegistryInfoCard>
@@ -633,27 +757,27 @@ function DetailFields({
     const r = record as unknown as ProductControlContract;
     return (
       <>
-        <RegistryInfoCard title="Contract">
+        <RegistryInfoCard title="Contrat">
           <RegistryRow label="Code" value={r.contractCode} />
           <RegistryRow label="Version" value={r.contractVersion} />
-          <RegistryRow label="Schema version" value={r.schemaVersion} />
-          <RegistryRow label="Vertical" value={r.productId} mono />
-          <RegistryRow label="Platform" value={r.platformId} mono />
-          <RegistryRow label="Connectivity" value={r.connectivityModel} />
+          <RegistryRow label="Version du schéma" value={r.schemaVersion} />
+          <RegistryRow label="Verticale" value={r.productId} mono />
+          <RegistryRow label="Plateforme" value={r.platformId} mono />
+          <RegistryRow label="Connectivité" value={r.connectivityModel} />
         </RegistryInfoCard>
-        <RegistryInfoCard title="Lifecycle">
+        <RegistryInfoCard title="Cycle de vie">
           <RegistryRow
-            label="Status"
+            label="Statut"
             value={<RegistryStatusBadge status={r.contractStatus} />}
           />
-          <RegistryRow label="Immutable" value={r.immutable ? "Yes" : "No"} />
+          <RegistryRow label="Immuable" value={r.immutable ? "Oui" : "Non"} />
           <RegistryRow
-            label="Backward compatible"
-            value={r.backwardCompatible ? "Yes" : "No"}
+            label="Rétrocompatible"
+            value={r.backwardCompatible ? "Oui" : "Non"}
           />
           <RegistryRow
-            label="Forward compatible"
-            value={r.forwardCompatible ? "Yes" : "No"}
+            label="Compatible avec les versions futures"
+            value={r.forwardCompatible ? "Oui" : "Non"}
           />
         </RegistryInfoCard>
       </>
@@ -663,43 +787,43 @@ function DetailFields({
   const r = record as unknown as CompatibilityEvaluation;
   return (
     <>
-      <RegistryInfoCard title="Evaluation">
+      <RegistryInfoCard title="Évaluation">
         <RegistryRow
-          label="Result"
+          label="Résultat"
           value={<RegistryStatusBadge status={r.result} />}
         />
-        <RegistryRow label="Correlation" value={r.correlationId} mono />
+        <RegistryRow label="Corrélation" value={r.correlationId} mono />
         <RegistryRow
-          label="Evaluated at"
+          label="Évalué le"
           value={formatRegistryDate(r.evaluatedAt)}
         />
-        <RegistryRow label="Evaluated by" value={r.evaluatedBy ?? "—"} mono />
+        <RegistryRow label="Évalué par" value={r.evaluatedBy ?? "—"} mono />
       </RegistryInfoCard>
-      <RegistryInfoCard title="Refs & reasons">
+      <RegistryInfoCard title="Références et motifs">
         <RegistryRow
-          label="Vertical registry"
+          label="Registre des verticales"
           value={r.productRegistryId ?? "—"}
           mono
         />
         <RegistryRow
-          label="Technical version"
+          label="Version technique"
           value={r.technicalVersionId ?? "—"}
           mono
         />
-        <RegistryRow label="Platform" value={r.platformId ?? "—"} mono />
+        <RegistryRow label="Plateforme" value={r.platformId ?? "—"} mono />
         <RegistryRow
-          label="Environment"
+          label="Environnement"
           value={r.environmentId ?? "—"}
           mono
         />
-        <RegistryRow label="Profile" value={r.profileId ?? "—"} mono />
-        <RegistryRow label="Contract" value={r.contractId ?? "—"} mono />
+        <RegistryRow label="Profil" value={r.profileId ?? "—"} mono />
+        <RegistryRow label="Contrat" value={r.contractId ?? "—"} mono />
         <RegistryRow
-          label="Rules applied"
+          label="Règles appliquées"
           value={(r.rulesApplied ?? []).join(", ") || "—"}
         />
         <RegistryRow
-          label="Reasons"
+          label="Motifs"
           value={(r.reasons ?? []).join("; ") || "—"}
         />
       </RegistryInfoCard>

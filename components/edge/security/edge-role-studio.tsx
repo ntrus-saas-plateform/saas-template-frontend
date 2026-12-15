@@ -23,7 +23,7 @@ import type { EdgePermission, EdgeRole, EdgeRoleScope } from "@/types/edge";
 
 function message(error: unknown): string {
   if (error instanceof EdgeApiError) return error.message;
-  return error instanceof Error ? error.message : "Request failed";
+  return error instanceof Error ? error.message : "La requête a échoué";
 }
 
 function groupByModule(permissions: EdgePermission[]) {
@@ -173,7 +173,7 @@ export function EdgeRoleStudio() {
         permissionCodes,
       }),
     onSuccess: async () => {
-      setNotice("Custom role created.");
+      setNotice("Rôle personnalisé créé.");
       setOperationError(null);
       closeEditor();
       await refreshRoles();
@@ -184,7 +184,7 @@ export function EdgeRoleStudio() {
   });
   const updateRole = useMutation({
     mutationFn: () => {
-      if (!editorRole) throw new Error("Select a custom role to update.");
+      if (!editorRole) throw new Error("Sélectionnez un rôle personnalisé à modifier.");
       return edgeApi.updateEdgeRole(editorRole.id, {
         expectedVersion: editorRole.version,
         name: name.trim(),
@@ -194,7 +194,7 @@ export function EdgeRoleStudio() {
       });
     },
     onSuccess: async () => {
-      setNotice("Role changes saved.");
+      setNotice("Modifications du rôle enregistrées.");
       setOperationError(null);
       closeEditor();
       await refreshRoles();
@@ -262,14 +262,14 @@ export function EdgeRoleStudio() {
       if (failures.length) {
         setNotice(null);
         setOperationError(
-          `${updatedCount} role(s) updated. Failed: ${failures.join("; ")}`,
+          `${updatedCount} rôle(s) mis à jour. Échecs : ${failures.join("; ")}`,
         );
       } else {
         setOperationError(null);
         setNotice(
           updatedCount
-            ? `${updatedCount} custom role(s) ${isActive ? "activated" : "deactivated"}.`
-            : `Selected custom roles are already ${isActive ? "active" : "inactive"}.`,
+            ? `${updatedCount} rôle(s) personnalisé(s) ${isActive ? "activated" : "deactivated"}.`
+            : `Les rôles personnalisés sélectionnés sont déjà ${isActive ? "active" : "inactive"}.`,
         );
       }
     },
@@ -281,7 +281,7 @@ export function EdgeRoleStudio() {
   const deleteRole = useMutation({
     mutationFn: async () => {
       const targets = pendingDeleteRoles.filter((role) => !role.isSystem);
-      if (!targets.length) throw new Error("Select at least one custom role to delete.");
+      if (!targets.length) throw new Error("Sélectionnez au moins un rôle personnalisé à supprimer.");
       const outcomes = await Promise.allSettled(
         targets.map((role) => edgeApi.deleteEdgeRole(role.id)),
       );
@@ -302,12 +302,12 @@ export function EdgeRoleStudio() {
       if (failures.length) {
         setNotice(null);
         setOperationError(
-          `${deletedCount} role(s) deleted. Failed: ${failures.join("; ")}`,
+          `${deletedCount} rôle(s) supprimé(s). Échecs : ${failures.join("; ")}`,
         );
       } else {
         setOperationError(null);
         setNotice(
-          `${deletedCount} custom role${deletedCount === 1 ? "" : "s"} deleted.`,
+          `${deletedCount} rôle personnalisé${deletedCount === 1 ? "" : "s"} deleted.`,
         );
       }
     },
@@ -337,13 +337,13 @@ export function EdgeRoleStudio() {
     bulkActions.push(
       {
         id: "activate",
-        label: "Activate",
+        label: "Activer",
         disabled: pending,
         onClick: (roleIds) => bulkStatus.mutate({ roleIds, isActive: true }),
       },
       {
         id: "deactivate",
-        label: "Deactivate",
+        label: "Désactiver",
         disabled: pending,
         onClick: (roleIds) => bulkStatus.mutate({ roleIds, isActive: false }),
       },
@@ -352,7 +352,7 @@ export function EdgeRoleStudio() {
   if (canDelete) {
     bulkActions.push({
       id: "delete",
-      label: "Delete",
+      label: "Supprimer",
       tone: "danger",
       disabled: pending,
       onClick: (roleIds) => {
@@ -380,7 +380,7 @@ export function EdgeRoleStudio() {
   const roleColumns: DataTableColumn<EdgeRole>[] = [
     {
       id: "role",
-      header: "Role",
+      header: "Rôle",
       sortable: true,
       sortValue: (role) => role.name,
       cell: (role) => (
@@ -401,15 +401,15 @@ export function EdgeRoleStudio() {
       id: "type",
       header: "Type",
       sortable: true,
-      sortValue: (role) => (role.isSystem ? "System" : "Custom"),
-      cell: (role) => (role.isSystem ? "System" : "Custom"),
+      sortValue: (role) => (role.isSystem ? "Système" : "Personnalisé"),
+      cell: (role) => (role.isSystem ? "Système" : "Personnalisé"),
     },
     {
       id: "scope",
-      header: "Scope",
+      header: "Périmètre",
       sortable: true,
       sortValue: (role) => role.scope,
-      cell: (role) => (role.scope === "GLOBAL" ? "Global" : "Vertical"),
+      cell: (role) => (role.scope === "GLOBAL" ? "Global" : "Verticale"),
     },
     {
       id: "permissions",
@@ -421,15 +421,15 @@ export function EdgeRoleStudio() {
     },
     {
       id: "status",
-      header: "Status",
+      header: "Statut",
       sortable: true,
-      sortValue: (role) => (role.isActive ? "Active" : "Inactive"),
+      sortValue: (role) => (role.isActive ? "Actif" : "Inactif"),
       cell: (role) => (
         <div className="flex items-center">
           <Switch
             checked={role.isActive}
             disabled={pending || role.isSystem || !canUpdate}
-            aria-label={`${role.isActive ? "Deactivate" : "Activate"} ${role.name}`}
+            aria-label={`${role.isActive ? "Désactiver" : "Activer"} ${role.name}`}
             onCheckedChange={() => toggleRole.mutate(role)}
           />
         </div>
@@ -444,14 +444,14 @@ export function EdgeRoleStudio() {
         const editDisabled = pending || role.isSystem || !canUpdate;
         const deleteDisabled = pending || role.isSystem || !canDelete;
         const editTitle = role.isSystem
-          ? "System roles cannot be changed"
+          ? "Les rôles système ne peuvent pas être modifiés"
           : !canUpdate
-            ? "You do not have permission to update roles"
+            ? "Vous n’avez pas la permission de modifier des rôles"
             : undefined;
         const deleteTitle = role.isSystem
-          ? "System roles cannot be deleted"
+          ? "Les rôles système ne peuvent pas être supprimés"
           : !canDelete
-            ? "You do not have permission to delete roles"
+            ? "Vous n’avez pas la permission de supprimer des rôles"
             : undefined;
 
         return (
@@ -461,7 +461,7 @@ export function EdgeRoleStudio() {
               variant="ghost"
               size="icon-sm"
               onClick={() => setViewingRoleId(role.id)}
-              aria-label={`View ${role.name}`}
+              aria-label={`Voir ${role.name}`}
             >
               <Eye aria-hidden />
             </Button>
@@ -472,7 +472,7 @@ export function EdgeRoleStudio() {
               onClick={() => openEditor(role)}
               disabled={editDisabled}
               title={editTitle}
-              aria-label={`Edit ${role.name}`}
+              aria-label={`Modifier ${role.name}`}
             >
               <Pencil aria-hidden />
             </Button>
@@ -486,7 +486,7 @@ export function EdgeRoleStudio() {
               }}
               disabled={deleteDisabled}
               title={deleteTitle}
-              aria-label={`Delete ${role.name}`}
+              aria-label={`Supprimer ${role.name}`}
               className="text-[var(--danger)] hover:text-[var(--danger)]"
             >
               <Trash2 aria-hidden />
@@ -515,71 +515,71 @@ export function EdgeRoleStudio() {
         search={{
           value: search,
           onChange: setSearch,
-          placeholder: "Search name, code or description",
+          placeholder: "Rechercher par nom, code ou description",
         }}
         toolbar={
           <div className="flex min-w-0 flex-wrap gap-2">
             <div className="min-w-[8rem] flex-1">
               <Select
                 className="w-full min-w-0"
-                aria-label="Filter by scope"
+                aria-label="Filtrer par périmètre"
                 value={scopeFilter}
                 onChange={(event) => setScopeFilter(event.target.value as "ALL" | EdgeRoleScope)}
               >
-                <option value="ALL">All scopes</option>
+                <option value="ALL">Tous les périmètres</option>
                 <option value="GLOBAL">Global</option>
-                <option value="VERTICAL">Vertical</option>
+                <option value="VERTICAL">Verticale</option>
               </Select>
             </div>
             <div className="min-w-[8rem] flex-1">
               <Select
                 className="w-full min-w-0"
-                aria-label="Filter by status"
+                aria-label="Filtrer par statut"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
               >
-                <option value="ALL">All statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
+                <option value="ALL">Tous les statuts</option>
+                <option value="ACTIVE">Actif</option>
+                <option value="INACTIVE">Inactif</option>
               </Select>
             </div>
             <div className="min-w-[8rem] flex-1">
               <Select
                 className="w-full min-w-0"
-                aria-label="Filter by role type"
+                aria-label="Filtrer par type de rôle"
                 value={typeFilter}
                 onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)}
               >
-                <option value="ALL">All role types</option>
-                <option value="SYSTEM">System</option>
-                <option value="CUSTOM">Custom</option>
+                <option value="ALL">Tous les types de rôles</option>
+                <option value="SYSTEM">Système</option>
+                <option value="CUSTOM">Personnalisé</option>
               </Select>
             </div>
           </div>
         }
-        directoryTitle="Roles and permissions"
-        directoryDescription={`Showing ${filteredRoles.length} of ${allRoles.length}. System roles are protected.`}
+        directoryTitle="Rôles et permissions"
+        directoryDescription={`Affichage de ${filteredRoles.length} sur ${allRoles.length}. Les rôles système sont protégés.`}
         summary={
           <div className="col-span-full grid min-w-0 grid-cols-1 gap-[var(--space-3)] sm:grid-cols-3">
-            <KpiCard label="Total roles" value={allRoles.length} compact />
-            <KpiCard label="Active roles" value={activeRoleCount} compact />
-            <KpiCard label="Custom roles" value={customRoleCount} compact />
+            <KpiCard label="Total des rôles" value={allRoles.length} compact />
+            <KpiCard label="Rôles actifs" value={activeRoleCount} compact />
+            <KpiCard label="Rôles personnalisés" value={customRoleCount} compact />
           </div>
         }
         addAction={
           canCreate
-            ? { label: "Create role", onClick: () => openEditor(null), disabled: pending }
+            ? { label: "Créer le rôle", onClick: () => openEditor(null), disabled: pending }
             : undefined
         }
         onRefresh={() => void rolesQuery.refetch()}
         refreshing={rolesQuery.isFetching}
         empty={
           <EdgeEmptyState
-            title={allRoles.length ? "No matching roles" : "No roles"}
+            title={allRoles.length ? "Aucun rôle correspondant" : "Aucun rôle"}
             description={
               allRoles.length
-                ? "Change your search or filters to see roles."
-                : "No Edge roles are currently available."
+                ? "Modifiez votre recherche ou vos filtres pour voir des rôles."
+                : "Aucun rôle Edge n’est disponible pour l’instant."
             }
           />
         }
@@ -590,25 +590,25 @@ export function EdgeRoleStudio() {
         onOpenChange={(open) => {
           if (!open) closeEditor();
         }}
-        title={creating ? "Create custom role" : `Edit ${editorRole?.name ?? "role"}`}
+        title={creating ? "Créer un rôle personnalisé" : `Modifier ${editorRole?.name ?? "role"}`}
         description={
           creating
-            ? "Define the role details and choose the permissions it can grant."
-            : "Update the role details and its assignable permissions."
+            ? "Définissez les détails du rôle et choisissez les permissions qu’il peut accorder."
+            : "Modifiez les détails du rôle et ses permissions attribuables."
         }
         size="lg"
         dirty={editorDirty}
         footer={
           <>
             <Button type="button" variant="outline" onClick={closeEditor} disabled={pending}>
-              Cancel
+              Annuler
             </Button>
             <Button
               type="button"
               disabled={!canSubmit || pending || (creating ? !canCreate : !canUpdate)}
               onClick={() => (creating ? createRole.mutate() : updateRole.mutate())}
             >
-              {pending ? "Saving…" : creating ? "Create role" : "Save changes"}
+              {pending ? "Enregistrement…" : creating ? "Créer le rôle" : "Enregistrer les modifications"}
             </Button>
           </>
         }
@@ -623,7 +623,7 @@ export function EdgeRoleStudio() {
           <div className="grid gap-3 sm:grid-cols-2">
             {creating ? (
               <label className="space-y-1">
-                <span className="type-xs text-[var(--text-muted)]">Role code</span>
+                <span className="type-xs text-[var(--text-muted)]">Code du rôle</span>
                 <input
                   className={fieldControlClass}
                   value={code}
@@ -634,14 +634,14 @@ export function EdgeRoleStudio() {
               </label>
             ) : (
               <div className="space-y-1">
-                <span className="type-xs text-[var(--text-muted)]">Role code</span>
+                <span className="type-xs text-[var(--text-muted)]">Code du rôle</span>
                 <p className="rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-2 font-mono type-sm">
                   {editorRole?.code}
                 </p>
               </div>
             )}
             <label className="space-y-1">
-              <span className="type-xs text-[var(--text-muted)]">Name</span>
+              <span className="type-xs text-[var(--text-muted)]">Nom</span>
               <input
                 className={fieldControlClass}
                 value={name}
@@ -659,7 +659,7 @@ export function EdgeRoleStudio() {
               />
             </label>
             <label className="space-y-1">
-              <span className="type-xs text-[var(--text-muted)]">Scope</span>
+              <span className="type-xs text-[var(--text-muted)]">Périmètre</span>
               <select
                 className={fieldControlClass}
                 value={scope}
@@ -670,7 +670,7 @@ export function EdgeRoleStudio() {
                 disabled={!creating}
               >
                 <option value="GLOBAL">Global</option>
-                <option value="VERTICAL">Vertical</option>
+                <option value="VERTICAL">Verticale</option>
               </select>
             </label>
             {!creating ? (
@@ -680,7 +680,7 @@ export function EdgeRoleStudio() {
                   checked={isActive}
                   onChange={(event) => setIsActive(event.target.checked)}
                 />
-                Role active
+                Rôle actif
               </label>
             ) : null}
           </div>
@@ -690,13 +690,13 @@ export function EdgeRoleStudio() {
               <div>
                 <h3 className="type-sm font-semibold">Permissions</h3>
                 <p className="type-xs text-[var(--text-muted)]">
-                  {permissionCodes.length} selected · only permissions you hold are assignable
+                  {permissionCodes.length} sélectionnées · seules les permissions que vous détenez sont attribuables
                 </p>
               </div>
               <input
                 className={`${fieldControlClass} max-w-xs`}
-                aria-label="Search permissions"
-                placeholder="Search permissions"
+                aria-label="Rechercher des permissions"
+                placeholder="Rechercher des permissions"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -723,7 +723,7 @@ export function EdgeRoleStudio() {
                         </span>
                         <Checkbox
                           compact
-                          aria-label={`Select all ${module} permissions`}
+                          aria-label={`Tout sélectionner les permissions ${module}`}
                           checked={allSelected}
                           indeterminate={selectedCount > 0 && !allSelected}
                           disabled={!assignableCodes.length || (!creating && !canUpdate)}
@@ -735,14 +735,14 @@ export function EdgeRoleStudio() {
                             )
                           }
                         >
-                          Select all
+                          Tout sélectionner
                         </Checkbox>
                       </span>
                     </legend>
                     <p className="type-xs text-[var(--text-muted)]">
                       {assignableCodes.length
-                        ? `${selectedCount} of ${assignableCodes.length} assignable permissions selected`
-                        : "No permissions in this group you can assign."}
+                        ? `${selectedCount} sur ${assignableCodes.length} permissions attribuables sélectionnées`
+                        : "Aucune permission de ce groupe que vous pouvez attribuer."}
                     </p>
                     <div className="grid gap-1.5 md:grid-cols-2">
                       {items.map((permission) => {
@@ -793,7 +793,7 @@ export function EdgeRoleStudio() {
               })}
               {!availablePermissions.length ? (
                 <p className="type-sm text-[var(--text-muted)]">
-                  No assignable permissions match this scope and search.
+                  Aucune permission attribuable ne correspond à ce périmètre et à cette recherche.
                 </p>
               ) : null}
             </div>
@@ -806,8 +806,8 @@ export function EdgeRoleStudio() {
         onOpenChange={(open) => {
           if (!open) setViewingRoleId(null);
         }}
-        title={viewingRole?.name ?? "Role details"}
-        description="Role definition, scope and assigned permissions."
+        title={viewingRole?.name ?? "Détails du rôle"}
+        description="Définition, périmètre et permissions attribuées du rôle."
         size="md"
         bodyClassName="px-[var(--space-4)] py-[var(--space-4)] sm:px-[var(--space-5)]"
       >
@@ -815,23 +815,23 @@ export function EdgeRoleStudio() {
           <div className="space-y-4">
             <dl className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-                <dt className="type-xs text-[var(--text-muted)]">Role code</dt>
+                <dt className="type-xs text-[var(--text-muted)]">Code du rôle</dt>
                 <dd className="mt-1 break-words font-mono type-sm">{viewingRole.code}</dd>
               </div>
               <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-                <dt className="type-xs text-[var(--text-muted)]">Scope</dt>
-                <dd className="mt-1 type-sm">{viewingRole.scope === "GLOBAL" ? "Global" : "Vertical"}</dd>
+                <dt className="type-xs text-[var(--text-muted)]">Périmètre</dt>
+                <dd className="mt-1 type-sm">{viewingRole.scope === "GLOBAL" ? "Global" : "Verticale"}</dd>
               </div>
               <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-                <dt className="type-xs text-[var(--text-muted)]">Role type</dt>
-                <dd className="mt-1 type-sm">{viewingRole.isSystem ? "System" : "Custom"}</dd>
+                <dt className="type-xs text-[var(--text-muted)]">Type de rôle</dt>
+                <dd className="mt-1 type-sm">{viewingRole.isSystem ? "Système" : "Personnalisé"}</dd>
               </div>
               <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-                <dt className="type-xs text-[var(--text-muted)]">Status</dt>
+                <dt className="type-xs text-[var(--text-muted)]">Statut</dt>
                 <dd className="mt-1">
                   <StatusBadge
                     tone={viewingRole.isActive ? "success" : "neutral"}
-                    label={viewingRole.isActive ? "Active" : "Inactive"}
+                    label={viewingRole.isActive ? "Actif" : "Inactif"}
                   />
                 </dd>
               </div>
@@ -843,7 +843,7 @@ export function EdgeRoleStudio() {
             ) : null}
             <section className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="type-sm font-semibold">Assigned permissions</h3>
+                <h3 className="type-sm font-semibold">Permissions attribuées</h3>
                 <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 type-xs font-semibold text-[var(--primary)]">
                   {viewingRole.permissionCodes.length}
                 </span>
@@ -892,7 +892,7 @@ export function EdgeRoleStudio() {
                 </div>
               ) : (
                 <p className="rounded-[var(--radius-sm)] border border-dashed border-[var(--border)] p-3 type-sm text-[var(--text-muted)]">
-                  No permissions assigned.
+                  Aucune permission attribuée.
                 </p>
               )}
             </section>
@@ -910,10 +910,10 @@ export function EdgeRoleStudio() {
         }}
         title={
           pendingDeleteRoles.length > 1
-            ? "Delete selected custom roles?"
-            : "Delete custom role?"
+            ? "Supprimer les rôles personnalisés sélectionnés ?"
+            : "Supprimer le rôle personnalisé ?"
         }
-        description="This action cannot be undone."
+        description="Cette action est irréversible."
         size="sm"
         footer={
           <>
@@ -926,7 +926,7 @@ export function EdgeRoleStudio() {
               }}
               disabled={deleteRole.isPending}
             >
-              Cancel
+              Annuler
             </Button>
             <Button
               type="button"
@@ -935,10 +935,10 @@ export function EdgeRoleStudio() {
               disabled={deleteRole.isPending}
             >
               {deleteRole.isPending
-                ? "Deleting…"
+                ? "Suppression…"
                 : pendingDeleteRoles.length > 1
-                  ? `Delete ${pendingDeleteRoles.length} roles`
-                  : "Delete role"}
+                  ? `Supprimer ${pendingDeleteRoles.length} roles`
+                  : "Supprimer le rôle"}
             </Button>
           </>
         }
@@ -947,12 +947,12 @@ export function EdgeRoleStudio() {
           <div className="space-y-3">
             {pendingDeleteRoles.length === 1 ? (
               <p className="type-sm">
-                Delete <strong>{pendingDeleteRoles[0].name}</strong> ({pendingDeleteRoles[0].code})?
+                Supprimer <strong>{pendingDeleteRoles[0].name}</strong> ({pendingDeleteRoles[0].code})?
               </p>
             ) : (
               <div>
                 <p className="type-sm">
-                  Delete these {pendingDeleteRoles.length} custom roles?
+                  Supprimer ces {pendingDeleteRoles.length} rôles personnalisés ?
                 </p>
                 <ul className="mt-2 max-h-[min(30dvh,14rem)] space-y-1 overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] p-2 type-sm">
                   {pendingDeleteRoles.map((role) => (
@@ -962,7 +962,7 @@ export function EdgeRoleStudio() {
               </div>
             )}
             <p className="rounded-[var(--radius-sm)] bg-[var(--danger-soft)] p-3 type-sm text-[var(--danger)]">
-              All role assignments will also be removed. Administrators with these roles will immediately lose their permissions.
+              Toutes les attributions de ces rôles seront aussi retirées. Les administrateurs qui les ont perdront immédiatement leurs permissions.
             </p>
             {operationError ? (
               <p role="alert" className="type-sm text-[var(--danger)]">{operationError}</p>

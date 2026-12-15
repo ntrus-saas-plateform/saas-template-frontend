@@ -90,8 +90,8 @@ export default function EdgeWorkspaceAdministrationPage() {
   if (!verticalId) {
     return (
       <EdgeEmptyState
-        title="Select a workspace"
-        description="Switch into a workspace to manage memberships."
+        title="Sélectionnez un espace de travail"
+        description="Entrez dans un espace de travail pour gérer les appartenances."
       />
     );
   }
@@ -99,8 +99,8 @@ export default function EdgeWorkspaceAdministrationPage() {
   return (
     <div className="ds-page">
       <PageHeader
-        title="Workspace administration"
-        description="Memberships and operators for the active vertical."
+        title="Administration de l’espace"
+        description="Appartenances et opérateurs de la verticale active."
         status={
           workspaceLabel ? (
             <StatusBadge tone="primary" label={workspaceLabel} />
@@ -113,25 +113,25 @@ export default function EdgeWorkspaceAdministrationPage() {
           description={
             query.error instanceof Error
               ? query.error.message
-              : "Failed to load memberships"
+              : "Impossible de charger les appartenances"
           }
           onRetry={() => void query.refetch()}
         />
       ) : null}
 
       {query.isLoading ? (
-        <EdgeLoadingState label="Loading memberships…" />
+        <EdgeLoadingState label="Chargement des appartenances…" />
       ) : (
         <DataTable
           density="compact"
           rows={rows}
           rowKey={(r) => r.id}
-          emptyTitle="No memberships"
-          emptyDescription="Invite administrators to this vertical from the Edge API."
+          emptyTitle="Aucune appartenance"
+          emptyDescription="Invitez des administrateurs dans cette verticale depuis l’API Edge."
           columns={[
             {
               id: "member",
-              header: "Member",
+              header: "Membre",
               cell: (r) => (
                 <div className="min-w-0">
                   <p className="truncate font-medium text-[var(--text-primary)]">
@@ -147,12 +147,12 @@ export default function EdgeWorkspaceAdministrationPage() {
             },
             {
               id: "role",
-              header: "Role",
+              header: "Rôle",
               cell: (r) => r.role,
             },
             {
               id: "status",
-              header: "Status",
+              header: "Statut",
               cell: (r) =>
                 r.status ? (
                   <DomainStatusBadge status={r.status} />
@@ -162,7 +162,7 @@ export default function EdgeWorkspaceAdministrationPage() {
             },
             {
               id: "id",
-              header: "Id",
+              header: "ID",
               cell: (r) => (
                 <span className="type-mono text-[var(--text-muted)]">
                   {r.id}

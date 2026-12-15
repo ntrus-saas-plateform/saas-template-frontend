@@ -14,10 +14,10 @@ const TONES: Record<AdapterLabStatus, "success" | "warning" | "danger"> = {
 };
 
 const DEFAULT_TIPS: Record<AdapterLabStatus, string> = {
-  LIVE: "Sandbox payment, durable P7, and BB control are configured.",
-  PARTIAL: "Some live-complete adapters are configured; lab is not fully LIVE.",
+  LIVE: "Le paiement sandbox, le P7 durable et le contrôle BB sont configurés.",
+  PARTIAL: "Certains adaptateurs réels sont configurés ; le labo n’est pas entièrement LIVE.",
   UNAVAILABLE:
-    "Lab needs BILLING_PAYMENT_ADAPTER=sandbox / durable P7 (and BB control URL).",
+    "Le labo nécessite BILLING_PAYMENT_ADAPTER=sandbox / P7 durable (et l’URL de contrôle BB).",
 };
 
 export function AdapterStatusBadge({

@@ -66,7 +66,7 @@ export default function EdgeBillingPortalPage() {
     [accountsQuery.data],
   );
 
-  if (isLoading) return <EdgeLoadingState label="Loading portal…" />;
+  if (isLoading) return <EdgeLoadingState label="Chargement du portail…" />;
   if (!canRead) return <EdgeForbiddenState />;
 
   const accounts = asRows(accountsQuery.data);
@@ -80,46 +80,45 @@ export default function EdgeBillingPortalPage() {
     <div className="space-y-6">
       <header className="space-y-2">
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-          Customer billing experience
+          Expérience de facturation client
         </p>
-        <h1 className="font-display text-3xl tracking-tight">Billing Portal</h1>
+        <h1 className="font-display text-3xl tracking-tight">Portail de facturation</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Account-scoped invoices, payments, credits, and payment method tokens.
-          Pending intents are never shown as collected cash.
+          Factures, paiements, avoirs et jetons de moyens de paiement du compte. Les intentions en attente ne sont jamais présentées comme encaissées.
         </p>
         <p className="text-sm">
           <Link
             href="/edge/billing"
             className="text-primary underline-offset-2 hover:underline"
           >
-            ← Back to Billing Operations
+            ← Retour aux opérations de facturation
           </Link>
         </p>
       </header>
 
       <EdgePermissionGate permission="platform:billing:portal:read">
         <label className="grid max-w-md gap-1 text-sm">
-          Billing account
+          Compte de facturation
           <ListOrUuidField
             value={accountId}
             onChange={setAccountId}
             options={billingAccountPickOptions}
-            placeholder="Select account…"
-            fallbackPlaceholder="Billing account ID"
+            placeholder="Sélectionner un compte…"
+            fallbackPlaceholder="ID du compte de facturation"
           />
         </label>
 
         {!accountId ? (
           <EdgeEmptyState
-            title="Choose a billing account"
-            description="Portal data is scoped to one billing account."
+            title="Choisissez un compte de facturation"
+            description="Les données du portail concernent un seul compte de facturation."
           />
         ) : portalQuery.isLoading ? (
-          <EdgeLoadingState label="Loading portal…" />
+          <EdgeLoadingState label="Chargement du portail…" />
         ) : portalQuery.isError ? (
           <EdgeErrorState
             description={
-              (portalQuery.error as EdgeApiError)?.message ?? "Portal failed"
+              (portalQuery.error as EdgeApiError)?.message ?? "Échec du chargement du portail"
             }
             onRetry={() => void portalQuery.refetch()}
           />
@@ -128,7 +127,7 @@ export default function EdgeBillingPortalPage() {
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border/70 p-4">
                 <p className="text-xs uppercase text-muted-foreground">
-                  Open balance
+                  Solde dû
                 </p>
                 <p className="mt-2 font-display text-3xl tabular-nums">
                   {String(portal?.openBalance ?? "0")}{" "}
@@ -137,7 +136,7 @@ export default function EdgeBillingPortalPage() {
               </div>
               <div className="rounded-xl border border-border/70 p-4">
                 <p className="text-xs uppercase text-muted-foreground">
-                  Invoices
+                  Factures
                 </p>
                 <p className="mt-2 font-display text-3xl tabular-nums">
                   {invoices.length}
@@ -145,7 +144,7 @@ export default function EdgeBillingPortalPage() {
               </div>
               <div className="rounded-xl border border-border/70 p-4">
                 <p className="text-xs uppercase text-muted-foreground">
-                  Payment methods
+                  Moyens de paiement
                 </p>
                 <p className="mt-2 font-display text-3xl tabular-nums">
                   {methods.length}
@@ -154,11 +153,11 @@ export default function EdgeBillingPortalPage() {
             </div>
 
             <section className="space-y-2">
-              <h2 className="text-sm font-medium">Invoices</h2>
+              <h2 className="text-sm font-medium">Factures</h2>
               {!invoices.length ? (
                 <EdgeEmptyState
-                  title="No invoices"
-                  description="Issued invoices for this account will appear here."
+                  title="Aucune facture"
+                  description="Les factures émises pour ce compte apparaîtront ici."
                 />
               ) : (
                 <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -168,7 +167,7 @@ export default function EdgeBillingPortalPage() {
                       className="flex justify-between gap-2 p-3"
                     >
                       <span>
-                        {String(inv.invoiceNumber)} · due{" "}
+                        {String(inv.invoiceNumber)} · dû{" "}
                         {String(inv.amountDue)} {String(inv.currency)}
                       </span>
                       <Badge>{String(inv.status)}</Badge>
@@ -179,11 +178,11 @@ export default function EdgeBillingPortalPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-sm font-medium">Payments</h2>
+              <h2 className="text-sm font-medium">Paiements</h2>
               {!payments.length ? (
                 <EdgeEmptyState
-                  title="No payments"
-                  description="Succeeded and pending intents are listed with honest statuses."
+                  title="Aucun paiement"
+                  description="Les intentions réussies et en attente sont listées avec leur statut réel."
                 />
               ) : (
                 <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -204,11 +203,11 @@ export default function EdgeBillingPortalPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-sm font-medium">Credit notes</h2>
+              <h2 className="text-sm font-medium">Avoirs</h2>
               {!credits.length ? (
                 <EdgeEmptyState
-                  title="No credit notes"
-                  description="Issued credit notes reduce balances without inventing refunds."
+                  title="Aucun avoir"
+                  description="Les avoirs émis réduisent le solde sans inventer de remboursement."
                 />
               ) : (
                 <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -223,11 +222,11 @@ export default function EdgeBillingPortalPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-sm font-medium">Payment methods (tokenized)</h2>
+              <h2 className="text-sm font-medium">Moyens de paiement (tokenisés)</h2>
               {!methods.length ? (
                 <EdgeEmptyState
-                  title="No payment methods"
-                  description="Only provider tokens are stored — never PAN/CVV."
+                  title="Aucun moyen de paiement"
+                  description="Les données de carte restent chez le prestataire de paiement ; Edge ne conserve que sa référence."
                 />
               ) : (
                 <ul className="divide-y rounded-xl border border-border/70 text-sm">
@@ -235,7 +234,7 @@ export default function EdgeBillingPortalPage() {
                     <li key={String(m.id)} className="p-3">
                       {String(m.methodType)} · {String(m.brand ?? "—")} ·••••{" "}
                       {String(m.last4 ?? "----")} · {String(m.status)}
-                      {m.isDefault ? " · default" : ""}
+                      {m.isDefault ? " · par défaut" : ""}
                     </li>
                   ))}
                 </ul>

@@ -1,0 +1,378 @@
+4620|Élévations temporaires. Approuver et révoquer exigent une authentification forte récente.
+4621|Les opérations déléguées s’arrêtent immédiatement.
+4622|L’élévation prend fin maintenant, avant son expiration.
+4623|Ses attributions de rôles actuelles sont capturées pour la revue.
+4624|· créé par
+4625|· appliquée v
+4626|Activer (second approbateur)
+4627|Créez un brouillon documenté pour démarrer le versionnage contrôlé de la politique.
+4628|Socle de sécurité Edge
+4629|En vigueur
+4630|La date d’effet n’est pas valide.
+4631|En vigueur à partir du (facultatif)
+4632|Aucune politique IAM
+4633|Aucune description
+4634|Aucune date d’effet
+4635|Seul le socle de sécurité Edge gouverné est pris en charge.
+4636|Document de politique (objet JSON)
+4637|Le document de politique doit être un objet JSON.
+4638|Le document de politique doit être un JSON valide.
+4639|Le nom de la politique est obligatoire.
+4640|Version du registre de politiques
+4641|Version de politique activée et appliquée par l’authentification Edge.
+4642|Version de politique enregistrée comme brouillon.
+4643|Versions et approbations de politique
+4644|La lecture des politiques IAM nécessite security:policies:read.
+4645|Enregistrer la version brouillon
+4646|Le socle approuvé est appliqué par l’authentification Edge : la MFA est obligatoire, la durée des sessions est limitée, les accès privilégiés exigent une approbation et l’activation d’une politique exige un autre approbateur.
+4647|· brouillon v
+4648|Ajoutez au moins un périmètre de gestionnaire de workflow enregistré.
+4649|Clés de gestionnaires de workflow autorisées (séparées par des virgules)
+4650|ID client
+4651|Secret client
+4652|Secret client renouvelé, mais le secret à usage unique n’a pas été renvoyé. Vérifiez la réponse du backend.
+4653|Secret client renouvelé. Copiez la nouvelle valeur maintenant. Une ou plusieurs anciennes références de secret doivent encore être nettoyées.
+4654|Secret client renouvelé. Copiez la nouvelle valeur maintenant ; l’ancien secret n’est plus valide.
+4655|Copiez le secret client maintenant
+4656|Créez une identité non humaine avec un responsable désigné et un accès borné.
+4657|Créer une identité de service
+4658|L’expiration de l’identifiant doit être une date et une heure futures.
+4659|Expiration de l’identifiant (facultatif)
+4660|Métadonnées des identifiants (les références ne sont jamais affichées)
+4661|Expiration (facultatif)
+4662|L’expiration de l’identité doit être une date et une heure futures.
+4663|Identité :
+4664|La liste des identités de service nécessite platform:administrators:read.
+4665|Aucune métadonnée d’identifiant.
+4666|Sans expiration
+4667|Aucun périmètre de jeton machine
+4668|Aucune identité de service
+4669|Rien d’enregistré
+4670|Périmètres OAuth
+4671|Périmètres OAuth (séparés par des virgules)
+4672|Identifiant client de service à usage unique
+4673|ID de l’administrateur responsable (facultatif)
+4674|Codes de permission
+4675|Codes de permission (séparés par des virgules)
+4676|Provisionnez un client Keycloak confidentiel, stockez son secret dans le gestionnaire de secrets configuré et copiez le secret une seule fois après la création. Les jetons de service sont limités aux exécutants de workflow et aux clés de gestionnaires enregistrées sélectionnées ci-dessous.
+4677|Finalité non documentée
+4678|Enregistrer une identité de service
+4679|Identités enregistrées
+4680|Périmètres de ressources
+4681|Relancer le nettoyage des secrets
+4682|Révoquer cette identité et toutes ses références d’identifiants actives ?
+4683|Renouveler un secret client Keycloak
+4684|Renouveler le secret client
+4685|Le renouvellement invalide l’ancien identifiant, enregistre le nouveau secret dans le gestionnaire de secrets configuré et l’affiche une seule fois.
+4686|Sélectionnez une identité active.
+4687|Sélectionnez une identité active ou suspendue
+4688|Identité de service activée.
+4689|Identité de service créée, mais le secret client à usage unique n’a pas été renvoyé. Vérifiez la réponse du backend avant de distribuer des identifiants.
+4690|Identité de service créée. Copiez son secret client maintenant ; il ne sera plus affiché.
+4691|Le nom de l’identité de service est obligatoire.
+4692|Identité de service révoquée et désactivée ; une ou plusieurs anciennes références de secret doivent encore être nettoyées. Relancez la révocation pour relancer le nettoyage.
+4693|Identité de service révoquée.
+4694|Identité de service suspendue.
+4695|Les jetons de service sont actuellement limités à platform:workflow:worker.
+4696|Ce secret n’est affiché qu’une fois et n’est pas stocké dans la console. Conservez-le en lieu sûr avant de fermer ce panneau.
+4697|Utilisez un identifiant en majuscules de 3 à 64 caractères pour le code.
+4698|Texte alternatif (en)
+4699|Campagne créée
+4700|Les e-mails de campagne passent par Resend avec SITE_RESEND_FROM / MAIL_FROM sur le plan de contrôle.
+4701|Envoi de la campagne lancé (Resend)
+4702|Le code est obligatoire
+4703|Créez une campagne brouillon ci-dessus.
+4704|Créez un partenaire à publier sur adge-site.
+4705|Impossible de lire le fichier
+4706|Corps HTML
+4707|Éditeur JSON
+4708|Chargement des campagnes…
+4709|Chargement des partenaires…
+4710|Chargement des abonnés…
+4711|Logo téléversé (R2)
+4712|Nouveau partenaire
+4713|Newsletter verrouillée
+4714|Aucun partenaire
+4715|Aucun abonné
+4716|Partenaire (JSON)
+4717|Partenaire supprimé
+4718|Logo du partenaire
+4719|Partenaire enregistré
+4720|Type de partenaire
+4721|Partenaire →
+4722|Partenaires verrouillés
+4723|Les inscriptions publiques /newsletter/subscribe apparaîtront ici.
+4724|URL publique :
+4725|Statut de publication
+4726|Téléversement R2 / S3
+4727|Nécessite platform:site:newsletter:read.
+4728|Nécessite platform:site:read ou partners:manage.
+4729|Sélectionnez d’abord un partenaire
+4730|Sélectionnez d’abord un partenaire enregistré
+4731|Statut de l’abonné
+4732|Abonné mis à jour
+4733|Abonnés
+4734|Résumé (JSON)
+4735|Corps texte
+4736|Téléverser un fichier média
+4737|Téléversé
+4738|Téléversé →
+4739|Téléversement via uploadMedia — l’URL publique utilise SITE_ASSET_PUBLIC_BASE_URL lorsqu’il est configuré.
+4740|URL du site web
+4741|clé de l’image de la verticale (bannière)
+4743|Accès restreint
+4744|Vous n’avez pas la permission de consulter ce domaine.
+4746|Statut du backend métier :
+4747|Backend métier ·
+4748|Statut d’exécution :
+4749|Exécution ·
+4750|Sections de l’espace
+4754|Rechercher un domaine ou un identifiant de locataire
+4758|Ce locataire n’a pas encore de sous-domaine.
+4770|Projection du risque 360 :
+4771|Compte :
+4772|Ajouter un tag
+4773|Lever aussi la protection contre la suppression
+4774|Affecter un responsable
+4775|Autoriser les indicateurs de déprovisionnement
+4776|Autorisé
+4777|Justification métier
+4779|Lien commercial
+4780|Confirmer la demande d’activation de la conservation légale
+4781|Confirmé
+4784|Réf. de résidence des données
+4785|Déprovisionnement et références
+4786|Justification de l’autorisation de déprovisionnement
+4787|Justification du déprovisionnement obligatoire (8 caractères minimum)
+4788|Le nom affiché est obligatoire.
+4789|Modifier les métadonnées
+4790|Modifier les politiques
+4791|Évaluer le risque
+4792|Type d’exception
+4793|Expire le
+4795|Fraîcheur :
+4796|Posture de gouvernance
+4797|Signaux de gouvernance
+4799|Santé et risque
+4800|Conservation et protection
+4801|ID interne du responsable
+4802|Dernier instantané de santé dans la vue 360
+4803|Dernier instantané :
+4804|Conservation légale
+4805|Demandes de changement de conservation légale
+4806|Justification de la conservation légale
+4807|Justification de la conservation légale (8 caractères minimum, obligatoire)
+4808|Justification de la conservation légale obligatoire (8 caractères minimum)
+4809|Lever une conservation légale exige un approbateur distinct (double approbation). Soumettez pour créer une demande LIFT en attente.
+4810|Chargement des constats…
+4811|Chargement des instantanés de santé…
+4812|Chargement des demandes de cycle de vie…
+4813|Chargement des évaluations de risque…
+4814|Chargement de la vue 360 du locataire…
+4815|Chargement de l’espace du locataire…
+4816|Langue et exécution
+4817|Type de migration
+4818|Migrations
+4819|Registre manquant
+4820|Aucun événement d’activité
+4821|Aucun instantané de santé
+4822|Aucun élément dans la projection.
+4823|Aucune demande de cycle de vie pour le locataire
+4824|Aucun constat de rapprochement pour le locataire
+4825|Aucune évaluation de risque
+4826|Aucun tag
+4828|Observé le
+4829|Observé le :
+4830|Observé :
+4831|Équipe opérationnelle
+4832|Statut global
+4833|Affectation du responsable
+4834|Autorisation de déprovisionnement P7
+4838|Placer une conservation légale exige un approbateur distinct (double approbation). Soumettez pour créer une demande RAISE en attente.
+4839|Enregistrer un instantané de santé
+4840|Enregistrer l’instantané
+4841|Type de reprise
+4842|Signal de santé du registre
+4843|Risque au registre :
+4844|Rejeté depuis la console du locataire
+4845|Retirer le tag
+4846|Demander une exception
+4847|Demander une action de cycle de vie
+4848|Demander une migration
+4849|Demander une reprise
+4850|Type de demande
+4851|Revenez à la gestion des locataires depuis la navigation de la plateforme.
+4852|Motif de la révocation
+4853|Projection du risque dans la vue 360
+4854|Risque :
+4856|Enregistrer les métadonnées
+4857|Enregistrer les politiques
+4858|Réf. de la politique de sécurité
+4859|Système source
+4860|Source :
+4861|Périmé après
+4862|Les dates de début et d’expiration sont obligatoires.
+4863|Commence le
+4864|Statut :
+4865|Soumettre l’exception
+4866|Soumettre la migration
+4867|Soumettre la reprise
+4868|Soumettre la demande
+4869|Abonnement :
+4870|Classification du support
+4871|Synchronisé :
+4873|Clé du tag
+4874|Valeur du tag
+4875|Tags
+4876|Projection technique
+4877|Locataire introuvable
+4879|Verticale :
+4880|· workflow P7
+4881|· règle
+4883|Exceptions actives
+4884|Admin.
+4885|Admin. :
+4886|Statut administratif
+4887|Tous
+4888|Tous les produits
+4889|En masse
+4890|Opération en masse (aperçu → exécution)
+4891|Type d’opération en masse
+4892|Par statut administratif
+4893|Par classification
+4894|Par région
+4895|Par verticale
+4898|Modifiez les filtres, ou importez les locataires provisionnés jusqu’ici.
+4899|Code A–Z
+4900|Calculé le
+4902|Simulation
+4903|Chaque locataire client : son statut, ses demandes de cycle de vie, sa gouvernance et son analytique.
+4904|Exécuter l’aperçu
+4905|Faire expirer les exceptions échues
+4906|Exporter…
+4907|ID externe du locataire de la verticale (UUID)
+4908|L’ID externe du locataire et la verticale sont obligatoires.
+4909|Filtrer par verticale (facultatif)
+4910|Filtrer par ID de verticale
+4911|Terminé
+4913|Importer les locataires provisionnés
+4914|Importation…
+4915|Chargement des opérations en masse…
+4916|Chargement des exceptions…
+4917|Chargement des migrations…
+4918|Chargement des métriques du portefeuille…
+4919|Chargement des exécutions de rapprochement…
+4920|Chargement des reprises…
+4921|Chargement de l’espace gestion des locataires…
+4922|Chargement des résiliations…
+4923|Nom A–Z
+4924|Plus récents d’abord
+4925|Aucune donnée analytique
+4926|Aucune opération en masse
+4927|Aucune exception
+4928|Aucune demande de cycle de vie
+4929|Aucune demande de migration
+4930|Aucun constat de rapprochement
+4931|Aucune exécution de rapprochement
+4932|Aucune demande de reprise
+4933|Aucun locataire
+4934|Aucune demande de résiliation
+4935|Plus anciens d’abord
+4936|Ouvrir le rapprochement
+4937|ID du responsable
+4938|En attente de revue
+4939|Aperçu en masse
+4940|Nombre en aperçu
+4941|Aperçu…
+4942|Produit
+4943|Mis à jour récemment
+4944|Reprises
+4945|Région :
+4946|Enregistrer un locataire manuellement
+4947|Enregistrer le locataire
+4948|Enregistrer un locataire (manuel)
+4949|Rejeter la demande de cycle de vie
+4950|Rejeter la demande de migration
+4951|Rejeter la demande de reprise
+4952|Rejeter la demande de résiliation
+4953|Demander la résiliation
+4954|Exécution…
+4955|Rechercher par code, nom, ID de locataire…
+4956|Soumettre la demande d’exception
+4957|Soumettre la demande de migration
+4958|Soumettre la demande de reprise
+4959|Soumettre la demande de résiliation
+4961|Tech. :
+4962|Technique
+4963|Code du locataire
+4964|Espace gestion des locataires
+4965|ID du locataire au registre
+4966|L’ID du locataire au registre est obligatoire.
+4967|Recherche de locataires
+4968|Résiliations
+4969|Total des locataires
+4970|ID de la verticale (facultatif)
+4971|ID du locataire de la verticale
+4972|ex. af-west
+4973|tenantCode et displayName sont obligatoires.
+4974|· jusqu’au
+4975|Confirmer le rejet
+4976|Motif du rejet
+4977|Motif du rejet (séparation des tâches — rôle d’approbateur différent)
+4978|— UNAVAILABLE (pas de projection API)
+4981|Backend métier
+4984|Motif de l’annulation
+4985|Locataire produit
+4987|Provisionnement indisponible
+4988|En attente d’un workflow
+4989|Provisionnements indisponibles
+4990|Archiver
+4991|BB · Contrôle des verticales
+4992|Backends (BB)
+4993|Vérification de la préparation…
+4994|Le code et le nom affiché sont obligatoires.
+4995|Configuration activée.
+4996|Brouillon de configuration enregistré.
+4997|Configuration validée.
+4998|Configurez le profil technique de cette verticale dans le catalogue des verticales.
+4999|Créez une verticale pour commencer à administrer des espaces sectoriels.
+5000|Créer une verticale
+5001|Créez, activez et administrez des espaces sectoriels. La configuration technique et le contrôle des backends métier se gèrent dans l’espace verticales.
+5002|Statut actuel :
+5003|Modifier le profil
+5004|Modifiez le brouillon JSON, validez-le, puis activez-le. Nécessite une session d’espace active sur cette verticale.
+5005|Entrez dans l’espace de cette verticale pour lire ou modifier les brouillons de configuration.
+5006|Entrer dans l’espace
+5007|Filtrer les verticales par statut
+5008|Invitez un administrateur Edge dans cette verticale.
+5009|Les transitions de cycle de vie apparaîtront ici.
+5010|Chargement de l’espace verticales…
+5011|Invitation d’appartenance créée.
+5012|Aucune description.
+5013|Aucun événement de cycle de vie
+5014|Aucune transition de cycle de vie disponible pour ce statut.
+5015|Ouvrir le profil de la verticale
+5016|Motif de l’opérateur (facultatif)
+5017|Pharmacie
+5018|Motif (pour suspendre / désactiver / …)
+5019|Nécessite platform:verticals:read.
+5020|Retirer
+5021|Rechercher par code ou nom…
+5022|Secteurs et profils
+5023|Profil de la verticale
+5024|Profil de la verticale non configuré
+5025|Espace actif
+5026|Espace requis
+5027|Graphe des dépendances
+5028|Chargement des workflows…
+5029|Aucune étape définie.
+5030|Rechercher des workflows
+5031|Alertes :
+5032|Retour à la console globale
+5033|Facturation ≠ autorité sur les abonnements
+5034|Commercial et croissance
+5035|Confirmez un espace de verticale avant de consulter ses métriques.
+5036|Impossible de charger le portefeuille de locataires de cet espace.
+5037|Clients ≠ locataires
+5038|Livraison et opérations
+5039|Échecs (cette verticale) :

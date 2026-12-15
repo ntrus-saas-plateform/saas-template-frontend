@@ -26,7 +26,7 @@ import type { EdgeCommercialMarket } from "@/types/edge";
 function errMessage(err: unknown): string {
   if (err instanceof EdgeApiError) return err.message;
   if (err instanceof Error) return err.message;
-  return "Request failed";
+  return "La requête a échoué";
 }
 
 export function EdgeCommercialMarketsPanel() {
@@ -134,7 +134,7 @@ export function EdgeCommercialMarketsPanel() {
       const known = Boolean(valueText.trim());
       if (known && !sourceRef.trim()) {
         throw new Error(
-          "Known assessment values require sourceRef provenance (backend-enforced).",
+          "Les valeurs d’évaluation connues exigent une provenance sourceRef (imposée par le backend).",
         );
       }
       return edgeApi.createCommercialMarketAssessment(selectedId!, {
@@ -172,7 +172,7 @@ export function EdgeCommercialMarketsPanel() {
   if (!canRead) {
     return (
       <p className="type-sm text-[var(--text-muted)]">
-        Requires platform:commercial:markets:read.
+        Nécessite platform:commercial:markets:read.
       </p>
     );
   }
@@ -180,7 +180,7 @@ export function EdgeCommercialMarketsPanel() {
   function onCreate(e: FormEvent) {
     e.preventDefault();
     if (!code.trim() || !name.trim() || !verticalId) {
-      setFormError("Code, name and vertical are required.");
+      setFormError("Le code, le nom et la verticale sont obligatoires.");
       return;
     }
     createMut.mutate();
@@ -191,13 +191,11 @@ export function EdgeCommercialMarketsPanel() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <p className="type-sm text-[var(--text-secondary)]">
-            Geographic and commercial markets for vertical/product workspaces.
-            Product targeting is via vertical association — not a global ready
-            flag. Taxonomy segments live in adjacent tabs.
+            Marchés géographiques et commerciaux des espaces verticale/produit. Le ciblage produit passe par l’association à la verticale — pas un indicateur global de préparation. Les segments de taxonomie sont dans les onglets voisins.
           </p>
           <label className="block space-y-1">
             <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Vertical filter
+              Filtre de verticale
             </span>
             <Select
               value={verticalFilter}
@@ -206,7 +204,7 @@ export function EdgeCommercialMarketsPanel() {
                 setSelectedId(null);
               }}
             >
-              <option value="">All verticals</option>
+              <option value="">Toutes les verticales</option>
               {(verticalsQ.data ?? workspaces.map((w) => w.vertical)).map(
                 (v) =>
                   v ? (
@@ -227,12 +225,12 @@ export function EdgeCommercialMarketsPanel() {
             }}
             data-testid="create-commercial-market-open"
           >
-            Create market
+            Créer un marché
           </Button>
         ) : null}
       </div>
 
-      {marketsQ.isLoading ? <EdgeLoadingState label="Loading markets…" /> : null}
+      {marketsQ.isLoading ? <EdgeLoadingState label="Chargement des marchés…" /> : null}
       {marketsQ.isError ? (
         <EdgeErrorState
           description={errMessage(marketsQ.error)}
@@ -242,8 +240,8 @@ export function EdgeCommercialMarketsPanel() {
 
       {marketsQ.isSuccess && items.length === 0 ? (
         <EdgeEmptyState
-          title="No commercial markets"
-          description="Create a market for a vertical to begin geographic targeting and assessments."
+          title="Aucun marché commercial"
+          description="Créez un marché pour une verticale afin de démarrer le ciblage géographique et les évaluations."
         />
       ) : null}
 
@@ -275,19 +273,19 @@ export function EdgeCommercialMarketsPanel() {
           <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-4">
             {!selected ? (
               <p className="type-sm text-[var(--text-muted)]">
-                Select a market to view assessments and lifecycle.
+                Sélectionnez un marché pour voir ses évaluations et son cycle de vie.
               </p>
             ) : (
               <>
                 <div>
                   <h3 className="type-md font-semibold">{selected.name}</h3>
                   <p className="type-caption">
-                    {selected.code} · research: {selected.researchStatus}
+                    {selected.code} · étude : {selected.researchStatus}
                   </p>
                   <p className="mt-1 type-sm text-[var(--text-secondary)]">
-                    Linked products (same vertical):{" "}
+                    Produits liés (même verticale) :{" "}
                     {(productsQ.data ?? []).length === 0
-                      ? "none listed"
+                      ? "aucun listé"
                       : (productsQ.data ?? [])
                           .map((p) => p.name)
                           .slice(0, 5)
@@ -296,11 +294,11 @@ export function EdgeCommercialMarketsPanel() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/edge/verticals/${selected.verticalId}`}>
-                        Open vertical
+                        Ouvrir la verticale
                       </Link>
                     </Button>
                     <Button asChild variant="outline" size="sm">
-                      <Link href="/edge/readiness">Vertical readiness</Link>
+                      <Link href="/edge/readiness">Préparation de la verticale</Link>
                     </Button>
                   </div>
                 </div>
@@ -309,7 +307,7 @@ export function EdgeCommercialMarketsPanel() {
                   <div className="flex flex-wrap items-end gap-2">
                     <label className="space-y-1">
                       <span className="type-xs uppercase text-[var(--text-muted)]">
-                        Transition to
+                        Passer à
                       </span>
                       <Select
                         value={transitionTarget}
@@ -332,7 +330,7 @@ export function EdgeCommercialMarketsPanel() {
                         });
                       }}
                     >
-                      Apply
+                      Appliquer
                     </Button>
                   </div>
                 ) : null}
@@ -343,16 +341,15 @@ export function EdgeCommercialMarketsPanel() {
                 ) : null}
 
                 <div className="space-y-2">
-                  <h4 className="type-sm font-semibold">Assessments</h4>
+                  <h4 className="type-sm font-semibold">Évaluations</h4>
                   <p className="type-caption">
-                    Dimension assessments are not automatic certification.
-                    Unknown values remain explicit.
+                    Les évaluations de dimension ne sont pas une certification automatique. Les valeurs inconnues restent explicites.
                   </p>
                   {assessmentsQ.isLoading ? (
-                    <p className="type-sm text-[var(--text-muted)]">Loading…</p>
+                    <p className="type-sm text-[var(--text-muted)]">Chargement…</p>
                   ) : (assessmentsQ.data ?? []).length === 0 ? (
                     <p className="type-sm text-[var(--text-muted)]">
-                      No assessments yet.
+                      Aucune évaluation pour l’instant.
                     </p>
                   ) : (
                     <ul className="space-y-1">
@@ -377,19 +374,19 @@ export function EdgeCommercialMarketsPanel() {
                     <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         className={fieldControlClass}
-                        placeholder="Dimension (e.g. regulatory)"
+                        placeholder="Dimension (ex. réglementaire)"
                         value={dimension}
                         onChange={(e) => setDimension(e.target.value)}
                       />
                       <input
                         className={fieldControlClass}
-                        placeholder="Value (empty = unknown)"
+                        placeholder="Valeur (vide = inconnue)"
                         value={valueText}
                         onChange={(e) => setValueText(e.target.value)}
                       />
                       <input
                         className={fieldControlClass}
-                        placeholder="sourceRef (required when value set)"
+                        placeholder="sourceRef (obligatoire si une valeur est saisie)"
                         value={sourceRef}
                         onChange={(e) => setSourceRef(e.target.value)}
                       />
@@ -399,7 +396,7 @@ export function EdgeCommercialMarketsPanel() {
                         disabled={assessMut.isPending || !dimension.trim()}
                         onClick={() => assessMut.mutate()}
                       >
-                        Add assessment
+                        Ajouter une évaluation
                       </Button>
                       {assessError ? (
                         <p className="type-sm text-[var(--danger)] sm:col-span-2">
@@ -418,24 +415,24 @@ export function EdgeCommercialMarketsPanel() {
       <EdgeFormModal
         open={createOpen}
         onOpenChange={setCreateOpen}
-        title="Create commercial market"
+        title="Créer un marché commercial"
         onSubmit={onCreate}
         submitting={createMut.isPending}
-        submitLabel="Create"
+        submitLabel="Créer"
         error={formError}
         testId="create-commercial-market-form"
       >
         <div className="grid gap-3">
           <label className="space-y-1">
             <span className="type-xs uppercase text-[var(--text-muted)]">
-              Vertical
+              Verticale
             </span>
             <Select
               value={verticalId}
               onChange={(e) => setVerticalId(e.target.value)}
               required
             >
-              <option value="">Select…</option>
+              <option value="">Sélectionner…</option>
               {(verticalsQ.data ?? []).map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.displayName ?? v.code}
@@ -456,7 +453,7 @@ export function EdgeCommercialMarketsPanel() {
           </label>
           <label className="space-y-1">
             <span className="type-xs uppercase text-[var(--text-muted)]">
-              Name
+              Nom
             </span>
             <input
               className={fieldControlClass}
@@ -467,13 +464,13 @@ export function EdgeCommercialMarketsPanel() {
           </label>
           <label className="space-y-1">
             <span className="type-xs uppercase text-[var(--text-muted)]">
-              Geographic scope
+              Périmètre géographique
             </span>
             <input
               className={fieldControlClass}
               value={geo}
               onChange={(e) => setGeo(e.target.value)}
-              placeholder="e.g. EU, FR, MENA"
+              placeholder="ex. EU, FR, MENA"
             />
           </label>
         </div>

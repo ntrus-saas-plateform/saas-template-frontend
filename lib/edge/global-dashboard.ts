@@ -50,7 +50,7 @@ export function pickNumber(
 export function metricDisplay(m: DashboardMetric): string {
   if (m.availability === "loading") return "…";
   if (m.availability === "forbidden") return "—";
-  if (m.availability === "unavailable") return "Unavailable";
+  if (m.availability === "unavailable") return "Indisponible";
   if (m.value == null) return "—";
   return String(m.value);
 }
@@ -188,23 +188,23 @@ export function ecosystemHealthFromOps(input: {
   const open = input.openIncidents ?? 0;
   const alerts = input.activeAlerts ?? 0;
   if (avail === "UNAVAILABLE" || major > 0) {
-    return { tone: "danger", label: "Major degradation" };
+    return { tone: "danger", label: "Dégradation majeure" };
   }
   if (avail === "PARTIAL" || open > 0 || alerts > 0) {
     return {
       tone: "warning",
       label:
         alerts > 0
-          ? `${alerts} active alert${alerts > 1 ? "s" : ""}`
+          ? `${alerts} alerte active${alerts > 1 ? "s" : ""}`
           : open > 0
-            ? `${open} open incident${open > 1 ? "s" : ""}`
-            : "Partial availability",
+            ? `${open} incident ouvert${open > 1 ? "s" : ""}`
+            : "Disponibilité partielle",
     };
   }
   if (avail === "HEALTHY" || avail === "OK") {
-    return { tone: "success", label: "All systems nominal" };
+    return { tone: "success", label: "Tous les systèmes sont opérationnels" };
   }
-  return { tone: "neutral", label: "Status unknown" };
+  return { tone: "neutral", label: "Statut inconnu" };
 }
 
 export type QuickNavItem = {
@@ -258,7 +258,7 @@ export function normalizeOperationalAlerts(
     .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => ({
       id: String(x.id ?? ""),
-      title: String(x.title ?? "Alert"),
+      title: String(x.title ?? "Alerte"),
       severity: String(x.severity ?? "INFO"),
       status: String(x.status ?? ""),
       incidentId:

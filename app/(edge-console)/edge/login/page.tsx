@@ -15,9 +15,9 @@ import { useEdgeSession } from "@/providers/edge-session-provider";
 function authErrorMessage(code: string | null): string | null {
   if (!code) return null;
   const map: Record<string, string> = {
-    denied: "Sign-in was cancelled or denied.",
-    invalid_state: "Sign-in state was invalid. Try again.",
-    failed: "Sign-in failed. Try again or contact an operator.",
+    denied: "La connexion a été annulée ou refusée.",
+    invalid_state: "L’état de connexion n’était pas valide. Réessayez.",
+    failed: "La connexion a échoué. Réessayez ou contactez un opérateur.",
   };
   return map[code] ?? map.failed;
 }
@@ -40,7 +40,7 @@ function EdgeLoginInner() {
   if (auth.status === "loading" || auth.status === "authenticated") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <EdgeLoadingState label="Opening Okapi Edge…" />
+        <EdgeLoadingState label="Ouverture d’Okapi Edge…" />
       </div>
     );
   }
@@ -48,7 +48,7 @@ function EdgeLoginInner() {
   if (auth.status === "unconfigured") {
     return (
       <EdgeSignInCard
-        alert="Edge Keycloak is not configured (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*)."
+        alert="Keycloak Edge n’est pas configuré (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*)."
         onLogin={() => auth.login(searchParams.get("next") ?? "/edge")}
       />
     );
@@ -67,7 +67,7 @@ export default function EdgeLoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center">
-          <EdgeLoadingState label="Loading sign-in…" />
+          <EdgeLoadingState label="Chargement de la connexion…" />
         </div>
       }
     >

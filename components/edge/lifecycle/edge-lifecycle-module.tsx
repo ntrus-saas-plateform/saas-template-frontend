@@ -41,10 +41,10 @@ import type {
 type TabId = "records" | "history";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "records", label: "Records", permission: "platform:lifecycle:read" },
+  { id: "records", label: "Enregistrements", permission: "platform:lifecycle:read" },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:lifecycle:history:read",
   },
 ];
@@ -52,7 +52,7 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const LC_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const LC_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Records", itemIds: ["records"] },
+  { title: "Enregistrements", itemIds: ["records"] },
   { title: "Audit", itemIds: ["history"] },
 ];
 
@@ -96,7 +96,7 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function EdgeLifecycleModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading lifecycle studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace cycle de vie…" />}>
       <EdgeLifecycleStudio />
     </Suspense>
   );
@@ -297,9 +297,9 @@ function EdgeLifecycleStudio() {
 
   return (
     <EdgeStudioShell
-      title="Lifecycle studio"
-      domainLabel="Lifecycle"
-      description="Technical suspend / resume / deprovision via P7.4 — never invents SUSPENDED/DEPROVISIONED."
+      title="Espace cycle de vie"
+      domainLabel="Cycle de vie"
+      description="Suspendre, reprendre ou supprimer l’environnement d’un locataire. Un statut ne change qu’une fois l’opération terminée."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -322,13 +322,13 @@ function EdgeLifecycleStudio() {
             <div className="flex flex-col gap-[var(--space-4)]">
               <div className="flex items-center justify-between">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {records.total} record(s) lifecycle
+                  {records.total} enregistrement(s) de cycle de vie
                 </p>
               </div>
 
               {canSuspend ? (
                 <Card>
-                  <CardHeader title="Nouveau record lifecycle (depuis Activation ACTIVE)" />
+                  <CardHeader title="Nouvel enregistrement de cycle de vie (depuis une activation ACTIVE)" />
                   <CardBody>
                     <Button
                       type="button"
@@ -345,16 +345,16 @@ function EdgeLifecycleStudio() {
               {records.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun record lifecycle"
-                  description="Créez un record lié à une Activation Record ACTIVE (P7.10)."
+                  description="Créez un enregistrement de cycle de vie pour un locataire activé."
                 />
               ) : (
                 <>
                   <Select
                     value={selectedRecordId}
                     onChange={(e) => setSelectedRecordId(e.target.value)}
-                    aria-label="Choisir un record lifecycle"
+                    aria-label="Choisir un enregistrement de cycle de vie"
                   >
-                    <option value="">Choisir un record</option>
+                    <option value="">Choisir un enregistrement</option>
                     {records.items.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.tenantId} — {r.lifecycleStatus}
@@ -365,7 +365,7 @@ function EdgeLifecycleStudio() {
                   {!selectedRecordId ? (
                     <EdgeEmptyState
                       title="Sélectionnez un record"
-                      description="Suspend / Resume / Deprovision via workflows P7.4 uniquement."
+                      description="Suspendre, reprendre ou déprovisionner via un workflow."
                     />
                   ) : recordDetailQ.isLoading ? (
                     <EdgeLoadingState label="Chargement du détail..." />
@@ -395,16 +395,16 @@ function EdgeLifecycleStudio() {
 
                       <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
                         <div>
-                          <dt className="text-[var(--text-muted)]">Tenant</dt>
+                          <dt className="text-[var(--text-muted)]">Locataire</dt>
                           <dd>{selectedRecord.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Vertical</dt>
+                          <dt className="text-[var(--text-muted)]">Verticale</dt>
                           <dd>{selectedRecord.productId}</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Activation record
+                            Enregistrement d’activation
                           </dt>
                           <dd>{selectedRecord.activationRecordId}</dd>
                         </div>
@@ -436,7 +436,7 @@ function EdgeLifecycleStudio() {
                             disabled={suspendRecord.isPending}
                             onClick={() => confirmSuspend(selectedRecord.id)}
                           >
-                            Suspend
+                            Suspendre
                           </Button>
                         ) : null}
                         {canResume ? (
@@ -447,7 +447,7 @@ function EdgeLifecycleStudio() {
                             disabled={resumeRecord.isPending}
                             onClick={() => confirmResume(selectedRecord.id)}
                           >
-                            Resume
+                            Reprendre
                           </Button>
                         ) : null}
                       </div>
@@ -462,7 +462,7 @@ function EdgeLifecycleStudio() {
                               onClick={() => setDeprovisionOpen(true)}
                               data-testid="lc-deprovision-open"
                             >
-                              Deprovision
+                              Déprovisionner
                             </Button>
                           </CardBody>
                         </Card>
@@ -491,7 +491,7 @@ function EdgeLifecycleStudio() {
               onChange={(e) => setHistoryRecordId(e.target.value)}
               aria-label="Choisir un record pour l'historique"
             >
-              <option value="">Choisir un record</option>
+              <option value="">Choisir un enregistrement</option>
               {records.items.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.tenantId} — {r.lifecycleStatus}
@@ -502,14 +502,14 @@ function EdgeLifecycleStudio() {
             {!historyRecordId ? (
               <EdgeEmptyState
                 title="Sélectionnez un record"
-                description="Runs lifecycle et evidence P7.11."
+                description="Exécutions de cycle de vie et leurs preuves."
               />
             ) : runsQ.isLoading || evidenceQ.isLoading ? (
-              <EdgeLoadingState label="Chargement de l'historique..." />
+              <EdgeLoadingState label="Chargement de l’historique…" />
             ) : (
               <>
                 <Card>
-                  <CardHeader title={`Lifecycle runs (${runs.total})`} />
+                  <CardHeader title={`Exécutions de cycle de vie (${runs.total})`} />
                   <CardBody>
                     {runs.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -540,7 +540,7 @@ function EdgeLifecycleStudio() {
                 </Card>
 
                 <Card>
-                  <CardHeader title={`Evidence (${evidence.total})`} />
+                  <CardHeader title={`Preuves (${evidence.total})`} />
                   <CardBody>
                     {evidence.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -581,7 +581,7 @@ function EdgeLifecycleStudio() {
         <EdgeFormModal
           open={formOpen}
           onOpenChange={setFormOpen}
-          title="Nouveau record lifecycle (depuis Activation ACTIVE)"
+          title="Nouvel enregistrement de cycle de vie (depuis une activation ACTIVE)"
           onSubmit={onCreate}
           submitting={createRecord.isPending}
           submitLabel="Créer"
@@ -598,7 +598,7 @@ function EdgeLifecycleStudio() {
                 activationRecordId: e.target.value,
               }))
             }
-            aria-label="Activation Record ID"
+            aria-label="ID de l’enregistrement d’activation"
           />
           <input
             className={fieldControlClass}
@@ -610,7 +610,7 @@ function EdgeLifecycleStudio() {
                 retentionPolicyRef: e.target.value,
               }))
             }
-            aria-label="Retention policy ref"
+            aria-label="Réf. de la politique de rétention"
           />
           <input
             className={fieldControlClass}
@@ -622,7 +622,7 @@ function EdgeLifecycleStudio() {
                 exportEvidenceRef: e.target.value,
               }))
             }
-            aria-label="Export evidence ref"
+            aria-label="Réf. de la preuve d’export"
           />
         </EdgeFormModal>
       </EdgePermissionGate>
@@ -634,7 +634,7 @@ function EdgeLifecycleStudio() {
           title="Déprovisionnement technique (destructif)"
           onSubmit={onDeprovision}
           submitting={deprovisionRecord.isPending}
-          submitLabel="Lancer deprovision"
+          submitLabel="Lancer le déprovisionnement"
           testId="lc-deprovision-form"
           validateStep={(index) =>
             index === 0
@@ -660,7 +660,7 @@ function EdgeLifecycleStudio() {
                         reason: e.target.value,
                       }))
                     }
-                    aria-label="Reason"
+                    aria-label="Motif"
                   />
                   <input
                     className={fieldControlClass}
@@ -672,7 +672,7 @@ function EdgeLifecycleStudio() {
                         exportEvidenceRef: e.target.value,
                       }))
                     }
-                    aria-label="Export evidence ref"
+                    aria-label="Réf. de la preuve d’export"
                   />
                 </>
               ),

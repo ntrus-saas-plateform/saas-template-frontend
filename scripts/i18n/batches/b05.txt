@@ -1,0 +1,421 @@
+## page.tsx
+2100|Call
+2101|Changes (JSON object)
+2102|Changes must be a JSON object
+2103|Company size
+2104|Complete assessment
+2105|Confirm need, vertical fit, and decision capacity before qualifying.
+2106|Consulting
+2107|Contacts
+2108|Contract ID
+2109|Contract ID (executed)
+2110|Contract value
+2111|Convert
+2112|Create amendment
+2113|Create amendment failed
+2114|Create contact
+2115|Create contract amendment
+2116|Create discovery questionnaire
+2117|Create opportunity
+2118|Create order
+2119|Create questionnaire
+2120|Create questionnaire failed
+2121|Create quote
+2122|Create team
+2123|Create territory
+2124|DRAFT
+2125|Deal Desk
+2126|Decision capacity
+2127|Decision failed
+2128|Decision timeline
+2129|Demo
+2130|Description and quantity are required.
+2131|Due at
+2132|EXPIRED
+2133|Email domain
+2134|Email domain (optional)
+2135|Empty
+2136|Engagement
+2137|Enrichment
+2138|Estimated MRR
+2139|Estimated value
+2140|Estimation
+2141|Evaluate BANT
+2142|Execute amendment
+2143|External ref (optional)
+2144|External reference
+2145|External system
+2146|FULFILLED
+2147|FULL
+2148|Failed to load overview
+2149|Find duplicates
+2150|First and last name are required.
+2151|First name
+2152|Fit
+2153|Follow-up
+2154|From account
+2155|From account ID
+2156|Global sales search
+2157|Grant failed
+2158|Grant visibility
+2159|Grantee administrator ID
+2160|Grantee administrator ID (optional)
+2161|HIGH
+2162|Hand off this order into provisioning / subscription intake.
+2163|Handoff
+2164|Handoff ID
+2165|Handoff failed
+2166|INACTIVE
+2167|IN_FULFILLMENT
+2168|Inbox pending
+2169|Industry
+2170|Intent
+2171|Invalid changes JSON
+2172|Invalid questions JSON
+2173|Justification is required.
+2174|LEAD
+2175|LOW
+2176|Last name
+2177|Lead
+2178|Lead
+2179|Lead Inbox
+2180|Lead score
+2181|Lead score:
+2182|Legal name is required.
+2183|Level
+2184|Line 1
+2185|Lines
+2186|Link two commercial accounts (parent, subsidiary, partner, etc.).
+2187|List amount
+2188|Loading activities…
+2189|Loading approvals…
+2190|Loading contacts…
+2191|Loading lead inbox…
+2192|Loading lines…
+2193|Loading opportunities…
+2194|Loading partner opportunities…
+2195|Loading performance…
+2196|Loading pipeline…
+2197|Loading proposals…
+2198|Loading questionnaires…
+2199|Loading quotes…
+2200|Loading quote…
+2201|Loading sales studio…
+2202|Loading sales…
+2203|Loading territories…
+2204|Log activity
+2205|MANAGER
+2206|MEDIUM
+2207|Marketing lead ID (P3)
+2208|Meeting
+2209|Member role
+2210|Merge
+2211|Merge accounts
+2212|Merged account ID
+2213|Merged-away account
+2214|Move to…
+2215|Name and account are required.
+2216|Need confirmed
+2217|Need summary
+2218|New commercial account
+2219|New contact
+2220|New opportunity
+2221|No activities yet
+2222|No contacts yet
+2223|No contracts yet
+2224|No discount requests
+2225|No discovery questionnaires yet
+2226|No matches
+2227|No open tasks
+2228|No opportunities in pipeline
+2229|No opportunities yet
+2230|No partner opportunities
+2231|No pending approvals
+2232|No proposals yet
+2233|No quotes yet
+2234|No sales orders yet
+2235|No sales teams yet
+2236|No territories yet
+2237|Note body
+2238|Note saved.
+2239|Notes
+2240|OBSERVER
+2241|OPPORTUNITY
+2242|OWNER
+2243|Offer configuration
+2244|Offer configuration ID
+2245|Open opps
+2246|Open tasks
+2247|Opportunities
+2248|Opportunity & offer
+2249|Opportunity ID
+2250|Opportunity ID (optional)
+2251|Opportunity name
+2252|Optional Idempotency-Key header
+2253|Optional commercial plan ref
+2254|Optional explanation
+2255|Optional notes
+2256|Optional — from opportunity offers
+2257|Order lines
+2258|Order lines &amp; transition
+2259|Orders
+2260|Organization
+2261|PARENT_OF
+2262|PARTNER_OF
+2263|PDF
+2264|Partner
+2265|Partner code
+2266|Partner code and account name are required.
+2267|Partners
+2268|Performance
+2269|Pipeline
+2270|Pipeline board unavailable — showing opportunity list. Open an opportunity to transition stages.
+2271|Plan subscription
+2272|Priority
+2273|Projections only — not recognized revenue.
+2274|Provisioning confirmed
+2275|Provisioning status failed
+2276|QUOTE
+2277|Qty
+2278|Qualify
+2279|Qualify failed
+2280|Qualify lead
+2281|Qualify sales lead
+2282|Questionnaire name
+2283|Questions (JSON array)
+2284|Questions must be a JSON array
+2285|Quote detail
+2286|Quote line
+2287|Quotes & orders
+2288|READ
+2289|RELATED_TO
+2290|REPRESENTATIVE
+2291|RESELLER_OF
+2292|Receive failed
+2293|Receive into inbox
+2294|Receive lead
+2295|Receive provisioning status
+2296|Record provisioning confirmation for a sales handoff (does not fake fulfillment).
+2297|Record visibility grant
+2298|Register failed
+2299|Register partner opportunity
+2300|Reject reason code
+2301|Reject reason text
+2302|Relationship failed
+2303|Relationship type
+2304|Request changes
+2305|Request discount
+2306|Request handoff
+2307|Request sales handoff
+2308|Requested amount
+2309|Require contract
+2310|SENT
+2311|SPECIALIST
+2312|SUBSIDIARY_OF
+2313|Sales
+2314|Sales engine
+2315|Sales lead
+2316|Sales lead ID
+2317|Sales lead inbox is empty
+2318|Sales leads
+2319|Sales performance overview unavailable.
+2320|Sales studio
+2321|Save lines
+2322|Score lead
+2323|Search accounts, contacts, opps…
+2324|Search duplicates
+2325|Searching…
+2326|Select account
+2327|Select account (optional)
+2328|Select administrator
+2329|Select amendment
+2330|Select an account.
+2331|Select an opportunity.
+2332|Select assessment
+2333|Select contract
+2334|Select from account
+2335|Select handoff
+2336|Select marketing lead ID
+2337|Select offer (optional)
+2338|Select opportunity
+2339|Select plan (optional)
+2340|Select sales lead (optional)
+2341|Select subject
+2342|Select team
+2343|Select territory (optional)
+2344|Select to account
+2345|Select vertical (optional)
+2346|Stage transition failed
+2347|Subject
+2348|Subject ID
+2349|Subject type
+2350|Submit status
+2351|Summary
+2352|Survivor account
+2353|Survivor account ID
+2354|Task failed
+2355|Task title
+2356|Team
+2357|Team ID
+2358|Teams
+2359|Territories
+2360|Territory
+2361|Territory & MRR
+2362|Territory ID (optional)
+2363|Territory code
+2364|To account
+2365|To account ID
+2366|Trade / DBA name
+2367|Trade name
+2368|Transition order
+2369|Transition quote
+2370|URGENT
+2371|UUID from marketing lead
+2372|Unit price / amount
+2373|Validate solution fit
+2374|Vertical fit
+2375|WRITE
+2376|Weighted forecast
+2377|Won
+2378|[{"id":"q1","prompt":"What is the primary need?","type":"text"}]
+2379|e.g. 50k ARR
+2380|e.g. DISCOVERY_V1
+2381|e.g. Q2 / 30 days
+2382|e.g. subscription-platform
+2383|none — create from a Vertical Workspace to attach verticalId
+2384|· MRR
+2385|· stage
+2386|— stage moves are validated server-side; Closed Won is gated.
+2387|… (active workspace)
+2388|… · marketing lead
+2389|Access
+2390|Access reviews
+2391|Active Edge security sessions will appear here when available.
+2392|Administrators →
+2393|All sessions revoked.
+2394|Audit link
+2395|Audit trail
+2396|Console session
+2397|Console sessions
+2398|Delegations
+2399|Email verified
+2400|Emergency
+2401|Emergency access
+2402|Emergency access requested.
+2403|Enforced for all
+2404|Enrolled administrators
+2405|Every console session is closed, including yours. Administrators must sign in again.
+2406|Evidence
+2407|Failed to load security sessions
+2408|Groups
+2409|IAM dashboard
+2410|IAM policies
+2411|IAM policy
+2412|Identity automation
+2413|Identity enabled
+2414|Last seen
+2415|Loading security studio…
+2416|MFA enrolled
+2417|MFA posture
+2418|MFA posture payload present but no recognized fields — raw data not displayed as inventable metrics.
+2419|No sessions listed
+2420|Not fully enforced
+2421|Notifications
+2422|Open audit →
+2423|Platform IAM dashboard
+2424|Platform security
+2425|Policy
+2426|Posture
+2427|Privileged access
+2428|Request break-glass
+2429|Required actions
+2430|Requires security:sessions:read.
+2431|Revoke all
+2432|Revoke all sessions
+2433|Revoke all sessions?
+2434|Revoke this session?
+2435|Security and administration events live on the dedicated Audit console (empty / error / export CSV).
+2436|Security studio
+2437|Service identities
+2438|Session revoked.
+2439|Started
+2440|The administrator using it is signed out at their next request.
+2441|Alt
+2442|Alt JSON
+2443|Contact JSON
+2444|Corporate site CMS for adge-site — not Marketing GTM. Counts come from live Site APIs only.
+2445|Corporate site CMS for adge-site — not Marketing GTM. Edit JSON copy and run the publication workflow.
+2446|Create / upsert media
+2447|Create a record or paste JSON and save it.
+2448|Delete
+2449|Deleted
+2450|Entity JSON
+2451|Entity copy is Localized JSON. English is required; French and Kiswahili are optional until coverage is complete. Edit Localized fields in each section editor — gaps are editorial, not runtime errors (site falls back to EN).
+2452|Inbound
+2453|Industries
+2454|JSON editor — Save upserts the object; workflow buttons transition publication status.
+2455|Lead status
+2456|Lead updated
+2457|Load pricing
+2458|Loaded pricing for
+2459|Loading counts…
+2460|Loading leads…
+2461|Loading settings…
+2462|Loading site studio…
+2463|Locales (comma-separated)
+2464|Locales (en / fr / sw)
+2465|Media
+2466|Nav
+2467|Navigation
+2468|Newsletter
+2469|No items
+2470|Nothing to save in this section
+2471|Pages
+2472|Pricing copy
+2473|Pricing vertical slug
+2474|R2 upload ready:
+2475|Requires platform:site:read (or manage/publish).
+2476|Save settings
+2477|Saved
+2478|Select an item first
+2479|Settings
+2480|Site CMS
+2481|Site inbound leads will appear here.
+2482|Site studio
+2483|Social links JSON array
+2484|Social links must be a JSON array
+2485|Social links must be valid JSON
+2486|Solutions
+2487|Structure
+2488|Submit review
+2489|Transitioned to
+2490|URL
+2491|Vertical slug
+2492|ADDON_ADD
+2493|ADDON_REMOVE
+2494|Activation is blocked until all required gates pass. Confirm provisioning and billing coordination from integrated systems (P6/P7) — this UI does not process payments or create tenants directly.
+2495|Active tenant association:
+2496|Add-on offerRef / code
+2497|Approve subscription
+2498|BB drift:
+2499|BILLING_FREQUENCY
+2500|Billing & provisioning
+2501|Billing confirmed
+2502|Billing console →
+2503|Billing coordination
+2504|Bind / supersede
+2505|Blocked
+2506|Calculate snapshot
+2507|Cancel reason (required)
+2508|Cancel subscription
+2509|Cancel subscription…
+2510|Cancellations
+2511|Change executed
+2512|Change plan / create change request
+2513|Commercial validated
+2514|Confirm execute
+2515|Durable provisioning jobs
+2516|Event
+2517|Execute change
+2518|Execute change failed
+2519|Execute…

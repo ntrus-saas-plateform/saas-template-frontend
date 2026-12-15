@@ -24,6 +24,7 @@ import {
 import { EdgeFormModal } from "@/components/edge/forms/edge-form-modal";
 import { edgeApi, EdgeApiError } from "@/lib/api/edge";
 import Link from "next/link";
+import { OpportunityEditButton } from "@/components/edge/sales/opportunity-edit-dialog";
 
 function asRecordList(data: unknown): Record<string, unknown>[] {
   if (Array.isArray(data)) return data as Record<string, unknown>[];
@@ -56,7 +57,7 @@ export default function OpportunityWorkspacePage() {
   const [revisionForm, setRevisionForm] = useState({
     quoteId: "",
     changeReason: "",
-    description: "Revised line",
+    description: "Ligne révisée",
     quantity: "1",
     unitPrice: "1000",
     discountPercent: "0",
@@ -343,7 +344,7 @@ export default function OpportunityWorkspacePage() {
       setRevisionForm({
         quoteId: "",
         changeReason: "",
-        description: "Revised line",
+        description: "Ligne révisée",
         quantity: "1",
         unitPrice: "1000",
         discountPercent: "0",
@@ -424,16 +425,16 @@ export default function OpportunityWorkspacePage() {
     return (board?.board ?? []).map((col) => col.stage);
   }, [boardQuery.data]);
 
-  if (query.isLoading) return <EdgeLoadingState label="Loading workspace…" />;
+  if (query.isLoading) return <EdgeLoadingState label="Chargement de l’espace…" />;
   if (query.isError) {
     const err = query.error;
     if (err instanceof EdgeApiError && err.status === 403) {
-      return <EdgeEmptyState title="Forbidden" />;
+      return <EdgeEmptyState title="Interdit" />;
     }
     return (
       <EdgeErrorState
         description={
-          err instanceof Error ? err.message : "Unable to load opportunity."
+          err instanceof Error ? err.message : "Impossible de charger l’opportunité."
         }
         onRetry={() => void query.refetch()}
       />
@@ -480,14 +481,22 @@ export default function OpportunityWorkspacePage() {
             href="/edge/sales"
             className="text-xs text-muted-foreground hover:underline"
           >
-            ← Sales console
+            ← Console des ventes
           </Link>
-          <h1 className="font-display text-3xl tracking-tight">
-            {String(opp.name ?? "Opportunity")}
-          </h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="font-display text-3xl tracking-tight">
+              {String(opp.name ?? "Opportunité")}
+            </h1>
+            <OpportunityEditButton
+              key={String(opp.updatedAt ?? opp.version ?? "")}
+              opportunityId={id}
+              opportunity={opp}
+              closed={isClosed}
+            />
+          </div>
           <p className="text-sm text-muted-foreground">
             {String(opp.opportunityNumber ?? "")} ·{" "}
-            {String(data.stage?.name ?? opp.status)} · weighted{" "}
+            {String(data.stage?.name ?? opp.status)} · pondéré{" "}
             {data.weightedPipelineValue ?? "—"}
           </p>
           <p className="text-xs text-muted-foreground">{data.revenueNote}</p>
@@ -496,18 +505,18 @@ export default function OpportunityWorkspacePage() {
 
         <EdgePermissionGate permission="platform:sales:opportunities:update">
           <section className="space-y-3 rounded-xl border border-border/70 p-4">
-            <h2 className="text-sm font-medium">Stage transition</h2>
+            <h2 className="text-sm font-medium">Changement d’étape</h2>
             {!isClosed ? (
               <div className="flex flex-wrap items-end gap-3">
                 <div className="min-w-[14rem] flex-1 space-y-1">
                   <label className="text-xs text-muted-foreground">
-                    Target stage
+                    Étape cible
                   </label>
                   <Select
                     value={toStageId}
                     onChange={(e) => setToStageId(e.target.value)}
                   >
-                    <option value="">Select stage…</option>
+                    <option value="">Sélectionner une étape…</option>
                     {stages
                       .filter((s) => s.id !== currentStageId)
                       .map((s) => (
@@ -521,27 +530,27 @@ export default function OpportunityWorkspacePage() {
                   disabled={!toStageId || transition.isPending}
                   onClick={() => transition.mutate()}
                 >
-                  Move stage
+                  Changer d’étape
                 </Button>
               </div>
             ) : (
               <div className="flex flex-wrap items-end gap-3">
                 <div className="min-w-[14rem] flex-1 space-y-1">
                   <label className="text-xs text-muted-foreground">
-                    Reopen reason
+                    Motif de la réouverture
                   </label>
                   <input
                     className={fieldControlClass}
                     value={reopenReason}
                     onChange={(e) => setReopenReason(e.target.value)}
-                    placeholder="Why reopen?"
+                    placeholder="Pourquoi rouvrir ?"
                   />
                 </div>
                 <Button
                   disabled={!reopenReason.trim() || reopen.isPending}
                   onClick={() => reopen.mutate()}
                 >
-                  Reopen
+                  Rouvrir
                 </Button>
               </div>
             )}
@@ -549,13 +558,12 @@ export default function OpportunityWorkspacePage() {
               <p className="text-sm text-destructive">
                 {(
                   (transition.error ?? reopen.error) as EdgeApiError
-                )?.message ?? "Action failed"}
+                )?.message ?? "L’action a échoué"}
               </p>
             ) : null}
             {!stages.length && !boardQuery.isLoading ? (
               <p className="text-xs text-muted-foreground">
-                No pipeline stages loaded — transitions unavailable until board
-                API returns stages.
+                Aucune étape de pipeline chargée — transitions indisponibles tant que l’API du tableau ne renvoie pas les étapes.
               </p>
             ) : null}
           </section>
@@ -563,17 +571,16 @@ export default function OpportunityWorkspacePage() {
 
         <EdgePermissionGate permission="platform:sales:opportunities:update">
           <section className="space-y-3 rounded-xl border border-border/70 p-4">
-            <h2 className="text-sm font-medium">Close opportunity</h2>
+            <h2 className="text-sm font-medium">Clôturer l’opportunité</h2>
             <p className="text-xs text-muted-foreground">
-              Uses pipeline won/lost stages — server validates quote/contract
-              gates when configured.
+              Utilise les étapes gagné/perdu du pipeline — le serveur vérifie les conditions de devis/contrat lorsqu’elles sont configurées.
             </p>
             <div className="flex flex-wrap items-end gap-3">
               <Select
                 value={closeStageId}
                 onChange={(e) => setCloseStageId(e.target.value)}
               >
-                <option value="">Close stage…</option>
+                <option value="">Étape de clôture…</option>
                 {stages.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.code})
@@ -582,7 +589,7 @@ export default function OpportunityWorkspacePage() {
               </Select>
               <Input
                 className="min-w-[14rem] flex-1"
-                placeholder="Reason (optional)"
+                placeholder="Motif (facultatif)"
                 value={closeReason}
                 onChange={(e) => setCloseReason(e.target.value)}
               />
@@ -590,12 +597,12 @@ export default function OpportunityWorkspacePage() {
                 disabled={!closeStageId || closeOpp.isPending || isClosed}
                 onClick={() => closeOpp.mutate()}
               >
-                Close
+                Clôturer
               </Button>
             </div>
             {closeOpp.isError ? (
               <p className="text-sm text-destructive">
-                {(closeOpp.error as EdgeApiError)?.message ?? "Close failed"}
+                {(closeOpp.error as EdgeApiError)?.message ?? "La clôture a échoué"}
               </p>
             ) : null}
           </section>
@@ -603,9 +610,9 @@ export default function OpportunityWorkspacePage() {
 
         <EdgePermissionGate permission="platform:sales:opportunities:update">
           <section className="space-y-3 rounded-xl border border-border/70 p-4">
-            <h2 className="text-sm font-medium">Opportunity contacts</h2>
+            <h2 className="text-sm font-medium">Contacts de l’opportunité</h2>
             <p className="text-xs text-muted-foreground">
-              Link CRM contacts to this opportunity with a buying-committee role.
+              Rattachez des contacts CRM à cette opportunité avec un rôle dans le comité d’achat.
             </p>
             <Button
               size="sm"
@@ -615,7 +622,7 @@ export default function OpportunityWorkspacePage() {
                 setAddContactOpen(true);
               }}
             >
-              Add contact
+              Ajouter un contact
             </Button>
           </section>
         </EdgePermissionGate>
@@ -623,31 +630,31 @@ export default function OpportunityWorkspacePage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <EdgePermissionGate permission="platform:sales:opportunities:update">
             <section className="space-y-3 rounded-xl border border-border/70 p-4">
-              <h2 className="text-sm font-medium">Risks &amp; competitors</h2>
+              <h2 className="text-sm font-medium">Risques et concurrents</h2>
               <Button
                 size="sm"
                 data-testid="add-risk-open"
                 onClick={() => setAddRiskOpen(true)}
               >
-                Add risk
+                Ajouter un risque
               </Button>
               <Button
                 size="sm"
                 data-testid="add-competitor-open"
                 onClick={() => setAddCompetitorOpen(true)}
               >
-                Add competitor
+                Ajouter un concurrent
               </Button>
               <div className="grid gap-2 sm:grid-cols-2 text-xs text-muted-foreground">
                 <Panel
-                  title="Risks"
+                  title="Risques"
                   items={data.risks}
-                  empty="No risks logged"
+                  empty="Aucun risque consigné"
                 />
                 <Panel
-                  title="Competitors"
+                  title="Concurrents"
                   items={data.competitors}
-                  empty="No competitors"
+                  empty="Aucun concurrent"
                 />
               </div>
             </section>
@@ -655,16 +662,16 @@ export default function OpportunityWorkspacePage() {
 
           <EdgePermissionGate permission="platform:sales:opportunities:update">
             <section className="space-y-3 rounded-xl border border-border/70 p-4">
-              <h2 className="text-sm font-medium">Offer configurations</h2>
+              <h2 className="text-sm font-medium">Configurations d’offre</h2>
               <Button
                 size="sm"
                 data-testid="create-offer-open"
                 onClick={() => setCreateOfferOpen(true)}
               >
-                Create offer
+                Créer une offre
               </Button>
               <Panel
-                title="Offers (API list)"
+                title="Offres (liste API)"
                 items={
                   (offersQuery.data as { items?: unknown[] } | undefined)
                     ?.items ??
@@ -672,7 +679,7 @@ export default function OpportunityWorkspacePage() {
                     ? (offersQuery.data as unknown[])
                     : undefined)
                 }
-                empty="No offers"
+                empty="Aucune offre"
               />
             </section>
           </EdgePermissionGate>
@@ -682,7 +689,7 @@ export default function OpportunityWorkspacePage() {
           <section className="flex flex-wrap gap-3 rounded-xl border border-border/70 p-4">
             <input
               className={fieldControlClass + " min-w-[16rem] flex-1"}
-              placeholder="Add note on account"
+              placeholder="Ajouter une note au compte"
               value={noteBody}
               onChange={(e) => setNoteBody(e.target.value)}
             />
@@ -690,11 +697,11 @@ export default function OpportunityWorkspacePage() {
               disabled={!noteBody.trim() || addNote.isPending}
               onClick={() => addNote.mutate()}
             >
-              Save note
+              Enregistrer la note
             </Button>
             {addNote.isError ? (
               <p className="w-full text-sm text-destructive">
-                {(addNote.error as EdgeApiError)?.message ?? "Note failed"}
+                {(addNote.error as EdgeApiError)?.message ?? "La note a échoué"}
               </p>
             ) : null}
           </section>
@@ -702,16 +709,16 @@ export default function OpportunityWorkspacePage() {
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Metric
-            label="Accepted quote"
-            value={ws?.closeReadiness?.hasAcceptedQuote ? "Yes" : "No"}
+            label="Devis accepté"
+            value={ws?.closeReadiness?.hasAcceptedQuote ? "Oui" : "Non"}
           />
           <Metric
-            label="Executed contract"
-            value={ws?.closeReadiness?.hasExecutedContract ? "Yes" : "No"}
+            label="Contrat signé"
+            value={ws?.closeReadiness?.hasExecutedContract ? "Oui" : "Non"}
           />
-          <Metric label="Quotes" value={String(ws?.quotes?.length ?? 0)} />
+          <Metric label="Devis" value={String(ws?.quotes?.length ?? 0)} />
           <Metric
-            label="Activities"
+            label="Activités"
             value={String(ws?.activities?.length ?? 0)}
           />
         </section>
@@ -723,11 +730,11 @@ export default function OpportunityWorkspacePage() {
               data-testid="create-assessment-open"
               onClick={() => setCreateAssessmentOpen(true)}
             >
-              Create assessment
+              Créer une évaluation
             </Button>
             <input
               className={fieldControlClass + " min-w-[14rem] flex-1"}
-              placeholder="Assessment ID"
+              placeholder="ID de l’évaluation"
               value={assessmentId}
               onChange={(e) => setAssessmentId(e.target.value)}
             />
@@ -736,7 +743,7 @@ export default function OpportunityWorkspacePage() {
               disabled={!assessmentId.trim() || completeAssessment.isPending}
               onClick={() => completeAssessment.mutate()}
             >
-              Complete
+              Terminer
             </Button>
             <Button
               size="sm"
@@ -744,7 +751,7 @@ export default function OpportunityWorkspacePage() {
               disabled={!assessmentId.trim() || validateFit.isPending}
               onClick={() => validateFit.mutate()}
             >
-              Solution fit
+              Adéquation de la solution
             </Button>
           </section>
         </EdgePermissionGate>
@@ -752,58 +759,58 @@ export default function OpportunityWorkspacePage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-medium">Assessments</h2>
+              <h2 className="text-sm font-medium">Évaluations</h2>
             </div>
             <Panel
-              title="Assessments"
+              title="Évaluations"
               items={ws?.assessments}
-              empty="No assessments"
+              empty="Aucune évaluation"
             />
           </div>
-          <Panel title="Offers" items={ws?.offers} empty="No offer configs" />
+          <Panel title="Offres" items={ws?.offers} empty="Aucune configuration d’offre" />
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-medium">Quotes</h2>
+              <h2 className="text-sm font-medium">Devis</h2>
               <EdgePermissionGate permission="platform:sales:quotes:create">
                 <Button
                   size="sm"
                   data-testid="create-quote-revision-open"
                   onClick={() => setCreateRevisionOpen(true)}
                 >
-                  Revise quote
+                  Réviser le devis
                 </Button>
               </EdgePermissionGate>
             </div>
-            <Panel title="Quotes" items={ws?.quotes} empty="No quotes" />
+            <Panel title="Devis" items={ws?.quotes} empty="Aucun devis" />
           </div>
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-medium">Proposals</h2>
+              <h2 className="text-sm font-medium">Propositions</h2>
               <EdgePermissionGate permission="platform:sales:proposals:manage">
                 <Button
                   size="sm"
                   data-testid="create-proposal-open"
                   onClick={() => setCreateProposalOpen(true)}
                 >
-                  Create proposal
+                  Créer une proposition
                 </Button>
               </EdgePermissionGate>
             </div>
             <Panel
-              title="Proposals"
+              title="Propositions"
               items={ws?.proposals}
-              empty="No proposals"
+              empty="Aucune proposition"
             />
           </div>
           <Panel
-            title="Contracts"
+            title="Contrats"
             items={ws?.contracts}
-            empty="No contracts"
+            empty="Aucun contrat"
           />
           <Panel
-            title="Activities"
+            title="Activités"
             items={ws?.activities}
-            empty="No activities"
+            empty="Aucune activité"
           />
         </div>
 
@@ -819,19 +826,19 @@ export default function OpportunityWorkspacePage() {
           <EdgeFormModal
             open={addRiskOpen}
             onOpenChange={setAddRiskOpen}
-            title="Add risk"
+            title="Ajouter un risque"
             onSubmit={(e) => {
               e.preventDefault();
               addRisk.mutate();
             }}
             submitting={addRisk.isPending}
-            submitLabel="Add risk"
+            submitLabel="Ajouter un risque"
             testId="add-risk-form"
           >
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass}
-                placeholder="Risk code"
+                placeholder="Code du risque"
                 value={riskForm.code}
                 onChange={(e) =>
                   setRiskForm((f) => ({ ...f, code: e.target.value }))
@@ -840,7 +847,7 @@ export default function OpportunityWorkspacePage() {
               />
               <input
                 className={fieldControlClass + " min-w-[10rem] flex-1"}
-                placeholder="Title"
+                placeholder="Titre"
                 value={riskForm.title}
                 onChange={(e) =>
                   setRiskForm((f) => ({ ...f, title: e.target.value }))
@@ -853,19 +860,19 @@ export default function OpportunityWorkspacePage() {
           <EdgeFormModal
             open={addCompetitorOpen}
             onOpenChange={setAddCompetitorOpen}
-            title="Add competitor"
+            title="Ajouter un concurrent"
             onSubmit={(e) => {
               e.preventDefault();
               addCompetitor.mutate();
             }}
             submitting={addCompetitor.isPending}
-            submitLabel="Add competitor"
+            submitLabel="Ajouter un concurrent"
             testId="add-competitor-form"
           >
             <div className="flex flex-wrap gap-2">
               <input
                 className={fieldControlClass + " min-w-[12rem] flex-1"}
-                placeholder="Competitor name"
+                placeholder="Nom du concurrent"
                 value={competitorName}
                 onChange={(e) => setCompetitorName(e.target.value)}
                 required
@@ -876,18 +883,18 @@ export default function OpportunityWorkspacePage() {
           <EdgeFormModal
             open={addContactOpen}
             onOpenChange={setAddContactOpen}
-            title="Add opportunity contact"
-            description="Attach a CRM contact to this opportunity."
+            title="Ajouter un contact à l’opportunité"
+            description="Rattachez un contact CRM à cette opportunité."
             onSubmit={(e) => {
               e.preventDefault();
               addOpportunityContact.mutate();
             }}
             submitting={addOpportunityContact.isPending}
-            submitLabel="Add contact"
+            submitLabel="Ajouter un contact"
             error={
               addOpportunityContact.isError
                 ? ((addOpportunityContact.error as EdgeApiError)?.message ??
-                  "Add contact failed")
+                  "L’ajout du contact a échoué")
                 : null
             }
             testId="add-opportunity-contact-form"
@@ -899,12 +906,12 @@ export default function OpportunityWorkspacePage() {
                   setContactForm((f) => ({ ...f, contactId }))
                 }
                 options={contactPickOptions}
-                placeholder="Select contact"
-                fallbackPlaceholder="Contact ID"
+                placeholder="Sélectionner un contact"
+                fallbackPlaceholder="ID du contact"
                 required
               />
             </Field>
-            <Field label="Role on opportunity">
+            <Field label="Rôle dans l’opportunité">
               <Select
                 value={contactForm.roleOnOpportunity}
                 onChange={(e) =>
@@ -935,32 +942,32 @@ export default function OpportunityWorkspacePage() {
                 }))
               }
             >
-              Primary contact on opportunity
+              Contact principal de l’opportunité
             </Checkbox>
           </EdgeFormModal>
 
           <EdgeFormModal
             open={createOfferOpen}
             onOpenChange={setCreateOfferOpen}
-            title="Create offer"
+            title="Créer une offre"
             onSubmit={(e) => {
               e.preventDefault();
               createOffer.mutate();
             }}
             submitting={createOffer.isPending}
-            submitLabel="Create offer"
+            submitLabel="Créer une offre"
             testId="create-offer-form"
             validateStep={(index) =>
               index === 0
                 ? offerForm.productId
                   ? true
-                  : "Select a vertical."
+                  : "Sélectionnez une verticale."
                 : true
             }
             steps={[
               {
                 id: "product",
-                label: "Vertical",
+                label: "Verticale",
                 content: (
                   <div className="grid gap-2">
                     <ListOrUuidField
@@ -973,10 +980,10 @@ export default function OpportunityWorkspacePage() {
                         }))
                       }
                       options={productPickOptions}
-                      placeholder="Select vertical"
-                      fallbackPlaceholder="Vertical ID"
+                      placeholder="Sélectionner une verticale"
+                      fallbackPlaceholder="ID de la verticale"
                       required
-                      aria-label="Offer vertical"
+                      aria-label="Verticale de l’offre"
                     />
                   </div>
                 ),
@@ -992,10 +999,10 @@ export default function OpportunityWorkspacePage() {
                         setOfferForm((f) => ({ ...f, planId }))
                       }
                       options={planPickOptions}
-                      placeholder="Select plan"
-                      fallbackPlaceholder="Plan ID"
+                      placeholder="Sélectionner un plan"
+                      fallbackPlaceholder="ID du plan"
                       required
-                      aria-label="Offer plan"
+                      aria-label="Plan de l’offre"
                     />
                   </div>
                 ),
@@ -1008,43 +1015,43 @@ export default function OpportunityWorkspacePage() {
           <EdgeFormModal
             open={createProposalOpen}
             onOpenChange={setCreateProposalOpen}
-            title="Create proposal"
+            title="Créer une proposition"
             onSubmit={(e) => {
               e.preventDefault();
               createProposal.mutate();
             }}
             submitting={createProposal.isPending}
-            submitLabel="Create proposal"
+            submitLabel="Créer une proposition"
             error={
               createProposal.isError
                 ? ((createProposal.error as EdgeApiError)?.message ??
-                  "Create proposal failed")
+                  "La création de la proposition a échoué")
                 : null
             }
             testId="create-proposal-form"
           >
-            <Field label="Title" required>
+            <Field label="Titre" required>
               <Input
                 value={proposalForm.title}
                 onChange={(e) =>
                   setProposalForm((f) => ({ ...f, title: e.target.value }))
                 }
-                placeholder="Proposal title"
+                placeholder="Titre de la proposition"
                 required
               />
             </Field>
-            <Field label="Linked quote">
+            <Field label="Devis lié">
               <ListOrUuidField
                 value={proposalForm.quoteId}
                 onChange={(quoteId) =>
                   setProposalForm((f) => ({ ...f, quoteId }))
                 }
                 options={quotePickOptions}
-                placeholder="Select quote (optional)"
-                fallbackPlaceholder="Quote ID"
+                placeholder="Sélectionner un devis (facultatif)"
+                fallbackPlaceholder="ID du devis"
               />
             </Field>
-            <Field label="Language">
+            <Field label="Langue">
               <Select
                 value={proposalForm.language}
                 onChange={(e) =>
@@ -1057,7 +1064,7 @@ export default function OpportunityWorkspacePage() {
                 <option value="de">de</option>
               </Select>
             </Field>
-            <Field label="Template code">
+            <Field label="Code du modèle">
               <Input
                 value={proposalForm.templateCode}
                 onChange={(e) =>
@@ -1066,7 +1073,7 @@ export default function OpportunityWorkspacePage() {
                     templateCode: e.target.value,
                   }))
                 }
-                placeholder="Optional template code"
+                placeholder="Code de modèle facultatif"
               />
             </Field>
           </EdgeFormModal>
@@ -1076,34 +1083,34 @@ export default function OpportunityWorkspacePage() {
           <EdgeFormModal
             open={createRevisionOpen}
             onOpenChange={setCreateRevisionOpen}
-            title="Revise quote"
+            title="Réviser le devis"
             onSubmit={(e) => {
               e.preventDefault();
               createQuoteRevision.mutate();
             }}
             submitting={createQuoteRevision.isPending}
-            submitLabel="Create revision"
+            submitLabel="Créer une révision"
             error={
               createQuoteRevision.isError
                 ? ((createQuoteRevision.error as EdgeApiError)?.message ??
-                  "Quote revision failed")
+                  "La révision du devis a échoué")
                 : null
             }
             testId="create-quote-revision-form"
           >
-            <Field label="Quote" required>
+            <Field label="Devis" required>
               <ListOrUuidField
                 value={revisionForm.quoteId}
                 onChange={(quoteId) =>
                   setRevisionForm((f) => ({ ...f, quoteId }))
                 }
                 options={quotePickOptions}
-                placeholder="Select quote"
-                fallbackPlaceholder="Quote ID"
+                placeholder="Sélectionner un devis"
+                fallbackPlaceholder="ID du devis"
                 required
               />
             </Field>
-            <Field label="Change reason" required>
+            <Field label="Motif du changement" required>
               <Textarea
                 value={revisionForm.changeReason}
                 onChange={(e) =>
@@ -1112,11 +1119,11 @@ export default function OpportunityWorkspacePage() {
                     changeReason: e.target.value,
                   }))
                 }
-                placeholder="Why revise this quote?"
+                placeholder="Pourquoi réviser ce devis ?"
                 required
               />
             </Field>
-            <Field label="Line description" required>
+            <Field label="Description de la ligne" required>
               <Input
                 value={revisionForm.description}
                 onChange={(e) =>
@@ -1128,7 +1135,7 @@ export default function OpportunityWorkspacePage() {
                 required
               />
             </Field>
-            <Field label="Quantity" required>
+            <Field label="Quantité" required>
               <Input
                 type="number"
                 min="0"
@@ -1140,7 +1147,7 @@ export default function OpportunityWorkspacePage() {
                 required
               />
             </Field>
-            <Field label="Unit price" required>
+            <Field label="Prix unitaire" required>
               <Input
                 type="number"
                 min="0"
@@ -1152,7 +1159,7 @@ export default function OpportunityWorkspacePage() {
                 required
               />
             </Field>
-            <Field label="Discount percent">
+            <Field label="Pourcentage de remise">
               <Input
                 type="number"
                 min="0"
@@ -1167,13 +1174,13 @@ export default function OpportunityWorkspacePage() {
                 }
               />
             </Field>
-            <Field label="Plan ID">
+            <Field label="ID du plan">
               <Input
                 value={revisionForm.planId}
                 onChange={(e) =>
                   setRevisionForm((f) => ({ ...f, planId: e.target.value }))
                 }
-                placeholder="Optional plan ID"
+                placeholder="ID de plan facultatif"
               />
             </Field>
           </EdgeFormModal>
@@ -1183,22 +1190,22 @@ export default function OpportunityWorkspacePage() {
           <EdgeFormModal
             open={createAssessmentOpen}
             onOpenChange={setCreateAssessmentOpen}
-            title="Create assessment"
+            title="Créer une évaluation"
             onSubmit={(e) => {
               e.preventDefault();
               createAssessment.mutate();
             }}
             submitting={createAssessment.isPending}
-            submitLabel="Create assessment"
+            submitLabel="Créer une évaluation"
             error={
               createAssessment.isError
                 ? ((createAssessment.error as EdgeApiError)?.message ??
-                  "Create assessment failed")
+                  "La création de l’évaluation a échoué")
                 : null
             }
             testId="create-assessment-form"
           >
-            <Field label="Template code">
+            <Field label="Code du modèle">
               <Input
                 value={assessmentForm.templateCode}
                 onChange={(e) =>
@@ -1207,10 +1214,10 @@ export default function OpportunityWorkspacePage() {
                     templateCode: e.target.value,
                   }))
                 }
-                placeholder="Optional template code"
+                placeholder="Code de modèle facultatif"
               />
             </Field>
-            <Field label="Current situation">
+            <Field label="Situation actuelle">
               <Textarea
                 value={assessmentForm.currentSituation}
                 onChange={(e) =>
@@ -1219,10 +1226,10 @@ export default function OpportunityWorkspacePage() {
                     currentSituation: e.target.value,
                   }))
                 }
-                placeholder="Describe the current situation"
+                placeholder="Décrivez la situation actuelle"
               />
             </Field>
-            <Field label="Objectives">
+            <Field label="Objectifs">
               <Textarea
                 value={assessmentForm.objectives}
                 onChange={(e) =>
@@ -1231,7 +1238,7 @@ export default function OpportunityWorkspacePage() {
                     objectives: e.target.value,
                   }))
                 }
-                placeholder="Customer objectives"
+                placeholder="Objectifs du client"
               />
             </Field>
           </EdgeFormModal>

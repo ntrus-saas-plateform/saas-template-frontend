@@ -52,64 +52,63 @@ export default function EdgeDesignSystemLabPage() {
   return (
     <div className="ds-page">
       <PageHeader
-        title="Design System"
-        description="Live Okapi Edge primitives — tokens, status, tables, and theme. Uses production components."
-        status={<StatusBadge status={isDarkMode ? "in_progress" : "healthy"} label={isDarkMode ? "Dark" : "Light"} />}
+        title="Système de design"
+        description="Composants Okapi Edge réels — jetons, statuts, tableaux et thème. Utilise les composants de production."
+        status={<StatusBadge status={isDarkMode ? "in_progress" : "healthy"} label={isDarkMode ? "Sombre" : "Clair"} />}
         actions={
           <>
             <Button variant="outline" onClick={toggleDarkMode}>
-              Toggle light / dark
+              Basculer clair / sombre
             </Button>
             <Badge tone="primary">{activeTheme}</Badge>
           </>
         }
       />
 
-      <Alert tone="info" title="Shared platform language">
-        One design system for Global Console and Vertical workspaces. Workspace
-        identity may use name/icon accents — not a separate visual system.
+      <Alert tone="info" title="Langage commun de la plateforme">
+        Un seul système de design pour la console globale et les espaces de verticale. L’identité d’un espace peut utiliser des accents de nom ou d’icône — pas un système visuel distinct.
       </Alert>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Typography</h2>
+        <h2 className="type-md font-semibold">Typographie</h2>
         <div className="space-y-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-4)]">
-          <p className="type-display">Display</p>
-          <p className="type-2xl">Page title · type-2xl</p>
+          <p className="type-display">Affichage</p>
+          <p className="type-2xl">Titre de page · type-2xl</p>
           <p className="type-xl">Section · type-xl</p>
-          <p className="type-md">Subsection · type-md</p>
-          <p className="type-base">Body · type-base</p>
-          <p className="type-sm">Body small · type-sm</p>
-          <p className="type-caption">Caption</p>
-          <p className="type-overline">Overline label</p>
-          <p className="type-mono">type-mono · technical id</p>
+          <p className="type-md">Sous-section · type-md</p>
+          <p className="type-base">Texte · type-base</p>
+          <p className="type-sm">Texte petit · type-sm</p>
+          <p className="type-caption">Légende</p>
+          <p className="type-overline">Libellé de surtitre</p>
+          <p className="type-mono">type-mono · identifiant technique</p>
         </div>
       </section>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Actions & feedback</h2>
+        <h2 className="type-md font-semibold">Actions et retours</h2>
         <div className="flex flex-wrap gap-2">
-          <Button>Primary</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="ghost">Ghost</Button>
-          <Button variant="danger">Destructive</Button>
-          <Button loading>Loading</Button>
-          <Button variant="link">Link</Button>
+          <Button>Principal</Button>
+          <Button variant="secondary">Secondaire</Button>
+          <Button variant="outline">Contour</Button>
+          <Button variant="ghost">Fantôme</Button>
+          <Button variant="danger">Destructif</Button>
+          <Button loading>Chargement</Button>
+          <Button variant="link">Lien</Button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge>Default</Badge>
-          <Badge tone="primary">Primary</Badge>
-          <Badge tone="success">Success</Badge>
-          <Badge tone="warning">Warning</Badge>
+          <Badge>Par défaut</Badge>
+          <Badge tone="primary">Principal</Badge>
+          <Badge tone="success">Succès</Badge>
+          <Badge tone="warning">Avertissement</Badge>
           <Badge tone="danger">Danger</Badge>
           <Badge tone="info">Info</Badge>
         </div>
       </section>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Operational status</h2>
+        <h2 className="type-md font-semibold">Statut opérationnel</h2>
         <p className="type-sm text-[var(--text-secondary)]">
-          Unknown is never styled as healthy. Color is paired with a text label.
+          L’inconnu n’est jamais présenté comme sain. La couleur est toujours accompagnée d’un libellé.
         </p>
         <div className="flex flex-wrap gap-2">
           {OPS.map((s) => (
@@ -127,7 +126,7 @@ export default function EdgeDesignSystemLabPage() {
       </section>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Metrics & money</h2>
+        <h2 className="type-md font-semibold">Métriques et montants</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <KpiCard
             label="MRR"
@@ -136,31 +135,31 @@ export default function EdgeDesignSystemLabPage() {
             trendLabel={<PercentValue value={0.084} />}
           />
           <KpiCard
-            label="Tenants"
+            label="Locataires"
             value={<NumberValue value={128} />}
             trend="flat"
-            trendLabel="No change"
+            trendLabel="Aucun changement"
           />
           <KpiCard
-            label="Missing amount"
+            label="Montant manquant"
             value={<MoneyValue amount={null} currency="EUR" />}
-            hint="Explicit empty — not zero"
+            hint="Vide explicite — pas zéro"
           />
         </div>
       </section>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Filter + table</h2>
+        <h2 className="type-md font-semibold">Filtre + tableau</h2>
         <FilterBar
           search={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Filter sample rows…"
+          searchPlaceholder="Filtrer les lignes d’exemple…"
           chips={
             search
               ? [
                   {
                     id: "q",
-                    label: `Search: ${search}`,
+                    label: `Recherche : ${search}`,
                     onRemove: () => setSearch(""),
                   },
                 ]
@@ -170,7 +169,7 @@ export default function EdgeDesignSystemLabPage() {
         />
         <DataTable
           columns={[
-            { id: "name", header: "Account", cell: (r) => r.name },
+            { id: "name", header: "Compte", cell: (r) => r.name },
             {
               id: "mrr",
               header: "MRR",
@@ -180,36 +179,36 @@ export default function EdgeDesignSystemLabPage() {
             },
             {
               id: "status",
-              header: "Status",
+              header: "Statut",
               cell: (r) => <StatusBadge status={r.status} />,
             },
           ]}
           rows={rows}
           rowKey={(r) => r.id}
-          emptyTitle="No matching accounts"
-          emptyDescription="Adjust the search filter."
+          emptyTitle="Aucun compte correspondant"
+          emptyDescription="Ajustez le filtre de recherche."
           density="compact"
         />
       </section>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Key / value</h2>
+        <h2 className="type-md font-semibold">Clé / valeur</h2>
         <Card>
-          <CardHeader title="Resource metadata" />
+          <CardHeader title="Métadonnées de la ressource" />
           <CardBody>
             <KeyValueList
               columns={2}
               items={[
-                { label: "Environment", value: "Verified via theme tokens" },
-                { label: "Active theme", value: activeTheme },
+                { label: "Environnement", value: "Verified via theme tokens" },
+                { label: "Thème actif", value: activeTheme },
                 {
                   label: "Mode",
-                  value: isDarkMode ? "Dark" : "Light",
+                  value: isDarkMode ? "Sombre" : "Clair",
                 },
                 {
-                  label: "Families",
+                  label: "Familles",
                   value: String(themeFamilies.length),
-                  hint: "Atlas theme families × light/dark",
+                  hint: "Familles de thèmes Atlas × clair/sombre",
                 },
               ]}
             />
@@ -218,7 +217,7 @@ export default function EdgeDesignSystemLabPage() {
       </section>
 
       <section className="ds-section">
-        <h2 className="type-md font-semibold">Theme families</h2>
+        <h2 className="type-md font-semibold">Familles de thèmes</h2>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {themeFamilies.map((family) => (
             <button

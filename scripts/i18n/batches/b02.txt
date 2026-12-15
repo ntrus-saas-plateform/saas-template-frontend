@@ -1,0 +1,421 @@
+## page.tsx
+840|Segment
+841|Segment IDs
+842|Segment intelligence score
+843|Segments
+844|Select
+845|Select a market before starting research.
+846|Select a vertical above.
+847|Select a vertical and plan.
+848|Select a vertical first.
+849|Select a vertical for the ICP.
+850|Select a vertical for the value proposition.
+851|Select a vertical or enter a workspace before registering a market.
+852|Select a vertical or enter a workspace for the market.
+853|Select add-on
+854|Select capability
+855|Select item
+856|Select market
+857|Select offer
+858|Select plan
+859|Select price book
+860|Select zero or more add-ons
+861|Sites
+862|Solution package
+863|Source event
+864|Source title
+865|Stages
+866|Start project
+867|Supervision
+868|Support profile
+869|Target audience
+870|Technical vertical id scope:
+871|The catalog could not be loaded.
+872|Title
+873|Unable to load ICPs.
+874|Unable to load add-ons.
+875|Unable to load commercial markets.
+876|Unable to load enterprise templates.
+877|Unable to load entries.
+878|Unable to load linked capabilities.
+879|Unable to load market segments.
+880|Unable to load packages.
+881|Unable to load personas.
+882|Unable to load plans.
+883|Unable to load price books.
+884|Unit category
+885|Units stay empty until validated metering definitions exist.
+886|Unsatisfied:
+887|Unspecified
+888|Usage metric failed
+889|Users
+890|Value propositions
+891|Value props stay empty until vertical marketing records them.
+892|Vertical code
+893|Vertical required
+894|Vertical scope:
+895|data residency, audit rights
+896|e.g. DIRECTOR
+897|e.g. FR, EU
+898|e.g. FR, EU, GLOBAL
+899|e.g. Pharmacy Owner
+900|e.g. USER, LOCATION, TRANSACTION
+901|e.g. api.request.completed
+902|e.g. research-ops@company
+903|not set — select a vertical above
+904|payment terms, volume discount
+905|quota ≤
+906|select a vertical above
+907|uuid, uuid
+908|{\n  "marketingCode": "",\n  "pricingMethod": "quote"\n}
+909|{\n  "profileSlugs": [],\n  "slug": ""\n}
+910|· Add-ons
+911|· Enterprise
+912|· Packages
+913|· Price books
+914|Capabilities & quotas
+915|Capability is required.
+916|Commercial readiness
+917|Evaluate readiness
+918|Link capability to plan
+919|No capability linked yet. Link feature flags and quota caps (numericLimit) before publish.
+920|Plan not found.
+921|Plan published with immutable snapshot.
+922|Price book (optional)
+923|Publication is blocked unless product is published, capabilities are P1-valid, and currency is present when a price book is attached.
+924|Publication refused
+925|Readiness evaluation failed
+926|Requires platform:commercial:plans:read.
+927|These inclusions project to BB entitlements (modules / quotas) when the subscription is provisioned.
+928|Unable to load plan.
+929|← Commercial catalog
+930|Account
+931|Acme Health
+932|Actions & feedback
+933|Active theme
+934|Adjust the search filter.
+935|Atlas theme families × light/dark
+936|Body small · type-sm
+937|Body · type-base
+938|Caption
+939|Contoso Logistics
+940|Danger
+941|Dark
+942|Default
+943|Design System
+944|Destructive
+945|Display
+946|Environment
+947|Explicit empty — not zero
+948|Families
+949|Filter + table
+950|Filter sample rows…
+951|Ghost
+952|Info
+953|Key / value
+954|Light
+955|Link
+956|Live Okapi Edge primitives — tokens, status, tables, and theme. Uses production components.
+957|Loading
+958|Metrics & money
+959|Missing amount
+960|No change
+961|No matching accounts
+962|Northwind Retail
+963|One design system for Global Console and Vertical workspaces. Workspace identity may use name/icon accents — not a separate visual system.
+964|Operational status
+965|Outline
+966|Overline label
+967|Page title · type-2xl
+968|Primary
+969|Resource metadata
+970|Search:
+971|Secondary
+972|Section · type-xl
+973|Shared platform language
+974|Subsection · type-md
+975|Success
+976|Tenants
+977|Theme families
+978|Toggle light / dark
+979|Typography
+980|Unknown is never styled as healthy. Color is paired with a text label.
+981|Warning
+982|type-mono · technical id
+983|| Edge Console
+984|Edge Console
+985|Edge Keycloak is not configured (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*).
+986|Loading sign-in…
+987|Opening Okapi Edge…
+988|Sign-in failed. Try again or contact an operator.
+989|Sign-in state was invalid. Try again.
+990|Sign-in was cancelled or denied.
+991|· lead
+992|Acquisition overview (counts from live APIs — no invented impressions).
+993|Activate a journey before starting executions.
+994|Activate failed
+995|Active only
+996|Add at least one form field with a name.
+997|Add at least one journey step with key and type.
+998|Add field
+999|Add step
+1000|Add suppression
+1001|Approve failed
+1002|Approve, then publish. Claims must match the published catalog and prices.
+1003|Approved templates for campaigns and messages.
+1004|Attribution
+1005|Attribution failed
+1006|Attribution models are versioned. Missing touchpoints stay UNAVAILABLE — never invented. Snapshots require explicit metric quality labels. CAC stays unavailable until revenue is reconciled.
+1007|Audiences
+1008|Audiences are versioned targeting criteria, not CRM lists.
+1009|Body (JSON)
+1010|Bounce
+1011|Budgets
+1012|Calculate
+1013|Calculate attribution
+1014|Campaign id
+1015|Campaign type
+1016|Campaigns
+1017|Channel
+1018|Channel & reason
+1019|Channel templates for governed deliveries — not a general CMS.
+1020|Channel type
+1021|Channels
+1022|Complaint
+1023|Configure adapters before requesting deliveries.
+1024|Configure attribution models in the control plane.
+1025|Consent withdraw failed
+1026|Consent withdrawn
+1027|Contact
+1028|Content
+1029|Content body must be a JSON object.
+1030|Content body must be valid JSON.
+1031|Content type
+1032|Conversion key
+1033|Create a message template before requesting deliveries.
+1034|Create acquisition form
+1035|Create audience
+1036|Create budget
+1037|Create campaign
+1038|Create content
+1039|Create form
+1040|Create journey
+1041|Create landing page
+1042|Create message template
+1043|Create strategy
+1044|Create template
+1045|Define submission field schema (name, type, required).
+1046|Define vertical or global marketing strategies first.
+1047|Definition
+1048|Delivery
+1049|Delivery attempt ID
+1050|Demo request
+1051|Deterministic steps — consent gates stop marketing sends.
+1052|EMAIL uses Resend when MARKETING_CHANNEL_ADAPTER=resend (or auto). Secrets via env/secretRef only. Hand-off is ACCEPTED; DELIVERED only after a signed Resend webhook receipt.
+1053|Email (normalized)
+1054|Enter the planned budget; actual spend comes from the channels.
+1055|Entry step key
+1056|Entry step key is required.
+1057|Field name
+1058|Fields
+1059|Filter by vertical
+1060|Form type
+1061|Forms
+1062|Free trial
+1063|Generate qualified demand — measured only
+1064|Ingest receipt
+1065|Inspect campaign
+1066|Inspect lead
+1067|Journey execution failed
+1068|Journey id
+1069|Journeys
+1070|Key
+1071|Landing
+1072|Lead ID
+1073|Lead generation
+1074|Lead id
+1075|Lead id (optional)
+1076|Leads
+1077|Leads & consent
+1078|Leads are created from published form submissions — not inventable.
+1079|Loading marketing studio…
+1080|Locale
+1081|Manual
+1082|Manual delivery receipt
+1083|Marketing
+1084|Marketing studio
+1085|Must be a JSON object — sent as createMarketingContent.body
+1086|Must match one of the step keys below
+1087|Next step key
+1088|No active suppressions for the current filter.
+1089|No attribution models
+1090|No audiences
+1091|No budgets
+1092|No campaigns
+1093|No channels
+1094|No content
+1095|No forms
+1096|No journeys
+1097|No landing pages
+1098|No leads
+1099|No snapshots
+1100|No strategies
+1101|No suppressions
+1102|No templates
+1103|Objective
+1104|Okapi Edge acquisition plane — strategies, audiences, campaigns, forms and leads. Does not create tenants or subscriptions. Metrics distinguish measured, estimated and unavailable values.
+1105|Operator ingest only — production DELIVERED uses signed Resend webhooks.
+1106|Optional vault/env reference — never paste raw secrets
+1107|Optional — measured outcomes only
+1108|Page type
+1109|Partnership
+1110|Performance snapshots
+1111|Pilotage only — not accounting SoT.
+1112|Planned amount
+1113|Provide an email or lead id for suppression.
+1114|Provider event ID
+1115|Public slug
+1116|Public submissions never create tenants or subscriptions.
+1117|Publication requires FINAL approval and a commercially available vertical.
+1118|Publish a form before accepting public submissions.
+1119|Publish failed
+1120|Purpose
+1121|Push
+1122|Quote request
+1123|Receipt ingest failed
+1124|Record CAC unavailable
+1125|Record measured figures, or estimates marked as such.
+1126|Record measured leads snapshot
+1127|Register channel
+1128|Remove
+1129|Required
+1130|Requires platform:marketing:* permissions.
+1131|Resume due waits
+1132|Resume waits failed
+1133|Revenue attributed
+1134|Rules reference P2 ICPs/segments — never fork commercial definitions.
+1135|SMS
+1136|Sales outreach
+1137|Save channel
+1138|Secret ref
+1139|Select a journey and a lead for execution.
+1140|Select a lead before withdrawing consent.
+1141|Select a vertical before creating a campaign.
+1142|Select campaign
+1143|Select journey
+1144|Select lead
+1145|Select lead (optional)
+1146|Slug
+1147|Snapshot failed
+1148|Snapshots:
+1149|Start execution
+1150|Start journey execution
+1151|Step
+1152|Strategies
+1153|Strategy
+1154|Subject (email)
+1155|Suppressions
+1156|Suppressions block channel sends — consent and bounce hygiene.
+1157|Templates
+1158|To status
+1159|Trial request
+1160|Trigger type
+1161|UNAVAILABLE
+1162|Unable to load attribution models.
+1163|Unable to load audiences.
+1164|Unable to load budgets.
+1165|Unable to load campaign detail.
+1166|Unable to load campaigns.
+1167|Unable to load channels.
+1168|Unable to load content.
+1169|Unable to load forms.
+1170|Unable to load journeys.
+1171|Unable to load landing pages.
+1172|Unable to load lead detail.
+1173|Unable to load leads.
+1174|Unable to load strategies.
+1175|Unable to load suppressions.
+1176|Unable to load templates.
+1177|Unsubscribe
+1178|Used when type is UPDATE_STATUS
+1179|Vertical acquisition
+1180|Vertical launch
+1181|Vertical updates
+1182|WhatsApp
+1183|Withdraw consent
+1184|optional next key
+1185|revenueReconciled=
+1186|{\n  "draft": true\n}
+1187|… · campaign
+1188|… · journey
+1189|… · lead
+1190|must be valid JSON
+1191|· slug:
+1192|Add segment
+1193|Architecture
+1194|Attributes schema
+1195|Attributes schema (JSON object)
+1196|Business profile created.
+1197|Business profile updated (get-started metadata).
+1198|Business profiles
+1199|Capability created.
+1200|Category
+1201|Choose a vertical
+1202|Code, name, and version are required.
+1203|Commercial market registry and market taxonomy. Markets are not verticals; segments are not market readiness.
+1204|Commercial markets
+1205|Compatibility policy
+1206|Contract type
+1207|Contracts
+1208|Create a business profile for this vertical.
+1209|Create a market segment for this vertical.
+1210|Create capability
+1211|Create contract
+1212|Create operating model
+1213|Create profile
+1214|Create segment
+1215|Declare the integration contract a business backend must support.
+1216|Dimension
+1217|Documentation ref
+1218|Edit get-started
+1219|Edit profile (get-started)
+1220|Edit segment
+1221|Effective from
+1222|Integration contract created.
+1223|Integration contracts
+1224|Loading markets studio…
+1225|Market segments are listed per vertical.
+1226|Metadata
+1227|Metadata (JSON object)
+1228|Metadata (slug, labels, getStartedActivity)
+1229|No capabilities
+1230|No contracts
+1231|No profile selected
+1232|No profiles
+1233|No segment selected
+1234|No segments
+1235|Operating model created.
+1236|Parent segment
+1237|Register a technical capability for vertical mappings.
+1238|Required.
+1239|Requires platform:capabilities:read.
+1240|Requires platform:contracts:manage.
+1241|Requires platform:profiles:manage.
+1242|Requires platform:taxonomy:read (or profiles/contracts/capabilities manage).
+1243|Schema ref
+1244|Segment created.
+1245|Segment updated.
+1246|Taxonomy
+1247|Vertical, code, and name are required.
+1248|Verticals & Markets
+1249|e.g. channel, fulfillment
+1250|{\n  "slug": "",\n  "labels": [],\n  "getStartedActivity": true\n}
+1251|Loading operations…
+1252|Operations | Edge Console
+1253|Services, incidents and status of the platform
+1254|Audience
+1255|Auth status
+1256|Authorization summary
+1257|Authorization version
+1258|Back
+1259|Cancel request

@@ -172,7 +172,7 @@ export function EdgeCustomersModule({
   const adminLabel = useMemo(() => {
     const map = new Map(admins.map((a) => [a.id, a.label]));
     return (id: string | null | undefined) =>
-      id ? (map.get(id) ?? `${id.slice(0, 8)}…`) : "Unassigned";
+      id ? (map.get(id) ?? `${id.slice(0, 8)}…`) : "Non affecté";
   }, [admins]);
 
   const savedViews = useMemo(
@@ -222,10 +222,10 @@ export function EdgeCustomersModule({
       void queryClient.invalidateQueries({ queryKey: ["edge", "sales", "accounts"] });
       void queryClient.invalidateQueries({ queryKey: ["edge", "sales", "overview"] });
       toast.push({
-        title: "Customer account created",
+        title: "Compte client créé",
         description: result.account
           ? `${accountDisplayName(result.account)} · ${result.account.accountNumber}`
-          : "Commercial account registered",
+          : "Compte commercial enregistré",
         tone: "success",
       });
       if (result.account?.id) {
@@ -253,8 +253,8 @@ export function EdgeCustomersModule({
     onSuccess: (job) => {
       if (job.status === "DENIED") {
         toast.push({
-          title: "Export denied",
-          description: job.denialReason ?? "Missing export permission",
+          title: "Export refusé",
+          description: job.denialReason ?? "Permission d’export manquante",
           tone: "danger",
         });
         return;
@@ -265,16 +265,16 @@ export function EdgeCustomersModule({
         csv,
       );
       toast.push({
-        title: "Export ready",
-        description: `${job.rowCount} account(s) · scoped to active workspace`,
+        title: "Export prêt",
+        description: `${job.rowCount} compte(s) · limité(s) à l’espace actif`,
         tone: "success",
       });
     },
     onError: (err) => {
       toast.push({
-        title: "Export failed",
+        title: "L’export a échoué",
         description:
-          err instanceof EdgeApiError ? err.message : "Could not export",
+          err instanceof EdgeApiError ? err.message : "Impossible d’exporter",
         tone: "danger",
       });
     },
@@ -300,7 +300,7 @@ export function EdgeCustomersModule({
       void queryClient.invalidateQueries({
         queryKey: ["edge", "sales", "views", "ACCOUNT"],
       });
-      toast.push({ title: "View saved", tone: "success" });
+      toast.push({ title: "Vue enregistrée", tone: "success" });
     },
   });
 
@@ -324,7 +324,7 @@ export function EdgeCustomersModule({
                 ? err.message
                 : err instanceof Error
                   ? err.message
-                  : "Failed",
+                  : "Échec",
           });
         }
       }
@@ -337,7 +337,7 @@ export function EdgeCustomersModule({
         queryKey: ["edge", "sales", "accounts"],
       });
       toast.push({
-        title: "Bulk assignment finished",
+        title: "Affectation en masse terminée",
         description: `${summary.ok} ok · ${summary.failed} failed`,
         tone: summary.failed ? "warning" : "success",
       });
@@ -372,12 +372,12 @@ export function EdgeCustomersModule({
     createMutation.error instanceof EdgeApiError
       ? createMutation.error.message
       : createMutation.error
-        ? "Could not create account"
+        ? "Impossible de créer le compte"
         : null;
 
   const checkDuplicates = async () => {
     if (!form.legalName.trim()) {
-      setDupPreview("Enter a legal name first.");
+      setDupPreview("Saisissez d’abord une raison sociale.");
       return;
     }
     try {
@@ -395,36 +395,36 @@ export function EdgeCustomersModule({
           ? (raw as { data: unknown[] }).data
           : [];
       if (!list.length) {
-        setDupPreview("No matching accounts in this workspace scope.");
+        setDupPreview("Aucun compte correspondant dans ce périmètre d’espace.");
         return;
       }
       setDupPreview(
-        `${list.length} possible match(es). Review before forcing create.`,
+        `${list.length} correspondance(s) possible(s). Vérifiez avant de forcer la création.`,
       );
     } catch (err) {
       setDupPreview(
-        err instanceof EdgeApiError ? err.message : "Duplicate check failed",
+        err instanceof EdgeApiError ? err.message : "La vérification des doublons a échoué",
       );
     }
   };
 
   if (platformLoading) {
-    return <EdgeLoadingState label="Loading workspace…" />;
+    return <EdgeLoadingState label="Chargement de l’espace…" />;
   }
 
   if (!canRead) {
     return (
-      <EdgeForbiddenState description="Requires platform:sales:accounts:read." />
+      <EdgeForbiddenState description="Nécessite platform:sales:accounts:read." />
     );
   }
 
   const header = (
     <PageHeader
-      title="Customers & Accounts"
+      title="Clients et comptes"
       description={
         chromeMode === "workspace"
-          ? `SaaS customer relationships for ${workspaceLabel ?? "this vertical"} — not end consumers, not tenants.`
-          : "Commercial accounts across the ecosystem. Prefer a Vertical Workspace for scoped portfolio work."
+          ? `Relations clients SaaS de ${workspaceLabel ?? "cette verticale"} — ni des consommateurs finaux, ni des locataires.`
+          : "Comptes commerciaux de tout l’écosystème. Préférez un espace de verticale pour un travail limité au portefeuille."
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -436,7 +436,7 @@ export function EdgeCustomersModule({
             disabled={listQuery.isFetching}
           >
             <RefreshCw className={cn("size-3.5", listQuery.isFetching && "animate-spin")} />
-            Refresh
+            Actualiser
           </Button>
           {canExport ? (
             <Button
@@ -448,7 +448,7 @@ export function EdgeCustomersModule({
               onClick={() => exportMutation.mutate()}
             >
               <Download className="size-3.5" />
-              Export
+              Exporter
             </Button>
           ) : null}
           {canRead ? (
@@ -462,7 +462,7 @@ export function EdgeCustomersModule({
               }}
             >
               <Save className="size-3.5" />
-              Save view
+              Enregistrer la vue
             </Button>
           ) : null}
           {canUpdate && selected.size > 0 ? (
@@ -478,7 +478,7 @@ export function EdgeCustomersModule({
               }}
             >
               <UserPlus className="size-3.5" />
-              Assign ({selected.size})
+              Affecter ({selected.size})
             </Button>
           ) : null}
           {canCreate ? (
@@ -494,7 +494,7 @@ export function EdgeCustomersModule({
               }}
             >
               <Plus className="size-3.5" />
-              Add customer
+              Ajouter un client
             </Button>
           ) : null}
         </div>
@@ -506,22 +506,22 @@ export function EdgeCustomersModule({
     <div className="space-y-[var(--space-5)]" data-testid="edge-customers-module">
       {!embedded ? (
         <>
-          <EdgeContextModeBanner domainLabel="Customers & Accounts" />
+          <EdgeContextModeBanner domainLabel="Clients et comptes" />
           {header}
         </>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="type-md font-semibold text-[var(--text-primary)]">
-              Customers & Accounts
+              Clients et comptes
             </h2>
             <p className="type-xs text-[var(--text-muted)]">
-              Commercial accounts (P4) — open the dedicated module for Account 360.
+              Comptes commerciaux (P4) — ouvrez le module dédié pour la vue Compte 360.
             </p>
           </div>
           <div className="flex gap-2">
             <Button asChild size="sm" variant="outline">
-              <Link href="/edge/customers">Open full module</Link>
+              <Link href="/edge/customers">Ouvrir le module complet</Link>
             </Button>
             {canCreate ? (
               <Button
@@ -534,7 +534,7 @@ export function EdgeCustomersModule({
                 }}
               >
                 <Plus className="size-3.5" />
-                Add customer
+                Ajouter un client
               </Button>
             ) : null}
           </div>
@@ -545,18 +545,18 @@ export function EdgeCustomersModule({
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
             <p className="type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Accounts in scope
+              Comptes dans le périmètre
             </p>
             <p className="type-lg font-semibold text-[var(--text-primary)]">
               {overview.accountsTotal}
             </p>
             <p className="type-xs text-[var(--text-secondary)]">
-              From sales overview · vertical-scoped when workspace is active
+              Issu de la vue d’ensemble des ventes · limité à la verticale lorsqu’un espace est actif
             </p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
             <p className="type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Directory page
+              Page de l’annuaire
             </p>
             <p className="type-lg font-semibold text-[var(--text-primary)]">
               {items.length}
@@ -566,20 +566,20 @@ export function EdgeCustomersModule({
               </span>
             </p>
             <p className="type-xs text-[var(--text-secondary)]">
-              Server-side search & pagination
+              Recherche et pagination côté serveur
             </p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-3">
             <p className="type-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Scope
+              Périmètre
             </p>
             <p className="type-md font-semibold text-[var(--text-primary)]">
               {chromeMode === "workspace"
-                ? (workspaceLabel ?? "Workspace")
-                : "Global console"}
+                ? (workspaceLabel ?? "Espace de travail")
+                : "Console globale"}
             </p>
             <p className="type-xs text-[var(--text-secondary)]">
-              Customer ≠ tenant ≠ BB organization
+              Client ≠ locataire ≠ organisation BB
             </p>
           </div>
         </div>
@@ -591,13 +591,13 @@ export function EdgeCustomersModule({
           setQ(v);
           setPage(0);
         }}
-        searchPlaceholder="Search name, number, domain…"
+        searchPlaceholder="Rechercher par nom, numéro, domaine…"
         chips={[
           ...(status
             ? [
                 {
                   id: "status",
-                  label: `Status: ${accountStatusLabel(status)}`,
+                  label: `Statut : ${accountStatusLabel(status)}`,
                   onRemove: () => {
                     setStatus("");
                     setPage(0);
@@ -609,7 +609,7 @@ export function EdgeCustomersModule({
             ? [
                 {
                   id: "unassigned",
-                  label: "Unassigned owner",
+                  label: "Sans responsable",
                   onRemove: () => {
                     setUnassignedOnly(false);
                     setPage(0);
@@ -621,7 +621,7 @@ export function EdgeCustomersModule({
             ? [
                 {
                   id: "owner",
-                  label: `Owner: ${adminLabel(ownerFilter)}`,
+                  label: `Responsable : ${adminLabel(ownerFilter)}`,
                   onRemove: () => {
                     setOwnerFilter("");
                     setPage(0);
@@ -633,16 +633,16 @@ export function EdgeCustomersModule({
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
-              <span className="sr-only">Saved views</span>
+              <span className="sr-only">Vues enregistrées</span>
               <Select
                 className={fieldControlClass + " h-8 w-auto max-w-[10rem]"}
                 value=""
-                aria-label="Apply saved view"
+                aria-label="Appliquer la vue enregistrée"
                 onChange={(e) => {
                   if (e.target.value) applySavedView(e.target.value);
                 }}
               >
-                <option value="">Saved views…</option>
+                <option value="">Vues enregistrées…</option>
                 {savedViews.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.name}
@@ -651,7 +651,7 @@ export function EdgeCustomersModule({
               </Select>
             </label>
             <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
-              <span className="sr-only">Status filter</span>
+              <span className="sr-only">Filtre de statut</span>
               <Select
                 className={fieldControlClass + " h-8 w-auto"}
                 value={status}
@@ -659,9 +659,9 @@ export function EdgeCustomersModule({
                   setStatus(e.target.value);
                   setPage(0);
                 }}
-                aria-label="Filter by account status"
+                aria-label="Filtrer par statut du compte"
               >
-                <option value="">All statuses</option>
+                <option value="">Tous les statuts</option>
                 {["PROSPECT", "QUALIFIED", "ACTIVE_CUSTOMER", "INACTIVE", "ARCHIVED"].map(
                   (s) => (
                     <option key={s} value={s}>
@@ -672,7 +672,7 @@ export function EdgeCustomersModule({
               </Select>
             </label>
             <label className="flex items-center gap-2 type-sm text-[var(--text-secondary)]">
-              <span className="sr-only">Owner filter</span>
+              <span className="sr-only">Filtre de responsable</span>
               <Select
                 className={fieldControlClass + " h-8 w-auto max-w-[12rem]"}
                 value={ownerFilter}
@@ -682,9 +682,9 @@ export function EdgeCustomersModule({
                   setUnassignedOnly(false);
                   setPage(0);
                 }}
-                aria-label="Filter by account owner"
+                aria-label="Filtrer par responsable du compte"
               >
-                <option value="">All owners</option>
+                <option value="">Tous les responsables</option>
                 {admins.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.label}
@@ -703,14 +703,14 @@ export function EdgeCustomersModule({
                 setPage(0);
               }}
             >
-              Unassigned
+              Non affecté
             </Button>
           </div>
         }
       />
 
       {listQuery.isLoading ? (
-        <EdgeLoadingState label="Loading customers…" />
+        <EdgeLoadingState label="Chargement des clients…" />
       ) : listQuery.isError ? (
         <EdgeErrorState
           error={listQuery.error}
@@ -718,11 +718,11 @@ export function EdgeCustomersModule({
         />
       ) : items.length === 0 ? (
         <EdgeEmptyState
-          title="No customer accounts"
+          title="Aucun compte client"
           description={
             q || status || unassignedOnly || ownerFilter
-              ? "No accounts match the current filters in this workspace scope."
-              : "Register the first SaaS customer relationship for this vertical."
+              ? "Aucun compte ne correspond aux filtres actuels dans ce périmètre d’espace."
+              : "Enregistrez la première relation client SaaS de cette verticale."
           }
         />
       ) : (
@@ -734,11 +734,11 @@ export function EdgeCustomersModule({
             rows={items}
             selectedKeys={canUpdate ? selected : undefined}
             onToggleRow={canUpdate ? toggleRow : undefined}
-            emptyTitle="No customer accounts"
+            emptyTitle="Aucun compte client"
             columns={[
               {
                 id: "name",
-                header: "Customer",
+                header: "Client",
                 cell: (row) => (
                   <div className="min-w-0">
                     <Link
@@ -765,7 +765,7 @@ export function EdgeCustomersModule({
               },
               {
                 id: "status",
-                header: "Lifecycle",
+                header: "Cycle de vie",
                 cell: (row) => (
                   <StatusBadge
                     tone={accountStatusTone(row.status)}
@@ -775,7 +775,7 @@ export function EdgeCustomersModule({
               },
               {
                 id: "geo",
-                header: "Location",
+                header: "Localisation",
                 cell: (row) => (
                   <span className="type-sm text-[var(--text-secondary)]">
                     {[row.city, row.country].filter(Boolean).join(", ") || "—"}
@@ -784,7 +784,7 @@ export function EdgeCustomersModule({
               },
               {
                 id: "industry",
-                header: "Industry",
+                header: "Secteur",
                 cell: (row) => (
                   <span className="type-sm text-[var(--text-secondary)]">
                     {row.industry ?? "—"}
@@ -793,7 +793,7 @@ export function EdgeCustomersModule({
               },
               {
                 id: "owner",
-                header: "Owner",
+                header: "Responsable",
                 cell: (row) => (
                   <span className="type-sm text-[var(--text-secondary)]">
                     {adminLabel(row.ownerAdministratorId)}
@@ -802,7 +802,7 @@ export function EdgeCustomersModule({
               },
               {
                 id: "updated",
-                header: "Updated",
+                header: "Mis à jour",
                 cell: (row) => (
                   <span className="type-xs text-[var(--text-muted)]">
                     {row.updatedAt
@@ -815,8 +815,8 @@ export function EdgeCustomersModule({
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="type-xs text-[var(--text-muted)]">
-              Showing {page * PAGE_SIZE + 1}–
-              {Math.min((page + 1) * PAGE_SIZE, total)} of {total}
+              Affichage de {page * PAGE_SIZE + 1}–
+              {Math.min((page + 1) * PAGE_SIZE, total)} sur {total}
             </p>
             <div className="flex gap-2">
               <Button
@@ -826,7 +826,7 @@ export function EdgeCustomersModule({
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
-                Previous
+                Précédent
               </Button>
               <Button
                 type="button"
@@ -835,7 +835,7 @@ export function EdgeCustomersModule({
                 disabled={(page + 1) * PAGE_SIZE >= total}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next
+                Suivant
               </Button>
             </div>
           </div>
@@ -846,12 +846,12 @@ export function EdgeCustomersModule({
         <EdgeFormModal
           open={createOpen}
           onOpenChange={setCreateOpen}
-          title="Register customer account"
-          description="Creates a P4 commercial account for the SaaS relationship. Does not create a tenant, subscription, or BB organization."
+          title="Enregistrer un compte client"
+          description="Crée un compte client. Aucun locataire ni abonnement n’est créé."
           size="lg"
           dirty={Boolean(form.legalName || form.tradeName)}
           submitting={createMutation.isPending}
-          submitLabel="Create account"
+          submitLabel="Créer le compte"
           error={createError}
           testId="customers-create-form"
           onSubmit={(e) => {
@@ -865,14 +865,14 @@ export function EdgeCustomersModule({
               size="sm"
               onClick={() => void checkDuplicates()}
             >
-              Check duplicates
+              Vérifier les doublons
             </Button>
           }
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 sm:col-span-2">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Legal name *
+                Raison sociale *
               </span>
               <input
                 required
@@ -885,7 +885,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Trade name
+                Nom commercial
               </span>
               <input
                 className={fieldControlClass}
@@ -897,7 +897,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Account type
+                Type de compte
               </span>
               <Select
                 value={form.accountType}
@@ -914,7 +914,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Country
+                Pays
               </span>
               <input
                 className={fieldControlClass}
@@ -926,7 +926,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Region
+                Région
               </span>
               <input
                 className={fieldControlClass}
@@ -938,7 +938,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                City
+                Ville
               </span>
               <input
                 className={fieldControlClass}
@@ -950,7 +950,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1 sm:col-span-2">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Address
+                Adresse
               </span>
               <input
                 className={fieldControlClass}
@@ -962,7 +962,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Industry / category
+                Secteur / catégorie
               </span>
               <input
                 className={fieldControlClass}
@@ -974,7 +974,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Company size
+                Taille de l’entreprise
               </span>
               <Select
                 value={form.companySize}
@@ -992,7 +992,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Legal identifier
+                Identifiant légal
               </span>
               <input
                 className={fieldControlClass}
@@ -1004,7 +1004,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Identifier type
+                Type d’identifiant
               </span>
               <input
                 className={fieldControlClass}
@@ -1020,7 +1020,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Email domain
+                Domaine e-mail
               </span>
               <input
                 className={fieldControlClass}
@@ -1033,7 +1033,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Phone (normalized)
+                Téléphone (normalisé)
               </span>
               <input
                 className={fieldControlClass}
@@ -1045,7 +1045,7 @@ export function EdgeCustomersModule({
             </label>
             <label className="space-y-1 sm:col-span-2">
               <span className="type-xs font-medium text-[var(--text-secondary)]">
-                Website
+                Site web
               </span>
               <input
                 className={fieldControlClass}
@@ -1074,12 +1074,11 @@ export function EdgeCustomersModule({
                   }))
                 }
               />
-              Force create despite possible duplicates (audited conflict override)
+              Forcer la création malgré les doublons possibles (dérogation tracée)
             </label>
             {chromeMode === "workspace" && !activeVerticalId ? (
               <p className="sm:col-span-2 type-sm text-[var(--danger)]">
-                Workspace vertical is not confirmed — creation is unsafe until
-                context is synchronized.
+                La verticale de l’espace n’est pas confirmée — la création n’est pas sûre tant que le contexte n’est pas synchronisé.
               </p>
             ) : null}
           </div>
@@ -1089,15 +1088,15 @@ export function EdgeCustomersModule({
       <EdgeFormModal
         open={saveViewOpen}
         onOpenChange={setSaveViewOpen}
-        title="Save directory view"
-        description="Persists current filters as a personal ACCOUNT saved view (P4 sales views)."
+        title="Enregistrer la vue de l’annuaire"
+        description="Enregistre les filtres actuels comme l’une de vos vues."
         submitting={saveViewMutation.isPending}
-        submitLabel="Save view"
+        submitLabel="Enregistrer la vue"
         error={
           saveViewMutation.error instanceof EdgeApiError
             ? saveViewMutation.error.message
             : saveViewMutation.error
-              ? "Could not save view"
+              ? "Impossible d’enregistrer la vue"
               : null
         }
         onSubmit={(e) => {
@@ -1107,13 +1106,13 @@ export function EdgeCustomersModule({
         }}
       >
         <label className="space-y-1">
-          <span className="type-xs font-medium">View name *</span>
+          <span className="type-xs font-medium">Nom de la vue *</span>
           <input
             required
             className={fieldControlClass}
             value={saveViewName}
             onChange={(e) => setSaveViewName(e.target.value)}
-            aria-label="Saved view name"
+            aria-label="Nom de la vue enregistrée"
           />
         </label>
       </EdgeFormModal>
@@ -1122,10 +1121,10 @@ export function EdgeCustomersModule({
         <EdgeFormModal
           open={bulkOpen}
           onOpenChange={setBulkOpen}
-          title="Bulk assign owners"
-          description={`${selected.size} account(s) selected. Each update is authorized independently; partial failures are reported.`}
+          title="Affecter des responsables en masse"
+          description={`${selected.size} compte(s) sélectionné(s). Chaque mise à jour est autorisée séparément ; les échecs partiels sont signalés.`}
           submitting={bulkAssignMutation.isPending}
-          submitLabel="Assign selected"
+          submitLabel="Affecter la sélection"
           error={
             bulkAssignMutation.error instanceof EdgeApiError
               ? bulkAssignMutation.error.message
@@ -1139,13 +1138,13 @@ export function EdgeCustomersModule({
         >
           <div className="space-y-3">
             <label className="space-y-1 block">
-              <span className="type-xs font-medium">Owner administrator</span>
+              <span className="type-xs font-medium">Administrateur responsable</span>
               <Select
                 value={bulkOwnerId}
                 onChange={(e) => setBulkOwnerId(e.target.value)}
-                aria-label="Bulk assign owner"
+                aria-label="Affecter un responsable en masse"
               >
-                <option value="">Unassign</option>
+                <option value="">Retirer l’affectation</option>
                 {admins.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.label}
@@ -1161,7 +1160,7 @@ export function EdgeCustomersModule({
               >
                 <p className="type-xs text-[var(--text-muted)] mb-2">
                   {summarizeBulkAssign(bulkResults).ok} ok ·{" "}
-                  {summarizeBulkAssign(bulkResults).failed} failed
+                  {summarizeBulkAssign(bulkResults).failed} échec
                 </p>
                 <ul className="space-y-1">
                   {bulkResults.map((r) => (

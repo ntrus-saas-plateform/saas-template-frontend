@@ -1,0 +1,402 @@
+2520|GET /provisioning-jobs/by-subscription — file asynchrone (doc 39 W3), pas une prise en charge à 50 k/s.
+2521|Général
+2522|Éléments
+2523|Dernier instantané de l’espace v
+2524|Actions de cycle de vie
+2525|Chargement des associations…
+2526|Chargement des tâches…
+2527|Chargement de l’espace abonnement…
+2528|Chargement de la chronologie…
+2529|Aucune association ACTIVE
+2530|Aucun historique d’association
+2531|Aucun élément d’abonnement
+2532|Rien d’enregistré.
+2534|Réussi
+2535|Motif de la pause (obligatoire)
+2536|Mettre l’abonnement en pause
+2537|Code du plan (ex. SYNTIX_PROFESSIONAL)
+2538|Traiter la file des tâches (limite 10)
+2539|Traitement…
+2540|Proposer un renouvellement
+2541|Demande de provisionnement →
+2542|Publier les droits
+2543|Réactive un abonnement en pause ou en période de grâce.
+2544|Recalcule les droits et conserve l’association actuelle au locataire.
+2545|Rapprocher et corriger le BB
+2546|Rapprocher Edge et le BB
+2547|Rapprochement terminé
+2548|Le rejet a échoué
+2549|Demander l’activation
+2550|Reprendre (sortir de la grâce)
+2551|Reprendre l’abonnement
+2552|Planifier
+2553|La planification a échoué
+2554|Planifie l’annulation selon la politique. Impossible d’annuler cette action depuis ce panneau.
+2555|Sélectionner un ID de coordination
+2556|Sélectionner une demande de provisionnement
+2557|Sélectionner un locataire de verticale
+2558|Soumettre pour approbation
+2559|Suspend la facturation et l’accès jusqu’à la reprise. Un motif est obligatoire.
+2560|Suspensions
+2561|UUID du locataire ou edge:UUID (facultatif)
+2562|Association au locataire
+2563|Résilier
+2564|La résiliation a échoué
+2565|Motif de la résiliation (facultatif)
+2566|Chronologie
+2567|UUID du locataire de verticale ou edge:UUID
+2568|Réf. du locataire de verticale
+2569|· Compte
+2570|· qté
+2571|· locataire=
+2572|← Console des abonnements
+2573|· alerte=
+2574|). Utilisez l’espace de l’abonnement pour les conditions entreprise propres à chaque abonnement.
+2575|Accepter la passation à la création
+2576|Les politiques d’activation sont configurées côté serveur et appliquées à l’activation. Les conditions de chaque espace d’abonnement reflètent l’évaluation en direct de la politique.
+2577|Analytique
+2578|Code de lancement, ex. SYNTIX_LITE / OKAPI_REST_STARTER
+2579|Réf. du compte de facturation (facultatif)
+2580|L’action de facturation a échoué
+2581|La coordination de facturation confirme un compte de facturation externe (P6). Cette console ne collecte pas de moyen de paiement — utilisez les actions de l’espace une fois l’abonnement approuvé.
+2582|Lien de facturation
+2583|Facturation →
+2584|L’annulation a échoué
+2585|Annuler…
+2586|Type de changement
+2587|Changements
+2588|Terminer le provisionnement
+2589|Confirmer la coordination de facturation
+2590|Confirmer la coordination
+2591|Confirmer la pause
+2592|Confirmer la reprise
+2593|Contrats, activation, droits et renouvellements. Un abonnement devient actif une fois validé, provisionné et, si nécessaire, facturé.
+2594|Comptages contractuels uniquement — pas du revenu reconnu.
+2595|ID de coordination
+2596|Créer un changement
+2597|La création du changement a échoué
+2598|Créer une demande de changement
+2599|Créer un abonnement brouillon
+2600|Créer depuis une passation
+2601|La création depuis la passation a échoué
+2602|Créer un renouvellement
+2603|Brouillon
+2604|L’analyse de dérive a échoué
+2605|Durée (jours)
+2606|Les surcouches entreprise s’attachent à la création de l’abonnement (
+2607|Droits
+2608|Droits et provisionnement
+2609|Filtrer par statut
+2610|Filtrer les abonnements par statut
+2611|Changements de plan et de composition encadrés, par espace d’abonnement.
+2612|UUID de la passation
+2613|Chargement de l’analytique…
+2614|Chargement des demandes de changement…
+2615|Chargement des droits…
+2616|Chargement du registre…
+2617|Chargement des renouvellements…
+2618|Chargement de l’espace abonnements…
+2619|Chargement des abonnements…
+2620|Chargement des essais…
+2621|Aucune demande de changement
+2622|Aucune surcouche entreprise dans la liste actuelle
+2623|Aucun instantané de droits
+2624|Aucune politique configurée
+2625|Aucun événement de renouvellement
+2626|Aucun abonnement
+2627|Aucun abonnement pour l’instant
+2628|Aucun essai
+2629|Ouvrir l’espace ·
+2630|Facultatif — choisissez un plan commercial publié
+2631|Passation commerciale P4
+2632|ID du pack
+2633|Pause / annulation
+2634|La mise en pause a échoué
+2635|Code du plan
+2636|Fréquence de facturation proposée
+2637|L’action de provisionnement a échoué
+2638|Le provisionnement doit être terminé avant l’activation lorsque
+2639|Motif (obligatoire)
+2640|Revenu reconnu : pas encore communiqué par la facturation.
+2641|Le renouvellement a échoué
+2642|Renouvellements
+2643|Demander la coordination de facturation
+2644|Demander la coordination
+2645|Demander le provisionnement
+2646|La reprise a échoué
+2647|Reprendre…
+2649|Analyser et corriger le BB
+2650|Analyser la dérive des droits
+2651|Sélectionnez un abonnement
+2652|Sélectionner une fréquence
+2653|Sélectionner un pack
+2654|Sélectionner une passation commerciale
+2655|Les instantanés sont calculés et publiés depuis l’espace ; l’application à l’exécution se fait en aval. L’analyse de dérive compare les instantanés Edge à l’état prêt du BB (point d’entrée opérateur/cron).
+2656|Démarrer un essai
+2657|Le démarrage de l’essai a échoué
+2658|Abonnements
+2659|Espace abonnements
+2661|Réf. du locataire (facultatif)
+2662|Essais
+2663|en dérive=
+2665|est défini. La création du locataire reste dans l’adaptateur de provisionnement, pas ici.
+2667|corrigés=
+2668|analysés=
+2669|… · Verticale
+2670|ID du locataire manquant.
+2671|Détail du locataire
+2672|← Gestion des locataires
+2673|Locataires clients, files de gouvernance et analytique du portefeuille
+2674|Gestion des locataires | Console Edge
+2675|Impossible de charger le profil de la verticale
+2676|Aucun profil de verticale trouvé
+2677|Profil technique
+2678|Le profil de cette verticale n’est pas disponible.
+2679|Profil et configuration technique de la verticale.
+2680|Chargement du centre de tâches…
+2681|Impossible de charger les appartenances
+2682|ID
+2683|Invitez des administrateurs dans cette verticale depuis l’API Edge.
+2684|Chargement des appartenances…
+2685|Membre
+2686|Appartenances et opérateurs de la verticale active.
+2687|Sélectionnez un espace de travail
+2688|Entrez dans un espace de travail pour gérer les appartenances.
+2689|Administration de l’espace
+2690|Configuration brouillon et activée de la verticale active.
+2691|Impossible de charger la configuration
+2692|Chargement de la configuration…
+2693|Configuration brute (API)
+2694|Entrez dans un espace de travail avant de modifier la configuration.
+2695|Espace de travail
+2696|Configuration de l’espace
+2697|Acquisition
+2698|Administration
+2699|Comptes CRM et relations commerciales (pas les locataires)
+2700|Offre commerciale de cette verticale
+2701|Contrats et droits
+2702|Clients et comptes
+2703|Configuration brouillon et activée de l’espace
+2704|Formulaires, candidatures et nouveaux clients
+2705|Santé, alertes et incidents
+2706|Identité, site web, médias et publication de ce produit
+2707|Factures et paiements
+2708|Domaines de gestion
+2709|Appartenances et opérateurs de cette verticale
+2710|Aucun domaine autorisé
+2711|Offres et plans
+2712|Espace produit
+2713|Revenus
+2714|Analyse et prévisions des revenus
+2715|Création et activation des locataires
+2716|Annuaire des locataires de la verticale active
+2717|Domaines de l’espace
+2718|Vos permissions effectives n’incluent aucun module de gestion de l’espace.
+2719|Activation de l’espace…
+2720|Retour au portefeuille
+2721|Impossible d’activer l’espace
+2722|Impossible d’ouvrir le lien de l’espace
+2723|ID de l’espace manquant
+2724|Ouvrir le portefeuille
+2725|Ouverture…
+2726|Les liens profonds préfixés exigent /edge/workspaces/{verticalId}/…
+2727|Cette verticale ne figure pas dans vos appartenances, ou elle n’est pas opérationnelle.
+2728|Espace indisponible
+2729|Une erreur est survenue
+2730|La console Edge a rencontré une erreur inattendue. Vous pouvez réessayer ou revenir au portefeuille. Aucune donnée de récupération fictive n’est affichée.
+2731|Réessayer
+2732|Chargement de la console…
+2733|AUTHORITATIVE exige priceDisplayRef (jamais de montant inventé).
+2734|Acquisition inaccessible
+2735|Vue d’ensemble de l’acquisition
+2736|Espace acquisition
+2737|JSON des réponses non valide
+2738|Candidature
+2739|ID de la candidature
+2740|Boîte des candidatures
+2741|Candidatures
+2742|Candidatures ouvertes :
+2743|Réf. de facturation
+2744|Capturer un prospect
+2745|Capturer un prospect (admin)
+2746|Paiement
+2747|Paiements en attente :
+2748|Commerce
+2749|Entreprise
+2750|ID de la verticale du formulaire de contrat
+2751|Entonnoir de conversion
+2752|Créez une présentation liée à une verticale avant de publier du contenu de découverte.
+2753|Créez un schéma, préparez une version (sections/champs JSON), puis publiez.
+2754|Créer une session de paiement
+2755|Créer une version brouillon
+2756|Créer une présentation de plan
+2757|Créer une présentation
+2758|Créer un prospect
+2759|Créer une demande de devis
+2760|Créer un schéma
+2761|Créer une présentation de verticale
+2763|Documents
+2764|Reprise du brouillon — réponses JSON (
+2765|ID de la version brouillon :
+2766|schemaDefinition de la version brouillon (JSON)
+2767|Saisissez une référence de candidature pour la rechercher.
+2768|Impossible de créer la présentation de plan
+2769|Impossible de publier la présentation de plan
+2770|Fonctionnalités
+2772|Chiffres enregistrés par la plateforme.
+2773|Fichier
+2774|Créateur de formulaires
+2775|Formulaires, candidatures et abonnements issus du site public.
+2776|À partir du modèle de contrat de la verticale
+2777|Entonnoir
+2778|Entonnoir indisponible
+2779|Passations demandées :
+2780|ID :
+2782|Lancer le paiement
+2783|Instancier depuis le contrat
+2784|Parcours et analytique
+2785|Prospects capturés :
+2786|Charger le parcours
+2787|Chargement de l’espace acquisition…
+2788|Rechercher un parcours
+2789|Marquer comme terminé
+2790|Aucun événement analytique
+2791|Aucune candidature
+2792|Aucune session de paiement
+2793|Aucune référence de document
+2794|Aucun schéma de formulaire
+2795|Aucune passation
+2796|Aucun parcours pour cette candidature
+2797|Aucune donnée de vue d’ensemble
+2798|Aucune présentation de plan
+2799|Aucun prospect
+2800|Aucune demande de devis
+2801|Aucune présentation de verticale
+2802|Nombre
+2803|Vue d’ensemble indisponible
+2804|Paiement (réf. P6 uniquement)
+2806|Les présentations de plan exposent les plans commerciaux pour la découverte et le paiement.
+2807|Présentations publiées :
+2808|Mode de prix
+2809|Promouvoir
+2810|Prospect
+2811|Transition du prospect
+2812|Prospects
+2813|Prospects actifs :
+2814|Les prospects apparaissent après une capture ou une création manuelle.
+2815|Public
+2816|La comparaison publique utilise featuresDisplay. AUTHORITATIVE exige priceDisplayRef. La publication exige un plan commercial PUBLISHED.
+2817|Publications publiques de formulaires (démarrage)
+2819|Publier (canal + publicSlug)
+2820|Version publiée
+2821|Consigner la capture
+2822|Consigner l’échec
+2823|Enregistrer une référence de document
+2824|Demander des informations
+2825|Enregistrer les réponses
+2826|Schéma
+2828|Sélectionner une candidature
+2829|Sélectionner une candidature (facultatif)
+2830|Sélectionner un prospect
+2831|Session
+2832|Source
+2833|Démarrer la revue
+2834|Étape :
+2835|Stockage
+2836|Soumettre
+2837|Soumise
+2838|Passations d’abonnement
+2839|Total des événements :
+2840|Transition
+2841|UUID de la candidature
+2842|Impossible de charger les publications de formulaires.
+2843|ID de la verticale (UUID)
+2844|ID de la présentation de verticale
+2845|ID de la présentation de verticale (facultatif)
+2847|applicationId (facultatif)
+2848|canal (PUBLIC_WEB)
+2849|applicationId du paiement
+2850|idempotencyKey du paiement
+2851|prospectId du paiement
+2852|code du formulaire de contrat
+2853|nom du formulaire de contrat
+2854|applicationId du document
+2855|métadonnées du fichier
+2856|réponses brouillon (JSON)
+2857|featuresDisplay — une par ligne, ou tableau JSON, ex. ["identity","pharmacy","pos"]
+2858|code du schéma de formulaire
+2859|description du schéma de formulaire
+2860|nom du schéma de formulaire
+2861|idempotencyKey (automatique si vide)
+2862|e-mail du prospect
+2863|sourceRef du prospect
+2864|sourceType du prospect
+2865|montant du paiement
+2866|devise du paiement
+2867|paymentIntentRef (rattachement de secours)
+2868|paymentIntentRef / facturation
+2869|paymentIntentRef de secours
+2870|code du plan
+2871|titre du plan
+2872|platform:acquisition:analytics:read requis.
+2873|priceDisplayRef (obligatoire si AUTHORITATIVE)
+2874|nom de l’entreprise du prospect
+2875|nom affiché du prospect
+2876|e-mail du prospect
+2878|publicSlug (obligatoire pour une candidature publique)
+2879|canal de publication
+2880|publicSlug de publication
+2881|notes du devis
+2882|prospectId du devis
+2883|sourceRef (facultatif)
+2885|storageKey (privé)
+2887|prospectId de la transition
+2888|toStatus de la transition
+2890|Activer lance le workflow d’activation ; il s’arrête au premier contrôle en échec.
+2891|Activation
+2892|Exécutions d’activation (
+2893|Exécutions d’activation et leurs preuves.
+2894|Espace activation
+2895|Chargement de l’historique…
+2896|Contrôles (
+2897|Choisir un enregistrement
+2899|Créez un enregistrement d’activation pour une demande de provisionnement. Rien n’est encore activé.
+2900|Créez une évaluation pour une demande de provisionnement.
+2901|Évaluations
+2902|Preuves (
+2903|Chargement de l’espace activation…
+2904|Nouvel enregistrement d’activation
+2905|Options
+2906|Contrôles de préparation et activation technique des locataires. L’activation technique n’active pas l’abonnement.
+2907|Enregistrements
+2908|Relancer l’évaluation de préparation de cet enregistrement d’activation ?
+2909|Démarrer l’activation technique ? Elle s’arrête au premier contrôle en échec et n’active pas l’abonnement.
+2910|Statut et contrôles ; lancez une évaluation depuis ici.
+2911|ID du locataire
+2912|accountId (facultatif)
+2913|enregistrement(s) d’activation
+2914|obligatoire
+2915|subscriptionId (facultatif)
+2916|Invitations d’administrateurs
+2917|Toutes les invitations
+2918|Expirée
+2919|Accès initial
+2920|Invitation renvoyée. Le lien de l’invitation précédente n’est plus valide.
+2921|Invitation révoquée.
+2922|Statut de l’invitation
+2923|Les invitations ayant ce statut apparaîtront ici.
+2924|Invité
+2925|Aucune invitation
+2926|Aucun rôle
+2927|En attente
+2928|Renvoyer
+2929|Révoquer l’invitation de l’administrateur
+2930|Révoquer l’invitation
+2931|Révoquer l’invitation de
+2932|Révoquée
+2933|Cette action est enregistrée dans la piste d’audit Edge.
+2934|Suivez l’envoi des invitations, l’accès initial, l’expiration et les actions sur les invitations.
+2935|verticale
+2936|Historique des agents (global)
+2938|Agents
+2939|Les agents se connectent uniquement vers l’extérieur. Leurs clés restent dans le coffre et chaque commande ne peut s’exécuter qu’une fois.

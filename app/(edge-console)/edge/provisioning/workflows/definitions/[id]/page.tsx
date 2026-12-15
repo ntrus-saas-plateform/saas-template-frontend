@@ -73,7 +73,7 @@ export default function WorkflowDefinitionDetailPage() {
 
   const deprecate = useMutation({
     mutationFn: () =>
-      workflowApi.deprecateDefinition(id, { reason: "Deprecated from detail" }),
+      workflowApi.deprecateDefinition(id, { reason: "Dépréciée depuis le détail" }),
     onSuccess: async () => {
       setActionError(null);
       await invalidate();
@@ -84,11 +84,11 @@ export default function WorkflowDefinitionDetailPage() {
   if (platformLoading) return <WorkflowLoading />;
   if (!canRead) {
     return (
-      <WorkflowForbidden description="Definition detail requires platform:workflow_definition:read." />
+      <WorkflowForbidden description="Le détail d’une définition nécessite platform:workflow_definition:read." />
     );
   }
   if (defQuery.isLoading) {
-    return <WorkflowLoading label="Loading definition…" />;
+    return <WorkflowLoading label="Chargement de la définition…" />;
   }
   if (defQuery.isError) {
     return (
@@ -103,8 +103,8 @@ export default function WorkflowDefinitionDetailPage() {
   if (!def) {
     return (
       <WorkflowEmpty
-        title="Definition not found"
-        description="This definition id returned no record."
+        title="Définition introuvable"
+        description="Cet ID de définition n’a renvoyé aucun enregistrement."
       />
     );
   }
@@ -119,7 +119,7 @@ export default function WorkflowDefinitionDetailPage() {
             href="/edge/provisioning/workflows"
             className="text-[var(--primary)] underline"
           >
-            Workflow Operations
+            Opérations de workflow
           </Link>
         </p>
         <h1 className="mt-1 type-lg font-semibold">{def.name}</h1>
@@ -134,36 +134,35 @@ export default function WorkflowDefinitionDetailPage() {
         </p>
       ) : null}
 
-      <WorkflowInfoCard title="Definition">
+      <WorkflowInfoCard title="Définition">
         <WorkflowRow
-          label="Status"
+          label="Statut"
           value={
             <span className="inline-flex items-center gap-2">
               <WorkflowStatusBadge status={def.definitionStatus} />
               {immutable ? (
                 <span className="type-xs text-[var(--text-muted)]">
-                  read-only / immutable
+                  lecture seule / immuable
                 </span>
               ) : null}
             </span>
           }
         />
-        <WorkflowRow label="Domain" value={def.domain} />
+        <WorkflowRow label="Domaine" value={def.domain} />
         <WorkflowRow label="Version" value={String(def.version)} />
         <WorkflowRow
-          label="Published"
+          label="Publiée"
           value={formatWorkflowDate(def.publishedAt)}
         />
-        <WorkflowRow label="Created by" value={def.createdBy ?? "—"} />
-        <WorkflowRow label="Approved by" value={def.approvedBy ?? "—"} />
+        <WorkflowRow label="Créé par" value={def.createdBy ?? "—"} />
+        <WorkflowRow label="Approuvé par" value={def.approvedBy ?? "—"} />
         <WorkflowRow label="Description" value={def.description ?? "—"} />
       </WorkflowInfoCard>
 
       <section className="space-y-[var(--space-3)]">
-        <h2 className="type-md font-semibold">Graph (draft template)</h2>
+        <h2 className="type-md font-semibold">Graphe (modèle brouillon)</h2>
         <p className="type-xs text-[var(--text-muted)]">
-          Snapshot detail is pinned on published instances. Console draft
-          template uses noop handlers only.
+          Le détail de l’instantané est figé sur les instances publiées. Le modèle brouillon de la console n’utilise que des handlers noop.
         </p>
         <WorkflowDependencyGraph steps={defaultDraftSnapshot().steps} />
       </section>
@@ -178,14 +177,14 @@ export default function WorkflowDefinitionDetailPage() {
                 disabled={validate.isPending}
                 onClick={() => validate.mutate()}
               >
-                Validate
+                Valider
               </Button>
               <Button
                 type="button"
                 disabled={publish.isPending}
                 onClick={() => publish.mutate()}
               >
-                Publish
+                Publier
               </Button>
             </>
           ) : null}
@@ -196,7 +195,7 @@ export default function WorkflowDefinitionDetailPage() {
               disabled={deprecate.isPending}
               onClick={() => deprecate.mutate()}
             >
-              Deprecate
+              Déprécier
             </Button>
           ) : null}
         </div>

@@ -52,25 +52,25 @@ type TabId =
   | "history";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
-  { id: "profiles", label: "Profiles", permission: "platform:experience:read" },
+  { id: "profiles", label: "Profils", permission: "platform:experience:read" },
   {
     id: "applications",
-    label: "Applications",
+    label: "Candidatures",
     permission: "platform:experience:read",
   },
   {
     id: "assignments",
-    label: "Assignments",
+    label: "Affectations",
     permission: "platform:experience:read",
   },
   {
     id: "domains",
-    label: "Domains",
+    label: "Domaines",
     permission: "platform:experience:domains",
   },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:experience:history:read",
   },
 ];
@@ -78,8 +78,8 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const XP_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const XP_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Catalog", itemIds: ["profiles", "applications"] },
-  { title: "Tenants", itemIds: ["assignments", "domains"] },
+  { title: "Catalogue", itemIds: ["profiles", "applications"] },
+  { title: "Locataires", itemIds: ["assignments", "domains"] },
   { title: "Audit", itemIds: ["history"] },
 ];
 
@@ -164,7 +164,7 @@ function formatWhen(iso: string | null | undefined): string {
 
 export function EdgeExperienceModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading experience studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace expérience…" />}>
       <EdgeExperienceStudio />
     </Suspense>
   );
@@ -189,6 +189,13 @@ function EdgeExperienceStudio() {
     experienceProfileId: "",
     draftManifest: '{\n  "applications": [],\n  "clients": [],\n  "domains": []\n}',
   });
+
+  const [appEditOpen, setAppEditOpen] = useState(false);
+  const [appEditId, setAppEditId] = useState<string | null>(null);
+  const [appEditName, setAppEditName] = useState("");
+  const [appEditDescription, setAppEditDescription] = useState("");
+  const [appEditVersion, setAppEditVersion] = useState(0);
+  const [appEditMetadata, setAppEditMetadata] = useState("");
 
   const [assignFormOpen, setAssignFormOpen] = useState(false);
   const [assignForm, setAssignForm] = useState({
@@ -289,6 +296,24 @@ function EdgeExperienceStudio() {
     mutationFn: (p: ExperienceProfile) =>
       edgeApi.publishExperienceProfile(p.id, { expectedVersion: p.version }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["exp", "profiles"] }),
+  });
+
+  const updateApplication = useMutation({
+    mutationFn: async () => {
+      if (!appEditId) return;
+      const raw = appEditMetadata.trim();
+      return edgeApi.updateExperienceApplication(appEditId, {
+        name: appEditName.trim(),
+        description: appEditDescription.trim() || null,
+        ...(raw ? { metadata: JSON.parse(raw) as Record<string, unknown> } : {}),
+        expectedVersion: appEditVersion,
+      });
+    },
+    onSuccess: () => {
+      setAppEditOpen(false);
+      setAppEditId(null);
+      void qc.invalidateQueries({ queryKey: ["exp", "applications"] });
+    },
   });
 
   const createApplication = useMutation({
@@ -462,9 +487,9 @@ function EdgeExperienceStudio() {
 
   return (
     <EdgeStudioShell
-      title="Experience studio"
-      domainLabel="Experience"
-      description="Profiles, applications, assignments and domains via P7.4 — secrets never rendered."
+      title="Espace expérience"
+      domainLabel="Expérience"
+      description="Profils, applications, affectations et domaines. Les secrets ne sont jamais affichés."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
@@ -645,7 +670,7 @@ function EdgeExperienceStudio() {
                             setAppEditOpen(true);
                           }}
                         >
-                          Get-started meta
+                          Méta de démarrage
                         </Button>
                       ) : null}
                       {canManage && a.applicationStatus === "DRAFT" ? (
@@ -680,7 +705,7 @@ function EdgeExperienceStudio() {
             <div className="flex flex-col gap-[var(--space-4)]">
               <div className="flex items-center justify-between">
                 <p className="type-sm text-[var(--text-muted)]">
-                  {assignments.total} assignment(s) tenant
+                  {assignments.total} affectation(s) de locataire
                 </p>
               </div>
 
@@ -696,7 +721,7 @@ function EdgeExperienceStudio() {
                       }}
                       data-testid="exp-assign-open"
                     >
-                      Assigner un tenant
+                      Affecter un locataire
                     </Button>
                   </CardBody>
                 </Card>
@@ -705,19 +730,19 @@ function EdgeExperienceStudio() {
               {assignments.items.length === 0 ? (
                 <EdgeEmptyState
                   title="Aucun assignment"
-                  description="Assignez un profil publié à un tenant (P7.1 provisioning request requis)."
+                  description="Affectez un profil publié à un locataire qui a une demande de provisionnement."
                 />
               ) : (
                 <>
                   <Select
                     value={selectedAssignmentId}
                     onChange={(e) => setSelectedAssignmentId(e.target.value)}
-                    aria-label="Choisir un assignment"
+                    aria-label="Choisir une affectation"
                   >
-                    <option value="">Choisir un assignment</option>
+                    <option value="">Choisir une affectation</option>
                     {assignments.items.map((a) => (
                       <option key={a.id} value={a.id}>
-                        {a.tenantId} — {a.assignmentStatus} — drift{" "}
+                        {a.tenantId} — {a.assignmentStatus} — dérive{" "}
                         {a.driftStatus}
                       </option>
                     ))}
@@ -752,7 +777,7 @@ function EdgeExperienceStudio() {
                             String(selectedAssignment.driftStatus),
                           )}
                         >
-                          Drift: {selectedAssignment.driftStatus}
+                          Dérive : {selectedAssignment.driftStatus}
                         </Badge>
                         <span className="type-sm text-[var(--text-muted)]">
                           Profil{" "}
@@ -763,16 +788,16 @@ function EdgeExperienceStudio() {
 
                       <dl className="grid gap-[var(--space-2)] type-sm md:grid-cols-2">
                         <div>
-                          <dt className="text-[var(--text-muted)]">Tenant</dt>
+                          <dt className="text-[var(--text-muted)]">Locataire</dt>
                           <dd>{selectedAssignment.tenantId}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Vertical</dt>
+                          <dt className="text-[var(--text-muted)]">Verticale</dt>
                           <dd>{selectedAssignment.productId}</dd>
                         </div>
                         <div>
                           <dt className="text-[var(--text-muted)]">
-                            Provisioning request
+                            Demande de provisionnement
                           </dt>
                           <dd>
                             {selectedAssignment.provisioningRequestId ?? "—"}
@@ -791,7 +816,7 @@ function EdgeExperienceStudio() {
                           <dd>{selectedAssignment.workflowId ?? "—"}</dd>
                         </div>
                         <div>
-                          <dt className="text-[var(--text-muted)]">Checksum</dt>
+                          <dt className="text-[var(--text-muted)]">Somme de contrôle</dt>
                           <dd>
                             {selectedAssignment.appliedChecksum
                               ? `${selectedAssignment.appliedChecksum.slice(0, 12)}…`
@@ -810,7 +835,7 @@ function EdgeExperienceStudio() {
                               confirmProvision(selectedAssignment.id)
                             }
                           >
-                            Provision
+                            Provisionner
                           </Button>
                         ) : null}
                         {canDeploy ? (
@@ -823,13 +848,13 @@ function EdgeExperienceStudio() {
                               confirmDeactivate(selectedAssignment.id)
                             }
                           >
-                            Deactivate
+                            Désactiver
                           </Button>
                         ) : null}
                       </div>
 
                       <Card>
-                        <CardHeader title="Applied manifest (redacted)" />
+                        <CardHeader title="Manifeste appliqué (masqué)" />
                         <CardBody>
                           <pre
                             className="max-h-48 overflow-auto rounded bg-[var(--surface-muted)] p-3 type-xs"
@@ -862,7 +887,7 @@ function EdgeExperienceStudio() {
               onChange={(e) => setDomainsAssignmentId(e.target.value)}
               aria-label="Choisir un assignment pour les domaines"
             >
-              <option value="">Choisir un assignment</option>
+              <option value="">Choisir une affectation</option>
               {assignments.items.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.tenantId} — {a.assignmentStatus}
@@ -873,7 +898,7 @@ function EdgeExperienceStudio() {
             {!domainsAssignmentId ? (
               <EdgeEmptyState
                 title="Sélectionnez un assignment"
-                description="Bind de domaine (ownership challenge PENDING)."
+                description="Liez un domaine ; sa propriété est vérifiée d’abord."
               />
             ) : (
               <>
@@ -902,7 +927,7 @@ function EdgeExperienceStudio() {
                 ) : domains.items.length === 0 ? (
                   <EdgeEmptyState
                     title="Aucun domaine"
-                    description="Aucun binding de domaine pour cet assignment."
+                    description="Aucun domaine lié à cette affectation."
                   />
                 ) : (
                   <ul
@@ -920,13 +945,13 @@ function EdgeExperienceStudio() {
                           {d.bindingStatus}
                         </Badge>
                         <Badge tone={statusTone(String(d.ownershipStatus))}>
-                          ownership: {d.ownershipStatus}
+                          propriété : {d.ownershipStatus}
                         </Badge>
                         <Badge tone={statusTone(String(d.tlsStatus))}>
-                          tls: {d.tlsStatus}
+                          tls : {d.tlsStatus}
                         </Badge>
                         <span className="text-[var(--text-muted)]">
-                          cert: {d.certificateRef ?? "—"}
+                          cert. : {d.certificateRef ?? "—"}
                         </span>
                       </li>
                     ))}
@@ -946,7 +971,7 @@ function EdgeExperienceStudio() {
               onChange={(e) => setHistoryAssignmentId(e.target.value)}
               aria-label="Choisir un assignment pour l'historique"
             >
-              <option value="">Choisir un assignment</option>
+              <option value="">Choisir une affectation</option>
               {assignments.items.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.tenantId} — {a.assignmentStatus}
@@ -957,14 +982,14 @@ function EdgeExperienceStudio() {
             {!historyAssignmentId ? (
               <EdgeEmptyState
                 title="Sélectionnez un assignment"
-                description="Runs de provisionnement et evidence P7.1."
+                description="Exécutions de provisionnement et leurs preuves."
               />
             ) : runsQ.isLoading || evidenceQ.isLoading ? (
-              <EdgeLoadingState label="Chargement de l'historique..." />
+              <EdgeLoadingState label="Chargement de l’historique…" />
             ) : (
               <>
                 <Card>
-                  <CardHeader title={`Deployment runs (${runs.total})`} />
+                  <CardHeader title={`Exécutions de déploiement (${runs.total})`} />
                   <CardBody>
                     {runs.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -995,7 +1020,7 @@ function EdgeExperienceStudio() {
                 </Card>
 
                 <Card>
-                  <CardHeader title={`Evidence (${evidence.total})`} />
+                  <CardHeader title={`Preuves (${evidence.total})`} />
                   <CardBody>
                     {evidence.items.length === 0 ? (
                       <p className="type-sm text-[var(--text-muted)]">
@@ -1064,7 +1089,7 @@ function EdgeExperienceStudio() {
               onChange={(e) =>
                 setProfileForm((f) => ({ ...f, code: e.target.value }))
               }
-              aria-label="Code profil"
+              aria-label="Code du profil"
             />
             <input
               className={fieldControlClass}
@@ -1074,7 +1099,7 @@ function EdgeExperienceStudio() {
               onChange={(e) =>
                 setProfileForm((f) => ({ ...f, name: e.target.value }))
               }
-              aria-label="Nom profil"
+              aria-label="Nom du profil"
             />
           </div>
         </EdgeFormModal>
@@ -1087,7 +1112,7 @@ function EdgeExperienceStudio() {
             setAppEditOpen(open);
             if (!open) setAppEditId(null);
           }}
-          title="Edit application (get-started)"
+          title="Modifier l’application (démarrage)"
           onSubmit={(e) => {
             e.preventDefault();
             try {
@@ -1111,7 +1136,7 @@ function EdgeExperienceStudio() {
           <div className="grid gap-[var(--space-3)]">
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Name
+                Nom
               </span>
               <input
                 className={fieldControlClass}
@@ -1132,7 +1157,7 @@ function EdgeExperienceStudio() {
             </label>
             <label className="block space-y-1">
               <span className="type-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Metadata JSON (slug, family)
+                Métadonnées JSON (slug, famille)
               </span>
               <textarea
                 className={fieldControlClass}
@@ -1173,7 +1198,7 @@ function EdgeExperienceStudio() {
                     onChange={(e) =>
                       setAppForm((f) => ({ ...f, code: e.target.value }))
                     }
-                    aria-label="Code application"
+                    aria-label="Code de l’application"
                   />
                   <input
                     className={fieldControlClass}
@@ -1183,7 +1208,7 @@ function EdgeExperienceStudio() {
                     onChange={(e) =>
                       setAppForm((f) => ({ ...f, name: e.target.value }))
                     }
-                    aria-label="Nom application"
+                    aria-label="Nom de l’application"
                   />
                   <Select
                     value={appForm.applicationKind}
@@ -1193,7 +1218,7 @@ function EdgeExperienceStudio() {
                         applicationKind: e.target.value,
                       }))
                     }
-                    aria-label="Type d'application"
+                    aria-label="Type d’application"
                     required
                   >
                     {APPLICATION_KINDS.map((k) => (
@@ -1212,7 +1237,7 @@ function EdgeExperienceStudio() {
                     }
                     aria-label="Profil d'expérience"
                   >
-                    <option value="">Profil (optionnel)</option>
+                    <option value="">Profil (facultatif)</option>
                     {profiles.items.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code}
@@ -1224,7 +1249,7 @@ function EdgeExperienceStudio() {
             },
             {
               id: "manifest",
-              label: "Manifest",
+              label: "Manifeste",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <textarea
@@ -1236,7 +1261,7 @@ function EdgeExperienceStudio() {
                         draftManifest: e.target.value,
                       }))
                     }
-                    aria-label="Manifest JSON"
+                    aria-label="Manifeste (JSON)"
                   />
                 </div>
               ),
@@ -1252,7 +1277,7 @@ function EdgeExperienceStudio() {
           title="Nouvelle assignation d'expérience"
           onSubmit={onAssign}
           submitting={assignExperience.isPending}
-          submitLabel="Assigner"
+          submitLabel="Affecter"
           error={
             assignExperience.error
               ? (assignExperience.error as Error).message
@@ -1262,7 +1287,7 @@ function EdgeExperienceStudio() {
           steps={[
             {
               id: "assignment",
-              label: "Assignation",
+              label: "Affectation",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <input
@@ -1276,11 +1301,11 @@ function EdgeExperienceStudio() {
                         tenantId: e.target.value,
                       }))
                     }
-                    aria-label="Tenant ID"
+                    aria-label="ID du locataire"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="Vertical ID"
+                    placeholder="ID de la verticale"
                     required
                     value={assignForm.productId}
                     onChange={(e) =>
@@ -1289,11 +1314,11 @@ function EdgeExperienceStudio() {
                         productId: e.target.value,
                       }))
                     }
-                    aria-label="Vertical ID"
+                    aria-label="ID de la verticale"
                   />
                   <input
                     className={fieldControlClass}
-                    placeholder="provisioningRequestId (P7.1)"
+                    placeholder="Demande de provisionnement"
                     required
                     value={assignForm.provisioningRequestId}
                     onChange={(e) =>
@@ -1302,7 +1327,7 @@ function EdgeExperienceStudio() {
                         provisioningRequestId: e.target.value,
                       }))
                     }
-                    aria-label="Provisioning request ID"
+                    aria-label="ID de la demande de provisionnement"
                   />
                   <Select
                     value={assignForm.profileId}
@@ -1314,7 +1339,7 @@ function EdgeExperienceStudio() {
                     }
                     aria-label="Profil d'expérience"
                   >
-                    <option value="">Profil (optionnel)</option>
+                    <option value="">Profil (facultatif)</option>
                     {profiles.items.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.profileStatus}
@@ -1326,7 +1351,7 @@ function EdgeExperienceStudio() {
             },
             {
               id: "manifest",
-              label: "Manifest",
+              label: "Manifeste",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <textarea
@@ -1338,7 +1363,7 @@ function EdgeExperienceStudio() {
                         desiredManifest: e.target.value,
                       }))
                     }
-                    aria-label="Desired manifest JSON"
+                    aria-label="Manifeste souhaité (JSON)"
                   />
                 </div>
               ),
@@ -1363,7 +1388,7 @@ function EdgeExperienceStudio() {
           <div className="grid gap-[var(--space-3)] md:grid-cols-3">
             <input
               className={fieldControlClass}
-              placeholder="hostname (ex. app.tenant.example.com)"
+              placeholder="nom d’hôte (ex. app.locataire.example.com)"
               required
               value={domainForm.hostname}
               onChange={(e) =>
@@ -1372,7 +1397,7 @@ function EdgeExperienceStudio() {
                   hostname: e.target.value,
                 }))
               }
-              aria-label="Hostname"
+              aria-label="Nom d’hôte"
             />
             <Select
               value={domainForm.domainKind}

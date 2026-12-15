@@ -1,0 +1,421 @@
+## page.tsx
+1680|You do not have permission to access vertical control.
+1681|Readiness checks, activation records and history
+1682|Technical Readiness & Activation
+1683|Technical Readiness & Activation | Edge Console
+1684|Drift / missing / unexpected / UNKNOWN. Timeout ≠ deleted. Auto-remediate seulement si eligible + policy + reversible — sinon approbation. Pas de suppressions aveugles. Migration 109 (108 = P8).
+1685|Reconciliation & Governance | Edge Console
+1686|Reconciliation & Operational Governance
+1687|Available from
+1688|Backward compatible
+1689|Business backend
+1690|Change summary and availability dates can be edited while the version is a draft.
+1691|Compatibility evaluation
+1692|Connectivity reference
+1693|Data classification
+1694|Draft details
+1695|Edit draft
+1696|Edit draft version
+1697|Evaluated at
+1698|Evaluated by
+1699|Evaluation
+1700|Forward compatible
+1701|Geo zone
+1702|Immutable after publish
+1703|Lifecycle transition
+1704|Load current values
+1705|Missing permission
+1706|No registry resource matches this identifier.
+1707|Not found
+1708|Only draft versions can be changed. Dates are stored in UTC.
+1709|Profile version
+1710|Refs & reasons
+1711|Registry status
+1712|Release channel
+1713|Rules applied
+1714|Runtime environment
+1715|Save changes
+1716|Save draft
+1717|Secure config ref
+1718|Security classification
+1719|Support must end after the version becomes available.
+1720|This version is no longer a draft, so its details are locked.
+1721|Transitions not supported
+1722|Unknown registry section
+1723|Unknown section
+1724|Update
+1725|Update not supported
+1726|Use the Registry Management tabs to open a valid resource.
+1727|Vertical ID
+1728|Vertical category
+1729|← Registry Management
+1730|Attach runtime environments to a registered platform.
+1731|BETA
+1732|Baseline
+1733|Certification
+1734|Change summary
+1735|Compatibility evaluation requires platform:registry_compatibility:evaluate
+1736|Connectivity model
+1737|Contract code
+1738|Contract…
+1739|Create
+1740|Create a registry entry linked to a vertical.
+1741|Create a vertical control contract between a vertical and platform.
+1742|Create control contract
+1743|Create platform
+1744|Create runtime environment
+1745|Create technical version
+1746|Create vertical registry entry
+1747|DEV
+1748|Deployment profiles are managed by the platform. Open a profile to update metadata or apply lifecycle transitions.
+1749|Ecosystem Management · P7.2 Registry
+1750|Environments
+1751|Evaluate compatibility
+1752|Evaluated
+1753|Forbidden
+1754|HOTFIX
+1755|Immutable
+1756|LTS
+1757|Lifecycle transitions and mutations will appear here.
+1758|Loading contracts…
+1759|Loading environments…
+1760|Loading evaluations…
+1761|Loading platforms…
+1762|Loading profiles…
+1763|Loading registry studio…
+1764|Loading versions…
+1765|Loading verticals…
+1766|No control contracts
+1767|No deployment profiles
+1768|No environments
+1769|No evaluations yet
+1770|No platforms
+1771|No profiles are configured in the control plane.
+1772|No registry history
+1773|No technical versions
+1774|No vertical registry entries
+1775|Platforms
+1776|Profile…
+1777|Provisionable
+1778|Publish a technical version for this vertical registry.
+1779|Reasons
+1780|Register a platform before binding environments.
+1781|Registry Management requires access to at least one registry area.
+1782|Registry code
+1783|Registry studio
+1784|Run a compatibility evaluation to persist a deterministic result.
+1785|Runtime
+1786|STABLE
+1787|Schema version
+1788|Secure config
+1789|Secure config ref (opaque handle only)
+1790|Select a platform.
+1791|Select a vertical
+1792|Select a vertical registry and technical version.
+1793|Support ends
+1794|Target stack
+1795|Technical version (e.g. 1.2.0)
+1796|Technical versions are scoped to a vertical registry entry.
+1797|Vertical, platform, runtime environment, deployment profile, and control-contract registries. Compatibility evaluation is deterministic — no mock success paths.
+1798|Verticals
+1799|Domaines d&apos;un tenant
+1800|Domaines d'un tenant | Edge Console
+1801|Provisioning d&apos;un tenant
+1802|Provisioning d'un tenant | Edge Console
+1803|Tenant runs | Edge Console
+1804|Action reason
+1805|Attempt records appear when workers execute steps.
+1806|Business ref
+1807|Cancellation reason:
+1808|Causation
+1809|Checkpoints
+1810|Checkpoints are recorded when handlers emit durable recovery points.
+1811|Compensation history appears when saga rollback runs.
+1812|Completed
+1813|Current step
+1814|Deadline
+1815|Definition graph
+1816|Diagnostics
+1817|Error
+1818|Execution timeline
+1819|Failure
+1820|Handler
+1821|Idempotency
+1822|Input snapshot (redacted)
+1823|Instance not found
+1824|Integrity
+1825|Lease
+1826|Loading attempts…
+1827|Loading checkpoints…
+1828|Loading compensation…
+1829|Loading steps…
+1830|Loading workflow instance…
+1831|No attempts
+1832|No checkpoints
+1833|No compensation records
+1834|No history yet
+1835|No steps
+1836|Operator actions
+1837|Order
+1838|P7.1 / P7.3 references
+1839|Pause
+1840|Paused from console
+1841|Reason for pause / cancel (recommended)
+1842|Recovery & intervention
+1843|Resume
+1844|Retry
+1845|Retry at
+1846|Safe failure details
+1847|Seq
+1848|Start
+1849|Started
+1850|Steps
+1851|Steps are created when the instance is prepared for execution.
+1852|This workflow id returned no record.
+1853|Timeline entries appear as the instance transitions.
+1854|Workflow instance
+1855|Workflow instance detail requires platform:workflow:read.
+1856|Approved by
+1857|Created by
+1858|Definition detail requires platform:workflow_definition:read.
+1859|Definition not found
+1860|Deprecate
+1861|Deprecated from detail
+1862|Domain
+1863|Graph (draft template)
+1864|Loading definition…
+1865|Published
+1866|Snapshot detail is pinned on published instances. Console draft template uses noop handlers only.
+1867|This definition id returned no record.
+1868|Workflow Operations
+1869|read-only / immutable
+1870|Assign
+1871|Assignee
+1872|Assignee for
+1873|Compensation
+1874|Create a draft definition to get started.
+1875|Create draft definition
+1876|Current leases
+1877|Dashboard
+1878|Dead letter
+1879|Decision reason (required to reject)
+1880|Def version
+1881|Definition code
+1882|Definition description
+1883|Definition domain
+1884|Definition name
+1885|Definitions
+1886|Deprecated from console
+1887|Draft dependency graph
+1888|Due
+1889|INSTANCE
+1890|Instances
+1891|Last heartbeat
+1892|Lease expires
+1893|Loading activity…
+1894|Loading dashboard…
+1895|Loading definitions…
+1896|Loading instances…
+1897|Loading leases…
+1898|Loading tasks…
+1899|Loading workers…
+1900|No action
+1901|No active leases
+1902|No claimed steps with owner workers among recent RUNNING instances.
+1903|No definitions
+1904|No human tasks match the current filters.
+1905|No instances
+1906|No instances or history yet. Create a published definition and start an instance when ready.
+1907|No pending tasks
+1908|No worker identities with heartbeats yet. Active step leases still appear below when claimed.
+1909|No workers registered
+1910|No workflow activity
+1911|No workflow instances match the current filters.
+1912|Reason for
+1913|Recent activity
+1914|Reject
+1915|Reject requires a non-empty reason.
+1916|Retry pending
+1917|Running
+1918|Search definitions
+1919|Search instances
+1920|Search tasks
+1921|Search workers
+1922|State
+1923|Task
+1924|Tasks
+1925|Timed out
+1926|Uses noop:checkpoint → noop:approve only (no P7.5+ handlers).
+1927|Waiting approval
+1928|Worker
+1929|Worker ID
+1930|Worker list endpoint is not available. Lease ownership from running steps is shown below when present.
+1931|Worker registry unavailable
+1932|Workers
+1933|Workflow Operations requires platform:workflow:read, platform:workflow_definition:read, or platform:workflow_task:read.
+1934|Workflow definitions, running instances, tasks waiting for a person, and workers.
+1935|Workflow studio
+1936|read-only
+1937|Context (redacted)
+1938|Decision reason
+1939|Human task
+1940|Instructions
+1941|Loading task…
+1942|Required permission
+1943|Task actions
+1944|Task detail requires platform:workflow_task:read.
+1945|Task not found
+1946|This task id returned no record.
+1947|Evaluate vertical
+1948|Evaluation failed
+1949|Failed to load evaluations
+1950|Needs attention
+1951|Optional UUID override when you already know the profile.
+1952|Optional. Defaults to the standard vertical publication policy when empty.
+1953|Profile ID
+1954|Profile UUID (optional)
+1955|Profile code
+1956|Recent evaluations
+1957|Requires platform:readiness:evaluate.
+1958|Result:
+1959|Run an evaluation against a vertical version to see results here.
+1960|Standard vertical publication policy
+1961|Two distinct assessments: (1) vertical version
+1962|Vertical and version are required.
+1963|Vertical readiness
+1964|Vertical × Market readiness
+1965|and (2)
+1966|publication readiness
+1967|with mandatory blockers. Market dimension provenance is managed under
+1968|Recurring revenue, retention, revenue assurance and commissions
+1969|Revenue | Edge Console
+1970|Accepted quote
+1971|Action failed
+1972|Activities
+1973|Add competitor
+1974|Add contact
+1975|Add contact failed
+1976|Add note on account
+1977|Add opportunity contact
+1978|Add risk
+1979|Assessment ID
+1980|Assessments
+1981|Attach a CRM contact to this opportunity.
+1982|Change reason
+1983|Close
+1984|Close failed
+1985|Close opportunity
+1986|Close stage…
+1987|Competitor name
+1988|Competitors
+1989|Complete
+1990|Contact ID
+1991|Create assessment
+1992|Create assessment failed
+1993|Create offer
+1994|Create proposal
+1995|Create proposal failed
+1996|Create revision
+1997|Current situation
+1998|Customer objectives
+1999|DECISION_MAKER
+2000|Describe the current situation
+2001|Discount percent
+2002|ECONOMIC_BUYER
+2003|EXECUTIVE_SPONSOR
+2004|Executed contract
+2005|INFLUENCER
+2006|LEGAL_CONTACT
+2007|Language
+2008|Line description
+2009|Link CRM contacts to this opportunity with a buying-committee role.
+2010|Linked quote
+2011|Loading workspace…
+2012|Move stage
+2013|No activities
+2014|No assessments
+2015|No competitors
+2016|No offer configs
+2017|No offers
+2018|No pipeline stages loaded — transitions unavailable until board API returns stages.
+2019|No proposals
+2020|No quotes
+2021|No risks logged
+2022|Note failed
+2023|Objectives
+2024|Offer configurations
+2025|Offer plan
+2026|Offer vertical
+2027|Offers
+2028|Offers (API list)
+2029|Opportunity
+2030|Opportunity contacts
+2031|Optional plan ID
+2032|Optional template code
+2033|PARTNER_REPRESENTATIVE
+2034|PRIMARY_CONTACT
+2035|Primary contact on opportunity
+2036|Proposal title
+2037|Proposals
+2038|Quote
+2039|Quote ID
+2040|Quote revision failed
+2041|Quotes
+2042|Reason (optional)
+2043|Reopen
+2044|Reopen reason
+2045|Revise quote
+2046|Revised line
+2047|Risk code
+2048|Risks
+2049|Risks &amp; competitors
+2050|Role on opportunity
+2051|Save note
+2052|Select contact
+2053|Select quote
+2054|Select quote (optional)
+2055|Select stage…
+2056|Select vertical
+2057|Solution fit
+2058|Stage transition
+2059|TECHNICAL_BUYER
+2060|Target stage
+2061|Template code
+2062|Unable to load opportunity.
+2063|Uses pipeline won/lost stages — server validates quote/contract gates when configured.
+2064|Why reopen?
+2065|Why revise this quote?
+2066|de
+2067|en
+2068|es
+2069|fr
+2070|· weighted
+2071|← Sales console
+2072|· offer
+2073|ACCOUNT
+2074|AFFILIATE_OF
+2075|Accept
+2076|Access level
+2077|Account ID
+2078|Account ID (optional)
+2079|Account name
+2080|Account relationship
+2081|Accounts, pipeline, quotes, deal desk, contracts, orders and handoff to provisioning.
+2082|Add account relationship
+2083|Add member
+2084|Add member failed
+2085|Add note
+2086|Add relationship
+2087|Add task
+2088|Add team member
+2089|Administrator ID
+2090|Amendment ID to execute
+2091|Amendment summary
+2092|Amounts & justification
+2093|Assert access
+2094|Assign an administrator to a sales team with an optional territory.
+2095|At least one question is required
+2096|BANT
+2097|Beachhead stages:
+2098|Budget indicative
+2099|CONTRACT

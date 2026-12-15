@@ -1,3 +1,5 @@
+import { chooseOption } from "@/test/choose-option";
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -19,11 +21,9 @@ const listWorkflowWorkers = vi.fn();
 const listWorkflowDeadLetters = vi.fn();
 const listWorkflowSteps = vi.fn();
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge",
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ pathname: "/edge" }),
+);
 vi.mock("next/link", () => ({
   default: ({
     children,
@@ -136,6 +136,7 @@ function renderPage() {
 
 describe("WorkflowOperationsPage", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = [...ALL_PERMS];
@@ -248,7 +249,7 @@ describe("WorkflowOperationsPage", () => {
         definition: {
           id: "new-def",
           code: "NEW",
-          name: "New",
+          name: "Nouveau",
           definitionStatus: "DRAFT",
           version: 1,
         },
@@ -335,29 +336,29 @@ describe("WorkflowOperationsPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      screen.getByText(/requires platform:workflow:read/i),
+      screen.getByText(/nécessitent platform:workflow:read/i),
     ).toBeTruthy();
   });
 
   it("loads dashboard counts and recent activity", async () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { name: "Workflow studio" }),
+      screen.getByRole("heading", { name: "Espace workflows" }),
     ).toBeTruthy();
     await waitFor(() => {
       expect(listWorkflowInstances).toHaveBeenCalled();
-      expect(screen.getByLabelText(/Running: 1/i)).toBeTruthy();
+      expect(screen.getByLabelText(/En cours: 1/i)).toBeTruthy();
     });
-    expect(screen.getByLabelText(/Waiting approval: 1/i)).toBeTruthy();
-    expect(screen.getByLabelText(/Failed: 1/i)).toBeTruthy();
-    expect(screen.getByText("Recent activity")).toBeTruthy();
+    expect(screen.getByLabelText(/En attente d’approbation: 1/i)).toBeTruthy();
+    expect(screen.getByLabelText(/Échec: 1/i)).toBeTruthy();
+    expect(screen.getByText("Activité récente")).toBeTruthy();
   });
 
   it("shows empty dashboard when no instances", async () => {
     listWorkflowInstances.mockResolvedValue({ data: { items: [], total: 0 } });
     listWorkflowDeadLetters.mockResolvedValue({ data: { items: [], total: 0 } });
     renderPage();
-    expect(await screen.findByText("No workflow activity")).toBeTruthy();
+    expect(await screen.findByText("Aucune activité de workflow")).toBeTruthy();
   });
 
   it("handles dashboard API errors", async () => {
@@ -368,19 +369,17 @@ describe("WorkflowOperationsPage", () => {
 
   it("lists definitions, creates draft, validates and publishes", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Definitions" }));
+    openSection("definitions");
     await waitFor(() => expect(listWorkflowDefinitions).toHaveBeenCalled());
     expect(await screen.findByText("Demo Flow")).toBeTruthy();
-    expect(screen.getByText("read-only")).toBeTruthy();
+    expect(screen.getByText("lecture seule")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("create-definition-open"));
-    fireEvent.change(screen.getByLabelText("Definition code"), {
-      target: { value: "NEW" },
-    });
-    fireEvent.change(screen.getByLabelText("Definition name"), {
+    chooseOption("Code de la définition", "NEW");
+    fireEvent.change(screen.getByLabelText("Nom de la définition"), {
       target: { value: "New flow" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "Créer un brouillon" }));
     await waitFor(() => {
       expect(createWorkflowDefinition).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -393,9 +392,9 @@ describe("WorkflowOperationsPage", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Validate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Valider" }));
     await waitFor(() => expect(validateWorkflowDefinition).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publier" }));
     await waitFor(() => expect(publishWorkflowDefinition).toHaveBeenCalled());
   });
 
@@ -405,22 +404,20 @@ describe("WorkflowOperationsPage", () => {
       "platform:workflow:read",
     ];
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Definitions" }));
+    openSection("definitions");
     await waitFor(() => expect(listWorkflowDefinitions).toHaveBeenCalled());
-    expect(screen.queryByLabelText("Create draft definition")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
+    expect(screen.queryByLabelText("Créer une définition brouillon")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Publier" })).toBeNull();
   });
 
   it("lists instances with filters", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Instances" }));
+    openSection("instances");
     await waitFor(() => expect(listWorkflowInstances).toHaveBeenCalled());
     expect(
       (await screen.findAllByText("provisioning.demo")).length,
     ).toBeGreaterThan(0);
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "FAILED" },
-    });
+    chooseOption("Filtrer par statut", "FAILED");
     await waitFor(() => {
       expect(listWorkflowInstances).toHaveBeenCalledWith(
         expect.objectContaining({ status: "FAILED", offset: 0 }),
@@ -430,14 +427,14 @@ describe("WorkflowOperationsPage", () => {
 
   it("approves and rejects tasks with reason gating", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Tasks" }));
+    openSection("tasks");
     await waitFor(() => expect(listWorkflowTasks).toHaveBeenCalled());
     expect(await screen.findByText("APPROVAL")).toBeTruthy();
 
-    const rejectBtn = screen.getByRole("button", { name: "Reject" });
+    const rejectBtn = screen.getByRole("button", { name: "Rejeter" });
     expect(rejectBtn).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText(/Reason for/), {
+    fireEvent.change(screen.getByLabelText(/Motif pour/i), {
       target: { value: "Not ready" },
     });
     expect(rejectBtn).not.toBeDisabled();
@@ -449,7 +446,7 @@ describe("WorkflowOperationsPage", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(screen.getByRole("button", { name: "Approuver" }));
     await waitFor(() => {
       expect(approveWorkflowTask).toHaveBeenCalled();
     });
@@ -457,11 +454,11 @@ describe("WorkflowOperationsPage", () => {
 
   it("shows workers without leaking secrets", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Workers" }));
+    openSection("workers");
     await waitFor(() => expect(listWorkflowWorkers).toHaveBeenCalled());
     expect(await screen.findByText("edge-worker-a")).toBeTruthy();
-    expect(screen.getByText(/•••••••• \(ref present\)/)).toBeTruthy();
+    expect(screen.getByText(/•••••••• \(réf\. présente\)/)).toBeTruthy();
     expect(screen.queryByText("nope")).toBeNull();
-    expect(screen.getByText("Current leases")).toBeTruthy();
+    expect(screen.getByText("Baux en cours")).toBeTruthy();
   });
 });

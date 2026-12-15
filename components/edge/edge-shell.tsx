@@ -45,6 +45,8 @@ type NavItem = {
   icon: ComponentType<{ className?: string }>;
   disabled?: boolean;
   requiredAnyPermissions?: string[];
+  subgroup?: string;
+  hub?: boolean;
 };
 
 function toNavItem(
@@ -57,6 +59,8 @@ function toNavItem(
     label: def.label,
     icon: def.icon,
     requiredAnyPermissions: def.requiredAnyPermissions,
+    subgroup: def.subgroup,
+    hub: def.hub,
   };
 }
 
@@ -109,6 +113,7 @@ function filterNavItems(
 }
 
 function NavSection({
+  id,
   title,
   icon,
   items,
@@ -118,7 +123,10 @@ function NavSection({
   onToggle,
   onNavigate,
   studioNavigation,
+  ownerRoute,
 }: {
+  /** Global and workspace groups can share a title. */
+  id: string;
   title: string;
   icon?: ComponentType<{ className?: string }>;
   items: NavItem[];
@@ -128,16 +136,23 @@ function NavSection({
   onToggle: () => void;
   onNavigate?: () => void;
   studioNavigation: EdgeStudioNavigation | null;
+  /** The menu route closest to the page, across every section (not only this one). */
+  ownerRoute: string | null;
 }) {
   if (!items.length) return null;
-  const panelId = `edge-nav-${title.toLowerCase().replace(/\s+/g, "-")}`;
+  const panelId = `edge-nav-${id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const GroupIcon = icon;
-  const activeCount = items.filter(
-    (item) =>
-      !item.disabled && itemIsActive(pathname, item.href, searchParams),
+  const activeCount = items.filter((item) =>
+    item.disabled
+      ? false
+      : ownerRoute !== null
+        ? navPathname(item.href) === ownerRoute
+        : itemIsActive(pathname, item.href, searchParams),
   ).length;
 
   function sectionNavigationFor(item: NavItem) {
+    // The studio menu belongs to the closest entry of the whole menu, never to a parent route.
+    if (ownerRoute !== null && navPathname(item.href) !== ownerRoute) return null;
     return !item.disabled &&
       studioNavigation?.pathname === pathname &&
       studioNavMatchesRoute(pathname, item.href)
@@ -152,7 +167,7 @@ function NavSection({
         <span
           key={item.label}
           className={navClass(false, true)}
-          title="Coming soon"
+          title="Bientôt disponible"
         >
           <Icon className="size-[var(--icon-md)] shrink-0" aria-hidden />
           <span>{item.label}</span>
@@ -187,6 +202,27 @@ function NavSection({
     );
   }
 
+  /** Items in flow order, with a sub-heading where a new step starts. */
+  function renderItems(list: NavItem[]) {
+    const out: ReactNode[] = [];
+    let current: string | undefined;
+    for (const item of list) {
+      if (item.subgroup && item.subgroup !== current) {
+        out.push(
+          <p
+            key={`step-${item.subgroup}`}
+            className="px-[var(--space-3)] pb-0.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]"
+          >
+            {item.subgroup}
+          </p>,
+        );
+      }
+      current = item.subgroup;
+      out.push(renderNavItem(item));
+    }
+    return out;
+  }
+
   const singleItem = items.length === 1 ? items[0]! : null;
   if (singleItem && !sectionNavigationFor(singleItem)) {
     return renderNavItem(singleItem);
@@ -214,7 +250,7 @@ function NavSection({
           </Link>
           <button
             type="button"
-            aria-label={`${open ? "Collapse" : "Expand"} ${title} navigation`}
+            aria-label={`${open ? "Réduire" : "Développer"} la navigation ${title}`}
             aria-expanded={open}
             aria-controls={panelId}
             onClick={onToggle}
@@ -233,7 +269,7 @@ function NavSection({
           <nav
             id={panelId}
             className="flex flex-col gap-0.5"
-            aria-label={`${title} navigation`}
+            aria-label={`Navigation ${title}`}
           >
             {sectionNavigation ? (
               <EdgeStudioSectionNav
@@ -244,9 +280,7 @@ function NavSection({
                 onNavigate={onNavigate}
               />
             ) : null}
-            {items
-              .filter((item) => item !== titleItem)
-              .map(renderNavItem)}
+            {renderItems(items.filter((item) => item !== titleItem))}
           </nav>
         ) : null}
       </div>
@@ -272,7 +306,7 @@ function NavSection({
         ) : null}
         <span className="min-w-0 flex-1 text-left">{title}</span>
         {activeCount > 0 && !open ? (
-          <span className="rounded-full bg-[var(--primary-soft)] px-1.5 py-0.5 text-[10px] font-bold normal-case tracking-normal text-[var(--primary)]">
+          <span className="rounded-full bg-[var(--primary-soft)] px-1.5 py-0.5 text-[11px] font-bold normal-case tracking-normal text-[var(--primary)]">
             {activeCount}
           </span>
         ) : null}
@@ -290,7 +324,7 @@ function NavSection({
           className="flex flex-col gap-0.5"
           aria-label={title}
         >
-          {items.map(renderNavItem)}
+          {renderItems(items)}
         </nav>
       ) : null}
     </div>
@@ -323,6 +357,7 @@ function EdgeSidebarNav({
         : null;
 
     const platform = EDGE_NAV_GROUPS.map((group) => ({
+      id: `global-${group.title}`,
       title: group.title,
       icon: group.icon,
       items: filterNavItems(
@@ -333,11 +368,12 @@ function EdgeSidebarNav({
           .filter((item) => !managed?.has(navPathname(item.href))),
         permissions,
       ),
-    })).filter((g) => g.items.length > 0);
+    })).filter((g) => g.items.some((item) => !item.hub));
 
     // Workspace groups first when in workspace mode (confirmed vertical only).
     if (chromeMode === "workspace" && activeVerticalId) {
       const workspace = EDGE_WORKSPACE_GROUPS.map((group) => ({
+        id: `workspace-${group.title}`,
         title: group.title,
         icon: group.icon,
         items: filterNavItems(
@@ -352,14 +388,33 @@ function EdgeSidebarNav({
     return platform;
   }, [permissions, activeVerticalId, chromeMode]);
 
+  /** The longest menu route that contains the page: /edge/provisioning/infrastructure, not /edge/provisioning. */
+  const ownerRoute = useMemo(() => {
+    let best: string | null = null;
+    for (const section of sections) {
+      for (const item of section.items) {
+        if (item.disabled) continue;
+        const route = navPathname(item.href);
+        if (studioNavMatchesRoute(pathname, route) && (!best || route.length > best.length)) {
+          best = route;
+        }
+      }
+    }
+    return best;
+  }, [pathname, sections]);
+
   const activeSectionTitles = useMemo(
     () =>
       new Set(
         sections
-          .filter((s) => groupContainsPath(pathname, s.items, searchParams))
-          .map((s) => s.title),
+          .filter((s) =>
+            ownerRoute
+              ? s.items.some((item) => !item.disabled && navPathname(item.href) === ownerRoute)
+              : groupContainsPath(pathname, s.items, searchParams),
+          )
+          .map((s) => s.id),
       ),
-    [pathname, searchParams, sections],
+    [ownerRoute, pathname, searchParams, sections],
   );
 
   /** Multi-expand: route-active sections stay open; user can toggle others. */
@@ -373,16 +428,17 @@ function EdgeSidebarNav({
   return (
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-[var(--space-3)] sm:p-[var(--space-4)]">
       {sections.map((section) => {
-        const userForced = userOpen[section.title];
+        const userForced = userOpen[section.id];
         const open =
           userForced !== undefined
             ? userForced
-            : activeSectionTitles.has(section.title) ||
+            : activeSectionTitles.has(section.id) ||
               (activeSectionTitles.size === 0 &&
-                section.title === sections[0]?.title);
+                section.id === sections[0]?.id);
         return (
           <NavSection
-            key={section.title}
+            key={section.id}
+            id={section.id}
             title={section.title}
             icon={section.icon}
             items={section.items}
@@ -392,11 +448,12 @@ function EdgeSidebarNav({
             onToggle={() =>
               setUserOpen((prev) => ({
                 ...prev,
-                [section.title]: !open,
+                [section.id]: !open,
               }))
             }
             onNavigate={onNavigate}
             studioNavigation={activeStudioNavigation}
+            ownerRoute={ownerRoute}
           />
         );
       })}
@@ -428,10 +485,10 @@ export function EdgeShell({ children }: { children: ReactNode }) {
       ? (activeWorkspace?.vertical?.displayName ??
           activeWorkspace?.vertical?.name ??
           activeWorkspace?.vertical?.code ??
-          "Workspace")
+          "Espace de travail")
       : null;
   const modeSubtitle =
-    chromeMode === "workspace" ? "Vertical workspace" : "Global console";
+    chromeMode === "workspace" ? "Espace de verticale" : "Console globale";
   const toast = useToast();
   const toastedSwitchErrorRef = useRef<string | null>(null);
 
@@ -442,7 +499,7 @@ export function EdgeShell({ children }: { children: ReactNode }) {
       if (toastedSwitchErrorRef.current === contextSwitchError) return;
       toastedSwitchErrorRef.current = contextSwitchError;
       toast.push({
-        title: "Workspace context error",
+        title: "Erreur de contexte de l’espace",
         description: contextSwitchError,
         tone: "danger",
       });
@@ -483,14 +540,14 @@ export function EdgeShell({ children }: { children: ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[var(--z-modal)] focus:rounded-md focus:bg-[var(--bg-surface)] focus:px-3 focus:py-2 focus:type-sm focus:font-medium focus:text-[var(--text-primary)] focus:outline focus:outline-2 focus:outline-[var(--primary)]"
       >
-        Skip to main content
+        Aller au contenu principal
       </a>
       <aside className="hidden h-full w-[var(--density-sidebar)] shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-canvas)] md:flex">
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--border)] px-4">
           <Link
             href="/edge"
             className="group flex min-w-0 items-center gap-2.5"
-            aria-label="Okapi Edge home"
+            aria-label="Accueil Okapi Edge"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[var(--primary)] text-[11px] font-bold tracking-tight text-[var(--on-primary)]">
               OE
@@ -523,10 +580,10 @@ export function EdgeShell({ children }: { children: ReactNode }) {
           {isContextSwitching ? (
             <p className="type-xs text-[var(--text-muted)]" aria-live="polite">
               {contextSwitchStatus === "validating"
-                ? "Validating workspace…"
+                ? "Validation de l’espace…"
                 : contextSwitchStatus === "synchronizing"
-                  ? "Synchronizing session…"
-                  : "Switching workspace…"}
+                  ? "Synchronisation de la session…"
+                  : "Changement d’espace…"}
             </p>
           ) : null}
           {contextSwitchStatus === "error" && contextSwitchError ? (
@@ -540,23 +597,23 @@ export function EdgeShell({ children }: { children: ReactNode }) {
                 className="mt-1 type-xs font-medium text-[var(--primary)] underline"
                 onClick={() => clearContextSwitchError()}
               >
-                Dismiss
+                Fermer
               </button>
             </div>
           ) : null}
           <div className="flex items-center justify-between gap-[var(--space-2)]">
             <div className="min-w-0">
               <p className="truncate type-sm font-medium text-[var(--text-primary)]">
-                {auth.user?.name ?? auth.user?.email ?? "Administrator"}
+                {auth.user?.name ?? auth.user?.email ?? "Administrateur"}
               </p>
               <p className="truncate type-xs text-[var(--text-muted)]">
-                Edge administrator
+                Administrateur Edge
               </p>
             </div>
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Sign out"
+              aria-label="Se déconnecter"
               onClick={() => void auth.logout()}
             >
               <LogOut className="size-4" />
@@ -594,14 +651,14 @@ export function EdgeShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             className="absolute inset-0 z-0 bg-[var(--overlay)]"
-            aria-label="Close navigation"
+            aria-label="Fermer la navigation"
             onClick={() => setMobileNavOpen(false)}
           />
           <div
             ref={drawerRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Edge navigation"
+            aria-label="Navigation Edge"
             className="relative z-10 flex h-full w-[min(20rem,100%)] flex-col bg-[var(--bg-surface)] elevation-2"
           >
             <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-4">
@@ -628,7 +685,7 @@ export function EdgeShell({ children }: { children: ReactNode }) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Close navigation"
+                aria-label="Fermer la navigation"
                 onClick={() => setMobileNavOpen(false)}
               >
                 <X className="size-4" />

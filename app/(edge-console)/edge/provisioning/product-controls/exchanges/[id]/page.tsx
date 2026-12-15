@@ -38,17 +38,17 @@ const EXCHANGE_SECTION_IDS: readonly SectionId[] = ["overview", "payloads"];
 
 const EXCHANGE_STUDIO_GROUPS: StudioSectionGroup[] = [
   {
-    title: "Exchange",
+    title: "Échange",
     items: [
-      { id: "overview", label: "Overview" },
-      { id: "payloads", label: "Payloads" },
+      { id: "overview", label: "Vue d’ensemble" },
+      { id: "payloads", label: "Charges utiles" },
     ],
   },
 ];
 
 export default function ProductControlExchangeDetailPage() {
   return (
-    <Suspense fallback={<ProductControlLoading label="Loading exchange studio..." />}>
+    <Suspense fallback={<ProductControlLoading label="Chargement de l’espace échange…" />}>
       <ProductControlExchangeDetailStudio />
     </Suspense>
   );
@@ -96,11 +96,11 @@ function ProductControlExchangeDetailStudio() {
   if (platformLoading) return <ProductControlLoading />;
   if (!canRead) {
     return (
-      <ProductControlForbidden description="You do not have permission to access this vertical control exchange." />
+      <ProductControlForbidden description="Vous n’avez pas la permission d’accéder à cet échange de contrôle de verticale." />
     );
   }
   if (exchangeQuery.isLoading) {
-    return <ProductControlLoading label="Loading exchange…" />;
+    return <ProductControlLoading label="Chargement de l’échange…" />;
   }
   if (exchangeQuery.isError) {
     return (
@@ -113,8 +113,8 @@ function ProductControlExchangeDetailStudio() {
   if (!exchange) {
     return (
       <ProductControlEmpty
-        title="Exchange not found"
-        description="This control exchange id returned no record."
+        title="Échange introuvable"
+        description="Cet ID d’échange de contrôle n’a renvoyé aucun enregistrement."
       />
     );
   }
@@ -137,12 +137,12 @@ function ProductControlExchangeDetailStudio() {
           href="/edge/provisioning/product-controls"
           className="text-[var(--primary)] underline"
         >
-          Vertical Control
+          Contrôle des verticales
         </Link>
       </p>
 
       <EdgeStudioShell
-        title="Control exchange"
+        title="Échange de contrôle"
         description={exchange.id}
         groups={EXCHANGE_STUDIO_GROUPS}
         section={section}
@@ -162,16 +162,16 @@ function ProductControlExchangeDetailStudio() {
           disabled={reconcile.isPending}
           onClick={() => reconcile.mutate()}
         >
-          {reconcile.isPending ? "Reconciling…" : "Reconcile"}
+          {reconcile.isPending ? "Rapprochement…" : "Rapprocher"}
         </Button>
       ) : null}
 
       {section === "overview" ? (
         <>
       <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
-        <ProductControlInfoCard title="Exchange">
+        <ProductControlInfoCard title="Échange">
           <ProductControlRow
-            label="Operation"
+            label="Opération"
             value={exchange.operationCode}
             mono
           />
@@ -187,7 +187,7 @@ function ProductControlExchangeDetailStudio() {
             }
           />
           <ProductControlRow
-            label="Vertical"
+            label="Verticale"
             value={shortId(exchange.productId)}
             mono
           />
@@ -197,11 +197,11 @@ function ProductControlExchangeDetailStudio() {
             mono
           />
           <ProductControlRow
-            label="Contract version"
+            label="Version du contrat"
             value={exchange.contractVersion}
           />
           <ProductControlRow
-            label="Reconciliation"
+            label="Rapprochement"
             value={
               <ProductControlStatusBadge
                 status={String(exchange.reconciliationStatus)}
@@ -209,63 +209,63 @@ function ProductControlExchangeDetailStudio() {
             }
           />
           <ProductControlRow
-            label="Attempts"
+            label="Tentatives"
             value={String(exchange.attemptCount)}
           />
           <ProductControlRow
-            label="Retry eligible"
-            value={exchange.retryEligible ? "Yes" : "No"}
+            label="Relance possible"
+            value={exchange.retryEligible ? "Oui" : "Non"}
           />
         </ProductControlInfoCard>
 
-        <ProductControlInfoCard title="Correlation">
+        <ProductControlInfoCard title="Corrélation">
           <ProductControlRow
-            label="Request ID"
+            label="ID de la demande"
             value={exchange.requestId}
             mono
           />
           <ProductControlRow
-            label="Correlation ID"
+            label="ID de corrélation"
             value={exchange.correlationId}
             mono
           />
           <ProductControlRow
-            label="Idempotency key"
+            label="Clé d’idempotence"
             value={exchange.idempotencyKey}
             mono
           />
           <ProductControlRow
-            label="Request digest"
+            label="Empreinte de la demande"
             value={exchange.requestDigest ?? "—"}
             mono
           />
           <ProductControlRow
-            label="Response digest"
+            label="Empreinte de la réponse"
             value={exchange.responseDigest ?? "—"}
             mono
           />
           <ProductControlRow
-            label="HTTP status"
+            label="Statut HTTP"
             value={
               exchange.httpStatus != null ? String(exchange.httpStatus) : "—"
             }
           />
           <ProductControlRow
-            label="Error class"
+            label="Classe d’erreur"
             value={exchange.errorClassification ?? "—"}
           />
           <ProductControlRow
-            label="Duration"
+            label="Durée"
             value={
               exchange.durationMs != null ? `${exchange.durationMs} ms` : "—"
             }
           />
           <ProductControlRow
-            label="Requested"
+            label="Demandé"
             value={formatProductControlDate(exchange.requestTimestamp)}
           />
           <ProductControlRow
-            label="Responded"
+            label="Répondu"
             value={formatProductControlDate(exchange.responseTimestamp)}
           />
         </ProductControlInfoCard>
@@ -275,19 +275,19 @@ function ProductControlExchangeDetailStudio() {
 
       {section === "payloads" ? (
         <>
-      <ProductControlInfoCard title="Request payload (redacted)">
+      <ProductControlInfoCard title="Charge utile de la demande (masquée)">
         <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
           {JSON.stringify(safeRequest, null, 2)}
         </pre>
       </ProductControlInfoCard>
 
-      <ProductControlInfoCard title="Response payload (redacted)">
+      <ProductControlInfoCard title="Charge utile de la réponse (masquée)">
         <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
           {JSON.stringify(safeResponse, null, 2)}
         </pre>
       </ProductControlInfoCard>
 
-      <ProductControlInfoCard title="Diagnostics (redacted)">
+      <ProductControlInfoCard title="Diagnostics (masqués)">
         <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-xs text-[var(--text-secondary)]">
           {JSON.stringify(safeDiagnostics, null, 2)}
         </pre>

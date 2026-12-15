@@ -1,3 +1,4 @@
+import { unwrapEdgeData } from "@/lib/edge/registry";
 import type {
   DatabaseResourceRecord,
   InfrastructureProviderRecord,
@@ -42,17 +43,15 @@ export const DATABASE_ENGINE_OPTIONS = [
 export function infrastructureErrMessage(err: unknown): string {
   if (err instanceof Error) return err.message;
   if (typeof err === "string") return err;
-  return "Unexpected infrastructure error";
+  return "Erreur d’infrastructure inattendue";
 }
 
 export function unwrapInfraList<T>(payload: unknown): { items: T[]; total: number } {
-  if (Array.isArray(payload)) {
-    return { items: payload as T[], total: payload.length };
-  }
-  if (payload && typeof payload === "object") {
-    const obj = payload as { items?: T[]; data?: T[]; total?: number };
-    const items = obj.items ?? obj.data ?? [];
-    return { items, total: obj.total ?? items.length };
+  // Callers pass the whole `{ data, pagination }` response: unwrap it before reading the list.
+  const raw = unwrapEdgeData<{ items?: T[]; total?: number } | T[]>(payload);
+  if (Array.isArray(raw)) return { items: raw, total: raw.length };
+  if (raw && typeof raw === "object" && Array.isArray(raw.items)) {
+    return { items: raw.items, total: Number(raw.total ?? raw.items.length) };
   }
   return { items: [], total: 0 };
 }

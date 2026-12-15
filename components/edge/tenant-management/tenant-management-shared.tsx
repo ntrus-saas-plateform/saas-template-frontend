@@ -47,7 +47,7 @@ export function newIdempotencyKey(): string {
 export function ProjectionEmpty({ label }: { label: string }) {
   return (
     <p className="type-sm text-[var(--text-muted)]" data-testid="tm-projection-empty">
-      {label} — UNAVAILABLE (no API projection)
+      {label} — UNAVAILABLE (pas de projection API)
     </p>
   );
 }
@@ -94,7 +94,7 @@ export function GovernanceQueueList({
                   <DomainStatusBadge status={r.status} />
                 </p>
                 <p className="type-xs text-[var(--text-muted)]">
-                  Tenant{" "}
+                  Locataire{" "}
                   <Link
                     href={`/edge/tenants/${r.tenantRegistryId}`}
                     className="text-[var(--primary)]"
@@ -114,7 +114,7 @@ export function GovernanceQueueList({
                     onClick={() => onApprove(r.id)}
                     data-testid={`${testIdPrefix}-approve-${r.id}`}
                   >
-                    Approve
+                    Approuver
                   </Button>
                   <Button
                     type="button"
@@ -122,7 +122,7 @@ export function GovernanceQueueList({
                     variant="secondary"
                     onClick={() => onReject(r.id)}
                   >
-                    Reject
+                    Rejeter
                   </Button>
                 </div>
               ) : null}
@@ -161,10 +161,10 @@ export function RejectReasonCard({
         <input
           className={fieldControlClass}
           required
-          placeholder="Rejected reason (SoD — different approver role)"
+          placeholder="Motif du rejet (séparation des tâches — rôle d’approbateur différent)"
           value={rejectReason}
           onChange={(e) => setRejectReason(e.target.value)}
-          aria-label="Rejected reason"
+          aria-label="Motif du rejet"
         />
         <div className="flex gap-[var(--space-2)]">
           <Button
@@ -172,10 +172,10 @@ export function RejectReasonCard({
             disabled={pending || !rejectReason.trim()}
             onClick={onConfirm}
           >
-            Confirm reject
+            Confirmer le rejet
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>
-            Cancel
+            Annuler
           </Button>
         </div>
       </CardBody>

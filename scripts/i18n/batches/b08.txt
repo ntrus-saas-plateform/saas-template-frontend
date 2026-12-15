@@ -1,0 +1,438 @@
+## edge-customers-module.tsx
+3360|Export
+3361|Export denied
+3362|Export failed
+3363|Export ready
+3364|Filter by account owner
+3365|Filter by account status
+3366|Force create despite possible duplicates (audited conflict override)
+3367|From sales overview · vertical-scoped when workspace is active
+3368|Global console
+3369|Identifier type
+3370|Industry / category
+3371|Legal identifier
+3372|Legal name *
+3373|Loading customers…
+3374|Location
+3375|Missing export permission
+3376|No accounts match the current filters in this workspace scope.
+3377|No customer accounts
+3378|No matching accounts in this workspace scope.
+3379|Open full module
+3380|Owner administrator
+3381|Owner filter
+3382|Owner:
+3383|Phone (normalized)
+3384|Register customer account
+3385|Register the first SaaS customer relationship for this vertical.
+3386|SaaS customer relationships for
+3387|Save directory view
+3388|Save view
+3389|Saved view name
+3390|Saved views
+3391|Saved views…
+3392|Saves the current filters as one of your views.
+3393|Search name, number, domain…
+3394|Server-side search & pagination
+3395|Status filter
+3396|Unassign
+3397|Unassigned owner
+3398|View name *
+3399|View saved
+3400|Workspace vertical is not confirmed — creation is unsafe until context is synchronized.
+3401|failed
+3402|ok ·
+3403|this vertical
+## edge-domain-hub.tsx
+3404|Accounts, opportunities, quotes and the sales pipeline.
+3405|Active subscriptions, renewals and pending approvals.
+3406|Administrators, roles, groups and permissions.
+3407|Agents that connect remote environments to the platform.
+3408|Branding and experience settings delivered to tenants.
+3409|Certification of backends and versions before release.
+3410|Checks a tenant must pass before it is activated.
+3411|Clusters, resources and databases that host tenants.
+3412|Commercial accounts, contacts and their history.
+3413|Configuration schemas and the values applied to tenants.
+3414|Control contracts, endpoints and exchanges with each backend.
+3415|Countries and segments where products can be sold.
+3416|Create verticals and move them through their lifecycle.
+3417|Differences between the expected and the actual state.
+3418|Each run, stage by stage, with retries and failures.
+3419|Every administrative action, searchable.
+3420|Every product, its versions and its publication state.
+3421|Every tenant across verticals, with status and history.
+3422|First-run setup that hands the environment to the customer.
+3423|Health, alerts, incidents and service levels.
+3424|Identity realms, clients and organisations per tenant.
+3425|Inbound leads, sign-ups and conversion funnel.
+3426|Incoming requests waiting for review or approval.
+3427|Invoices, payments, settlements, exchange rates and reconciliation.
+3428|No access in this area
+3429|Other areas
+3430|Other management areas
+3431|Pages, navigation and content of the public website.
+3432|Plans, prices and offers per product and market.
+3433|Proof collected for each run, check and decision.
+3434|Recurring revenue, cash, retention, forecasts and targets.
+3435|Register business backends and check that they are reachable.
+3436|Sectors and the reusable business profiles products are built from.
+3437|Sessions, delegations, privileged access and access reviews.
+3438|Strategy, campaigns and their results.
+3439|Subdomains and custom domains attached to tenants.
+3440|Suspend, resume, upgrade or retire a tenant.
+3441|Tasks needing action
+3442|Technical platforms, versions, environments and profiles.
+3443|This management area does not exist.
+3444|Unknown area
+3445|What still blocks a product from being published in a market.
+3446|Where every provisioning run stands right now.
+3447|Where new tenants are placed and how much room is left.
+3448|Workflow definitions, running instances and human tasks.
+3449|Your role does not include access to this screen.
+3450|Your role does not include any screen of this area. Ask an administrator if you need one.
+## edge-auth-gate.tsx
+3451|Admin console
+3452|Bootstrap failed. Retry or sign in again.
+3453|Checking Edge session…
+3454|Could not load Okapi Edge
+3455|ERP sessions are separate.
+3456|Establishing secure console session
+3457|Loading Edge console…
+3458|Okapi Edge
+3459|Open ERP shell
+3460|Preparing Okapi Edge
+3461|Sign in again
+3462|Sign in to Okapi Edge
+3463|Sign in with the Edge administrator realm to manage verticals, workspaces, and platform security.
+3464|Synchronizing permissions and workspace context
+3465|Validating administrator credentials
+3466|Your Edge session expired. Sign in again.
+## edge-command-menu.tsx
+3467|Close search
+3468|Context
+3469|Could not exit workspace
+3470|Could not switch workspace
+3471|Ctrl
+3472|Edge command menu
+3473|Esc
+3474|Exit to Platform / Global
+3475|Jump to page, vertical, or action…
+3476|K to toggle
+3477|New
+3478|No matches.
+3479|navigate
+3480|open
+## edge-context-mode-banner.tsx
+3481|. Data and mutations use the confirmed active vertical.
+3482|Exit to Global
+3483|Platform supervision
+3484|Scoped to
+3485|Workspace management
+3486|all verticals
+## edge-shell.tsx
+3487|(min-width: 1024px)
+3488|Close navigation
+3489|Collapse
+3490|Coming soon
+3491|Dismiss
+3492|Edge administrator
+3493|Edge navigation
+3494|Expand
+3495|OE
+3496|Okapi Edge home
+3497|Sign out
+3498|Skip to main content
+3499|Switching workspace…
+3500|Synchronizing session…
+3501|Validating workspace…
+3502|Vertical workspace
+3503|Workspace context error
+3504|cursor-not-allowed opacity-45
+3505|pointer-events-none opacity-60
+## edge-top-bar.tsx
+3506|active alert
+3507|· linked incident
+3508|) — set NEXT_PUBLIC_EDGE_ENV_LABEL
+3509|Account menu
+3510|Alert
+3511|All systems nominal
+3512|Audit log
+3513|BB Vertical Control
+3514|Checking…
+3515|Command menu
+3516|Could not load operations health
+3517|Degraded
+3518|Design System lab
+3519|Dev
+3520|Docs unavailable
+3521|Documentation
+3522|Environment inferred (
+3523|Help
+3524|Help and resources
+3525|Inbox
+3526|Jump anywhere
+3527|Keyboard shortcuts
+3528|Loading alerts…
+3529|No alert permission for this administrator.
+3530|No create permissions for this administrator.
+3531|No open operational alerts.
+3532|Open Work Hub
+3533|Open navigation
+3534|Open operations console
+3535|Partial
+3536|Platform health ·
+3537|Platform operations status
+3538|Platform super admin
+3539|Prod
+3540|Runtime environment ·
+3541|Search pages, verticals, actions…
+3542|Security settings
+3543|Switching…
+3544|Systems
+3545|Workspace operations status
+3546|Workspace-scoped health ·
+## edge-experience-module.tsx
+3547|Applied manifest (redacted)
+3548|Assign a published profile to a tenant that has a provisioning request.
+3549|Assignation
+3550|Assigner
+3551|Assigner un tenant
+3552|Assignments
+3553|Bind a domain; its ownership is checked first.
+3554|Code application
+3555|Code profil
+3556|Desired manifest JSON
+3557|Domains
+3558|Edit application (get-started)
+3559|Enregistrer
+3560|Experience
+3561|Experience studio
+3562|Hostname
+3563|Lier
+3564|Lier un domaine
+3565|Loading experience studio…
+3566|Manifest
+3567|Manifest JSON
+3568|Metadata JSON (slug, family)
+3569|No domain bound to this assignment.
+3570|Nom application
+3571|Nom profil
+3572|Nouvelle application
+3573|Profil
+3574|Profil (optionnel)
+3575|Profiles, applications, assignments and domains. Secrets are never shown.
+3576|Provision
+3577|Provisioning runs and their evidence.
+3578|SUBDOMAIN
+3579|Type d'application
+3580|Type de domaine
+3581|application(s)
+3582|assignment(s) tenant
+3583|cert:
+3584|code (ex. retail-pos)
+3585|hostname (ex. app.tenant.example.com)
+3586|ownership:
+3587|tls:
+3588|{\n  "applications": [],\n  "clients": [],\n  "domains": []\n}
+3589|{\n  "slug": "",\n  "family": ""\n}
+## edge-form-modal.tsx
+3590|En cours…
+3591|Suivant
+3592|Valider
+## g11-product-badge.tsx
+3593|Not sellable
+## edge-global-dashboard.tsx
+3594|(Global Console). Open
+3595|) — capped at 20 pages.
+3596|Actions center
+3597|Active alerts
+3598|Active tenants
+3599|Alerts active:
+3600|All alerts
+3601|All subscriptions
+3602|Attention
+3603|Business Backend connectivity
+3604|Business Backend runtime
+3605|Commercial oversight
+3606|Could not load core portfolio counts.
+3607|Cross-vertical tenant portfolio analytics.
+3608|Data as of
+3609|Each area gathers one responsibility from start to finish. Open an area to see its flow.
+3610|Ecosystem
+3611|Ecosystem composition
+3612|Ecosystem health
+3613|Ecosystem-level commercial indicators — Vertical Workspaces remain systems of record.
+3614|Exception center
+3615|From operations overview
+3616|Global Console
+3617|Health summary
+3618|Health, portfolio and activity across all verticals. A figure that cannot be loaded is shown as unavailable, never as zero.
+3619|Investigate
+3620|Loading ecosystem overview…
+3621|Major:
+3622|Management areas
+3623|New product
+3624|No alert permission.
+3625|No commercial overview permissions for this administrator.
+3626|No open alerts returned.
+3627|No operations permission.
+3628|No permission.
+3629|Open billing
+3630|Open customers module
+3631|Open incidents
+3632|Open revenue
+3633|Open tenants
+3634|Open workflow tasks
+3635|Operational availability is independent of commercial readiness and catalog publication.
+3636|Operational health and attention items.
+3637|Operations center
+3638|Ops alerts (sample)
+3639|Partial scan (
+3640|Pending review + exceptions + degraded
+3641|Platform BB:
+3642|Platform availability
+3643|Platform operations
+3644|Portfolio
+3645|Provisioning & backends
+3646|Queue
+3647|Raised by monitoring
+3648|Reachable, certification checked separately
+3649|Registered backends:
+3650|Registration status; connectivity is checked in Product Control.
+3651|Services:
+3652|Signed in as
+3653|Status distribution across
+3654|Tasks and workflows that need attention. Open Work Hub to act on them.
+3655|Technical lifecycle governance across the ecosystem.
+3656|Tenant ecosystem
+3657|Tenants (ecosystem)
+3658|Vertical portfolio
+3659|Verticals, catalog and connected business backends.
+3660|Work Hub & workflows
+3661|Workspaces you can open
+3662|You have an active vertical workspace session. Dashboard metrics below remain
+3663|for product-scoped management.
+3664|major)
+3665|· Incidents open:
+## shared.tsx
+3666|Loading infrastructure…
+3667|No resources
+## edge-keycloak-module.tsx
+3668|Admin API
+3669|Admin client ID
+3670|Admin realm
+3671|Admin realm (master)
+3672|Clients techniques (
+3673|Code (ex. kc-prod-1)
+3674|Credential (secret → Vault)
+3675|Credential en Vault
+3676|Dernier health check
+3677|Desired / applied version
+3678|Enregistrer un serveur
+3679|Enregistrer un serveur Keycloak
+3680|Every status change of this topology appears here.
+3681|Fingerprint :
+3682|Historique
+3683|Infrastructure
+3684|KC
+3685|Keycloak
+3686|Keycloak servers and realm topology. Tenant users and roles are managed by each tenant.
+3687|Keycloak studio
+3688|Loading keycloak studio…
+3689|Organizations
+3690|Provider ID
+3691|Realm :
+3692|Register an authorized Keycloak administration server.
+3693|Sans credential
+3694|Server
+3695|Serveur
+3696|Serveurs Keycloak
+3697|Topologie
+3698|Topologies
+3699|Topologies are created by provisioning.
+3700|ms
+3701|version inconnue
+3702|— OIDC issuer :
+## edge-lifecycle-module.tsx
+3703|Activation Record ID
+3704|Activation record
+3705|Choisir un record lifecycle
+3706|Confirmation
+3707|Create a lifecycle record for an activated tenant.
+3708|Export evidence ref
+3709|Lancer deprovision
+3710|Lifecycle runs (
+3711|Lifecycle runs and their evidence.
+3712|Lifecycle studio
+3713|Loading lifecycle studio…
+3714|Motif
+3715|Nouveau record lifecycle (depuis Activation ACTIVE)
+3716|Retention policy ref
+3717|Suspend, resume or deprovision through a workflow.
+3718|Suspend, resume or remove a tenant's environment. A status changes only once the operation has completed.
+3719|activationRecordId (P7.10 ACTIVE)
+3720|authorized === true
+3721|confirmed === true
+3722|deletion_protection
+3723|exportEvidenceRef (optionnel)
+3724|reason (obligatoire)
+3725|record(s) lifecycle
+3726|retentionPolicyRef (optionnel)
+## adapter-status-badge.tsx
+3727|Lab needs BILLING_PAYMENT_ADAPTER=sandbox / durable P7 (and BB control URL).
+3728|Sandbox payment, durable P7, and BB control are configured.
+3729|Some live-complete adapters are configured; lab is not fully LIVE.
+## marketing-studio-editor.tsx
+3730|Body copy
+3731|Continue
+3732|Duplicate block id:
+3733|Form embed:
+3734|Headline
+3735|Hide preview
+3736|Image:
+3737|Invalid block id:
+3738|Live preview
+3739|Move block down
+3740|Move block up
+3741|No blocks yet. Drag to reorder after adding HERO / CTA / FORM_EMBED.
+3742|Preview empty — add blocks to compose the surface.
+3743|Save failed
+3744|Save studio
+3745|Show preview
+3746|Studio exceeds 50 blocks
+3747|Studio version must be 1
+3748|Supporting line
+3749|block
+3750|drag
+3751|markdown (**bold**, *italic*, `code`, [label](url))
+3752|· schema v1
+## edge-commercial-markets-panel.tsx
+3753|Add assessment
+3754|Apply
+3755|Code, name and vertical are required.
+3756|Create a market for a vertical to begin geographic targeting and assessments.
+3757|Create commercial market
+3758|Dimension (e.g. regulatory)
+3759|Dimension assessments are not automatic certification. Unknown values remain explicit.
+3760|Geographic and commercial markets for vertical/product workspaces. Product targeting is via vertical association — not a global ready flag. Taxonomy segments live in adjacent tabs.
+3761|Known assessment values require sourceRef provenance (backend-enforced).
+3762|Linked products (same vertical):
+3763|Loading markets…
+3764|No assessments yet.
+3765|No commercial markets
+3766|Open vertical
+3767|Requires platform:commercial:markets:read.
+3768|Select a market to view assessments and lifecycle.
+3769|Transition to
+3770|Value (empty = unknown)
+3771|Vertical filter
+3772|e.g. EU, FR, MENA
+3773|none listed
+3774|sourceRef (required when value set)
+3775|· research:
+## edge-product-market-readiness-panel.tsx
+3776|All / select…
+3777|Blockers
+3778|Evaluate pair
+3779|Explicit vertical-market targeting with backend-evaluated assessments. Mandatory blockers cannot be approved from the UI. Publication readiness remains under

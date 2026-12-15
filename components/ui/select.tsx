@@ -221,7 +221,7 @@ export function Select({
         )}
       >
         <span className="min-w-0 truncate">
-          {selected?.label || "Select…"}
+          {selected?.label || "Sélectionner…"}
         </span>
         <ChevronDown
           className={cn(
@@ -262,6 +262,7 @@ export function Select({
                   type="button"
                   id={`${fieldId}-opt-${i}`}
                   role="option"
+                  data-value={o.value}
                   disabled={o.disabled}
                   aria-selected={isSelected}
                   data-highlighted={isHighlighted || undefined}

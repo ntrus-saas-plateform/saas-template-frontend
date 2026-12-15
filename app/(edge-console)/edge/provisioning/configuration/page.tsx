@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeConfigurationModule } from "@/components/edge/configuration/edge-configuration-module";
 
 export const metadata: Metadata = {
-  title: "Configuration & Entitlements | Edge Console",
+  title: "Configuration et droits | Console Edge",
   description:
-    "Registry de configuration, assignations tenant et déploiement d'entitlements (P7.8)",
+    "Configuration des locataires, affectations et déploiement des droits",
 };
 
 /**
@@ -17,7 +17,7 @@ export default function EdgeConfigurationPage() {
   return (
     <div className="space-y-6 p-6" data-testid="edge-configuration-page">
       <div>
-        <h1 className="text-2xl font-semibold">Configuration & Entitlements</h1>
+        <h1 className="text-2xl font-semibold">Configuration et droits</h1>
         <p className="text-sm text-muted-foreground">
           Registry versionné (schemas, templates, bundles), assignation tenant et
           déploiement d&apos;entitlements P5 via workflows P7.4 — aucune expansion

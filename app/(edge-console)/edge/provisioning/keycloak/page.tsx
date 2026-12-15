@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { EdgeKeycloakModule } from '@/components/edge/keycloak/edge-keycloak-module';
 
 export const metadata: Metadata = {
-  title: 'Keycloak Topology Provisioning | Edge Console',
+  title: 'Provisionnement de la topologie Keycloak | Console Edge',
   description:
-    "Provisioning et gestion du cycle de vie des topologies Keycloak (P7.7)",
+    "Serveurs Keycloak et topologies de realms",
 };
 
 /**
@@ -18,7 +18,7 @@ export default function EdgeKeycloakPage() {
   return (
     <div className="space-y-6 p-6" data-testid="edge-keycloak-page">
       <div>
-        <h1 className="text-2xl font-semibold">Keycloak Topology Provisioning</h1>
+        <h1 className="text-2xl font-semibold">Provisionnement de la topologie Keycloak</h1>
         <p className="text-sm text-muted-foreground">
           Provisioning et gestion du cycle de vie des topologies Keycloak — realm
           dédié (Model A), realm partagé avec Organisations (Model B) ou topology

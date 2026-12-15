@@ -1,3 +1,4 @@
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -12,11 +13,9 @@ const listDatabaseResources = vi.fn();
 const listRegistryProducts = vi.fn();
 const reconcileInfrastructureResource = vi.fn();
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge",
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ pathname: "/edge" }),
+);
 vi.mock("next/link", () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) => (
     <a href={href}>{children}</a>
@@ -68,6 +67,7 @@ function renderPage() {
 
 describe("InfrastructurePage", () => {
   beforeEach(() => {
+    resetNavigation();
     platformState.permissions = [
       "platform:infrastructure:read",
       "platform:infrastructure:reconcile",
@@ -112,28 +112,28 @@ describe("InfrastructurePage", () => {
   it("shows forbidden without permissions", () => {
     platformState.permissions = [];
     renderPage();
-    expect(screen.getByText(/forbidden|accès|permission/i)).toBeTruthy();
+    expect(screen.getAllByText(/forbidden|accès|permission/i)[0]).toBeTruthy();
   });
 
   it("renders overview counts", async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText("Providers")).toBeTruthy());
-    expect(screen.getByText("Infrastructure studio")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Fournisseurs")).toBeTruthy());
+    expect(screen.getByText("Espace infrastructure")).toBeTruthy();
   });
 
   it("lists resources and allows reconcile", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Resources" }));
+    openSection("resources");
     await waitFor(() => expect(screen.getByText("NETWORK")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Reconcile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rapprocher" }));
     await waitFor(() => expect(reconcileInfrastructureResource).toHaveBeenCalled());
   });
 
   it("asks confirmation before deprovision", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Resources" }));
-    await waitFor(() => expect(screen.getByText("Deprovision")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Deprovision" }));
+    openSection("resources");
+    await waitFor(() => expect(screen.getByText("Déprovisionner")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Déprovisionner" }));
     expect(screen.getByText(/Confirmer la suppression/i)).toBeTruthy();
   });
 });

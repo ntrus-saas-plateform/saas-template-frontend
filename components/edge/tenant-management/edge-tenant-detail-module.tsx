@@ -85,22 +85,22 @@ const DETAIL_SECTION_IDS: WorkspaceTab[] = [
 ];
 
 const DETAIL_STUDIO_GROUPS: { title: string; itemIds: WorkspaceTab[] }[] = [
-  { title: "Overview", itemIds: ["overview", "profile", "commercial"] },
+  { title: "Vue d’ensemble", itemIds: ["overview", "profile", "commercial"] },
   {
-    title: "Runtime",
+    title: "Exécution",
     itemIds: ["lifecycle", "resources", "applications", "configuration"],
   },
-  { title: "Health & risk", itemIds: ["health", "governance", "risk"] },
+  { title: "Santé et risque", itemIds: ["health", "governance", "risk"] },
   {
-    title: "Governance",
+    title: "Gouvernance",
     itemIds: ["exceptions", "migrations", "recovery", "reconciliation"],
   },
-  { title: "Activity", itemIds: ["activity"] },
+  { title: "Activité", itemIds: ["activity"] },
 ];
 
 export function EdgeTenantDetailModule({ tenantId }: { tenantId: string }) {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading tenant workspace…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace du locataire…" />}>
       <EdgeTenantDetailStudio tenantId={tenantId} />
     </Suspense>
   );
@@ -368,7 +368,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
 
   const updateMetadata = useMutation({
     mutationFn: () => {
-      if (!registry) throw new Error("Missing registry");
+      if (!registry) throw new Error("Registre manquant");
       return edgeApi.updateTenantMetadata(tenantId, {
         expectedVersion: registry.version,
         displayName: profileForm.displayName,
@@ -399,7 +399,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
   const rejectLegalHoldLift = useMutation({
     mutationFn: (requestId: string) =>
       edgeApi.rejectTenantLegalHoldChangeRequest(requestId, {
-        reason: "Rejected from tenant console",
+        reason: "Rejeté depuis la console du locataire",
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["tm", "legal-hold", tenantId] });
@@ -409,12 +409,12 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
 
   const updatePolicies = useMutation({
     mutationFn: async () => {
-      if (!registry) throw new Error("Missing registry");
+      if (!registry) throw new Error("Registre manquant");
       const legalHoldChanged = policiesForm.legalHold !== registry.legalHold;
       let expectedVersion = registry.version;
       if (legalHoldChanged) {
         if (legalHoldJustification.trim().length < 8) {
-          throw new Error("Legal hold justification required (min 8 characters)");
+          throw new Error("Justification de la conservation légale obligatoire (8 caractères minimum)");
         }
         if (registry.legalHold && !policiesForm.legalHold) {
           await edgeApi.requestTenantLegalHoldChange(tenantId, {
@@ -451,9 +451,9 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
 
   const authorizeDeprovision = useMutation({
     mutationFn: async () => {
-      if (!registry) throw new Error("Missing registry");
+      if (!registry) throw new Error("Registre manquant");
       if (deprovForm.justification.trim().length < 8) {
-        throw new Error("Deprovision justification required (min 8 characters)");
+        throw new Error("Justification du déprovisionnement obligatoire (8 caractères minimum)");
       }
       return edgeApi.authorizeTenantDeprovision(tenantId, {
         expectedVersion: registry.version,
@@ -602,7 +602,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
 
   const assignOwner = useMutation({
     mutationFn: () => {
-      if (!registry) throw new Error("Missing registry");
+      if (!registry) throw new Error("Registre manquant");
       return edgeApi.assignTenantOwner(tenantId, {
         expectedVersion: registry.version,
         internalOwnerId: ownerForm.internalOwnerId || null,
@@ -618,29 +618,29 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
   const workspaceTabs = useMemo(
     () =>
       [
-        { id: "overview" as const, label: "Overview", show: canRead },
-        { id: "profile" as const, label: "Profile", show: canUpdate },
+        { id: "overview" as const, label: "Vue d’ensemble", show: canRead },
+        { id: "profile" as const, label: "Profil", show: canUpdate },
         { id: "commercial" as const, label: "Commercial", show: canRead },
-        { id: "lifecycle" as const, label: "Lifecycle", show: canLifecycle },
-        { id: "resources" as const, label: "Resources", show: canRead },
-        { id: "applications" as const, label: "Applications", show: canRead },
+        { id: "lifecycle" as const, label: "Cycle de vie", show: canLifecycle },
+        { id: "resources" as const, label: "Ressources", show: canRead },
+        { id: "applications" as const, label: "Candidatures", show: canRead },
         { id: "configuration" as const, label: "Configuration", show: canRead },
-        { id: "health" as const, label: "Health", show: canRead },
-        { id: "governance" as const, label: "Governance", show: canRead },
-        { id: "risk" as const, label: "Risk", show: canRead },
+        { id: "health" as const, label: "Santé", show: canRead },
+        { id: "governance" as const, label: "Gouvernance", show: canRead },
+        { id: "risk" as const, label: "Risque", show: canRead },
         {
           id: "exceptions" as const,
           label: "Exceptions",
           show: canExceptions || canExceptionApprove,
         },
         { id: "migrations" as const, label: "Migrations", show: canMigrations },
-        { id: "recovery" as const, label: "Recovery", show: canRecoveries },
+        { id: "recovery" as const, label: "Reprise", show: canRecoveries },
         {
           id: "reconciliation" as const,
-          label: "Reconciliation",
+          label: "Rapprochement",
           show: canReconciliation,
         },
-        { id: "activity" as const, label: "Activity", show: canAudit },
+        { id: "activity" as const, label: "Activité", show: canAudit },
       ].filter((t) => t.show),
     [
       canRead,
@@ -677,7 +677,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
   }
 
   if (overviewQ.isLoading) {
-    return <EdgeLoadingState label="Loading tenant 360…" />;
+    return <EdgeLoadingState label="Chargement de la vue 360 du locataire…" />;
   }
 
   if (overviewQ.isError) {
@@ -687,8 +687,8 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
   if (!overview || !registry) {
     return (
       <EdgeEmptyState
-        title="Tenant not found"
-        description="Return to Tenant Management from the platform nav."
+        title="Locataire introuvable"
+        description="Revenez à la gestion des locataires depuis la navigation de la plateforme."
       />
     );
   }
@@ -721,7 +721,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       return <ProjectionEmpty label={label} />;
     }
     if (!section.items?.length) {
-      return <p className="type-sm text-[var(--text-muted)]">No items in projection.</p>;
+      return <p className="type-sm text-[var(--text-muted)]">Aucun élément dans la projection.</p>;
     }
     return (
       <ul className="space-y-1 type-sm">
@@ -763,43 +763,43 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           data-testid="tm-detail-overview"
         >
           <Card>
-            <CardHeader title="Technical projection" />
+            <CardHeader title="Projection technique" />
             <CardBody className="space-y-[var(--space-2)] type-sm">
               <p>
-                Status:{" "}
+                Statut :{" "}
                 <DomainStatusBadge status={overview.technical.technicalStatus} />
               </p>
               <p>
-                Freshness:{" "}
+                Fraîcheur :{" "}
                 <DomainStatusBadge status={overview.technical.freshness} />
               </p>
-              <p>Observed at: {formatWhen(overview.technical.observedAt)}</p>
+              <p>Observé le : {formatWhen(overview.technical.observedAt)}</p>
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Health summary" />
+            <CardHeader title="Résumé de santé" />
             <CardBody className="space-y-[var(--space-2)] type-sm">
               <p data-testid="tm-detail-health">
-                Status:{" "}
+                Statut :{" "}
                 <DomainStatusBadge status={healthStatus} />
               </p>
               <p data-testid="tm-health-freshness">
-                Freshness:{" "}
+                Fraîcheur :{" "}
                 <DomainStatusBadge status={healthFreshness} />
               </p>
-              <p>Observed at: {formatWhen(overview.health.observedAt)}</p>
+              <p>Observé le : {formatWhen(overview.health.observedAt)}</p>
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Commercial linkage" />
+            <CardHeader title="Lien commercial" />
             <CardBody className="space-y-[var(--space-2)] type-sm">
               <p>
-                Availability:{" "}
+                Disponibilité :{" "}
                 <DomainStatusBadge status={overview.commercial.availability} />
               </p>
-              <p>Account: {overview.commercial.accountId ?? "—"}</p>
+              <p>Compte : {overview.commercial.accountId ?? "—"}</p>
               <p>
-                Subscription:{" "}
+                Abonnement :{" "}
                 {overview.commercial.subscriptionId ? (
                   <Link
                     href={`/edge/subscriptions/${encodeURIComponent(overview.commercial.subscriptionId)}`}
@@ -814,19 +814,19 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             </CardBody>
           </Card>
           <Card>
-            <CardHeader title="Governance signals" />
+            <CardHeader title="Signaux de gouvernance" />
             <CardBody className="grid grid-cols-3 gap-[var(--space-2)] type-sm">
               <GovernanceStat label="Exceptions" value={overview.openExceptions} />
               <GovernanceStat
-                label="Lifecycle"
+                label="Cycle de vie"
                 value={overview.pendingLifecycleRequests}
               />
-              <GovernanceStat label="Findings" value={overview.openFindings} />
+              <GovernanceStat label="Constats" value={overview.openFindings} />
             </CardBody>
           </Card>
           {overview.timeline?.length ? (
             <Card className="lg:col-span-2">
-              <CardHeader title="Timeline" />
+              <CardHeader title="Chronologie" />
               <CardBody>
                 <ul className="space-y-2 type-sm">
                   {overview.timeline.map((ev) => (
@@ -840,7 +840,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           ) : (
             <Card className="lg:col-span-2">
               <CardBody>
-                <ProjectionEmpty label="Timeline" />
+                <ProjectionEmpty label="Chronologie" />
               </CardBody>
             </Card>
           )}
@@ -851,13 +851,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <Card data-testid="tm-detail-commercial">
           <CardBody className="space-y-[var(--space-2)] type-sm">
             <p>
-              Availability:{" "}
+              Disponibilité :{" "}
               <DomainStatusBadge status={overview.commercial.availability} />
             </p>
-            <p>Vertical: {overview.commercial.productId}</p>
-            <p>Account: {overview.commercial.accountId ?? "—"}</p>
+            <p>Verticale : {overview.commercial.productId}</p>
+            <p>Compte : {overview.commercial.accountId ?? "—"}</p>
             <p>
-              Subscription:{" "}
+              Abonnement :{" "}
               {overview.commercial.subscriptionId ? (
                 <Link
                   href={`/edge/subscriptions/${encodeURIComponent(overview.commercial.subscriptionId)}`}
@@ -869,9 +869,9 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                 "—"
               )}
             </p>
-            <p>Synced: {formatWhen(overview.commercial.syncedAt)}</p>
+            <p>Synchronisé : {formatWhen(overview.commercial.syncedAt)}</p>
             <p className="type-xs text-[var(--text-muted)]">
-              Source: {overview.commercial.source}
+              Source : {overview.commercial.source}
             </p>
           </CardBody>
         </Card>
@@ -880,27 +880,27 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "profile" && (
         <EdgePermissionGate permission="platform:tenant_management:update_metadata">
           <Card>
-            <CardHeader title="Metadata" />
+            <CardHeader title="Métadonnées" />
             <CardBody>
               <Button
                 size="sm"
                 onClick={() => setProfileOpen(true)}
                 data-testid="tm-profile-open"
               >
-                Edit metadata
+                Modifier les métadonnées
               </Button>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Policies" />
+            <CardHeader title="Politiques" />
             <CardBody>
               <Button
                 size="sm"
                 onClick={() => setPoliciesOpen(true)}
                 data-testid="tm-policies-open"
               >
-                Edit policies
+                Modifier les politiques
               </Button>
             </CardBody>
           </Card>
@@ -913,7 +913,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                 onClick={() => setNoteOpen(true)}
                 data-testid="tm-note-open"
               >
-                Add note
+                Ajouter une note
               </Button>
               {overview.notes.length > 0 ? (
                 <ul className="mt-[var(--space-4)] space-y-[var(--space-2)] type-sm">
@@ -935,21 +935,21 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "lifecycle" && (
         <EdgePermissionGate permission="platform:tenant_management:lifecycle:request">
           <Card>
-            <CardHeader title="Request lifecycle action" />
+            <CardHeader title="Demander une action de cycle de vie" />
             <CardBody>
               <Button
                 size="sm"
                 onClick={() => setLifecycleOpen(true)}
                 data-testid="tm-lifecycle-open"
               >
-                Request lifecycle action
+                Demander une action de cycle de vie
               </Button>
             </CardBody>
           </Card>
           {lifecycleListQ.isLoading ? (
-            <EdgeLoadingState label="Loading lifecycle requests…" />
+            <EdgeLoadingState label="Chargement des demandes de cycle de vie…" />
           ) : lifecycleItems.items.length === 0 ? (
-            <EdgeEmptyState title="No lifecycle requests for tenant" />
+            <EdgeEmptyState title="Aucune demande de cycle de vie pour le locataire" />
           ) : (
             <ul className="space-y-2 type-sm" data-testid="tm-lifecycle-list">
               {lifecycleItems.items.map((r) => {
@@ -969,7 +969,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                     {workflowId ? (
                       <span className="type-xs text-[var(--text-muted)]">
                         {" "}
-                        · P7 workflow {workflowId.slice(0, 8)}…
+                        · workflow P7 {workflowId.slice(0, 8)}…
                       </span>
                     ) : null}
                     <span className="type-xs text-[var(--text-muted)]">
@@ -986,21 +986,21 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
 
       {activeTab === "resources" && (
         <SectionProjection
-          title="Resources"
+          title="Ressources"
           availability={overview.resources?.availability}
           testId="tm-detail-resources"
         >
-          {renderProjectionItems(overview.resources, "Resources")}
+          {renderProjectionItems(overview.resources, "Ressources")}
         </SectionProjection>
       )}
 
       {activeTab === "applications" && (
         <SectionProjection
-          title="Applications"
+          title="Candidatures"
           availability={overview.applications?.availability}
           testId="tm-detail-applications"
         >
-          {renderProjectionItems(overview.applications, "Applications")}
+          {renderProjectionItems(overview.applications, "Candidatures")}
         </SectionProjection>
       )}
 
@@ -1017,48 +1017,48 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "health" && (
         <div className="flex flex-col gap-[var(--space-4)]">
           <Card>
-            <CardHeader title="Registry health signal" />
+            <CardHeader title="Signal de santé du registre" />
             <CardBody className="type-sm space-y-1">
               <p>
-                Status: <DomainStatusBadge status={healthStatus} />
+                Statut : <DomainStatusBadge status={healthStatus} />
               </p>
-              <p>Observed: {formatWhen(overview.health.observedAt)}</p>
+              <p>Observé : {formatWhen(overview.health.observedAt)}</p>
               {overview.latestHealthSnapshot ? (
                 <p>
-                  Latest snapshot:{" "}
+                  Dernier instantané :{" "}
                   <DomainStatusBadge status={overview.latestHealthSnapshot.overallStatus} />
                 </p>
               ) : (
-                <ProjectionEmpty label="Latest health snapshot in 360" />
+                <ProjectionEmpty label="Dernier instantané de santé dans la vue 360" />
               )}
             </CardBody>
           </Card>
           {canUpdate ? (
             <Card>
-              <CardHeader title="Record health snapshot" />
+              <CardHeader title="Enregistrer un instantané de santé" />
               <CardBody>
                 <Button
                   size="sm"
                   onClick={() => setHealthOpen(true)}
                   data-testid="tm-health-record-open"
                 >
-                  Record health snapshot
+                  Enregistrer un instantané de santé
                 </Button>
               </CardBody>
             </Card>
           ) : null}
           {healthQ.isLoading ? (
-            <EdgeLoadingState label="Loading health snapshots…" />
+            <EdgeLoadingState label="Chargement des instantanés de santé…" />
           ) : healthSnapshots.items.length === 0 ? (
-            <EdgeEmptyState title="No health snapshots" />
+            <EdgeEmptyState title="Aucun instantané de santé" />
           ) : (
             <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border)]">
               <table className="w-full type-sm" data-testid="tm-health-snapshots-table">
                 <thead className="bg-[var(--surface-muted)] type-xs uppercase text-[var(--text-muted)]">
                   <tr>
-                    <th className="p-2">Status</th>
+                    <th className="p-2">Statut</th>
                     <th className="p-2">Source</th>
-                    <th className="p-2">Observed</th>
+                    <th className="p-2">Observé</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1085,7 +1085,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             <CardBody className="space-y-[var(--space-3)]">
               <ul className="flex flex-wrap gap-[var(--space-2)] type-sm">
                 {overview.tags.length === 0 ? (
-                  <li className="text-[var(--text-muted)]">No tags</li>
+                  <li className="text-[var(--text-muted)]">Aucun tag</li>
                 ) : (
                   overview.tags.map((t) => (
                     <li key={t.id}>
@@ -1101,7 +1101,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                                 value: t.tagValue,
                               })
                             }
-                            aria-label={`Remove tag ${t.tagKey}`}
+                            aria-label={`Retirer le tag ${t.tagKey}`}
                           >
                             ×
                           </button>
@@ -1117,32 +1117,32 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                   onClick={() => setTagOpen(true)}
                   data-testid="tm-tag-open"
                 >
-                  Add tag
+                  Ajouter un tag
                 </Button>
               ) : null}
             </CardBody>
           </Card>
           {canOwner ? (
             <Card>
-              <CardHeader title="Owner assignment" />
+              <CardHeader title="Affectation du responsable" />
               <CardBody>
                 <Button
                   size="sm"
                   onClick={() => setOwnerOpen(true)}
                   data-testid="tm-owner-open"
                 >
-                  Assign owner
+                  Affecter un responsable
                 </Button>
               </CardBody>
             </Card>
           ) : null}
           <Card className="lg:col-span-2">
-            <CardHeader title="Governance posture" />
+            <CardHeader title="Posture de gouvernance" />
             <CardBody className="flex flex-wrap gap-[var(--space-3)] type-sm">
               <DomainStatusBadge status={registry.governanceStatus} />
               <DomainStatusBadge
                 status={registry.riskLevel}
-                label={`Risk: ${registry.riskLevel}`}
+                label={`Risque : ${registry.riskLevel}`}
               />
             </CardBody>
           </Card>
@@ -1154,16 +1154,16 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <Card>
             <CardBody className="flex flex-wrap items-center justify-between gap-2 type-sm">
               <p>
-                Registry risk:{" "}
+                Risque au registre :{" "}
                 <DomainStatusBadge status={registry.riskLevel} />
               </p>
               {overview.risk ? (
                 <p>
-                  360 risk projection: {overview.risk.level} (
+                  Projection du risque 360 : {overview.risk.level} (
                   {overview.risk.availability})
                 </p>
               ) : (
-                <ProjectionEmpty label="Risk projection in 360" />
+                <ProjectionEmpty label="Projection du risque dans la vue 360" />
               )}
               {canUpdate ? (
                 <Button
@@ -1172,20 +1172,20 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                   onClick={() => evaluateRisk.mutate()}
                   data-testid="tm-evaluate-risk"
                 >
-                  Evaluate risk
+                  Évaluer le risque
                 </Button>
               ) : null}
             </CardBody>
           </Card>
           {riskQ.isLoading ? (
-            <EdgeLoadingState label="Loading risk assessments…" />
+            <EdgeLoadingState label="Chargement des évaluations de risque…" />
           ) : riskAssessments.items.length === 0 ? (
-            <EdgeEmptyState title="No risk assessments" />
+            <EdgeEmptyState title="Aucune évaluation de risque" />
           ) : (
             <ul className="space-y-2 type-sm" data-testid="tm-risk-list">
               {riskAssessments.items.map((ra) => (
                 <li key={ra.id} className="rounded border border-[var(--border)] p-2">
-                  <DomainStatusBadge status={ra.riskLevel} /> · rule{" "}
+                  <DomainStatusBadge status={ra.riskLevel} /> · règle{" "}
                   {ra.ruleVersion} · {formatWhen(ra.evaluatedAt)}
                 </li>
               ))}
@@ -1197,14 +1197,14 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "exceptions" && (
         <EdgePermissionGate permission="platform:tenant_management:exception:request">
           <Card>
-            <CardHeader title="Request exception" />
+            <CardHeader title="Demander une exception" />
             <CardBody>
               <Button
                 size="sm"
                 onClick={() => setExceptionOpen(true)}
                 data-testid="tm-detail-exception-open"
               >
-                Request exception
+                Demander une exception
               </Button>
             </CardBody>
           </Card>
@@ -1221,13 +1221,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                     size="sm"
                     variant="secondary"
                     onClick={() => {
-                      const reason = window.prompt("Revoke reason");
+                      const reason = window.prompt("Motif de la révocation");
                       if (reason?.trim()) {
                         revokeException.mutate({ id: ex.id, reason: reason.trim() });
                       }
                     }}
                   >
-                    Revoke
+                    Révoquer
                   </Button>
                 ) : null}
               </CardBody>
@@ -1239,14 +1239,14 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "migrations" && (
         <EdgePermissionGate permission="platform:tenant_management:migration:request">
           <Card>
-            <CardHeader title="Request migration" />
+            <CardHeader title="Demander une migration" />
             <CardBody>
               <Button
                 size="sm"
                 onClick={() => setMigrationOpen(true)}
                 data-testid="tm-detail-migration-open"
               >
-                Request migration
+                Demander une migration
               </Button>
             </CardBody>
           </Card>
@@ -1264,14 +1264,14 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "recovery" && (
         <EdgePermissionGate permission="platform:tenant_management:recovery:request">
           <Card>
-            <CardHeader title="Request recovery" />
+            <CardHeader title="Demander une reprise" />
             <CardBody>
               <Button
                 size="sm"
                 onClick={() => setRecoveryOpen(true)}
                 data-testid="tm-detail-recovery-open"
               >
-                Request recovery
+                Demander une reprise
               </Button>
             </CardBody>
           </Card>
@@ -1289,9 +1289,9 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "reconciliation" && (
         <EdgePermissionGate permission="platform:tenant_management:reconciliation:execute">
           {findingsQ.isLoading ? (
-            <EdgeLoadingState label="Loading findings…" />
+            <EdgeLoadingState label="Chargement des constats…" />
           ) : findings.items.length === 0 ? (
-            <EdgeEmptyState title="No reconciliation findings for tenant" />
+            <EdgeEmptyState title="Aucun constat de rapprochement pour le locataire" />
           ) : (
             <div
               className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border)]"
@@ -1301,8 +1301,8 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                 <thead className="bg-[var(--surface-muted)] type-xs uppercase text-[var(--text-muted)]">
                   <tr>
                     <th className="p-2">Type</th>
-                    <th className="p-2">Severity</th>
-                    <th className="p-2">Status</th>
+                    <th className="p-2">Gravité</th>
+                    <th className="p-2">Statut</th>
                     <th className="p-2">Actions</th>
                   </tr>
                 </thead>
@@ -1320,7 +1320,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                             variant="secondary"
                             onClick={() => acknowledgeFinding.mutate(f.id)}
                           >
-                            Acknowledge
+                            Prendre en compte
                           </Button>
                         ) : (
                           "—"
@@ -1338,9 +1338,9 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
       {activeTab === "activity" && (
         <EdgePermissionGate permission="platform:tenant_management:audit:read">
           {activityQ.isLoading ? (
-            <EdgeLoadingState label="Loading activity…" />
+            <EdgeLoadingState label="Chargement de l’activité…" />
           ) : activity.items.length === 0 ? (
-            <EdgeEmptyState title="No activity events" />
+            <EdgeEmptyState title="Aucun événement d’activité" />
           ) : (
             <MotionTable activity={activity.items} />
           )}
@@ -1353,22 +1353,22 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={profileOpen}
           onOpenChange={setProfileOpen}
-          title="Metadata"
+          title="Métadonnées"
           onSubmit={() => updateMetadata.mutate()}
           submitting={updateMetadata.isPending}
-          submitLabel="Save metadata"
+          submitLabel="Enregistrer les métadonnées"
           testId="tm-profile-form"
           validateStep={(index) =>
             index === 0
               ? profileForm.displayName.trim()
                 ? true
-                : "Display name is required."
+                : "Le nom affiché est obligatoire."
               : true
           }
           steps={[
             {
               id: "identity",
-              label: "Identity",
+              label: "Identité",
               content: (
                 <>
                   <input
@@ -1380,7 +1380,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         displayName: e.target.value,
                       }))
                     }
-                    aria-label="Display name"
+                    aria-label="Nom affiché"
                     required
                   />
                   <input
@@ -1400,7 +1400,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                     onChange={(e) =>
                       setProfileForm((f) => ({ ...f, region: e.target.value }))
                     }
-                    aria-label="Region"
+                    aria-label="Région"
                   />
                   <input
                     className={fieldControlClass}
@@ -1415,7 +1415,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             },
             {
               id: "locale",
-              label: "Locale & runtime",
+              label: "Langue et exécution",
               content: (
                 <>
                   <input
@@ -1424,7 +1424,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                     onChange={(e) =>
                       setProfileForm((f) => ({ ...f, locale: e.target.value }))
                     }
-                    aria-label="Locale"
+                    aria-label="Langue"
                   />
                   <input
                     className={fieldControlClass}
@@ -1432,7 +1432,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                     onChange={(e) =>
                       setProfileForm((f) => ({ ...f, timezone: e.target.value }))
                     }
-                    aria-label="Timezone"
+                    aria-label="Fuseau horaire"
                   />
                   <input
                     className={fieldControlClass}
@@ -1443,7 +1443,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         deploymentProfile: e.target.value,
                       }))
                     }
-                    aria-label="Deployment profile"
+                    aria-label="Profil de déploiement"
                   />
                   <input
                     className={fieldControlClass}
@@ -1454,7 +1454,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         supportClassification: e.target.value,
                       }))
                     }
-                    aria-label="Support classification"
+                    aria-label="Classification du support"
                   />
                 </>
               ),
@@ -1465,7 +1465,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={policiesOpen}
           onOpenChange={setPoliciesOpen}
-          title="Policies"
+          title="Politiques"
           onSubmit={() => {
             if (
               policiesForm.legalHold &&
@@ -1477,12 +1477,12 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             updatePolicies.mutate();
           }}
           submitting={updatePolicies.isPending}
-          submitLabel="Save policies"
+          submitLabel="Enregistrer les politiques"
           testId="tm-policies-form"
           steps={[
             {
               id: "protection",
-              label: "Hold & protection",
+              label: "Conservation et protection",
               content: (
                 <>
                   <label className="flex items-center gap-2 type-sm">
@@ -1497,15 +1497,15 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         if (!e.target.checked) setLegalHoldConfirm(false);
                       }}
                     />
-                    Legal hold
+                    Conservation légale
                   </label>
                   {policiesForm.legalHold !== registry?.legalHold ? (
                     <textarea
                       className={fieldControlClass}
-                      placeholder="Legal hold justification (min 8 characters, required)"
+                      placeholder="Justification de la conservation légale (8 caractères minimum, obligatoire)"
                       value={legalHoldJustification}
                       onChange={(e) => setLegalHoldJustification(e.target.value)}
-                      aria-label="Legal hold justification"
+                      aria-label="Justification de la conservation légale"
                       rows={3}
                     />
                   ) : null}
@@ -1517,18 +1517,16 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                           checked={legalHoldConfirm}
                           onChange={(e) => setLegalHoldConfirm(e.target.checked)}
                         />
-                        Confirm legal hold activation request
+                        Confirmer la demande d’activation de la conservation légale
                       </label>
                       <p className="type-xs text-[var(--text-muted)]">
-                        Raising legal hold requires a separate approver (dual
-                        approval). Submit to create a pending RAISE request.
+                        Placer une conservation légale exige un approbateur distinct (double approbation). Soumettez pour créer une demande RAISE en attente.
                       </p>
                     </>
                   ) : null}
                   {registry?.legalHold && !policiesForm.legalHold ? (
                     <p className="type-xs text-[var(--text-muted)]">
-                      Lifting legal hold requires a separate approver (dual
-                      approval). Submit to create a pending LIFT request.
+                      Lever une conservation légale exige un approbateur distinct (double approbation). Soumettez pour créer une demande LIFT en attente.
                     </p>
                   ) : null}
                   <label className="flex items-center gap-2 type-sm">
@@ -1542,12 +1540,12 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         }))
                       }
                     />
-                    Deletion protection
+                    Protection contre la suppression
                   </label>
                   {legalHoldRequests.items.length > 0 ? (
                     <ul className="space-y-2 type-sm border-t border-[var(--border)] pt-3">
                       <li className="type-xs uppercase text-[var(--text-muted)]">
-                        Legal hold change requests
+                        Demandes de changement de conservation légale
                       </li>
                       {legalHoldRequests.items.map((req) => (
                         <li
@@ -1570,7 +1568,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                                 }
                                 onClick={() => approveLegalHoldLift.mutate(req.id)}
                               >
-                                Approve
+                                Approuver
                               </Button>
                               <Button
                                 type="button"
@@ -1582,7 +1580,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                                 }
                                 onClick={() => rejectLegalHoldLift.mutate(req.id)}
                               >
-                                Reject
+                                Rejeter
                               </Button>
                             </>
                           ) : null}
@@ -1595,13 +1593,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             },
             {
               id: "references",
-              label: "Deprovision & references",
+              label: "Déprovisionnement et références",
               content: (
                 <>
                   {canDeprovisionAuthorize ? (
                     <div className="space-y-2 border-t border-[var(--border)] pt-3">
                       <p className="type-xs uppercase text-[var(--text-muted)]">
-                        P7 deprovision authorization
+                        Autorisation de déprovisionnement P7
                       </p>
                       <label className="flex items-center gap-2 type-sm">
                         <input
@@ -1614,7 +1612,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                             }))
                           }
                         />
-                        Authorized
+                        Autorisé
                       </label>
                       <label className="flex items-center gap-2 type-sm">
                         <input
@@ -1627,7 +1625,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                             }))
                           }
                         />
-                        Confirmed
+                        Confirmé
                       </label>
                       <label className="flex items-center gap-2 type-sm">
                         <input
@@ -1640,11 +1638,11 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                             }))
                           }
                         />
-                        Also lift deletion protection
+                        Lever aussi la protection contre la suppression
                       </label>
                       <textarea
                         className={fieldControlClass}
-                        placeholder="Deprovision authorization justification"
+                        placeholder="Justification de l’autorisation de déprovisionnement"
                         value={deprovForm.justification}
                         onChange={(e) =>
                           setDeprovForm((f) => ({
@@ -1652,7 +1650,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                             justification: e.target.value,
                           }))
                         }
-                        aria-label="Deprovision authorization justification"
+                        aria-label="Justification de l’autorisation de déprovisionnement"
                         rows={2}
                       />
                       <Button
@@ -1666,7 +1664,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         }
                         onClick={() => authorizeDeprovision.mutate()}
                       >
-                        Authorize deprovision flags
+                        Autoriser les indicateurs de déprovisionnement
                       </Button>
                     </div>
                   ) : null}
@@ -1680,7 +1678,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         dataResidencyRef: e.target.value,
                       }))
                     }
-                    aria-label="Data residency ref"
+                    aria-label="Réf. de résidence des données"
                   />
                   <input
                     className={fieldControlClass}
@@ -1692,7 +1690,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         retentionPolicyRef: e.target.value,
                       }))
                     }
-                    aria-label="Retention policy ref"
+                    aria-label="Réf. de la politique de rétention"
                   />
                   <input
                     className={fieldControlClass}
@@ -1704,7 +1702,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         securityPolicyRef: e.target.value,
                       }))
                     }
-                    aria-label="Security policy ref"
+                    aria-label="Réf. de la politique de sécurité"
                   />
                 </>
               ),
@@ -1721,7 +1719,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             addNote.mutate();
           }}
           submitting={addNote.isPending}
-          submitLabel="Add note"
+          submitLabel="Ajouter une note"
           testId="tm-notes-form"
         >
           <textarea
@@ -1730,7 +1728,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             required
             value={noteForm.body}
             onChange={(e) => setNoteForm({ body: e.target.value })}
-            aria-label="Note body"
+            aria-label="Texte de la note"
             data-testid="tm-note-input"
           />
         </EdgeFormModal>
@@ -1745,7 +1743,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
               addTag.mutate();
             }}
             submitting={addTag.isPending}
-            submitLabel="Add tag"
+            submitLabel="Ajouter un tag"
             testId="tm-tags-form"
           >
             <input
@@ -1755,7 +1753,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
               onChange={(e) =>
                 setTagForm((f) => ({ ...f, tagKey: e.target.value }))
               }
-              aria-label="Tag key"
+              aria-label="Clé du tag"
             />
             <input
               className={fieldControlClass}
@@ -1764,7 +1762,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
               onChange={(e) =>
                 setTagForm((f) => ({ ...f, tagValue: e.target.value }))
               }
-              aria-label="Tag value"
+              aria-label="Valeur du tag"
             />
           </EdgeFormModal>
         ) : null}
@@ -1773,10 +1771,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
           <EdgeFormModal
             open={ownerOpen}
             onOpenChange={setOwnerOpen}
-            title="Owner assignment"
+            title="Affectation du responsable"
             onSubmit={() => assignOwner.mutate()}
             submitting={assignOwner.isPending}
-            submitLabel="Assign owner"
+            submitLabel="Affecter un responsable"
             testId="tm-owner-form"
           >
             <input
@@ -1788,7 +1786,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                   internalOwnerId: e.target.value,
                 }))
               }
-              aria-label="Internal owner id"
+              aria-label="ID interne du responsable"
             />
             <input
               className={fieldControlClass}
@@ -1799,7 +1797,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                   operationalTeam: e.target.value,
                 }))
               }
-              aria-label="Operational team"
+              aria-label="Équipe opérationnelle"
             />
           </EdgeFormModal>
         ) : null}
@@ -1809,10 +1807,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={healthOpen}
           onOpenChange={setHealthOpen}
-          title="Record health snapshot"
+          title="Enregistrer un instantané de santé"
           onSubmit={() => recordHealth.mutate()}
           submitting={recordHealth.isPending}
-          submitLabel="Record snapshot"
+          submitLabel="Enregistrer l’instantané"
           testId="tm-health-record-form"
         >
           <Select
@@ -1821,7 +1819,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setHealthForm((f) => ({ ...f, overallStatus: e.target.value }))
             }
-            aria-label="Overall status"
+            aria-label="Statut global"
           >
             <option value="UNKNOWN">UNKNOWN</option>
             <option value="HEALTHY">HEALTHY</option>
@@ -1835,7 +1833,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setHealthForm((f) => ({ ...f, sourceSystem: e.target.value }))
             }
-            aria-label="Source system"
+            aria-label="Système source"
           />
           <input
             className={fieldControlClass}
@@ -1845,7 +1843,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setHealthForm((f) => ({ ...f, observedAt: e.target.value }))
             }
-            aria-label="Observed at"
+            aria-label="Observé le"
           />
           <input
             className={fieldControlClass}
@@ -1855,7 +1853,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setHealthForm((f) => ({ ...f, staleAfter: e.target.value }))
             }
-            aria-label="Stale after"
+            aria-label="Périmé après"
           />
         </EdgeFormModal>
       ) : null}
@@ -1864,13 +1862,13 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={lifecycleOpen}
           onOpenChange={setLifecycleOpen}
-          title="Request lifecycle action"
+          title="Demander une action de cycle de vie"
           onSubmit={() => {
             if (!lifecycleForm.justification.trim()) return;
             requestLifecycle.mutate();
           }}
           submitting={requestLifecycle.isPending}
-          submitLabel="Submit request"
+          submitLabel="Soumettre la demande"
           testId="tm-lifecycle-form"
         >
           <Select
@@ -1879,7 +1877,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setLifecycleForm((f) => ({ ...f, requestType: e.target.value }))
             }
-            aria-label="Request type"
+            aria-label="Type de demande"
           >
             <option value="SUSPEND">SUSPEND</option>
             <option value="RESUME">RESUME</option>
@@ -1906,22 +1904,22 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={exceptionOpen}
           onOpenChange={setExceptionOpen}
-          title="Request exception"
+          title="Demander une exception"
           onSubmit={() => requestException.mutate()}
           submitting={requestException.isPending}
-          submitLabel="Submit exception"
+          submitLabel="Soumettre l’exception"
           testId="tm-detail-exception-form"
           validateStep={(index) =>
             index === 0
               ? exceptionForm.startsAt && exceptionForm.expiresAt
                 ? true
-                : "Start and expiry dates are required."
+                : "Les dates de début et d’expiration sont obligatoires."
               : true
           }
           steps={[
             {
               id: "window",
-              label: "Window",
+              label: "Fenêtre",
               content: (
                 <>
                   <Select
@@ -1933,7 +1931,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         exceptionType: e.target.value,
                       }))
                     }
-                    aria-label="Exception type"
+                    aria-label="Type d’exception"
                   >
                     <option value="OPERATIONAL">OPERATIONAL</option>
                     <option value="POLICY">POLICY</option>
@@ -1949,7 +1947,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         startsAt: e.target.value,
                       }))
                     }
-                    aria-label="Starts at"
+                    aria-label="Commence le"
                   />
                   <input
                     className={fieldControlClass}
@@ -1962,7 +1960,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         expiresAt: e.target.value,
                       }))
                     }
-                    aria-label="Expires at"
+                    aria-label="Expire le"
                   />
                 </>
               ),
@@ -1996,7 +1994,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
                         businessJustification: e.target.value,
                       }))
                     }
-                    aria-label="Business justification"
+                    aria-label="Justification métier"
                   />
                 </>
               ),
@@ -2009,10 +2007,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={migrationOpen}
           onOpenChange={setMigrationOpen}
-          title="Request migration"
+          title="Demander une migration"
           onSubmit={() => requestMigration.mutate()}
           submitting={requestMigration.isPending}
-          submitLabel="Submit migration"
+          submitLabel="Soumettre la migration"
           testId="tm-detail-migration-form"
         >
           <Select
@@ -2021,7 +2019,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setMigrationForm((f) => ({ ...f, migrationType: e.target.value }))
             }
-            aria-label="Migration type"
+            aria-label="Type de migration"
           >
             <option value="REGION">REGION</option>
             <option value="DATABASE">DATABASE</option>
@@ -2043,10 +2041,10 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
         <EdgeFormModal
           open={recoveryOpen}
           onOpenChange={setRecoveryOpen}
-          title="Request recovery"
+          title="Demander une reprise"
           onSubmit={() => requestRecovery.mutate()}
           submitting={requestRecovery.isPending}
-          submitLabel="Submit recovery"
+          submitLabel="Soumettre la reprise"
           testId="tm-detail-recovery-form"
         >
           <Select
@@ -2055,7 +2053,7 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
             onChange={(e) =>
               setRecoveryForm((f) => ({ ...f, recoveryType: e.target.value }))
             }
-            aria-label="Recovery type"
+            aria-label="Type de reprise"
           >
             <option value="FULL_TENANT">FULL_TENANT</option>
             <option value="DATABASE">DATABASE</option>
@@ -2094,10 +2092,10 @@ function MotionTable({ activity }: { activity: ActivityEventRecord[] }) {
       <table className="w-full min-w-[640px] type-sm">
         <thead className="bg-[var(--surface-muted)] type-xs uppercase text-[var(--text-muted)]">
           <tr>
-            <th className="p-2">When</th>
+            <th className="p-2">Quand</th>
             <th className="p-2">Action</th>
-            <th className="p-2">Outcome</th>
-            <th className="p-2">Actor</th>
+            <th className="p-2">Résultat</th>
+            <th className="p-2">Acteur</th>
           </tr>
         </thead>
         <tbody>

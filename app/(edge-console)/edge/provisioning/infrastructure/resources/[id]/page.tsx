@@ -43,53 +43,53 @@ export default function InfrastructureResourceDetailPage() {
   return (
     <div className="flex flex-col gap-[var(--space-6)] p-[var(--space-6)]">
       <header>
-        <h1 className="type-xl font-semibold">Infrastructure resource</h1>
+        <h1 className="type-xl font-semibold">Ressource d’infrastructure</h1>
         <p className="type-sm text-[var(--text-muted)] mt-1">
           {r.resourceType} · {r.region}
         </p>
       </header>
       <dl className="grid gap-3 sm:grid-cols-2 type-sm">
         <div>
-          <dt className="text-[var(--text-muted)]">Status</dt>
+          <dt className="text-[var(--text-muted)]">Statut</dt>
           <dd>
             <InfraStatusBadge status={r.status} />
           </dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Health</dt>
+          <dt className="text-[var(--text-muted)]">Santé</dt>
           <dd>{r.healthStatus}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Drift</dt>
+          <dt className="text-[var(--text-muted)]">Dérive</dt>
           <dd>{r.driftStatus}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Deletion protection</dt>
-          <dd>{r.deletionProtection ? "Enabled" : "Disabled"}</dd>
+          <dt className="text-[var(--text-muted)]">Protection contre la suppression</dt>
+          <dd>{r.deletionProtection ? "Activé" : "Désactivé"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Provider resource</dt>
+          <dt className="text-[var(--text-muted)]">Ressource du fournisseur</dt>
           <dd>{r.providerResourceId ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--text-muted)]">Last reconciliation</dt>
+          <dt className="text-[var(--text-muted)]">Dernier rapprochement</dt>
           <dd>{formatInfraDate(r.lastReconciledAt)}</dd>
         </div>
       </dl>
       <EdgePermissionGate permission="platform:infrastructure:reconcile">
         <Button type="button" onClick={() => reconcile.mutate()} disabled={reconcile.isPending}>
-          Reconcile
+          Rapprocher
         </Button>
       </EdgePermissionGate>
       <section>
-        <h2 className="type-md font-semibold mb-2">Backups</h2>
+        <h2 className="type-md font-semibold mb-2">Sauvegardes</h2>
         {(backupsQ.data?.data.items ?? []).length === 0 ? (
-          <p className="type-sm text-[var(--text-muted)]">No backups</p>
+          <p className="type-sm text-[var(--text-muted)]">Aucune sauvegarde</p>
         ) : (
           <ul className="type-sm space-y-1">
             {(backupsQ.data?.data.items ?? []).map((b) => (
               <li key={b.id}>
-                {b.status} · integrity={String(b.integrityVerified)} ·{" "}
+                {b.status} · intégrité={String(b.integrityVerified)} ·{" "}
                 {formatInfraDate(b.startedAt)}
               </li>
             ))}
@@ -97,7 +97,7 @@ export default function InfrastructureResourceDetailPage() {
         )}
       </section>
       <section>
-        <h2 className="type-md font-semibold mb-2">History</h2>
+        <h2 className="type-md font-semibold mb-2">Historique</h2>
         <ul className="type-sm space-y-1">
           {(historyQ.data?.data.items ?? []).map((h) => (
             <li key={h.id}>

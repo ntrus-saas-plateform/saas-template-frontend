@@ -1,3 +1,5 @@
+import { chooseOption } from "@/test/choose-option";
+import { openSection, resetNavigation } from "@/test/navigation-mock";
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -13,11 +15,9 @@ const listRegistryProducts = vi.fn();
 const listRegistryPlatforms = vi.fn();
 const listRegistryEnvironments = vi.fn();
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/edge",
-}));
+vi.mock("next/navigation", async () =>
+  (await import("@/test/navigation-mock")).navigationMock({ pathname: "/edge" }),
+);
 vi.mock("next/link", () => ({
   default: ({
     children,
@@ -123,6 +123,7 @@ function renderPage() {
 
 describe("ProductControlPage", () => {
   beforeEach(() => {
+    resetNavigation();
     vi.clearAllMocks();
     platformState.isLoading = false;
     platformState.permissions = [...ALL_PERMS];
@@ -264,7 +265,7 @@ describe("ProductControlPage", () => {
             id: "rrrrrrrr-rrrr-4rrr-8rrr-rrrrrrrrrrrr",
             productId: "pppppppp-pppp-4ppp-8ppp-pppppppppppp",
             code: "bb",
-            name: "Business Backend",
+            name: "Backend métier",
             description: null,
             verticalCategory: null,
             registryStatus: "ACTIVE",
@@ -334,48 +335,44 @@ describe("ProductControlPage", () => {
     platformState.permissions = [];
     renderPage();
     expect(
-      await screen.findByText(/do not have permission to access vertical control/i),
+      await screen.findByText(/n’avez pas la permission d’accéder au contrôle des verticales/i),
     ).toBeTruthy();
   });
 
   it("renders overview counts from endpoints and exchanges", async () => {
     renderPage();
     expect(await screen.findByLabelText("Endpoints: 2")).toBeTruthy();
-    expect(screen.getByLabelText("Active: 1")).toBeTruthy();
-    expect(screen.getByLabelText("Degraded / unavailable: 1")).toBeTruthy();
-    expect(screen.getByLabelText("Reconciliation required: 1")).toBeTruthy();
+    expect(screen.getByLabelText("Actif: 1")).toBeTruthy();
+    expect(screen.getByLabelText("Dégradés / indisponibles: 1")).toBeTruthy();
+    expect(screen.getByLabelText("Rapprochement requis: 1")).toBeTruthy();
     expect(screen.getByText("bb-pc-prod")).toBeTruthy();
   });
 
   it("lists endpoints and registers via registry selects", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Endpoints" }));
-    expect(await screen.findByText("Register endpoint")).toBeTruthy();
+    openSection("endpoints");
+    expect(await screen.findByText("Enregistrer l’endpoint")).toBeTruthy();
     expect(await screen.findByText("bb-pc-prod")).toBeTruthy();
     expect(screen.queryByText("vault://edge/pc/prod")).toBeNull();
 
     fireEvent.click(screen.getByTestId("create-endpoint-open"));
-    fireEvent.change(screen.getByLabelText("Vertical registry"), {
-      target: { value: "rrrrrrrr-rrrr-4rrr-8rrr-rrrrrrrrrrrr" },
-    });
-    fireEvent.change(screen.getByLabelText("Platform"), {
-      target: { value: "ffffffff-ffff-4fff-8fff-ffffffffffff" },
-    });
+    chooseOption("Registre des verticales", "rrrrrrrr-rrrr-4rrr-8rrr-rrrrrrrrrrrr");
+    chooseOption("Plateforme", "ffffffff-ffff-4fff-8fff-ffffffffffff");
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.change(screen.getByLabelText("Endpoint code"), {
+    fireEvent.change(screen.getByLabelText("Code de l’endpoint"), {
       target: { value: "bb-pc-new" },
     });
-    fireEvent.change(screen.getByLabelText("Base URL"), {
+    fireEvent.change(screen.getByLabelText("URL de base"), {
       target: { value: "https://pc-new.example" },
     });
-    fireEvent.change(screen.getByLabelText("Contract version"), {
+    fireEvent.change(screen.getByLabelText("Version du contrat"), {
       target: { value: "1.1.0" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
-    fireEvent.change(screen.getByLabelText("Credential reference"), {
+    fireEvent.change(screen.getByLabelText("Référence d’identifiant"), {
       target: { value: "vault://edge/pc/new" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Register" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => {
       expect(createProductControlEndpoint).toHaveBeenCalledWith(
@@ -394,12 +391,12 @@ describe("ProductControlPage", () => {
 
   it("lists exchanges and can reconcile", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Exchanges" }));
+    openSection("exchanges");
     expect(await screen.findByText("product_control.handshake")).toBeTruthy();
     expect(
       screen.getAllByText("UNKNOWN_OUTCOME").length,
     ).toBeGreaterThanOrEqual(1);
-    fireEvent.click(screen.getByRole("button", { name: "Reconcile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rapprocher" }));
     await waitFor(() => {
       expect(reconcileProductControlExchange).toHaveBeenCalledWith(
         "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx",
@@ -409,9 +406,9 @@ describe("ProductControlPage", () => {
 
   it("lists credentials without revealing secret refs", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Credentials" }));
+    openSection("credentials");
     expect(await screen.findByText("OAUTH2_CC")).toBeTruthy();
-    expect(screen.getByText("•••••••• (ref present)")).toBeTruthy();
+    expect(screen.getByText("•••••••• (réf. présente)")).toBeTruthy();
     expect(screen.queryByText("vault://edge/pc/prod")).toBeNull();
   });
 });

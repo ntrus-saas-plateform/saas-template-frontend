@@ -69,7 +69,7 @@ type TabId = "overview" | "endpoints" | "exchanges" | "credentials";
 const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Vue d’ensemble",
     permissions: ["platform:product_control:read"],
   },
   {
@@ -79,12 +79,12 @@ const TABS: { id: TabId; label: string; permissions: string[] }[] = [
   },
   {
     id: "exchanges",
-    label: "Exchanges",
+    label: "Échanges",
     permissions: ["platform:product_control:read"],
   },
   {
     id: "credentials",
-    label: "Credentials",
+    label: "Identifiants",
     permissions: ["platform:product_control:read"],
   },
 ];
@@ -94,9 +94,9 @@ const LIMIT = 20;
 const PC_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const PC_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Overview", itemIds: ["overview"] },
-  { title: "Control plane", itemIds: ["endpoints", "exchanges"] },
-  { title: "Credentials", itemIds: ["credentials"] },
+  { title: "Vue d’ensemble", itemIds: ["overview"] },
+  { title: "Plan de contrôle", itemIds: ["endpoints", "exchanges"] },
+  { title: "Identifiants", itemIds: ["credentials"] },
 ];
 
 export default function ProductControlPage() {
@@ -253,7 +253,7 @@ function ProductControlStudio() {
         registryProductsQuery.data,
       ).items.find((p) => p.id === endpointForm.productRegistryId);
       if (!product) {
-        throw new Error("Select a vertical from the registry");
+        throw new Error("Sélectionnez une verticale dans le registre");
       }
       return productControlApi.createEndpoint({
         productRegistryId: product.id,
@@ -343,7 +343,7 @@ function ProductControlStudio() {
   if (platformLoading) return <ProductControlLoading />;
   if (!canReadAny) {
     return (
-      <ProductControlForbidden description="You do not have permission to access vertical control." />
+      <ProductControlForbidden description="Vous n’avez pas la permission d’accéder au contrôle des verticales." />
     );
   }
 
@@ -358,8 +358,8 @@ function ProductControlStudio() {
 
   return (
     <EdgeStudioShell
-      title="BB · Vertical Control studio"
-      description="Hub Edge pour piloter le Business Backend via /control/v1 — endpoints, handshake, exchanges et credentials. Secrets never displayed."
+      title="Espace BB · Contrôle des verticales"
+      description="Pilotez les backends métier : endpoints, contrôles de connexion, échanges et identifiants. Les secrets ne sont jamais affichés."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => {
@@ -380,22 +380,22 @@ function ProductControlStudio() {
               href="/edge/backends"
               className="font-semibold text-[var(--primary)]"
             >
-              Business Backends
+              Backends métier
             </Link>
             <Link
               href="/edge/catalog"
               className="font-semibold text-[var(--primary)]"
             >
-              Catalog
+              Catalogue
             </Link>
           </div>
         )
       }
     >
       {tab === "overview" ? (
-        <section className="space-y-[var(--space-4)]" aria-label="Overview">
+        <section className="space-y-[var(--space-4)]" aria-label="Vue d’ensemble">
           {endpointsQuery.isLoading || exchangesQuery.isLoading ? (
-            <ProductControlLoading label="Loading overview…" />
+            <ProductControlLoading label="Chargement de la vue d’ensemble…" />
           ) : endpointsQuery.isError ? (
             <ProductControlError
               description={productControlErrMessage(endpointsQuery.error)}
@@ -408,40 +408,40 @@ function ProductControlStudio() {
                   label="Endpoints"
                   count={overview.endpoints}
                 />
-                <ProductControlCountCard label="Active" count={overview.active} />
+                <ProductControlCountCard label="Actif" count={overview.active} />
                 <ProductControlCountCard
-                  label="Degraded / unavailable"
+                  label="Dégradés / indisponibles"
                   count={overview.degraded}
                 />
                 <ProductControlCountCard
-                  label="Quarantined / revoked"
+                  label="En quarantaine / révoqués"
                   count={overview.quarantined}
                 />
                 <ProductControlCountCard
-                  label="Failed exchanges"
+                  label="Échanges en échec"
                   count={overview.failedExchanges}
                 />
                 <ProductControlCountCard
-                  label="Reconciliation required"
+                  label="Rapprochement requis"
                   count={overview.reconciliationRequired}
                 />
               </div>
 
               <div className="space-y-[var(--space-3)]">
-                <h2 className="type-sm font-semibold">Recent endpoints</h2>
+                <h2 className="type-sm font-semibold">Endpoints récents</h2>
                 {endpoints.items.length === 0 ? (
                   <ProductControlEmpty
-                    title="No endpoints"
-                    description="Register a Vertical Control endpoint to begin integration."
+                    title="Aucun endpoint"
+                    description="Enregistrez un endpoint de contrôle de verticale pour démarrer l’intégration."
                   />
                 ) : (
                   <ProductControlTableShell
                     headers={[
                       "Code",
-                      "Status",
-                      "Contract",
-                      "Handshake",
-                      "Health",
+                      "Statut",
+                      "Contrat",
+                      "Négociation",
+                      "Santé",
                       "",
                     ]}
                   >
@@ -468,7 +468,7 @@ function ProductControlStudio() {
                             href={`/edge/provisioning/product-controls/endpoints/${row.id}`}
                             className="text-[var(--primary)] underline"
                           >
-                            Open
+                            Ouvrir
                           </Link>
                         </td>
                       </tr>
@@ -495,15 +495,14 @@ function ProductControlStudio() {
               setStatus(value);
               resetOffset();
             }}
-            searchLabel="Search endpoints"
+            searchLabel="Rechercher des endpoints"
           />
 
           <EdgePermissionGate permission="platform:product_control:manage">
             <div className="rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-4)]">
-              <p className="type-sm font-semibold">Register endpoint</p>
+              <p className="type-sm font-semibold">Enregistrer l’endpoint</p>
               <p className="type-xs text-[var(--text-muted)]">
-                Select product, platform and environment from the registry. Use
-                an opaque credential reference — never paste secrets.
+                Sélectionnez le produit, la plateforme et l’environnement dans le registre. Utilisez une référence d’identifiant opaque — ne collez jamais de secret.
               </p>
               <Button
                 size="sm"
@@ -513,13 +512,13 @@ function ProductControlStudio() {
                 }}
                 data-testid="create-endpoint-open"
               >
-                Create endpoint
+                Créer un endpoint
               </Button>
             </div>
           </EdgePermissionGate>
 
           {endpointsQuery.isLoading ? (
-            <ProductControlLoading label="Loading endpoints…" />
+            <ProductControlLoading label="Chargement des endpoints…" />
           ) : endpointsQuery.isError ? (
             <ProductControlError
               description={productControlErrMessage(endpointsQuery.error)}
@@ -527,19 +526,19 @@ function ProductControlStudio() {
             />
           ) : endpoints.items.length === 0 ? (
             <ProductControlEmpty
-              title="No endpoints"
-              description="No Vertical Control endpoints match the current filters."
+              title="Aucun endpoint"
+              description="Aucun endpoint de contrôle de verticale ne correspond aux filtres actuels."
             />
           ) : (
             <>
               <ProductControlTableShell
                 headers={[
                   "Code",
-                  "Status",
-                  "Vertical",
-                  "Platform",
-                  "Contract",
-                  "Updated",
+                  "Statut",
+                  "Verticale",
+                  "Plateforme",
+                  "Contrat",
+                  "Mis à jour",
                   "",
                 ]}
               >
@@ -564,7 +563,7 @@ function ProductControlStudio() {
                         href={`/edge/provisioning/product-controls/endpoints/${row.id}`}
                         className="text-[var(--primary)] underline"
                       >
-                        Details
+                        Détails
                       </Link>
                     </td>
                   </tr>
@@ -582,7 +581,7 @@ function ProductControlStudio() {
       ) : null}
 
       {tab === "exchanges" ? (
-        <section className="space-y-[var(--space-4)]" aria-label="Exchanges">
+        <section className="space-y-[var(--space-4)]" aria-label="Échanges">
           <ProductControlFilters
             q={q}
             status={status}
@@ -595,11 +594,11 @@ function ProductControlStudio() {
               setStatus(value);
               resetOffset();
             }}
-            searchLabel="Search exchanges"
+            searchLabel="Rechercher des échanges"
           />
 
           {exchangesQuery.isLoading ? (
-            <ProductControlLoading label="Loading exchanges…" />
+            <ProductControlLoading label="Chargement des échanges…" />
           ) : exchangesQuery.isError ? (
             <ProductControlError
               description={productControlErrMessage(exchangesQuery.error)}
@@ -607,18 +606,18 @@ function ProductControlStudio() {
             />
           ) : exchanges.items.length === 0 ? (
             <ProductControlEmpty
-              title="No exchanges"
-              description="Control exchanges will appear here after handshake, discover or health operations."
+              title="Aucun échange"
+              description="Les échanges de contrôle apparaîtront ici après les opérations de négociation, de découverte ou de santé."
             />
           ) : (
             <>
               <ProductControlTableShell
                 headers={[
-                  "Operation",
-                  "Status",
-                  "Reconciliation",
-                  "Attempts",
-                  "Updated",
+                  "Opération",
+                  "Statut",
+                  "Rapprochement",
+                  "Tentatives",
+                  "Mis à jour",
                   "",
                 ]}
               >
@@ -645,7 +644,7 @@ function ProductControlStudio() {
                           href={`/edge/provisioning/product-controls/exchanges/${row.id}`}
                           className="text-[var(--primary)] underline"
                         >
-                          Details
+                          Détails
                         </Link>
                         {canReconcile &&
                         (row.status === "UNKNOWN_OUTCOME" ||
@@ -658,7 +657,7 @@ function ProductControlStudio() {
                             disabled={reconcile.isPending}
                             onClick={() => reconcile.mutate(row.id)}
                           >
-                            Reconcile
+                            Rapprocher
                           </Button>
                         ) : null}
                       </div>
@@ -678,7 +677,7 @@ function ProductControlStudio() {
       ) : null}
 
       {tab === "credentials" ? (
-        <section className="space-y-[var(--space-4)]" aria-label="Credentials">
+        <section className="space-y-[var(--space-4)]" aria-label="Identifiants">
           <ProductControlFilters
             q={q}
             status={status}
@@ -691,15 +690,14 @@ function ProductControlStudio() {
               setStatus(value);
               resetOffset();
             }}
-            searchLabel="Search credentials"
+            searchLabel="Rechercher des identifiants"
           />
           <p className="type-xs text-[var(--text-muted)]">
-            Only opaque credential references are shown. Secret material is never
-            returned by the API.
+            Seules des références d’identifiants opaques sont affichées. L’API ne renvoie jamais de secret.
           </p>
 
           {credentialsQuery.isLoading ? (
-            <ProductControlLoading label="Loading credentials…" />
+            <ProductControlLoading label="Chargement des identifiants…" />
           ) : credentialsQuery.isError ? (
             <ProductControlError
               description={productControlErrMessage(credentialsQuery.error)}
@@ -707,18 +705,18 @@ function ProductControlStudio() {
             />
           ) : credentials.items.length === 0 ? (
             <ProductControlEmpty
-              title="No credential bindings"
-              description="Credential bindings appear when endpoints are registered with a credential reference."
+              title="Aucune liaison d’identifiant"
+              description="Les liaisons d’identifiants apparaissent lorsque des endpoints sont enregistrés avec une référence d’identifiant."
             />
           ) : (
             <>
               <ProductControlTableShell
                 headers={[
                   "Endpoint",
-                  "Auth profile",
-                  "Credential ref",
-                  "Status",
-                  "Bound",
+                  "Profil d’authentification",
+                  "Réf. d’identifiant",
+                  "Statut",
+                  "Lié",
                 ]}
               >
                 {credentials.items.map((row) => (
@@ -756,7 +754,7 @@ function ProductControlStudio() {
       ) : null}
 
       {activeQuery?.isFetching && !activeQuery.isLoading ? (
-        <p className="type-xs text-[var(--text-muted)]">Refreshing…</p>
+        <p className="type-xs text-[var(--text-muted)]">Actualisation…</p>
       ) : null}
       {/* Modal form lives outside the section conditionals so submission
           states survive section changes (cf. administrators studio). */}
@@ -764,10 +762,10 @@ function ProductControlStudio() {
         <EdgeFormModal
           open={endpointOpen}
           onOpenChange={setEndpointOpen}
-          title="Register endpoint"
+          title="Enregistrer l’endpoint"
           onSubmit={onCreateEndpoint}
           submitting={createEndpoint.isPending}
-          submitLabel="Register"
+          submitLabel="Enregistrer"
           error={formError}
           size="lg"
           testId="create-endpoint-form"
@@ -776,7 +774,7 @@ function ProductControlStudio() {
               index === 0 &&
               (!endpointForm.productRegistryId || !endpointForm.platformId)
             ) {
-              return "Vertical and platform are required.";
+              return "La verticale et la plateforme sont obligatoires.";
             }
             if (
               index === 1 &&
@@ -784,14 +782,14 @@ function ProductControlStudio() {
                 !endpointForm.baseUrl.trim() ||
                 !endpointForm.contractVersion.trim())
             ) {
-              return "Code, base URL and contract version are required.";
+              return "Le code, l’URL de base et la version du contrat sont obligatoires.";
             }
             return true;
           }}
           steps={[
             {
               id: "registry",
-              label: "Registry",
+              label: "Registre",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <Select
@@ -804,9 +802,9 @@ function ProductControlStudio() {
                         productRegistryId: e.target.value,
                       }))
                     }
-                    aria-label="Vertical registry"
+                    aria-label="Registre des verticales"
                   >
-                    <option value="">Vertical registry…</option>
+                    <option value="">Registre des verticales…</option>
                     {registryProducts.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -824,9 +822,9 @@ function ProductControlStudio() {
                         environmentId: "",
                       }))
                     }
-                    aria-label="Platform"
+                    aria-label="Plateforme"
                   >
-                    <option value="">Platform…</option>
+                    <option value="">Plateforme…</option>
                     {platforms.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.code} — {p.name}
@@ -842,9 +840,9 @@ function ProductControlStudio() {
                         environmentId: e.target.value,
                       }))
                     }
-                    aria-label="Environment"
+                    aria-label="Environnement"
                   >
-                    <option value="">Environment (optional)…</option>
+                    <option value="">Environnement (facultatif)…</option>
                     {environments.map((env) => (
                       <option key={env.id} value={env.id}>
                         {env.code} — {env.name}
@@ -862,7 +860,7 @@ function ProductControlStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Endpoint code"
+                    placeholder="Code de l’endpoint"
                     value={endpointForm.code}
                     onChange={(e) =>
                       setEndpointForm((prev) => ({
@@ -870,7 +868,7 @@ function ProductControlStudio() {
                         code: e.target.value,
                       }))
                     }
-                    aria-label="Endpoint code"
+                    aria-label="Code de l’endpoint"
                   />
                   <input
                     className={fieldControlClass}
@@ -883,12 +881,12 @@ function ProductControlStudio() {
                         baseUrl: e.target.value,
                       }))
                     }
-                    aria-label="Base URL"
+                    aria-label="URL de base"
                   />
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Contract version"
+                    placeholder="Version du contrat"
                     value={endpointForm.contractVersion}
                     onChange={(e) =>
                       setEndpointForm((prev) => ({
@@ -896,14 +894,14 @@ function ProductControlStudio() {
                         contractVersion: e.target.value,
                       }))
                     }
-                    aria-label="Contract version"
+                    aria-label="Version du contrat"
                   />
                 </div>
               ),
             },
             {
               id: "security",
-              label: "Security",
+              label: "Sécurité",
               content: (
                 <div className="grid gap-[var(--space-3)] md:grid-cols-2">
                   <Select
@@ -916,7 +914,7 @@ function ProductControlStudio() {
                         authProfile: e.target.value,
                       }))
                     }
-                    aria-label="Auth profile"
+                    aria-label="Profil d’authentification"
                   >
                     {PRODUCT_CONTROL_AUTH_PROFILE_OPTIONS.map((profile) => (
                       <option key={profile} value={profile}>
@@ -927,7 +925,7 @@ function ProductControlStudio() {
                   <input
                     className={fieldControlClass}
                     required
-                    placeholder="Credential reference (opaque)"
+                    placeholder="Référence d’identifiant (opaque)"
                     value={endpointForm.credentialRef}
                     onChange={(e) =>
                       setEndpointForm((prev) => ({
@@ -935,7 +933,7 @@ function ProductControlStudio() {
                         credentialRef: e.target.value,
                       }))
                     }
-                    aria-label="Credential reference"
+                    aria-label="Référence d’identifiant"
                     autoComplete="off"
                   />
                 </div>

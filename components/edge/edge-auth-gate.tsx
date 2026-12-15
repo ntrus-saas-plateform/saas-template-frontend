@@ -28,7 +28,7 @@ export function EdgeSignInCard({
       <div className="relative w-full max-w-md space-y-[var(--space-5)] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] p-[var(--space-8)] elevation-1">
         <div className="space-y-[var(--space-2)]">
           <p className="type-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-            Admin console
+            Console d’administration
           </p>
           <h1
             className="text-3xl font-bold tracking-tight text-[var(--text-primary)]"
@@ -37,8 +37,7 @@ export function EdgeSignInCard({
             Okapi Edge
           </h1>
           <p className="type-sm text-[var(--text-secondary)]">
-            Sign in with the Edge administrator realm to manage verticals,
-            workspaces, and platform security.
+            Connectez-vous avec le realm des administrateurs Edge pour gérer les verticales, les espaces de travail et la sécurité de la plateforme.
           </p>
         </div>
         {alert ? (
@@ -50,12 +49,12 @@ export function EdgeSignInCard({
           </p>
         ) : null}
         <Button className="w-full" size="lg" onClick={onLogin}>
-          Sign in to Okapi Edge
+          Se connecter à Okapi Edge
         </Button>
         <p className="type-xs text-[var(--text-muted)]">
-          ERP sessions are separate.{" "}
+          Les sessions ERP sont distinctes.{" "}
           <Link href="/" className="underline underline-offset-2">
-            Open ERP shell
+            Ouvrir l’ERP
           </Link>
         </p>
       </div>
@@ -66,9 +65,9 @@ export function EdgeSignInCard({
 function authErrorMessage(code: string | null): string | null {
   if (!code) return null;
   const map: Record<string, string> = {
-    denied: "Sign-in was cancelled or denied.",
-    invalid_state: "Sign-in state was invalid. Try again.",
-    failed: "Sign-in failed. Try again or contact an operator.",
+    denied: "La connexion a été annulée ou refusée.",
+    invalid_state: "L’état de connexion n’était pas valide. Réessayez.",
+    failed: "La connexion a échoué. Réessayez ou contactez un opérateur.",
   };
   return map[code] ?? map.failed;
 }
@@ -108,8 +107,8 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
     return (
       <EdgeLoadingState
         variant="page"
-        label="Checking Edge session…"
-        hint="Validating administrator credentials"
+        label="Vérification de la session Edge…"
+        hint="Validation des identifiants de l’administrateur"
       />
     );
   }
@@ -117,7 +116,7 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
   if (auth.status === "unconfigured") {
     return (
       <EdgeSignInCard
-        alert="Edge Keycloak is not configured (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*)."
+        alert="Keycloak Edge n’est pas configuré (EDGE_KEYCLOAK_* / NEXT_PUBLIC_EDGE_*)."
         onLogin={() => auth.login(returnTo)}
       />
     );
@@ -131,8 +130,8 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
     return (
       <EdgeLoadingState
         variant="page"
-        label="Opening Okapi Edge…"
-        hint="Establishing secure console session"
+        label="Ouverture d’Okapi Edge…"
+        hint="Établissement de la session sécurisée"
       />
     );
   }
@@ -141,8 +140,8 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
     return (
       <EdgeLoadingState
         variant="page"
-        label="Loading Edge console…"
-        hint="Synchronizing permissions and workspace context"
+        label="Chargement de la console Edge…"
+        hint="Synchronisation des permissions et du contexte d’espace"
       />
     );
   }
@@ -154,7 +153,7 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
     if (sessionExpired) {
       return (
         <EdgeSignInCard
-          alert="Your Edge session expired. Sign in again."
+          alert="Votre session Edge a expiré. Reconnectez-vous."
           onLogin={() => auth.login(returnTo)}
         />
       );
@@ -163,16 +162,16 @@ function EdgeAuthGateInner({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-lg">
           <EdgeErrorState
-            title="Could not load Okapi Edge"
+            title="Impossible de charger Okapi Edge"
             description={
               platform.error?.message ??
-              "Bootstrap failed. Retry or sign in again."
+              "L’initialisation a échoué. Réessayez ou reconnectez-vous."
             }
             onRetry={() => void platform.refetch()}
           />
           <div className="mt-[var(--space-4)] text-center">
             <Button variant="ghost" onClick={() => auth.login(returnTo)}>
-              Sign in again
+              Se reconnecter
             </Button>
           </div>
         </div>
@@ -189,8 +188,8 @@ export function EdgeAuthGate({ children }: { children: ReactNode }) {
       fallback={
         <EdgeLoadingState
           variant="page"
-          label="Loading…"
-          hint="Preparing Okapi Edge"
+          label="Chargement…"
+          hint="Préparation d’Okapi Edge"
         />
       }
     >

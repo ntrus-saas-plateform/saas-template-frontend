@@ -8,7 +8,7 @@ describe("g11BadgeFromProduct", () => {
       commercialAvailability: "AVAILABLE",
     });
     expect(b.tone).toBe("partial");
-    expect(b.label).toMatch(/legal gate not recorded/i);
+    expect(b.label).toMatch(/passage légal G11 non enregistré/i);
   });
 
   it("marks PASS only when metadata records the legal gate", () => {

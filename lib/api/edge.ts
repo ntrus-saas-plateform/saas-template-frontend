@@ -451,7 +451,7 @@ function readEdgeCsrf(): string | undefined {
   return match?.[1] ? decodeURIComponent(match[1]) : undefined;
 }
 
-async function edgeRequest<T>(
+export async function edgeRequest<T>(
   path: string,
   init?: RequestInit,
 ): Promise<{ data: T; pagination?: { total?: number } }> {
@@ -1314,6 +1314,44 @@ export const edgeApi = {
 
   listSecurityDelegations: () =>
     edgeRequest<unknown[]>("/api/edge-backend/security/delegations"),
+
+  /** Second-person approval of a delegation (delegation:approve). */
+  approveIamDelegation: (id: string) =>
+    edgeRequest<unknown>(`/api/edge-backend/iam/delegations/${id}/approve`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+
+  /** Ends an approved privileged access before its expiry (step-up required). */
+  revokeIamPrivilegedRequest: (id: string, reason?: string) =>
+    edgeRequest<unknown>(`/api/edge-backend/iam/privileged-access/${id}/revoke`, {
+      method: "POST",
+      body: JSON.stringify(reason ? { reason } : {}),
+    }),
+
+  listIamNotifications: (limit = 100) =>
+    edgeRequest<unknown[]>(`/api/edge-backend/iam/notifications${toQuery({ limit })}`),
+
+  createIamNotification: (body: {
+    eventType: string;
+    recipientAdministratorId?: string | null;
+    subjectType?: string | null;
+    subjectId?: string | null;
+    payload?: Record<string, unknown>;
+  }) =>
+    edgeRequest<unknown>("/api/edge-backend/iam/notifications", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  addIamAccessReviewItem: (
+    campaignId: string,
+    body: { administratorId: string; roleIds?: string[] },
+  ) =>
+    edgeRequest<unknown>(`/api/edge-backend/iam/access-reviews/${campaignId}/items`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   createSecurityDelegation: (body: {
     granteeId: string;
@@ -3776,6 +3814,27 @@ export const edgeApi = {
   getSalesOpportunity: (id: string) =>
     edgeRequest(`/api/edge-backend/sales/opportunities/${id}`),
 
+  updateSalesOpportunity: (
+    id: string,
+    body: {
+      name?: string;
+      ownerAdministratorId?: string | null;
+      productId?: string | null;
+      verticalId?: string | null;
+      needSummary?: string | null;
+      scopeSummary?: string | null;
+      estimatedValue?: number | null;
+      currency?: string;
+      probability?: number | null;
+      expectedCloseDate?: string | null;
+      forecastCategory?: string;
+    },
+  ) =>
+    edgeRequest(`/api/edge-backend/sales/opportunities/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+
   transitionSalesOpportunityStage: (
     id: string,
     body: {
@@ -5355,6 +5414,17 @@ export const edgeApi = {
   listBillingFxRates: () =>
     edgeRequest<unknown[]>("/api/edge-backend/billing/fx/rates"),
 
+  createBillingFxRate: (body: {
+    baseCurrency: string;
+    quoteCurrency: string;
+    rate: string;
+    source?: string;
+  }) =>
+    edgeRequest("/api/edge-backend/billing/fx/rates", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
   convertBillingFx: (body: { amount: string; from: string; to: string }) =>
     edgeRequest("/api/edge-backend/billing/fx/convert", {
       method: "POST",
@@ -5377,6 +5447,23 @@ export const edgeApi = {
 
   listBillingSettlements: () =>
     edgeRequest<unknown[]>("/api/edge-backend/billing/settlements"),
+
+  createBillingSettlement: (body: {
+    provider: string;
+    merchantAccount?: string | null;
+    settlementDate: string;
+    grossAmount: string;
+    fees?: string;
+    refunds?: string;
+    chargebacks?: string;
+    netAmount: string;
+    currency: string;
+    bankReference?: string | null;
+  }) =>
+    edgeRequest("/api/edge-backend/billing/settlements", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   listBillingDisputes: (params?: {
     billingAccountId?: string;
@@ -5444,6 +5531,10 @@ export const edgeApi = {
     edgeRequest(
       `/api/edge-backend/billing/accounts/${accountId}/profiles/current`,
     ),
+
+  /** Every billing profile version of an account, newest first. */
+  listBillingAccountProfiles: (accountId: string) =>
+    edgeRequest<unknown[]>(`/api/edge-backend/billing/accounts/${accountId}/profiles`),
 
   linkBillingAccountSubscription: (
     accountId: string,
@@ -5526,6 +5617,17 @@ export const edgeApi = {
 
   listRevenuePolicies: () =>
     edgeRequest<unknown[]>("/api/edge-backend/billing/revenue-policies"),
+
+  upsertRevenuePolicy: (body: {
+    code: string;
+    method: "CASH_BASED_NET" | "BILLING_BASED" | "DEFERRED_MANUAL";
+    rules?: Record<string, unknown>;
+    status?: "ACTIVE" | "INACTIVE";
+  }) =>
+    edgeRequest("/api/edge-backend/billing/revenue-policies", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   // P7 — Provisioning overview dashboard (state-derived indicators, read-only)
   getProvisioningOverview: (params?: {
@@ -5736,6 +5838,16 @@ export const edgeApi = {
     edgeRequest<ProductTechnicalVersion>(
       `/api/edge-backend/registry/versions/${id}`,
     ),
+
+  /** Draft-only edit: status and certification change through transitions. */
+  patchRegistryVersion: (
+    id: string,
+    body: { availableFrom?: string; supportEndsAt?: string; changeSummary?: string },
+  ) =>
+    edgeRequest<ProductTechnicalVersion>(`/api/edge-backend/registry/versions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
 
   listRegistryPlatforms: (opts?: RegistryListQuery) =>
     edgeRequest<RegistryListPage<ProductPlatform>>(
@@ -10276,6 +10388,20 @@ export const edgeApi = {
         verticalId: params?.verticalId,
       })}`,
     ),
+
+  createBusinessTarget: (body: {
+    code: string;
+    name: string;
+    metricCode: string;
+    periodStart: string;
+    periodEnd: string;
+    targetValue: number;
+    currency: string;
+  }) =>
+    edgeRequest("/api/edge-backend/business/targets", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   listBusinessReports: (params?: {
     limit?: number;

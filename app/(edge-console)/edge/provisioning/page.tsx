@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeProvisioningOverviewModule } from "@/components/edge/provisioning-overview/provisioning-overview-module";
 
 export const metadata: Metadata = {
-  title: "Provisioning Overview | Edge Console",
+  title: "Vue d’ensemble du provisionnement | Console Edge",
   description:
-    "Vue d'ensemble du provisioning et du cycle de vie des Product Tenants (P7)",
+    "Provisionnement et cycle de vie des locataires clients",
 };
 
 /**

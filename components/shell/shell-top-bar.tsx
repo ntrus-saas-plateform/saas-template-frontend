@@ -121,7 +121,7 @@ export function ShellTopBar({
         <span className="flex-1 truncate">
           {locale === "fr" ? "Rechercher…" : "Search…"}
         </span>
-        <kbd className="hidden rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] lg:inline">
+        <kbd className="hidden rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] lg:inline">
           Ctrl+K
         </kbd>
       </button>

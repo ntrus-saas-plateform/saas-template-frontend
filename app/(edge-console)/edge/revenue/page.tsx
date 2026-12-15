@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { EdgeRevenueModule } from "@/components/edge/revenue-operations/edge-revenue-module";
 
 export const metadata: Metadata = {
-  title: "Revenue | Edge Console",
+  title: "Revenus | Console Edge",
   description:
-    "SaaS business & revenue operations — MRR, retention, assurance, commissions (P11)",
+    "Revenu récurrent, rétention, assurance du revenu et commissions",
 };
 
 /**

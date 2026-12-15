@@ -4,9 +4,9 @@ import { EdgeOperationsModule } from "@/components/edge/platform-operations/edge
 import { EdgeLoadingState } from "@/components/edge/states";
 
 export const metadata: Metadata = {
-  title: "Operations | Edge Console",
+  title: "Opérations | Console Edge",
   description:
-    "Platform Operations Center — service catalog and operational overview (P9)",
+    "Services, incidents et état de la plateforme",
 };
 
 /**
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function EdgeOperationsPage() {
   return (
     <div data-testid="edge-operations-page">
-      <Suspense fallback={<EdgeLoadingState label="Loading operations…" />}>
+      <Suspense fallback={<EdgeLoadingState label="Chargement des opérations…" />}>
         <EdgeOperationsModule />
       </Suspense>
     </div>

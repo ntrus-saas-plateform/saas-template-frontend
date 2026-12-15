@@ -121,7 +121,7 @@ function resolveStatus(
   const bb: BusinessBackendRuntimeStatus = report.businessBackend;
   // UX00-RUN-001 — never surface internal BB control URLs in tooltips / SR text.
   const title = [
-    `Business backend · ${bb.status}`,
+    `Backend métier · ${bb.status}`,
     bb.configured === false ? "non configuré" : null,
     bb.detail,
     bb.latencyMs != null ? `${bb.latencyMs} ms` : null,
@@ -177,7 +177,7 @@ export function RuntimeStatusDot({
 
   return (
     <span
-      title={`Runtime · ${s.title}`}
+      title={`Exécution · ${s.title}`}
       data-testid={testId}
       className={cn("inline-flex items-center gap-1.5", className)}
     >
@@ -194,7 +194,7 @@ export function RuntimeStatusDot({
           {label ?? s.text}
         </span>
       ) : null}
-      <span className="sr-only">Runtime status: {s.title}</span>
+      <span className="sr-only">Statut d’exécution : {s.title}</span>
     </span>
   );
 }
@@ -217,7 +217,7 @@ export function BusinessBackendStatusChip({ className }: { className?: string })
   return (
     <span
       title={s.title}
-      aria-label={`Business backend status: ${s.text}`}
+      aria-label={`Statut du backend métier : ${s.text}`}
       className={cn(
         "inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-2 type-xs font-semibold uppercase tracking-[0.08em]",
         className,

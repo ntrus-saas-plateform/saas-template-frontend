@@ -167,14 +167,14 @@ describe("EdgeTenantDetailModule", () => {
   it("shows forbidden without read permission", async () => {
     platformState.permissions = [];
     renderDetail();
-    expect(await screen.findByText("Access restricted")).toBeTruthy();
+    expect(await screen.findByText("Accès restreint")).toBeTruthy();
   });
 
   it("renders overview with API health status", async () => {
     renderDetail();
     expect(await screen.findByTestId("tm-detail-module")).toBeTruthy();
     expect(await screen.findByTestId("tm-detail-overview")).toBeTruthy();
-    expect(screen.getByTestId("tm-detail-health")).toHaveTextContent("UNKNOWN");
+    expect(screen.getByTestId("tm-detail-health")).toHaveTextContent("Inconnu");
     expect(getTenant360).toHaveBeenCalledWith("reg-1");
   });
 });

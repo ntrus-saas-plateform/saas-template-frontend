@@ -40,10 +40,10 @@ type TabId = "agents" | "commands" | "history";
 
 const TABS: { id: TabId; label: string; permission: string }[] = [
   { id: "agents", label: "Agents", permission: "platform:agents:read" },
-  { id: "commands", label: "Commands", permission: "platform:agents:read" },
+  { id: "commands", label: "Commandes", permission: "platform:agents:read" },
   {
     id: "history",
-    label: "History",
+    label: "Historique",
     permission: "platform:agents:history:read",
   },
 ];
@@ -51,9 +51,9 @@ const TABS: { id: TabId; label: string; permission: string }[] = [
 const AGENTS_SECTION_IDS = TABS.map((t) => t.id) as TabId[];
 
 const AGENTS_STUDIO_GROUPS: { title: string; itemIds: TabId[] }[] = [
-  { title: "Registry", itemIds: ["agents"] },
+  { title: "Registre", itemIds: ["agents"] },
   { title: "Actions", itemIds: ["commands"] },
-  { title: "Governance", itemIds: ["history"] },
+  { title: "Gouvernance", itemIds: ["history"] },
 ];
 
 function statusTone(
@@ -90,7 +90,7 @@ function randomNonce(): string {
 
 export function EdgeAgentsModule() {
   return (
-    <Suspense fallback={<EdgeLoadingState label="Loading agents studio…" />}>
+    <Suspense fallback={<EdgeLoadingState label="Chargement de l’espace agents…" />}>
       <EdgeAgentsStudio />
     </Suspense>
   );
@@ -188,7 +188,7 @@ function EdgeAgentsStudio() {
 
   const revokeM = useMutation({
     mutationFn: (id: string) =>
-      edgeApi.revokeConnectivityAgent(id, { reason: "Operator revoke" }),
+      edgeApi.revokeConnectivityAgent(id, { reason: "Révocation par l’opérateur" }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["agents"] }),
   });
 
@@ -225,16 +225,16 @@ function EdgeAgentsStudio() {
 
   return (
     <EdgeStudioShell
-      title="Agents studio"
+      title="Espace agents"
       domainLabel="Agents"
-      description="Agents outbound-only. Clés vault uniquement. Commandes avec nonce anti-replay. Mutations via P7.4."
+      description="Les agents se connectent uniquement vers l’extérieur. Leurs clés restent dans le coffre et chaque commande ne peut s’exécuter qu’une fois."
       groups={studioGroups}
       section={tab}
       onSectionChange={(id) => setTab(id as TabId)}
       testId="agents-module"
       actions={
         <Alert tone="info">
-          Fail-closed revoke — commandes actives → REVOKED.
+          Révocation en mode fermé — commandes actives → REVOKED.
         </Alert>
       }
     >
@@ -254,7 +254,7 @@ function EdgeAgentsStudio() {
                 </Button>
               ) : null}
               {agents.items.length === 0 ? (
-                <EdgeEmptyState title="Aucun agent" description="Créez un agent outbound-only." />
+                <EdgeEmptyState title="Aucun agent" description="Créez un agent." />
               ) : (
                 <ul className="space-y-1" aria-label="Liste des agents">
                   {agents.items.map((a) => (
@@ -262,7 +262,7 @@ function EdgeAgentsStudio() {
                       <button
                         type="button"
                         className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--surface-muted)]"
-                        aria-label={`Choisir l'agent ${a.agentCode}`}
+                        aria-label={`Choisir l’agent ${a.agentCode}`}
                         onClick={() => setSelectedAgentId(a.id)}
                         data-testid={`agents-pick-${a.id}`}
                       >
@@ -282,7 +282,7 @@ function EdgeAgentsStudio() {
               {!selectedAgentId ? (
                 <EdgeEmptyState
                   title="Sélectionnez un agent"
-                  description="Statut API uniquement — jamais inventé."
+                  description="Statut communiqué par les agents."
                 />
               ) : detailQ.isLoading ? (
                 <EdgeLoadingState />
@@ -318,7 +318,7 @@ function EdgeAgentsStudio() {
                       <dd className="inline font-mono">{detail.agent.publicKeyRef}</dd>
                     </div>
                     <div>
-                      <dt className="inline font-medium text-[var(--text)]">Last seen · </dt>
+                      <dt className="inline font-medium text-[var(--text)]">Vu pour la dernière fois · </dt>
                       <dd className="inline">{formatWhen(detail.agent.lastSeenAt)}</dd>
                     </div>
                   </dl>
@@ -330,7 +330,7 @@ function EdgeAgentsStudio() {
                         onClick={() => registerM.mutate(detail.agent.id)}
                         disabled={registerM.isPending}
                       >
-                        Register (P7.4)
+                        Enregistrer (P7.4)
                       </Button>
                     )}
                     {canCommand && (
@@ -348,7 +348,7 @@ function EdgeAgentsStudio() {
                           onClick={() => commandM.mutate(detail.agent.id)}
                           disabled={commandM.isPending}
                         >
-                          Command + nonce
+                          Commande + nonce
                         </Button>
                       </>
                     )}
@@ -360,7 +360,7 @@ function EdgeAgentsStudio() {
                         onClick={() => revokeM.mutate(detail.agent.id)}
                         disabled={revokeM.isPending}
                       >
-                        Revoke
+                        Révoquer
                       </Button>
                     )}
                   </div>
@@ -430,10 +430,10 @@ function EdgeAgentsStudio() {
       {tab === "history" && canHistory && (
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Agent history (global)" />
+            <CardHeader title="Historique des agents (global)" />
             <CardBody>
               <p className="type-xs text-[var(--text-muted)] mb-2">
-                GET /agent-history — pas un filtre client de l’evidence agent.
+                GET /agent-history — pas un filtre client des preuves de l’agent.
               </p>
               {globalHistoryQ.isLoading ? (
                 <EdgeLoadingState />
@@ -505,7 +505,7 @@ function EdgeAgentsStudio() {
         <EdgeFormModal
           open={formOpen}
           onOpenChange={setFormOpen}
-          title="Nouveau agent"
+          title="Nouvel agent"
           onSubmit={onCreate}
           submitting={createM.isPending}
           submitLabel="Créer (PENDING)"
@@ -521,7 +521,7 @@ function EdgeAgentsStudio() {
           />
           <input
             className={fieldControlClass}
-            placeholder="display name"
+            placeholder="nom affiché"
             value={form.displayName}
             onChange={(e) =>
               setForm((f) => ({ ...f, displayName: e.target.value }))
