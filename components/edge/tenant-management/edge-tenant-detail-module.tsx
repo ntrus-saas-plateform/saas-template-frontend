@@ -6,6 +6,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -177,6 +178,16 @@ function EdgeTenantDetailStudio({ tenantId }: { tenantId: string }) {
     queryFn: () => edgeApi.getTenant360(tenantId),
     enabled: canRead && Boolean(tenantId),
   });
+
+  // Provisioning screens link with the product tenant id; every action here
+  // works on the registry id, so switch the address to it once it is known.
+  const router = useRouter();
+  const registryId = overviewQ.data?.data?.registry?.id;
+  useEffect(() => {
+    if (registryId && registryId !== tenantId) {
+      router.replace(`/edge/tenants/${encodeURIComponent(registryId)}`);
+    }
+  }, [registryId, tenantId, router]);
 
   const activityQ = useQuery({
     queryKey: ["tm", "activity", tenantId],

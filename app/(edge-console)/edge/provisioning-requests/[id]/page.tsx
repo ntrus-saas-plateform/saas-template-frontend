@@ -86,6 +86,10 @@ export default function ProvisioningRequestDetailPage() {
     permissions,
     "platform:provisioning_authorizations:read",
   );
+  const canRuns = hasEdgePermission(
+    permissions,
+    "platform:tenant_provisioning:read",
+  );
   const [reason, setReason] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -105,6 +109,15 @@ export default function ProvisioningRequestDetailPage() {
     queryKey: ["edge", "provisioning-requests", id, "authorization"],
     queryFn: () => edgeApi.getProvisioningRequestAuthorization(id),
     enabled: canAuth && Boolean(id),
+  });
+
+  // An accepted request is picked up by the provisioning worker, which opens one run for it.
+  const runQuery = useQuery({
+    queryKey: ["edge", "provisioning", "tenant-runs", "by-request", id],
+    queryFn: async () =>
+      (await edgeApi.listTenantProvisioningRuns({ provisioningRequestId: id, limit: 1 }))
+        .data?.[0] ?? null,
+    enabled: canRuns && Boolean(id),
   });
 
   const cancelMutation = useMutation({
@@ -184,6 +197,18 @@ export default function ProvisioningRequestDetailPage() {
                 >
                   Espace de l’abonnement →
                 </Link>
+              ) : null}
+              {runQuery.data ? (
+                <Link
+                  href={`/edge/provisioning/tenant-runs/${encodeURIComponent(runQuery.data.id)}`}
+                  className="text-[var(--primary)] underline-offset-2 hover:underline"
+                >
+                  Suivre l’exécution du provisionnement →
+                </Link>
+              ) : canRuns && runQuery.isSuccess ? (
+                <span className="text-[var(--text-muted)]">
+                  Aucune exécution pour l’instant : elle démarre une fois la demande acceptée.
+                </span>
               ) : null}
               {request.productTenantId ? (
                 <Link

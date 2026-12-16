@@ -5646,10 +5646,16 @@ export const edgeApi = {
     ),
 
   // P7 — Tenant provisioning runs (end-to-end saga; the backend executes every step)
-  listTenantProvisioningRuns: (params?: { status?: string; limit?: number; offset?: number }) =>
+  listTenantProvisioningRuns: (params?: {
+    status?: string;
+    provisioningRequestId?: string;
+    limit?: number;
+    offset?: number;
+  }) =>
     edgeRequest<TenantProvisioningRun[]>(
       `/api/edge-backend/provisioning/tenant-runs${toQuery({
         status: params?.status,
+        provisioningRequestId: params?.provisioningRequestId,
         limit: params?.limit,
         offset: params?.offset,
       })}`,

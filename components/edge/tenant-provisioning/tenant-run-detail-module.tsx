@@ -4,6 +4,7 @@
  * P7 — One tenant provisioning run: stage timeline, references, errors, journal.
  * The console only asks the backend to retry or cancel; it executes nothing itself.
  */
+import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Circle, Loader2, X } from "lucide-react";
@@ -40,7 +41,7 @@ function StageIcon({ status }: { status: TenantRunStageState["status"] }) {
   return <Circle className="size-4 text-[var(--text-muted)]" aria-hidden />;
 }
 
-function Refs({ refs }: { refs: Record<string, unknown> }) {
+function Refs({ refs, links = {} }: { refs: Record<string, unknown>; links?: Record<string, string> }) {
   const entries = Object.entries(refs).filter(([, v]) => v !== null && v !== undefined && v !== "");
   if (entries.length === 0) return null;
   return (
@@ -48,7 +49,17 @@ function Refs({ refs }: { refs: Record<string, unknown> }) {
       {entries.map(([k, v]) => (
         <div key={k} className="contents">
           <dt>{k}</dt>
-          <dd className="break-all font-mono">{typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
+          <dd className="break-all font-mono">
+            {links[k] ? (
+              <Link href={links[k]} className="text-[var(--primary)] underline-offset-2 hover:underline">
+                {String(v)}
+              </Link>
+            ) : typeof v === "object" ? (
+              JSON.stringify(v)
+            ) : (
+              String(v)
+            )}
+          </dd>
         </div>
       ))}
     </dl>
@@ -139,6 +150,13 @@ function DetailContent({ id }: { id: string }) {
               Corrélation: run.correlationId,
               Démarré: formatRunDate(run.createdAt),
               Terminé: run.completedAt ? formatRunDate(run.completedAt) : null,
+            }}
+            links={{
+              "Demande P7": `/edge/provisioning-requests/${encodeURIComponent(run.provisioningRequestId)}`,
+              ...(run.subscriptionId
+                ? { Abonnement: `/edge/subscriptions/${encodeURIComponent(run.subscriptionId)}` }
+                : {}),
+              ...(run.accountId ? { Compte: `/edge/customers/${encodeURIComponent(run.accountId)}` } : {}),
             }}
           />
         </CardBody>

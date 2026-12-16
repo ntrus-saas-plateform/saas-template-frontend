@@ -653,7 +653,16 @@ export default function SubscriptionWorkspacePage() {
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             {status} · {String(sub.currency ?? "—")} · Compte{" "}
-            {String(sub.accountId)}
+            {sub.accountId ? (
+              <Link
+                href={`/edge/customers/${encodeURIComponent(String(sub.accountId))}`}
+                className="text-[var(--primary)] underline-offset-2 hover:underline"
+              >
+                {String(sub.accountId)}
+              </Link>
+            ) : (
+              "—"
+            )}
           </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {linkedTenantRef ? (

@@ -2096,6 +2096,12 @@ function EdgeSalesStudio() {
           <section className="space-y-4">
             {pipelineQuery.isLoading ? (
               <EdgeLoadingState label="Chargement du pipeline…" />
+            ) : pipelineQuery.isError &&
+              (pipelineQuery.error as EdgeApiError)?.status === 404 ? (
+              <EdgeEmptyState
+                title="Aucun pipeline commercial actif"
+                description="Le pipeline par défaut et ses étapes sont absents de la base. Sans lui, aucune opportunité ne peut être créée ni avancer d’étape. Un administrateur plateforme doit le rétablir."
+              />
             ) : pipelineQuery.isError ? (
               <EdgeErrorState
                 error={pipelineQuery.error}
